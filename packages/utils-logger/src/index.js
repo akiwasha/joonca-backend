@@ -83,26 +83,26 @@ const logger = createLogger({
 // If we're not in production then log to the `console` with the format:
 // `${info.level}: ${info.message} JSON.stringify({ ...rest }) `
 //
-if (process.env.NODE_ENV !== 'production') {
-  let firstMessage = true;
-  logger.add(
-    new transports.Console({
-      format: {
-        transform: (info, options) => {
-          const {message, level, ...otherInfo} = info;
-          const timestamp = new Date().toISOString();
-          const splat = otherInfo[SPLAT];
-          const formattedMessage = splat ? util.format(message, ...splat) : message;
-          info[MESSAGE] = `${chalk.gray(timestamp)} - ${colorizeLevel(level)} - ${formattedMessage}`;
-          if (firstMessage) {
-            info[MESSAGE] = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${info[MESSAGE]}`;
-          }
-          firstMessage = false;
-          return info;
+// if (process.env.NODE_ENV !== 'production') {
+let firstMessage = true;
+logger.add(
+  new transports.Console({
+    format: {
+      transform: (info, options) => {
+        const {message, level, ...otherInfo} = info;
+        const timestamp = new Date().toISOString();
+        const splat = otherInfo[SPLAT];
+        const formattedMessage = splat ? util.format(message, ...splat) : message;
+        info[MESSAGE] = `${chalk.gray(timestamp)} - ${colorizeLevel(level)} - ${formattedMessage}`;
+        if (firstMessage) {
+          info[MESSAGE] = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${info[MESSAGE]}`;
         }
+        firstMessage = false;
+        return info;
       }
-    })
-  );
-}
+    }
+  })
+);
+// }
 
 export default logger;

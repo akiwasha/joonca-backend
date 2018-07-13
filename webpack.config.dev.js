@@ -44,6 +44,8 @@ const babelrc = require('./.babelrc');
 babelrc.presets[0][1].modules = false;
 
 module.exports = {
+  mode: 'development',
+  devtool: 'cheap-module-source-map',
   entry: ['webpack/hot/poll?1000', './packages/core-api/src/index'],
   watch: true,
   target: 'node',
@@ -68,17 +70,14 @@ module.exports = {
     new StartServerPlugin('server.js'),
     new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
-    new webpack.NoEmitOnErrorsPlugin(),
-    new webpack.DefinePlugin({
-      'process.env': {
-        BUILD_TARGET: JSON.stringify('server')
-      }
-    }),
     new webpack.BannerPlugin({banner: 'require("source-map-support").install();', raw: true, entryOnly: false})
   ],
+  optimization: {
+    noEmitOnErrors: true
+  },
   output: {
+    pathinfo: true,
     path: path.join(__dirname, '.build'),
     filename: 'server.js'
-  },
-  devtool: 'sourcemap'
+  }
 };
