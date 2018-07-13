@@ -1,0 +1,24 @@
+{
+  "name": "@core/core-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.js",
+  "scripts": {
+    "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
+    "prepare": "NODE_ENV=production npm run build",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "babel-node src/index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@core/utils-logger": "1.0.0",
+    "express": "^4.16.3"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.0.0-beta.53",
+    "@babel/core": "7.0.0-beta.53",
+    "@babel/node": "^7.0.0-beta.53"
+  }
+}
