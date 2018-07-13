@@ -1,16 +1,17 @@
 # See https://help.github.com/ignore-files/ for more about ignoring files.
 
 # dependencies
-node_modules
+node_modules/
 
 # testing
-/.idea
-/.history
-/coverage
+.idea/
+.history/
+coverage/
 
 # production
-/.build
-/build
+.build/
+build/
+lib/
 
 # misc
 .DS_Store

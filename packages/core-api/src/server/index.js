@@ -7,4 +7,8 @@ app.get('/api', (req, res) => {
   });
 });
 
+app.get('/throw', (req, res) => {
+  throw new Error('damn!');
+});
+
 export default app;

@@ -73,10 +73,12 @@ module.exports = {
       'process.env': {
         BUILD_TARGET: JSON.stringify('server')
       }
-    })
+    }),
+    new webpack.BannerPlugin({banner: 'require("source-map-support").install();', raw: true, entryOnly: false})
   ],
   output: {
     path: path.join(__dirname, '.build'),
     filename: 'server.js'
-  }
+  },
+  devtool: 'sourcemap'
 };
