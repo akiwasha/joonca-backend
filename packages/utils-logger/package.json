@@ -5,12 +5,17 @@
   "main": "lib/index.js",
   "module": "src/index.js",
   "scripts": {
+    "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "author": "",
-  "license": "ISC",
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
   "dependencies": {
     "chalk": "^2.4.1",
     "winston": "^3.0.0"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.0.0-beta.53",
+    "@babel/core": "7.0.0-beta.53"
   }
 }
