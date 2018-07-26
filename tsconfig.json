@@ -1,0 +1,50 @@
+// {
+//   "compilerOptions": {
+//     "allowJs": true,
+//     "allowSyntheticDefaultImports": true,
+//     "baseUrl": "./",
+//     "rootDir": "./",
+//     "jsx": "react",
+//     "module": "es2015",
+//     "moduleResolution": "node",
+//     "noEmit": true,
+//     "noUnusedLocals": true,
+//     "noUnusedParameters": true,
+//     "pretty": true,
+//     "skipLibCheck": true,
+//     "sourceMap": true
+//   },
+//   "exclude": ["node_modules", "**/node_modules/*"]
+// }
+
+{
+  "compilerOptions": {
+    // "allowJs": true,
+    "allowSyntheticDefaultImports": true,
+    "jsx": "preserve",
+    "lib": ["es6"],
+    "module": "es6",
+    "moduleResolution": "node",
+    "noEmit": true,
+    "noImplicitAny": true,
+    "outDir": "./dist/",
+    "skipLibCheck": true,
+    "target": "es6"
+  }
+
+  // {
+  //   "compilerOptions": {
+  //     "module": "commonjs",
+  //     "esModuleInterop": true,
+  //     "target": "es6",
+  //     "noImplicitAny": true,
+  //     "moduleResolution": "node",
+  //     "sourceMap": true,
+  //     "outDir": "dist",
+  //     "baseUrl": ".",
+  //     "paths": {
+  //       "*": ["node_modules/*", "src/typings/*"]
+  //     }
+  //   }
+  // }
+}

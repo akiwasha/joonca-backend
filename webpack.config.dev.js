@@ -46,28 +46,32 @@ babelrc.presets[0][1].modules = false;
 module.exports = {
   mode: 'development',
   devtool: 'cheap-module-source-map',
-  entry: ['webpack/hot/poll?1000', './packages/core-api/src/index'],
+  entry: {
+    core: ['webpack/hot/poll?1000', './packages/core-api/src/index'],
+    other: ['webpack/hot/poll?1000', './packages/other-api/src/index']
+  },
   watch: true,
   target: 'node',
   resolve: {
+    extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules']
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', '@core/utils-logger']
+      whitelist: ['webpack/hot/poll?1000', /^@core\//]
     })
   ],
   module: {
     rules: [
       {
-        test: /\.js?$/,
+        test: /\.(js|ts)$/,
         use: {loader: 'babel-loader', options: babelrc},
         exclude: /node_modules/
       }
     ]
   },
   plugins: [
-    new StartServerPlugin('server.js'),
+    new StartServerPlugin({name: 'core.js', nodeArgs: ['--inspect=9222']}),
     new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({banner: 'require("source-map-support").install();', raw: true, entryOnly: false})
@@ -78,6 +82,6 @@ module.exports = {
   output: {
     pathinfo: true,
     path: path.join(__dirname, '.build'),
-    filename: 'server.js'
+    filename: '[name].js'
   }
 };

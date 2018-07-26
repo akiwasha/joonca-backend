@@ -18,7 +18,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: ['@core/utils-logger']
+      whitelist: [/^@core\//]
     })
   ],
   module: {
