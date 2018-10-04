@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
-  "module": "src/index.js",
+  "module": "src/index.ts",
   "typings": "typings/module.d.ts",
   "scripts": {
     "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
@@ -19,10 +19,10 @@
     "winston": "^3.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.0.0-beta.54",
-    "@babel/core": "7.0.0-beta.54",
+    "@babel/cli": "7.1.2",
+    "@babel/core": "7.1.2",
     "@types/bunyan": "^1.8.4",
     "@types/through2": "^2.0.33",
-    "typescript": "^2.9.2"
+    "typescript": "^3.1.1"
   }
 }

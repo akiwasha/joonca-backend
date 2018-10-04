@@ -18,9 +18,9 @@
     "express": "^4.16.3"
   },
   "devDependencies": {
-    "@babel/cli": "7.0.0-beta.53",
-    "@babel/core": "7.0.0-beta.53",
-    "@babel/node": "^7.0.0-beta.53",
-    "typescript": "^2.9.2"
+    "@babel/cli": "7.1.2",
+    "@babel/core": "7.1.2",
+    "@babel/node": "^7.0.0",
+    "typescript": "^3.1.1"
   }
 }
