@@ -2,6 +2,7 @@
 
 # dependencies
 node_modules/
+node_modules/.bin/
 
 # testing
 .idea/
@@ -9,6 +10,7 @@ node_modules/
 coverage/
 
 # production
+.env
 .build/
 build/
 lib/

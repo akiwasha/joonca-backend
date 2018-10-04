@@ -39,6 +39,7 @@ const webpack = require('webpack');
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('start-server-webpack-plugin');
+const Dotenv = require('dotenv-webpack');
 const babelrc = require('./.babelrc');
 
 babelrc.presets[0][1].modules = false;
@@ -48,6 +49,7 @@ module.exports = {
   devtool: 'cheap-module-source-map',
   entry: {
     core: ['webpack/hot/poll?1000', './packages/core-api/src/index'],
+    graphql: ['webpack/hot/poll?1000', './packages/graphql-api/src/index'],
     other: ['webpack/hot/poll?1000', './packages/other-api/src/index']
   },
   watch: true,
@@ -60,6 +62,9 @@ module.exports = {
     nodeExternals({
       whitelist: ['webpack/hot/poll?1000', /^@core\//]
     })
+    // nodeExternals({
+    //   modulesDir: path.resolve(__dirname, '../../node_modules')
+    // })
   ],
   module: {
     rules: [
@@ -71,10 +76,15 @@ module.exports = {
     ]
   },
   plugins: [
-    new StartServerPlugin({name: 'core.js', nodeArgs: ['--inspect=9222']}),
+    new StartServerPlugin({name: 'graphql.js', nodeArgs: ['--inspect=9222']}),
     new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
-    new webpack.BannerPlugin({banner: 'require("source-map-support").install();', raw: true, entryOnly: false})
+    new webpack.BannerPlugin({
+      banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
+      raw: true,
+      entryOnly: true
+    }),
+    new Dotenv()
   ],
   optimization: {
     noEmitOnErrors: true

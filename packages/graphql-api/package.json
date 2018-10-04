@@ -1,0 +1,29 @@
+{
+  "name": "@core/graphql-api",
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.js",
+  "scripts": {
+    "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
+    "typecheck": "tsc --pretty --noEmit",
+    "prepare": "NODE_ENV=production npm run build",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "babel-node src/index.js"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@core/utils-logger": "1.0.0",
+    "apollo-server-express": "^2.0.0",
+    "express": "^4.16.3",
+    "graphql": "^14.0.2"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.1.2",
+    "@babel/core": "7.1.2",
+    "@babel/node": "^7.0.0-beta.53",
+    "@types/graphql": "^14.0.1",
+    "typescript": "^3.1.1"
+  }
+}

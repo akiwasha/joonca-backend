@@ -1,6 +1,6 @@
+import log from '@core/utils-logger';
 import {createServer} from 'http';
 import {AddressInfo} from 'net';
-import log from '@core/utils-logger';
 
 import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
 import AppServer from './server';
