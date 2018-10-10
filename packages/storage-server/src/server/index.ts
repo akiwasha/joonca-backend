@@ -1,5 +1,5 @@
 import express, {Application} from 'express';
-import appoloServer from './apollo';
+import bodyParser from 'body-parser';
 
 // import express from 'express';
 import log from '@core/utils-logger';
@@ -14,11 +14,26 @@ export default class App {
   constructor() {
     // Create expressjs application
     this.app = express();
+    // Bootstrap middlewares
+    App.bootstrap(this.app);
     // Regular routers
     this.app.use(this.router);
-    // Apply apollo middleware
-    appoloServer.applyMiddleware({app: this.app});
   }
+
+  private static bootstrap(app: Application) {
+    // Populate `req.body` with the parsed querystring with qs
+    app.use(bodyParser.urlencoded({extended: true}));
+    // Populate `req.body` with the parsed body, or an empty object ({}) if there was no body to parse
+    app.use(bodyParser.json({limit: '16mb'}));
+    // Populate `req.body` for custom upload
+    app.use(
+      bodyParser.raw({
+        limit: '16mb',
+        type: ['image/*', 'video/*', 'audio/*', 'application/octet-stream']
+      })
+    );
+  }
+
   private get router() {
     const router = express.Router();
 

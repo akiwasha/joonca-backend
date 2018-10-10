@@ -1,5 +1,5 @@
 {
-  "name": "@core/graphql-api",
+  "name": "@core/auth-server",
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
@@ -15,15 +15,12 @@
   "license": "ISC",
   "dependencies": {
     "@core/utils-logger": "1.0.0",
-    "apollo-server-express": "^2.0.0",
-    "express": "^4.16.3",
-    "graphql": "^14.0.2"
+    "express": "^4.16.3"
   },
   "devDependencies": {
     "@babel/cli": "7.1.2",
     "@babel/core": "7.1.2",
-    "@babel/node": "^7.0.0-beta.53",
-    "@types/graphql": "^14.0.1",
+    "@babel/node": "^7.0.0",
     "typescript": "^3.1.1"
   }
 }

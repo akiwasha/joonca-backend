@@ -48,9 +48,9 @@ module.exports = {
   mode: 'development',
   devtool: 'cheap-module-source-map',
   entry: {
-    core: ['webpack/hot/poll?1000', './packages/core-api/src/index'],
-    graphql: ['webpack/hot/poll?1000', './packages/graphql-api/src/index'],
-    other: ['webpack/hot/poll?1000', './packages/other-api/src/index']
+    auth: ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
+    storage: ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
+    graphqlApi: ['webpack/hot/poll?1000', './packages/graphql-api-server/src/index']
   },
   watch: true,
   target: 'node',
@@ -76,7 +76,7 @@ module.exports = {
     ]
   },
   plugins: [
-    new StartServerPlugin({name: 'graphql.js', nodeArgs: ['--inspect=9222']}),
+    new StartServerPlugin({name: 'graphqlApi.js', nodeArgs: ['--inspect=9222']}),
     new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({

@@ -10,6 +10,7 @@
 - https://github.com/blove/typescript-express-starter
 - https://www.typescriptlang.org/docs/handbook/declaration-files/templates.html
 - https://github.com/Microsoft/TypeScript-Node-Starter/
+- https://github.com/niieani/typescript-vs-flowtype
 
 ## GraphQL
 

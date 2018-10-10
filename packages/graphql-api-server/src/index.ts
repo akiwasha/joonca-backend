@@ -2,7 +2,7 @@ import log from '@core/utils-logger';
 import {createServer} from 'http';
 import {AddressInfo} from 'net';
 
-import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
+import {NODE_HOST, NODE_PORT, NODE_ENV, IS_MAIN} from './config/env';
 import AppServer from './server';
 
 const appServer = AppServer.create();
@@ -10,11 +10,15 @@ let currentApp = appServer.app;
 
 const server = createServer(currentApp);
 
-log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-server.listen(NODE_PORT, NODE_HOST, () => {
-  const {address, port} = <AddressInfo>server.address();
-  log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
-});
+export default server;
+
+if (IS_MAIN) {
+  log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
+  server.listen(NODE_PORT, NODE_HOST, () => {
+    const {address, port} = <AddressInfo>server.address();
+    log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+  });
+}
 
 if (module.hot) {
   module.hot.accept('./server', () => {
@@ -22,5 +26,5 @@ if (module.hot) {
     const newServer = AppServer.create();
     server.on('request', newServer.app);
     currentApp = newServer.app;
-  }); //
+  });
 }

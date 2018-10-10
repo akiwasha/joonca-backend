@@ -4,7 +4,7 @@ import log from '@core/utils-logger';
 import resolvers from './resolvers';
 import typeDefs from './typeDefs';
 
-const formatError = err => {
+const formatError = (err: Error) => {
   d(err);
   log.error(err);
   return err;
