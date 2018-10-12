@@ -1,4 +1,4 @@
-import log from '@core/utils-logger';
+import log from '@joonca/utils-logger';
 import {createServer} from 'http';
 import {AddressInfo} from 'net';
 
@@ -14,10 +14,13 @@ export default server;
 
 if (IS_MAIN) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-  server.listen(NODE_PORT, NODE_HOST, () => {
-    const {address, port} = <AddressInfo>server.address();
-    log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
-  });
+  (async () => {
+    await appServer.bootstrap();
+    server.listen(NODE_PORT, NODE_HOST, () => {
+      const {address, port} = <AddressInfo>server.address();
+      log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+    });
+  })();
 }
 
 if (module.hot) {

@@ -1,22 +1,16 @@
 import {gql} from 'apollo-server-express';
+// import {concatAST, extendSchema} from 'graphql/utilities';
+// import {GraphQLSchema} from 'graphql';
+import {mergeAST} from 'utils/graphql';
 
-// Type definitions define the "shape" of your data and specify
-// which ways the data can be fetched from the GraphQL server.
-const typeDefs = gql`
-  # Comments in GraphQL are defined with the hash (#) symbol.
+import bookSchema from './book.gql';
+import locationSchema from './location.gql';
+import userSchema from './user.gql';
 
-  # This "Book" type can be used in other type declarations.
-  type Book {
-    title: String
-    author: String
-  }
-
-  # The "Query" type is the root of all GraphQL queries.
-  # (A "Mutation" type will be covered later on.)
-  type Query {
-    books: [Book]
-  }
-
+const scalars = gql`
+  scalar GraphQLDate
+  scalar GraphQLTime
+  scalar GraphQLDateTime
 `;
 
-export default typeDefs;
+export default mergeAST([scalars, bookSchema, locationSchema, userSchema]);

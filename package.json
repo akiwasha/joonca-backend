@@ -12,8 +12,8 @@
     "start": "rm -rf .build/*; NODE_ENV=development webpack-cli --config webpack.config.dev.js --info-verbosity verbose",
     "test": "jest",
     "build": "rm -rf build/*; NODE_ENV=production webpack-cli --config webpack.config.prod.js",
-    "clean": "rm -rf node_modules; find ./packages ./modules -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; rm -rf lib node_modules' \\;",
-    "update": "ncu -u; find ./packages ./modules -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ncu -u' \\;",
+    "clean": "rm -rf node_modules; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; rm -rf lib node_modules' \\;",
+    "update": "ncu -u; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ncu -u' \\;",
     "lint": "eslint --ext .js,.jsx 'packages/*/src'",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --list-different  'packages/*/src/**/*.js'",
@@ -36,6 +36,8 @@
     "babel-loader": "^8.0.4",
     "debug-utils": "^0.3.2",
     "dotenv-webpack": "^1.5.7",
+    "graphql": "^14.0.2",
+    "graphql-tag": "^2.10.0",
     "start-server-webpack-plugin": "^2.2.5",
     "typescript": "^3.1.1",
     "webpack": "^4.20.2",
@@ -45,5 +47,7 @@
   },
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "dependencies": {
+  }
 }

@@ -1,7 +1,7 @@
 import express, {Application} from 'express';
 
 // import express from 'express';
-import log from '@core/utils-logger';
+import log from 'utils/logger';
 
 export default class App {
   public app: Application;

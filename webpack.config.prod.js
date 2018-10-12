@@ -23,10 +23,16 @@ module.exports = {
   ],
   module: {
     rules: [
+      // Process application JS with Babel.
       {
         test: /\.js?$/,
         use: {loader: 'babel-loader', options: babelrc},
-        exclude: /node_modules/
+        exclude: [/[/\\\\]node_modules[/\\\\]/]
+      },
+      // The GraphQL loader preprocesses GraphQL queries in .graphql files.
+      {
+        test: /\.(graphql|gql)$/,
+        loader: 'graphql-tag/loader'
       }
     ]
   },

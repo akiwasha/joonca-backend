@@ -1,0 +1,21 @@
+version: '3'
+
+services:
+  mongo:
+    container_name: joonca_mongo
+    hostname: joonca-mongo
+    image: mongo:3
+    ports:
+      - '27017:27017'
+      - '28017:28017'
+    volumes:
+      - ./database/mongodb:/data/db
+
+  redis:
+    container_name: joonca_redis
+    hostname: joonca-redis
+    image: redis:3
+    ports:
+      - '6379:6379'
+    volumes:
+      - ./database/redis:/data/db

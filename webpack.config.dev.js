@@ -40,9 +40,9 @@ const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
-const babelrc = require('./.babelrc');
+const babelrc = JSON.parse(require('fs').readFileSync('./.babelrc'));
 
-babelrc.presets[0][1].modules = false;
+// babelrc.presets[0][1].modules = false;
 
 module.exports = {
   mode: 'development',
@@ -60,7 +60,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', /^@core\//]
+      whitelist: ['webpack/hot/poll?1000', /^@joonca\//]
     })
     // nodeExternals({
     //   modulesDir: path.resolve(__dirname, '../../node_modules')
@@ -68,10 +68,16 @@ module.exports = {
   ],
   module: {
     rules: [
+      // Process application JS with Babel.
       {
         test: /\.(js|ts)$/,
         use: {loader: 'babel-loader', options: babelrc},
-        exclude: /node_modules/
+        exclude: [/[/\\\\]node_modules[/\\\\]/]
+      },
+      // The GraphQL loader preprocesses GraphQL queries in .graphql files.
+      {
+        test: /\.(graphql|gql)$/,
+        loader: 'graphql-tag/loader'
       }
     ]
   },

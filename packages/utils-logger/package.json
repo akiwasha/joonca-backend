@@ -1,5 +1,6 @@
 {
-  "name": "@core/utils-logger",
+  "name": "@joonca/utils-logger",
+  "private": true,
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",

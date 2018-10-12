@@ -1,3 +1,3 @@
-import loggger from '@core/utils-logger';
+import loggger from '@joonca/utils-logger';
 
 export default logger;

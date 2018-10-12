@@ -1,5 +1,6 @@
 {
-  "name": "@core/auth-server",
+  "name": "@joonca/auth-server",
+  "private": true,
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
@@ -11,10 +12,10 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "babel-node src/index.js"
   },
-  "author": "",
-  "license": "ISC",
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
   "dependencies": {
-    "@core/utils-logger": "1.0.0",
+    "@joonca/utils-logger": "1.0.0",
     "express": "^4.16.3"
   },
   "devDependencies": {

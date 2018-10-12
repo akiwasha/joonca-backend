@@ -1,4 +1,4 @@
-import log from '@core/utils-logger';
+import log from '@joonca/utils-logger';
 import {createServer} from 'http';
 import {AddressInfo} from 'net';
 

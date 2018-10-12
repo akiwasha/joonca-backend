@@ -1,5 +1,6 @@
 {
-  "name": "@core/graphql-api-server",
+  "name": "@joonca/graphql-api-server",
+  "private": true,
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
@@ -11,19 +12,27 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "babel-node src/index.js"
   },
-  "author": "",
-  "license": "ISC",
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
   "dependencies": {
-    "@core/utils-logger": "1.0.0",
+    "@joonca/utils-logger": "1.0.0",
     "apollo-server-express": "^2.1.0",
     "express": "^4.16.3",
-    "graphql": "^14.0.2"
+    "graphql": "^14.0.2",
+    "graphql-iso-date": "^3.6.1",
+    "merge-graphql-schemas": "^1.5.7",
+    "mongodb": "^3.1.8"
   },
   "devDependencies": {
     "@babel/cli": "7.1.2",
     "@babel/core": "7.1.2",
     "@babel/node": "^7.0.0",
     "@types/graphql": "^14.0.2",
+    "@types/graphql-iso-date": "^3.3.0",
+    "@types/mongodb": "^3.1.12",
+    "babel-core": "7.0.0-bridge.0",
+    "babel-jest": "^23.6.0",
+    "jest": "^23.6.0",
     "typescript": "^3.1.2"
   }
 }

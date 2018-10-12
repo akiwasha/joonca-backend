@@ -1,0 +1,64 @@
+# ISO 3166-1 — Wikipédia
+# https://www.apollographql.com/docs/graphql-tools/schema-directives.html#Marking-strings-for-internationalization
+type Country {
+  id: ID!
+  numeric: Int!
+  alpha2: String!
+  alpha3: String!
+  name: String! @i18n
+  nationality: String! @i18n
+}
+
+type GeoPoint {
+  latitude: Float!
+  longitude: Float!
+}
+
+input GeoPointInput {
+  latitude: Float!
+  longitude: Float!
+}
+
+type Address {
+  street: String
+  city: String
+  postalCode: String
+  location: GeoPoint
+}
+
+enum Gender {
+  male
+  female
+}
+
+type User {
+  id: ID!
+  email: String!
+  firstName: String!
+  lastName: String!
+  gender: Gender!
+  address: Address
+  birthCountry: Country
+  birthDate: GraphQLDate!
+  createdAt: GraphQLDateTime
+  updatedAt: GraphQLDateTime
+  location: GeoPoint
+}
+
+input UserCreateInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  gender: Gender!
+  birthDate: GraphQLDate!
+  location: GeoPointInput!
+}
+
+type Query {
+  users: [User]
+  userById(id: ID!): User
+}
+
+type Mutation {
+  createUser(data: UserCreateInput!): User!
+}

@@ -1,28 +1,59 @@
-import express, {Application} from 'express';
+/// <reference path="./../../../../node_modules/@types/mongodb" />
+/// <reference types="mongodb" />
+
+import express from 'express';
+import {createServer} from 'http';
+import {MongoClient} from 'mongodb';
 import appoloServer from './apollo';
 
+// types
+import {Application} from 'express';
+import {MongoClientOptions} from 'mongodb';
+
 // import express from 'express';
-import log from '@core/utils-logger';
+import log from '@joonca/utils-logger';
+import {MONGODB_URI} from 'config/env';
 
-export default class App {
-  public app: Application;
+const resolveMongoDatabase = async (dbName: string) => {
+  const clientOptions: MongoClientOptions = {
+    useNewUrlParser: true
+  };
+  const client = await MongoClient.connect(
+    MONGODB_URI,
+    clientOptions
+  );
+  return client.db(dbName);
+  client.close();
+};
 
-  public static create(): App {
-    return new App();
+export default class Server {
+  app: Application;
+
+  public static create(): Server {
+    return new Server();
   }
 
-  constructor() {
-    // Create expressjs application
+  public constructor() {
     this.app = express();
-    // Bootstrap middlewares
-    App.bootstrap(this.app);
     // Regular routers
     this.app.use(this.router);
     // Apply apollo middleware
     appoloServer.applyMiddleware({app: this.app});
   }
 
-  private static bootstrap(app: Application) {}
+  public async listen(...args) {
+    const server = createServer(this.app);
+    await this.bootstrap();
+    return server.listen(...args);
+  }
+
+  async bootstrap() {
+    d('bootstrap');
+    const db = await resolveMongoDatabase('joonca');
+    const collection = db.collection('users');
+    const docs = await collection.insertMany([{a: 1}, {a: 2}, {a: 3}]);
+    d({docs});
+  }
 
   private get router() {
     const router = express.Router();
