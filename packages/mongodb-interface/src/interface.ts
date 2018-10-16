@@ -1,0 +1,70 @@
+// @source  https://github.com/Automattic/mongoose/blob/master/lib/connection.js#L518
+// @docs https://gist.github.com/brennanMKE/ee8ea002d305d4539ef6
+
+import {MongoClient} from 'mongodb';
+import Model from './model';
+
+// @types
+import {Db as MongoDb, MongoClientOptions} from 'mongodb';
+
+const DEFAULT_MONGODB_URI = 'mongodb://localhost:27017';
+
+export default class MongoInterface {
+  static defaultClientUri = DEFAULT_MONGODB_URI;
+  static defaultClientOptions: MongoClientOptions = {
+    loggerLevel: 'error',
+    useNewUrlParser: true
+  };
+  static create(uri: string = MongoInterface.defaultClientUri, options?: MongoClientOptions) {
+    return new MongoInterface(uri, options);
+  }
+  client: MongoClient;
+  models: {[modelName: string]: Model} = {};
+  db: MongoDb;
+  private constructor(uri: string, options?: MongoClientOptions) {
+    this.client = new MongoClient(uri, {...MongoInterface.defaultClientOptions, ...options});
+  }
+  public async connect(dbName = 'test'): Promise<MongoDb> {
+    await this.client.connect();
+    this.db = this.client.db(dbName);
+    return this.db;
+  }
+  public async disconnect(): Promise<void> {
+    await this.client.close();
+  }
+  public async loadModel(Model: Model): Promise<any> {
+    const {name: modelName} = Model;
+    if (this.models[modelName]) {
+      return this.models[modelName];
+    }
+    // const model = Model.create();
+    const model = new Model(this.db);
+    const modelProxy = new Proxy(model, {
+      get: function(target, name, receiver) {
+        // d({name});
+        if (target.statics[name]) {
+          return target.statics[name];
+        }
+        return target[name];
+      }
+    });
+    // Publish model getter for easier traversing
+    modelProxy.otherModel = this.model.bind(this);
+    modelProxy.allModels = () => this.models;
+    this.models[modelName] = modelProxy;
+    await model.initialize();
+    return modelProxy;
+  }
+  public model(modelName: string) {
+    if (!this.models[modelName]) {
+      throw new Error(`model ${modelName} not loaded`);
+    }
+    return this.models[modelName];
+  }
+  public collection(modelName: string) {
+    if (!this.models[modelName]) {
+      throw new Error(`model ${modelName} not loaded`);
+    }
+    return this.models[modelName];
+  }
+}

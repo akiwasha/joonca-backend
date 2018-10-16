@@ -51,3 +51,7 @@ https://blog.apollographql.com/file-uploads-with-apollo-server-2-0-5db2f3f60675
 https://github.com/facebook/create-react-app/pull/3909/files
 
 https://github.com/marak/Faker.js/
+
+## MongoDB events
+
+https://docs.mongodb.com/stitch/triggers/application-events/#application-events-database

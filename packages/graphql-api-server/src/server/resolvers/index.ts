@@ -39,8 +39,8 @@ const resolvers = {
     books: async (_source, _args, {dataSources, ...otherContext}) => {
       // throw new Error('This is generic error');
       const {mongo} = dataSources;
-      await mongo.collection('books').find({});
-      return books;
+      return await mongo.collection('books').find({});
+      // return books;
     },
     users: async (_source, _args, {dataSources}) => {
       d(dataSources);
@@ -56,5 +56,19 @@ const resolvers = {
     }
   }
 };
+
+/*
+ Query: {
+    movie: async (_source, { id }, { dataSources }) => {
+      return dataSources.moviesAPI.getMovie(id);
+    },
+    mostViewedMovies: async (_source, _args, { dataSources }) => {
+      return dataSources.moviesAPI.getMostViewedMovies();
+    },
+    favorites: async (_source, _args, { dataSources }) => {
+      return dataSources.personalizationAPI.getFavorites();
+    },
+  },
+  */
 
 export default resolvers;

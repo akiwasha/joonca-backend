@@ -1,30 +1,13 @@
-/// <reference path="./../../../../node_modules/@types/mongodb" />
 /// <reference types="mongodb" />
 
 import express from 'express';
-import {createServer} from 'http';
-import {MongoClient} from 'mongodb';
 import appoloServer from './apollo';
 
 // types
 import {Application} from 'express';
-import {MongoClientOptions} from 'mongodb';
 
 // import express from 'express';
 import log from '@joonca/utils-logger';
-import {MONGODB_URI} from 'config/env';
-
-const resolveMongoDatabase = async (dbName: string) => {
-  const clientOptions: MongoClientOptions = {
-    useNewUrlParser: true
-  };
-  const client = await MongoClient.connect(
-    MONGODB_URI,
-    clientOptions
-  );
-  return client.db(dbName);
-  client.close();
-};
 
 export default class Server {
   app: Application;
@@ -39,12 +22,6 @@ export default class Server {
     this.app.use(this.router);
     // Apply apollo middleware
     appoloServer.applyMiddleware({app: this.app});
-  }
-
-  public async listen(...args) {
-    const server = createServer(this.app);
-    await this.bootstrap();
-    return server.listen(...args);
   }
 
   async bootstrap() {

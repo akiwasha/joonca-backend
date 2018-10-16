@@ -37,10 +37,11 @@ export default [config]
 
 const webpack = require('webpack');
 const path = require('path');
+const fs = require('fs');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
-const babelrc = JSON.parse(require('fs').readFileSync('./.babelrc'));
+const babelrc = JSON.parse(fs.readFileSync('./.babelrc'));
 
 // babelrc.presets[0][1].modules = false;
 
@@ -50,7 +51,8 @@ module.exports = {
   entry: {
     auth: ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
     storage: ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
-    graphqlApi: ['webpack/hot/poll?1000', './packages/graphql-api-server/src/index']
+    graphqlApi: ['webpack/hot/poll?1000', './packages/graphql-api-server/src/index'],
+    restApi: ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
   },
   watch: true,
   target: 'node',
@@ -60,7 +62,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', /^@joonca\//]
+      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, , /^@joonca\//]
     })
     // nodeExternals({
     //   modulesDir: path.resolve(__dirname, '../../node_modules')
@@ -82,7 +84,7 @@ module.exports = {
     ]
   },
   plugins: [
-    new StartServerPlugin({name: 'graphqlApi.js', nodeArgs: ['--inspect=9222']}),
+    new StartServerPlugin({name: 'restApi.js', nodeArgs: ['--inspect=9222']}),
     new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({

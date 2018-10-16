@@ -23,14 +23,14 @@
     "allowSyntheticDefaultImports": true,
     "jsx": "preserve",
     "lib": ["es2017"],
-    "module": "es6",
+    "module": "esnext",
     "moduleResolution": "node",
     "noEmit": true,
     "noImplicitAny": true,
     "outDir": "./dist/",
     "skipLibCheck": true,
-    "strictNullChecks": true,
-    "target": "es6"
+    "strictNullChecks": true
+    // "target": "esnext"
   }
 
   // {

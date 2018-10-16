@@ -9,7 +9,7 @@
     "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
     "prepare": "NODE_ENV=production npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "jest",
     "start": "babel-node src/index.js"
   },
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
@@ -19,6 +19,7 @@
     "apollo-server-express": "^2.1.0",
     "express": "^4.16.3",
     "graphql": "^14.0.2",
+    "graphql-tag": "^2.10.0",
     "graphql-iso-date": "^3.6.1",
     "merge-graphql-schemas": "^1.5.7",
     "mongodb": "^3.1.8"
@@ -30,9 +31,6 @@
     "@types/graphql": "^14.0.2",
     "@types/graphql-iso-date": "^3.3.0",
     "@types/mongodb": "^3.1.12",
-    "babel-core": "7.0.0-bridge.0",
-    "babel-jest": "^23.6.0",
-    "jest": "^23.6.0",
     "typescript": "^3.1.2"
   }
 }
