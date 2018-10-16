@@ -1,20 +1,19 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
+import {ObjectId} from 'mongodb';
 // import {Long, Decimal128 as Decimal} from 'mongodb';
 
 const router = createRouter();
 export default router;
 
-// @docs http://mongodb.github.io/node-mongodb-native/3.1/reference/ecmascriptnext/crud/
-
-router.get('/users', async (req, res) => {
-  const {db} = req.app.locals;
-  const users = await db
-    .collection('users')
-    .find()
-    .toArray();
-  res.json(users);
-});
+// router.get('/users', async (req, res) => {
+//   const {db} = req.app.locals;
+//   const users = await db
+//     .collection('users')
+//     .find()
+//     .toArray();
+//   res.json(users);
+// });
 
 router.post(
   '/workers/signUp',
@@ -22,17 +21,18 @@ router.post(
     const {mongo: db} = req.app.locals;
     // const User = db.model('User');
     const User = db.model('User');
-    const createdUser = await User.signUp(req.body, 'workers');
+    const createdUser = await User.signUp(req.body, 'worker');
     res.json(createdUser);
   })
 );
 
 router.post(
-  '/workers/signUp',
+  '/workers/confirmSignUp',
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
-    const createdUser = await User.signUp(req.body, 'workers');
+    const {_id, validationCode} = req.body;
+    const createdUser = await User.confirmSignUp(new ObjectId(_id), Number(validationCode));
     res.json(createdUser);
   })
 );

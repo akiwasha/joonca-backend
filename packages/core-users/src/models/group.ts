@@ -1,4 +1,5 @@
 import {Model, lastModifiedPlugin} from '@mgcrea/mongodb-interface';
+import {ObjectId} from 'mongodb';
 
 export default class Group extends Model {
   static schema = {

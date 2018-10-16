@@ -2,6 +2,7 @@
 import {Model, lastModifiedPlugin} from '@mgcrea/mongodb-interface';
 import {isEmail, isMobilePhone} from 'validator';
 
+import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import signUpBehavior from './behaviors/signUpBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
@@ -9,14 +10,17 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class User extends Model {
   static schema = {
     username: {type: String, trim: true, required: true, index: {unique: true}},
-    password: {type: String, trim: false, required: false, select: false},
+    password: {type: String, trim: true, required: false, select: false},
+    validationCode: {type: Number, trim: true, required: false, select: false},
+    isValidated: {type: Boolean, required: false, default: false},
+    validatedAt: {type: Date, required: false, default: Date.now},
     email: {type: String, validate: [isEmail, 'invalid email']},
     phoneNumber: {type: String, validate: [isValidMobilePhone, 'invalid phoneNumber']}
   };
   static jsonSchema = {
     bsonType: 'object',
     additionalProperties: false,
-    required: ['username'],
+    required: ['username', 'role'],
     properties: {
       _id: {
         bsonType: 'objectId'
@@ -27,6 +31,17 @@ export default class User extends Model {
       password: {
         bsonType: 'string'
       },
+      validationCode: {
+        bsonType: 'int',
+        minimum: 1000,
+        maximum: 9999
+      },
+      isValidated: {
+        bsonType: 'bool'
+      },
+      validatedAt: {
+        bsonType: 'date'
+      },
       email: {
         bsonType: 'string',
         pattern: '^.+@.+$'
@@ -35,13 +50,16 @@ export default class User extends Model {
         bsonType: 'string',
         pattern: '^(+?33|0)[67]d{8}$'
       },
+      role: {
+        enum: ['admin', 'worker', 'client']
+      },
       groups: {
         bsonType: 'array',
         items: {bsonType: 'objectId'}
       }
     }
   };
-  static plugins = [lastModifiedPlugin, signUpBehavior];
+  static plugins = [lastModifiedPlugin, hashPasswordPlugin, signUpBehavior];
 }
 
 /*
@@ -74,6 +92,6 @@ db.createCollection( "people" , {
 */
 
 /*
-Cognito
+# Cognito
 {"ClientId":"479g8tjskoqb8jjosn1ucbi8c1","Username":"+33605226225","Password":"Foobarbaz8","UserAttributes":[{"Name":"phone_number","Value":"+33605226225"},{"Name":"email","Value":"olouvignes@gmail.com"}],"ValidationData":null}
 */

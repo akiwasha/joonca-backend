@@ -3,12 +3,12 @@ export default function lastModifiedPlugin(model, options) {
     updatedAt: {bsonType: 'date'},
     createdAt: {bsonType: 'date'}
   });
-  model.preInsert((insert: T) => {
+  model.pre('insert', (insert: T) => {
     const currentDate = new Date();
     insert.createdAt = currentDate;
     insert.updatedAt = currentDate;
   });
-  model.preUpdate((update: T) => {
+  model.pre('update', (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
     const currentDate = new Date();
     if (update.$set) {
       update.$set.updatedAt = currentDate;

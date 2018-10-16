@@ -1,18 +1,31 @@
 // @docs https://www.mongodb.com/blog/post/handling-files-using-mongodb-stitch-and-aws-s3
-// https://github.com/hapijs/joi/blob/v13.7.0/API.md
+// @docs https://github.com/hapijs/joi/blob/v13.7.0/API.md
+// @docs https://github.com/dylang/shortid
+// @docs http://mongodb.github.io/node-mongodb-native/3.1/reference/ecmascriptnext/crud/
 
-import autoCastingPlugin from './plugins/autoCastingPlugin';
 import {cloneDeep, snakeCase} from 'lodash';
 import pluralize from 'pluralize';
+
+import autoCastingPlugin from './plugins/autoCastingPlugin';
+import debugPlugin from './plugins/debugPlugin';
+import Hooks from './utils/Hooks';
+
+// require('debug-utils').default();
 
 import {
   Db as MongoDb,
   Collection,
   CollectionInsertOneOptions,
+  CollectionInsertManyOptions,
   InsertOneWriteOpResult,
+  InsertWriteOpResult,
   FilterQuery,
-  FindOneOptions
+  FindOneOptions,
+  UpdateQuery,
+  UpdateWriteOpResult,
+  ReplaceOneOptions
 } from 'mongodb';
+import * as mongodb from 'mongodb';
 interface TSchema {}
 
 export default class Model {
@@ -27,10 +40,11 @@ export default class Model {
   schema: Object;
   collection: Collection;
   db: MongoDb;
+  hooks: Hooks = new Hooks();
 
   constructor(db: MongoDb) {
     const {name: modelName, collectionName, defaults, schema} = this.constructor;
-    this.collectionName = collectionName ? collectionName : pluralize(modelName);
+    this.collectionName = collectionName ? collectionName : snakeCase(pluralize(modelName));
     this.defaults = cloneDeep(defaults);
     this.schema = cloneDeep(schema);
     this.buildJsonSchema(); // drop me once
@@ -89,9 +103,11 @@ export default class Model {
   }
   private async loadPlugins() {
     const {collectionName, db} = this;
-    const {plugins} = this.constructor;
-    const internalPlugins = [autoCastingPlugin];
-    internalPlugins.concat(plugins).forEach(pluginConfig => {
+    const {plugins: modelPlugins} = this.constructor;
+    const internalPrePlugins = [autoCastingPlugin];
+    const internalPostPlugins = [debugPlugin];
+    const allPlugins = [...internalPrePlugins, ...modelPlugins, ...internalPostPlugins];
+    allPlugins.forEach(pluginConfig => {
       if (Array.isArray(pluginConfig)) {
         pluginConfig[0](this, pluginConfig[1]);
       } else {
@@ -101,88 +117,89 @@ export default class Model {
   }
 
   statics = {};
-
-  hooks = {
-    pre: {
-      // initialize: [],
-      insert: [],
-      update: [],
-      find: []
-    },
-    post: {
-      // initialize: [],
-      insert: [],
-      update: [],
-      find: []
-    }
-  };
-
   addStatics(staticsMap) {
     Object.assign(this.statics, staticsMap);
   }
-
   addSchemaProperties(additionalProperties) {
     const {jsonSchema} = this;
     Object.assign(jsonSchema.properties, additionalProperties);
   }
-  preInsert(callback) {
-    this.hooks.pre.insert.push(callback);
+  pre(hookName, callback) {
+    this.hooks.pre(hookName, callback);
   }
-  postInsert(callback) {
-    this.hooks.post.insert.push(callback);
-  }
-  preUpdate(callback) {
-    this.hooks.pre.update.push(callback);
-  }
-  postUpdate(callback) {
-    this.hooks.post.update.push(callback);
-  }
-  preFind(callback) {
-    this.hooks.pre.find.push(callback);
-  }
-  postFind(callback) {
-    this.hooks.post.find.push(callback);
+  post(hookName, callback) {
+    this.hooks.post(hookName, callback);
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertOne
   async insertOne(document: TSchema, options?: CollectionInsertOneOptions): Promise<InsertOneWriteOpResult> {
-    this.hooks.pre.insert.forEach(callback => callback(document));
-    d('preInsert', document);
+    await this.hooks.execManyPre(['insert', 'insertOne'], [document]);
     const response = await this.collection.insertOne(document, options);
-    d('postInsert');
-    this.hooks.post.insert.forEach(callback => callback(document, response));
+    const {result, ops, insertedCount, insertedId} = response;
+    await this.hooks.execManyPost(['insert', 'insertOne'], [document, {result, ops, insertedCount, insertedId}]);
     return response;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertMany
   async insertMany(documents: TSchema[], options?: CollectionInsertManyOptions): Promise<InsertWriteOpResult> {
-    this.hooks.pre.insert.forEach(callback => documents.forEach(callback));
-    d('preInsertMany', documents);
+    // PreHooks handling
+    const eachPreArgs = documents.reduce((soFar, document) => soFar.concat([[document]]), []);
+    await this.hooks.execEachPre('insert', eachPreArgs);
+    await this.hooks.execPre('insertMany', [documents]);
+    // Actual mongodb operation
     const response = await this.collection.insertMany(documents, options);
-    d('postInsertMany');
-    this.hooks.post.insert.forEach(callback => documents.forEach(callback));
+    const {result, ops, insertedCount, insertedIds} = response;
+    // PostHooks handling
+    const eachPostArgs = documents.reduce(
+      (soFar, document, index) =>
+        soFar.concat([[document, {result, ops: [ops[index]], insertedCount: 1, insertedId: insertedIds[index]}]]),
+      []
+    );
+    await this.hooks.execEachPost('insert', eachPostArgs);
+    await this.hooks.execPost('insertMany', [documents, {result, ops, insertedCount, insertedIds}]);
+    return response;
+  }
+
+  // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#updateOne
+  async updateOne(
+    filter: FilterQuery<TSchema>,
+    update: UpdateQuery<TSchema> | TSchema,
+    options?: ReplaceOneOptions
+  ): Promise<UpdateWriteOpResult> {
+    // PreHooks handling
+    await this.hooks.execManyPre(['update', 'updateOne'], [filter, update]);
+    // Actual mongodb operation
+    const response = await this.collection.updateOne(filter, update, options);
+    const {result, modifiedCount, matchedCount, upsertedId, upsertedCount} = response;
+    // PostHooks handling
+    await this.hooks.execManyPost(
+      ['update', 'updateOne'],
+      [filter, update, {result, modifiedCount, matchedCount, upsertedId, upsertedCount}]
+    );
     return response;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#findOne
   async findOne(query: FilterQuery<TSchema>, options?: FindOneOptions): Promise<TSchema | null> {
-    this.hooks.pre.find.forEach(callback => callback(query));
-    d('preFindOne', query);
+    // PreHooks handling
+    await this.hooks.execManyPre(['find', 'findOne'], [query]);
+    // Actual mongodb operation
     const maybeDocument = await this.collection.findOne(query, options);
-    d('postFindOne', maybeDocument);
-    if (maybeDocument) {
-      this.hooks.post.find.forEach(callback => callback(maybeDocument));
-    }
+    // PostHooks handling
+    await this.hooks.execManyPost(['find', 'findOne'], [query, maybeDocument]);
     return maybeDocument;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#find
   async find(query: FilterQuery<TSchema>, options?: FindOneOptions): Cursor<T> {
-    this.hooks.pre.find.forEach(callback => callback(query));
-    d('preFind', query);
+    // PreHooks handling
+    await this.hooks.execManyPre(['find', 'findMany'], [query]);
+    // Actual mongodb operation
     const documents = await this.collection.find(query, options).toArray();
-    d('postFind', documents);
-    this.hooks.post.find.forEach(callback => documents.forEach(callback));
+    // PostHooks handling
+    const eachPostArgs = documents.reduce((soFar, document) => soFar.concat([[query, document]]), []);
+    await this.hooks.execEachPost('find', eachPostArgs);
+    await this.hooks.execPost('findMany', [query, documents]);
     return documents;
   }
 }

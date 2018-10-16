@@ -12,10 +12,10 @@ export default function autoCastingPlugin(model, options) {
         return value;
     }
   };
-  model.preInsert(insert => {
+  model.pre('insert', (doc: T) => {
     castedFields.forEach(function(fieldType, fieldPath) {
-      if (has(insert, fieldPath)) {
-        set(insert, fieldPath, castValueForType(get(insert, fieldPath), fieldType));
+      if (has(doc, fieldPath)) {
+        set(doc, fieldPath, castValueForType(get(doc, fieldPath), fieldType));
       }
     });
   });
