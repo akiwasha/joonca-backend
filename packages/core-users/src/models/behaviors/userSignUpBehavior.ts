@@ -10,7 +10,7 @@ import {promisify, isString} from 'util';
 const getRandomInt = (length: number): string =>
   String(Math.floor(Math.random() * Math.floor(Math.pow(10, length) - 1))).padStart(length, '0');
 
-export default function signUpBehavior(model, options) {
+export default function signUpBehavior(model) {
   // @TODO postInitialize
   model.addStatics({
     signUp: async (userInput: object, roleName: string) => {

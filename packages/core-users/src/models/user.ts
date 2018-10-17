@@ -3,7 +3,7 @@ import {Model, lastModifiedPlugin} from '@mgcrea/mongodb-interface';
 import {isEmail, isMobilePhone} from 'validator';
 
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
-import signUpBehavior from './behaviors/signUpBehavior';
+import userSignUpBehavior from './behaviors/userSignUpBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
@@ -48,7 +48,7 @@ export default class User extends Model {
       },
       phoneNumber: {
         bsonType: 'string',
-        pattern: '^(+?33|0)[67]d{8}$'
+        pattern: '^(\\+?33|0)[67]\\d{8}$'
       },
       role: {
         enum: ['admin', 'worker', 'client']
@@ -59,7 +59,7 @@ export default class User extends Model {
       }
     }
   };
-  static plugins = [lastModifiedPlugin, hashPasswordPlugin, signUpBehavior];
+  static plugins = [lastModifiedPlugin, hashPasswordPlugin, userSignUpBehavior];
 }
 
 /*

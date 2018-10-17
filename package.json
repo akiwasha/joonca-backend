@@ -13,6 +13,7 @@
     "test": "jest",
     "build": "rm -rf build/*; NODE_ENV=production webpack-cli --config webpack.config.prod.js",
     "clean": "rm -rf node_modules; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; rm -rf lib node_modules' \\;",
+    "build:all": "find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; yarn build' \\;",
     "update": "ncu -u; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ncu -u' \\;",
     "lint": "eslint --ext .js,.jsx 'packages/*/src'",
     "typecheck": "tsc --noEmit",

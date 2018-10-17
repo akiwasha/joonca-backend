@@ -9,14 +9,13 @@
   "scripts": {
     "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
-    "test": "jest"
+    "test": "CI=true jest --runInBand --colors"
   },
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
     "@mgcrea/mongodb-interface": "1.0.0",
     "bcrypt": "^3.0.1",
-    "bson-ext": "^2.0.1",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",
     "validator": "^10.8.0"
@@ -26,9 +25,9 @@
     "@babel/core": "7.1.2",
     "@types/bcrypt": "^3.0.0",
     "@types/bunyan": "^1.8.4",
+    "@types/http-errors": "^1.6.1",
     "@types/jest": "^23.3.5",
     "@types/lodash": "^4.14.117",
-    "@types/through2": "^2.0.33",
     "@types/validator": "^9.4.2",
     "babel-jest": "^23.6.0",
     "jest": "^23.6.0",

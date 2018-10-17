@@ -1,24 +1,28 @@
-// @docs https://github.com/hapijs/joi/blob/v13.7.0/API.md
-
-import {Model} from '@mgcrea/mongodb-interface';
+// https://github.com/hapijs/joi/blob/v13.7.0/API.md
+import {Model, lastModifiedPlugin} from '@mgcrea/mongodb-interface';
 import {isEmail, isMobilePhone, isISO31661Alpha3, isURL} from 'validator';
+
+// import hashPasswordPlugin from './plugins/hashPasswordPlugin';
+// import signUpBehavior from './behaviors/signUpBehavior';
+import workerProfileBehavior from './behaviors/workerProfileBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 export default class Worker extends Model {
   static schema = {
-    email: {type: String, validate: [isEmail, 'invalid email']},
-    phoneNumber: {type: String, validate: [isValidMobilePhone, 'invalid phone number']},
-    firstName: {type: String, trim: true, required: false},
-    lastName: {type: String, trim: true, required: false},
+    user: {type: 'objectId', ref: 'User'},
+    email: {type: 'string', trim: true, required: true, validate: [isEmail, 'invalid email']},
+    phoneNumber: {type: 'string', trim: true, required: true, validate: [isValidMobilePhone, 'invalid phone number']},
+    firstName: {type: 'string', trim: true, required: true},
+    lastName: {type: 'string', trim: true, required: true},
     // birthCountry: {type: String, trim: true, validate: [isISO31661Alpha3, 'invalid country']},
-    nationality: {type: String, trim: true, validate: [isISO31661Alpha3, 'invalid nationality']},
-    gender: {type: String, enum: ['male', 'female']},
+    nationality: {type: 'string', trim: true, required: true, validate: [isISO31661Alpha3, 'invalid nationality']},
+    gender: {type: 'string', enum: ['male', 'female']},
     // @TODO make schema
     avatar: {
-      fileName: {type: String, trim: true, required: false},
-      mimeType: {type: String, trim: true, required: false},
-      url: {type: String, validate: [isURL, 'invalid url']}
+      fileName: {type: 'string', trim: true, required: false},
+      mimeType: {type: 'string', trim: true, required: false},
+      url: {type: 'string', validate: [isURL, 'invalid url']}
     }
     // experiences
     // - employments
@@ -28,50 +32,49 @@ export default class Worker extends Model {
     // - degrees
     // languages
   };
+  static jsonSchema = {
+    bsonType: 'object',
+    additionalProperties: false,
+    required: ['user', 'email', 'phoneNumber', 'firstName', 'lastName', 'nationality', 'gender'],
+    properties: {
+      _id: {
+        bsonType: 'objectId'
+      },
+      user: {
+        bsonType: 'objectId'
+      },
+      email: {
+        bsonType: 'string',
+        pattern: '^.+@.+$'
+      },
+      phoneNumber: {
+        bsonType: 'string',
+        pattern: '^(\\+?33|0)[67]\\d{8}$'
+      },
+      firstName: {
+        bsonType: 'string'
+      },
+      lastName: {
+        bsonType: 'string'
+      },
+      nationality: {
+        bsonType: 'string',
+        minLength: 3,
+        maxLength: 3
+      },
+      gender: {
+        enum: ['male', 'female']
+      },
+      avatar: {
+        bsonType: 'object',
+        additionalProperties: false,
+        properties: {
+          fileName: {bsonType: 'string'},
+          mimeType: {bsonType: 'string'},
+          url: {bsonType: 'string'}
+        }
+      }
+    }
+  };
+  static plugins = [lastModifiedPlugin, workerProfileBehavior];
 }
-
-/*
-     return picstream.insertOne({
-       owner_id: this.client.auth.user.id,
-       url,
-       file: {
-         name: file.name,
-         type: file.type
-       },
-       ETag: result.ETag,
-       ts: new Date()
-     })
-     */
-
-// candidacies
-// assignments
-// applications
-
-/*
-{
-	"summary": "Mon résumé",
-	"worker": {
-		"__type": "Pointer",
-		"className": "_User",
-		"objectId": "oupm4F6OL3"
-	},
-	"startingAt": {
-		"__type": "Date",
-		"iso": "2018-01-01T00:00:00.000Z"
-	},
-	"organization": "Carlipa",
-	"position": {
-		"__type": "Pointer",
-		"className": "Position",
-		"objectId": "59BBgtXIof"
-	},
-	"title": "Chef accessoiriste",
-	"category": "employment",
-	"place": {
-		"__type": "Pointer",
-		"className": "Place",
-		"objectId": "DM193Y2hIz"
-	},
-	"skills_raw": ["Mes compétences"]
-}
-*/
