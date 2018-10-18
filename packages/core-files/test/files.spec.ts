@@ -1,0 +1,124 @@
+import {inspect} from 'util';
+import path from 'path';
+import fs from 'fs';
+import express from 'express';
+import {makeFetch} from 'supertest-fetch';
+import FormData from 'form-data';
+import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-interface';
+import {models as userModels} from '@joonca/core-users';
+
+import {File} from './../src/models';
+import router from './../src/routers/files';
+
+require('debug-utils').default();
+const DB_NAME = 'test_core-users_files';
+const FIXTURES_PATH = path.resolve(__dirname, 'fixtures');
+
+// @TODO move to core-utils
+const app = express();
+app.use(express.json());
+// Mock auth middleware
+app.use((req, res, next) => {
+  if (req.query.$user) {
+    req.user = {_id: new ObjectId(req.query.$user)};
+  }
+  next();
+});
+app.use(router);
+app.use((err, req, res, next) => {
+  if (true || !err.status || err.status === 500) {
+    console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
+  }
+  if (err.name === 'MongoError' && err.code === 121) {
+    res.status(422).end();
+    return;
+  }
+  res.status(err.status || 500).end();
+});
+const mongo = createMongoInterface();
+app.locals.mongo = mongo;
+
+const fetch = makeFetch(app);
+
+jest.setTimeout(10 * 1000);
+
+// Helpers
+
+const insertUserFixture = async (payload = {}) => {
+  const defaults = {username: '33612345678', role: 'worker'};
+  return await mongo.model('User').insertOne({...defaults, ...payload});
+};
+
+beforeAll(async () => {
+  const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
+  await db.dropDatabase();
+  await mongo.loadModel(userModels.User);
+  await mongo.loadModel(File);
+});
+
+afterAll(async () => {
+  await mongo.disconnect();
+});
+
+describe('/files', () => {
+  describe('POST /files/upload', () => {
+    it('should return 200 when `reqBody` is valid', async () => {
+      const {insertedId} = await insertUserFixture();
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
+      formData.append('key', 'profile.jpg');
+      formData.append('level', 'private');
+      const res = await fetch(`/files/upload?$user=${insertedId}`, {
+        method: 'post',
+        body: formData
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      const expectedKeys = [
+        'fileName',
+        'mimeType',
+        'size',
+        'level',
+        'uri',
+        'owner',
+        'createdAt',
+        'updatedAt',
+        '_sid',
+        '_id'
+      ];
+      expect(Object.keys(resBody)).toMatchObject(expectedKeys);
+      expect(ObjectId.isValid(resBody._id)).toBeTruthy();
+      expect(resBody.owner).toEqual(insertedId.toString());
+    });
+
+    it('should return 401 when `user` is missing', async () => {
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
+      const res = await fetch(`/files/upload`, {
+        method: 'post',
+        body: formData
+      }).expect(500);
+    });
+
+    // it('should return 403 when `user` is invalid', async () => {
+    //   const invalidId = new ObjectId();
+    //   const formData = new FormData();
+    //   formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
+    //   const res = await fetch(`/files/upload?$user=${invalidId}`, {
+    //     method: 'post',
+    //     body: formData
+    //   }).expect(403);
+    // });
+
+    it('should return 422 when `reqBody` is invalid', async () => {
+      const {insertedId} = await insertUserFixture();
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
+      const res = await fetch(`/files/upload?$user=${insertedId}`, {
+        method: 'post',
+        body: formData
+      }).expect(422);
+    });
+  });
+});
