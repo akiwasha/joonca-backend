@@ -1,4 +1,4 @@
-import {Model} from '@mgcrea/mongodb-interface';
+import {Model} from '@mgcrea/mongodb-leaf';
 import bcrypt from 'bcrypt';
 
 const DEFAULT_SALT_WORK_FACTOR = 10;

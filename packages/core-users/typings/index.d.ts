@@ -1,4 +1,10 @@
-/// <reference types="bunyan" />
+/// <reference types="@mgcrea/mongodb-leaf" />
+
+// import {MongoDBLeaf} from '@mgcrea/mongodb-leaf';
+
+import Model = MongoDBLeaf.Model;
+
+type UploadLevel = 'public' | 'protected' | 'private';
 
 interface LogObject {
   name: string;

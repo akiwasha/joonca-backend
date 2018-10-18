@@ -6,6 +6,7 @@
 import {cloneDeep, snakeCase} from 'lodash';
 import pluralize from 'pluralize';
 
+import findByIdPlugin from './plugins/findByIdPlugin';
 import autoCastingPlugin from './plugins/autoCastingPlugin';
 import debugPlugin from './plugins/debugPlugin';
 import Hooks from './utils/Hooks';
@@ -104,7 +105,7 @@ export default class Model {
   private async loadPlugins() {
     const {collectionName, db} = this;
     const {plugins: modelPlugins} = this.constructor;
-    const internalPrePlugins = [autoCastingPlugin];
+    const internalPrePlugins = [autoCastingPlugin, findByIdPlugin];
     const internalPostPlugins = [debugPlugin];
     const allPlugins = [...internalPrePlugins, ...modelPlugins, ...internalPostPlugins];
     allPlugins.forEach(pluginConfig => {

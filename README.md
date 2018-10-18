@@ -2,6 +2,8 @@
 
 # Inspiration
 
+- https://github.com/inversify/inversify-express-example
+
 ## Typescript
 
 - https://github.com/gatsbyjs/gatsby

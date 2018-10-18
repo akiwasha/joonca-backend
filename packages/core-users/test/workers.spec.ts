@@ -1,7 +1,7 @@
 import {inspect} from 'util';
 import express from 'express';
 import {makeFetch} from 'supertest-fetch';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-interface';
+import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-leaf';
 
 import {User, Group, Worker} from './../src/models';
 import router from './../src/routers/workers';

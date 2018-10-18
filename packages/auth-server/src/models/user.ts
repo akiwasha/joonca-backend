@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model} from '@mgcrea/mongodb-interface';
+import {Model} from '@mgcrea/mongodb-leaf';
 import {isEmail, isMobilePhone} from 'validator';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);

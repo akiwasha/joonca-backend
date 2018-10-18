@@ -2,7 +2,7 @@ import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
 
-export default function workerProfileBehavior(model) {
+export default function workerProfileBehavior(model: Model) {
   const Worker = model;
   model.addStatics({
     createProfile: async (workerInput: object, userId: ObjectId) => {
