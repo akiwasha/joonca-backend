@@ -1,11 +1,11 @@
-/// <reference types="bunyan" />
+// import {ObjectId} from 'mongodb';
 
-interface LogObject {
-  name: string;
-  streams?: Stream[];
-  level?: LogLevel;
-  stream?: NodeJS.WritableStream;
-  serializers?: Serializers;
-  src?: boolean;
-  [custom: string]: any;
+import MulterFile = Express.Multer.File;
+
+type UploadLevel = 'public' | 'protected' | 'private';
+
+interface UploadOptions {
+  key: string;
+  level?: UploadLevel;
+  owner: ObjectId;
 }

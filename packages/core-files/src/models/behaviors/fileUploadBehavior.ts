@@ -1,14 +1,12 @@
 // @docs https://github.com/expressjs/multer
 // @docs https://github.com/broofa/node-mime
 
-import assert from 'assert';
 import path from 'path';
 import mkdirp from 'mkdirp';
-import mime from 'mime/lite';
-import createError from 'http-errors';
-import {ObjectId, Int} from 'mongodb';
-import {randomBytes} from 'crypto';
-import {promisify, isString} from 'util';
+// import mime from 'mime/lite';
+// import createError from 'http-errors';
+import {promisify} from 'util';
+import {omit} from 'lodash';
 
 import {unlink, rename} from 'fs';
 
@@ -31,15 +29,25 @@ const safelyMove = async (orig: string, dest: string) => {
 export default function fileUploadBehavior(model) {
   const File = model;
   model.addStatics({
-    uploadSingle: async (file: object, payload: object) => {
+    uploadSingle: async (file: MulterFile, options: UploadOptions) => {
       try {
-        const {originalname: originalName, mimetype: mimeType, path: originalPath, size} = file;
-        const {key = '', level = 'private', owner} = payload; // {key, level, owner} in aws
+        const {originalname: originalFileName, mimetype: mimeType, path: originalPath, size} = file;
+        const {key = '', level = 'private', owner} = options; // {key, level, owner} in aws
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
         const uri = `${level}/${owner}/${key}`;
-        const fileInput = {fileName, mimeType, size, path: originalPath, level, uri, owner};
+        const fileInput = {
+          fileName,
+          originalFileName,
+          mimeType,
+          size,
+          path: originalPath,
+          originalPath,
+          level,
+          uri,
+          owner
+        };
         const insertOneResponse = await File.insertOne(fileInput);
         const {result, ops, insertedCount, insertedId} = insertOneResponse;
         const insertedFile = ops[0];
@@ -47,8 +55,7 @@ export default function fileUploadBehavior(model) {
         const targetPath = `${STORAGE_ROOT_PATH}/files/${uri}`;
         await safelyMove(insertedFile.path, targetPath);
         // Return response
-        delete insertedFile.path; // @TODO fixMe
-        return insertedFile;
+        return omit(insertedFile, ['originalFileName', 'path', 'originalPath']);
       } catch (err) {
         await unlinkAsync(file.path).catch(err => {
           console.warn(`Failed to unlink missing file at path="${file.path}"`);

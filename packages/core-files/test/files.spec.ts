@@ -4,7 +4,7 @@ import fs from 'fs';
 import express from 'express';
 import {makeFetch} from 'supertest-fetch';
 import FormData from 'form-data';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-interface';
+import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-leaf';
 import {models as userModels} from '@joonca/core-users';
 
 import {File} from './../src/models';
@@ -47,6 +47,18 @@ jest.setTimeout(10 * 1000);
 const insertUserFixture = async (payload = {}) => {
   const defaults = {username: '33612345678', role: 'worker'};
   return await mongo.model('User').insertOne({...defaults, ...payload});
+};
+const insertFileFixture = async (payload = {}) => {
+  const filePath = `${FIXTURES_PATH}/image.jpg`;
+  const defaults = {
+    fileName: 'foo.jpg',
+    originalFileName: 'bar.jpg',
+    mimeType: 'image/jpeg',
+    size: 86240,
+    path: filePath,
+    originalPath: filePath
+  };
+  return await mongo.model('File').insertOne({...defaults, ...payload});
 };
 
 beforeAll(async () => {
@@ -101,16 +113,6 @@ describe('/files', () => {
       }).expect(401);
     });
 
-    // it('should return 403 when `user` is invalid', async () => {
-    //   const invalidId = new ObjectId();
-    //   const formData = new FormData();
-    //   formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
-    //   const res = await fetch(`/files/upload?$user=${invalidId}`, {
-    //     method: 'post',
-    //     body: formData
-    //   }).expect(403);
-    // });
-
     it('should return 422 when `reqBody` is invalid', async () => {
       const {insertedId} = await insertUserFixture();
       const formData = new FormData();
@@ -119,6 +121,27 @@ describe('/files', () => {
         method: 'post',
         body: formData
       }).expect(422);
+    });
+  });
+
+  describe('GET /files/:fileId/contents', () => {
+    it('should return 200 when `fileId` is valid', async () => {
+      const {insertedId} = await insertFileFixture();
+      const res = await fetch(`/files/${insertedId}/contents`, {
+        method: 'get'
+      })
+        .expect(200)
+        .expect('content-type', 'image/jpeg');
+      const resBody = await res.blob();
+      expect(resBody.size).toEqual(86240);
+      expect(resBody.type).toEqual('image/jpeg');
+    });
+
+    it('should return 404 when `fileId` is invalid', async () => {
+      const invalidId = new ObjectId();
+      const res = await fetch(`/files/${invalidId}/contents`, {
+        method: 'get'
+      }).expect(404);
     });
   });
 });

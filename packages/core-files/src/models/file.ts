@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongodb-interface';
+import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongodb-leaf';
 // import {isEmail, isMobilePhone} from 'validator';
 
 import fileUploadBehavior from './behaviors/fileUploadBehavior';
@@ -14,12 +14,16 @@ export default class File extends Model {
   static jsonSchema = {
     bsonType: 'object',
     additionalProperties: false,
-    required: ['fileName', 'mimeType', 'size', 'path'],
+    required: ['fileName', 'originalFileName', 'mimeType', 'size', 'path', 'originalPath'],
     properties: {
       _id: {
         bsonType: 'objectId'
       },
       fileName: {
+        bsonType: 'string',
+        minLength: 1
+      },
+      originalFileName: {
         bsonType: 'string',
         minLength: 1
       },
@@ -34,6 +38,9 @@ export default class File extends Model {
         enum: ['public', 'protected', 'private']
       },
       path: {
+        bsonType: 'string'
+      },
+      originalPath: {
         bsonType: 'string'
       },
       uri: {
