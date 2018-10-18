@@ -14,12 +14,12 @@
 
 // export {bootstrap, routers, schemas, USER_ACTIVITY_CODES};
 
-import user from './models/user';
-import worker from './models/worker';
+import User from './models/user';
+import Worker from './models/worker';
 
 import users from './routers/users';
 
-const models = {user, worker};
+const models = {User, Worker};
 const routers = {users};
 
 export {models, routers};

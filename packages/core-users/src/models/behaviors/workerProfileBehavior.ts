@@ -3,12 +3,11 @@ import {ObjectId} from 'mongodb';
 import assert from 'assert';
 
 export default function workerProfileBehavior(model) {
-  // @TODO postInitialize
+  const Worker = model;
   model.addStatics({
     createProfile: async (workerInput: object, userId: ObjectId) => {
-      const Worker = model;
       const User = model.otherModel('User');
-      assert(userId); // @TODO typescript?
+      assert(userId, 'Missing required `userId`');
       const user = await User.findOne({_id: userId}, {projection: {_id: 1}});
       if (!user) {
         throw createError(403);

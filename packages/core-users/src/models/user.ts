@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin} from '@mgcrea/mongodb-interface';
+import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongodb-interface';
 import {isEmail, isMobilePhone} from 'validator';
 
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
@@ -59,7 +59,7 @@ export default class User extends Model {
       }
     }
   };
-  static plugins = [lastModifiedPlugin, hashPasswordPlugin, userSignUpBehavior];
+  static plugins = [lastModifiedPlugin, shortIdPlugin, hashPasswordPlugin, userSignUpBehavior];
 }
 
 /*

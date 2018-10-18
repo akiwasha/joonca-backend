@@ -98,7 +98,7 @@ describe('/files', () => {
       const res = await fetch(`/files/upload`, {
         method: 'post',
         body: formData
-      }).expect(500);
+      }).expect(401);
     });
 
     // it('should return 403 when `user` is invalid', async () => {

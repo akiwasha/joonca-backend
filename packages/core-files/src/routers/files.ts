@@ -13,7 +13,9 @@ const router = createRouter();
 export default router;
 
 const requireUser = (req, res, next) => {
-  assert(req.user._id, 'Missing required `req.user._id`');
+  if (!req.user) {
+    throw createError(401);
+  }
   next();
 };
 
