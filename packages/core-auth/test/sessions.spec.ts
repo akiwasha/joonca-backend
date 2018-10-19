@@ -1,0 +1,106 @@
+import {makeFetch} from 'supertest-fetch';
+import {ObjectId} from '@mgcrea/mongodb-leaf';
+import {models as userModels} from '@joonca/core-users';
+import {values} from 'lodash';
+
+import config from './../src/config/app';
+import router from './../src/routers/sessions';
+import {createTestApp} from './utils/app';
+
+const DB_NAME = 'test_core-users_users';
+
+const {User, Group, Worker} = userModels;
+const app = createTestApp({config, routers: [router]});
+const {mongo, insertFixture} = app.locals;
+const fetch = makeFetch(app);
+
+beforeAll(async () => {
+  const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
+  await db.dropDatabase();
+  await mongo.loadModels(values(userModels));
+});
+
+afterAll(async () => {
+  await mongo.disconnect();
+});
+
+describe('/sessions', () => {
+  describe('POST /login', () => {
+    it('should return 200 when `reqBody` is valid', async () => {
+      const {insertedId} = await insertFixture('User');
+      const reqBody = {username: '+33612345678', password: 'MyPassw0rd!'};
+      const res = await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchObject(['_id', 'username']);
+      expect(ObjectId.isValid(resBody._id)).toBeTruthy();
+      expect(resBody.username).toEqual(reqBody.username);
+    });
+    it('should return 400 when `username` is missing', async () => {
+      const {email, password} = await insertFixture('User');
+      const reqBody = {email, password};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(400);
+    });
+    it('should return 401 when `username` is invalid', async () => {
+      const {password} = await insertFixture('User');
+      const reqBody = {username: '+11612345678', password};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(401);
+    });
+    it('should return 401 when `password` is invalid', async () => {
+      const {username} = await insertFixture('User');
+      const reqBody = {username, password: 'BadPassw0rd!'};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(401);
+    });
+    it('should return 401 when user is inactive/blocked', async () => {
+      const {username, password} = await insertFixture('User', {isBlocked: true});
+      const reqBody = {username, password};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(401);
+    });
+  });
+
+  // describe('POST /workers/signUp', () => {
+  //   it('should return 200 when `reqBody` is valid', async () => {
+  //     const reqBody = {username: '+33612345678', password: 'MyPassw0rd!'};
+  //     const res = await fetch('/workers/signUp', {
+  //       method: 'post',
+  //       body: JSON.stringify(reqBody),
+  //       headers: {'Content-Type': 'application/json'}
+  //     })
+  //       .expect(200)
+  //       .expect('content-type', /^application\/json/);
+  //     const resBody = await res.json();
+  //     expect(Object.keys(resBody)).toMatchObject(['_id', 'username']);
+  //     expect(ObjectId.isValid(resBody._id)).toBeTruthy();
+  //     expect(resBody.username).toEqual(reqBody.username);
+  //   });
+  //   it('should return 422 when `reqBody` is invalid', async () => {
+  //     const reqBody = {username: 123};
+  //     await fetch('/workers/signUp', {
+  //       method: 'post',
+  //       body: JSON.stringify(reqBody),
+  //       headers: {'Content-Type': 'application/json'}
+  //     }).expect(422);
+  //   });
+  // });
+});

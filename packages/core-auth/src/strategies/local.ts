@@ -1,0 +1,78 @@
+import createError from 'http-errors';
+import {Strategy} from 'passport';
+import {Request} from 'express';
+
+// class AsyncStrategy extends Strategy {
+//   constructor() {
+//     super();
+//     const authenticate = this.authenticate.bind(this);
+//     this.authenticate = (req: Request, options) => {
+//       return authenticate(req, options)
+//         .then(this.success)
+//         .catch(this.error);
+//     };
+//     d('this.constructor.name', this.constructor.name);
+//     d('this.constructor.authenticate', this.authenticate);
+//   }
+// }
+
+export default class LocalStrategy extends Strategy {
+  name = 'local';
+  constructor({mongo}) {
+    super();
+    this.mongo = mongo;
+  }
+  authenticate(req: Request, options) {
+    this.authenticateAsync(req, options)
+      .then(this.success)
+      .catch(this.error);
+  }
+  async authenticateAsync(req: Request, options) {
+    const {username, password} = req.body;
+    if (!username) {
+      throw createError(400, 'Missing credentials');
+    }
+    const User = this.mongo.model('User');
+    const user = await User.findOne(
+      {username},
+      {projection: {username: 1, password: 1, isBlocked: 1, passwordExpiresAt: 1}}
+    );
+    if (!user) {
+      throw createError(401, 'Invalid credentials');
+    }
+    const passwordIsValid = await User.verifyPassword(password, user.password);
+    if (!passwordIsValid) {
+      throw createError(401, 'Invalid credentials');
+    }
+    if (user.isBlocked) {
+      throw createError(403, 'User inactive');
+    }
+    if (user.passwordExpiresAt > 0 && user.passwordExpiresAt < Date.now()) {
+      throw createError(403, 'Password expired');
+    }
+    return await User.deserializeFromSession(user._id.toString());
+  }
+}
+
+/*
+
+import Promise from 'bluebird';
+import jwt from 'jsonwebtoken';
+
+Promise.promisifyAll(jwt);
+
+const isDebug = process.env.NODE_ENV === 'development';
+
+export default function jwtPlugin(schema) {
+  schema.methods.signJwtAsync = function signTokenAsync(userId) {
+    const algorithm = 'RS256';
+    const expiresIn = isDebug ? 31536e3 : 864e2;
+    const subject = userId;
+    return jwt.signAsync({}, this.privateKey, {expiresIn, algorithm, subject});
+  };
+  schema.methods.verifyJwtAsync = function verifyTokenAsync(token) {
+    return jwt.verifyAsync(token, this.publicKey);
+  };
+}
+
+*/
