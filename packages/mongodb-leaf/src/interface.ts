@@ -32,6 +32,9 @@ export default class MongoInterface {
   public async disconnect(): Promise<void> {
     await this.client.close();
   }
+  public async loadModels(Models: Array<Model>): Promise<any> {
+    return Promise.all(Models.map(Model => this.loadModel(Model)));
+  }
   public async loadModel(Model: Model): Promise<any> {
     const {name: modelName} = Model;
     if (this.models[modelName]) {
@@ -41,7 +44,6 @@ export default class MongoInterface {
     const model = new Model(this.db);
     const modelProxy = new Proxy(model, {
       get: function(target, name, receiver) {
-        // d({name});
         if (target.statics[name]) {
           return target.statics[name];
         }
@@ -52,7 +54,7 @@ export default class MongoInterface {
     modelProxy.otherModel = this.model.bind(this);
     modelProxy.allModels = () => this.models;
     this.models[modelName] = modelProxy;
-    await model.initialize();
+    await modelProxy.initialize();
     return modelProxy;
   }
   public model(modelName: string) {

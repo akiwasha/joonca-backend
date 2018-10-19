@@ -22,6 +22,8 @@ import {
   InsertWriteOpResult,
   FilterQuery,
   FindOneOptions,
+  FindAndModifyWriteOpResultObject,
+  FindOneAndReplaceOption,
   UpdateQuery,
   UpdateWriteOpResult,
   ReplaceOneOptions
@@ -30,6 +32,9 @@ import * as mongodb from 'mongodb';
 interface TSchema {}
 
 export default class Model {
+  static internalPrePlugins = [findByIdPlugin];
+  static internalPostPlugins = [autoCastingPlugin, debugPlugin];
+
   static collectionName = null;
   static jsonSchema = null; // @deprecated
   static defaults = [];
@@ -37,6 +42,7 @@ export default class Model {
 
   collectionName: string;
   defaults: Array<T>;
+  plugins: Array<any>;
   jsonSchema: Object; // @deprecated
   schema: Object;
   collection: Collection;
@@ -44,10 +50,12 @@ export default class Model {
   hooks: Hooks = new Hooks();
 
   constructor(db: MongoDb) {
-    const {name: modelName, collectionName, defaults, schema} = this.constructor;
+    const {name: modelName, collectionName, defaults, schema, jsonSchema, plugins} = this.constructor;
     this.collectionName = collectionName ? collectionName : snakeCase(pluralize(modelName));
-    this.defaults = cloneDeep(defaults);
+    this.defaults = cloneDeep(defaults); // @TODO move to plugin!
+    this.jsonSchema = cloneDeep(jsonSchema);
     this.schema = cloneDeep(schema);
+    this.plugins = plugins;
     this.buildJsonSchema(); // drop me once
     this.db = db;
   }
@@ -78,7 +86,6 @@ export default class Model {
 
   private buildJsonSchema() {
     // @TODO
-    this.jsonSchema = this.constructor.jsonSchema;
   }
   private async hasCollection() {
     const {collectionName, db} = this;
@@ -103,11 +110,8 @@ export default class Model {
     });
   }
   private async loadPlugins() {
-    const {collectionName, db} = this;
-    const {plugins: modelPlugins} = this.constructor;
-    const internalPrePlugins = [autoCastingPlugin, findByIdPlugin];
-    const internalPostPlugins = [debugPlugin];
-    const allPlugins = [...internalPrePlugins, ...modelPlugins, ...internalPostPlugins];
+    const {plugins} = this;
+    const allPlugins = [...Model.internalPrePlugins, ...plugins, ...Model.internalPostPlugins];
     allPlugins.forEach(pluginConfig => {
       if (Array.isArray(pluginConfig)) {
         pluginConfig[0](this, pluginConfig[1]);
@@ -180,27 +184,49 @@ export default class Model {
     return response;
   }
 
+  // only gets previous version of object
+  async findOneAndUpdate(
+    filter: FilterQuery<TSchema>,
+    update: Object,
+    options?: FindOneAndReplaceOption
+  ): Promise<FindAndModifyWriteOpResultObject<TSchema>> {
+    // PreHooks handling
+    const opMap = new Map();
+    await this.hooks.execManyPre([/* 'find', 'findOne' */ 'findOneAndUpdate'], [filter, update, options, opMap]);
+    // Actual mongodb operation
+    const resultObject = await this.collection.findOneAndUpdate(filter, update, options);
+    /* { lastErrorObject: { n: 1, updatedExisting: true }, value: { _id: 5bca326a2717959b7cadf0d0, verificationCode: 1234 }, ok: 1 } */
+    // PostHooks handling
+    await this.hooks.execManyPost(
+      [/* 'find', 'findOne' */ 'findOneAndUpdate'],
+      [resultObject, filter, update, options, opMap]
+    );
+    return resultObject;
+  }
+
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#findOne
   async findOne(query: FilterQuery<TSchema>, options?: FindOneOptions): Promise<TSchema | null> {
     // PreHooks handling
-    await this.hooks.execManyPre(['find', 'findOne'], [query]);
+    const opMap = new Map();
+    await this.hooks.execManyPre(['find', 'findOne'], [query, options, opMap]);
     // Actual mongodb operation
     const maybeDocument = await this.collection.findOne(query, options);
     // PostHooks handling
-    await this.hooks.execManyPost(['find', 'findOne'], [query, maybeDocument]);
+    await this.hooks.execManyPost(['find', 'findOne'], [maybeDocument, query, options, opMap]);
     return maybeDocument;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#find
   async find(query: FilterQuery<TSchema>, options?: FindOneOptions): Cursor<T> {
     // PreHooks handling
-    await this.hooks.execManyPre(['find', 'findMany'], [query]);
+    const opMap = new Map();
+    await this.hooks.execManyPre(['find', 'findMany'], [query, options, opMap]);
     // Actual mongodb operation
     const documents = await this.collection.find(query, options).toArray();
     // PostHooks handling
-    const eachPostArgs = documents.reduce((soFar, document) => soFar.concat([[query, document]]), []);
+    const eachPostArgs = documents.reduce((soFar, document) => soFar.concat([[document, query, options, opMap]]), []);
     await this.hooks.execEachPost('find', eachPostArgs);
-    await this.hooks.execPost('findMany', [query, documents]);
+    await this.hooks.execPost('findMany', [documents, query, options, opMap]);
     return documents;
   }
 }
