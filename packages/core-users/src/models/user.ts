@@ -4,18 +4,28 @@ import {isEmail, isMobilePhone} from 'validator';
 
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import userSignUpBehavior from './behaviors/userSignUpBehavior';
+import userLogInBehavior from './behaviors/userLogInBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 export default class User extends Model {
   static schema = {
-    username: {type: String, trim: true, required: true, index: {unique: true}},
-    password: {type: String, trim: true, required: false, select: false},
-    validationCode: {type: Number, trim: true, required: false, select: false},
-    isValidated: {type: Boolean, required: false, default: false},
-    validatedAt: {type: Date, required: false, default: Date.now},
-    email: {type: String, validate: [isEmail, 'invalid email']},
-    phoneNumber: {type: String, validate: [isValidMobilePhone, 'invalid phoneNumber']}
+    username: {type: 'string', trim: true, required: true, index: {unique: true}},
+    password: {type: 'string', trim: true, required: false, select: false},
+    passwordExpiresAt: {type: 'date', required: false},
+    isBlocked: {type: 'bool', required: false, default: false},
+    verificationCode: {
+      type: 'int',
+      minimum: 1000,
+      maximum: 9999,
+      required: false,
+      select: false
+    },
+    isVerified: {type: 'bool', required: false, default: false},
+    verifiedAt: {type: 'date', required: false},
+    email: {type: 'string', validate: [isEmail, 'invalid email']},
+    phoneNumber: {type: 'string', validate: [isValidMobilePhone, 'invalid phoneNumber']},
+    role: {type: 'string', enum: ['admin', 'worker', 'client']}
   };
   static jsonSchema = {
     bsonType: 'object',
@@ -31,15 +41,24 @@ export default class User extends Model {
       password: {
         bsonType: 'string'
       },
-      validationCode: {
+      passwordExpiresAt: {
+        bsonType: 'date'
+      },
+      isBlocked: {
+        bsonType: 'bool'
+      },
+      verificationCode: {
         bsonType: 'int',
         minimum: 1000,
         maximum: 9999
       },
-      isValidated: {
+      verificationAttempts: {
+        bsonType: 'int'
+      },
+      isVerified: {
         bsonType: 'bool'
       },
-      validatedAt: {
+      verifiedAt: {
         bsonType: 'date'
       },
       email: {
@@ -51,15 +70,20 @@ export default class User extends Model {
         pattern: '^(\\+?33|0)[67]\\d{8}$'
       },
       role: {
+        bsonType: 'string',
         enum: ['admin', 'worker', 'client']
       },
+      // provider: {
+      //   bsonType: 'string',
+      //   enum: ['local', 'cognito']
+      // },
       groups: {
         bsonType: 'array',
         items: {bsonType: 'objectId'}
       }
     }
   };
-  static plugins = [lastModifiedPlugin, shortIdPlugin, hashPasswordPlugin, userSignUpBehavior];
+  static plugins = [lastModifiedPlugin, shortIdPlugin, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
 }
 
 /*

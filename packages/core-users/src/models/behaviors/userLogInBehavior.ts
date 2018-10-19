@@ -1,0 +1,19 @@
+import createError from 'http-errors';
+import {ObjectId, Int} from 'mongodb';
+import {randomBytes} from 'crypto';
+import {promisify, isString} from 'util';
+// import {Long, Decimal128 as Decimal} from 'mongodb';
+
+// const randomBytesAsync = promisify(randomBytes);
+// d((await randomBytesAsync(2)).readInt16LE());
+
+export default function userLogInBehavior(model) {
+  const User = model;
+  model.addStatics({
+    serializeIntoSession: (user: object) => user._id.toString(),
+    deserializeFromSession: async (serializedUser: string) => {
+      const user = await User.findById(serializedUser, {projection: {_id: 1, username: 1}});
+      return user;
+    }
+  });
+}

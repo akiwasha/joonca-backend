@@ -31,11 +31,8 @@ export default function hashPasswordPlugin(model: Model, {rounds = DEFAULT_SALT_
   });
 
   model.addStatics({
-    verifyPassword: async (userInput: object, password: string) => {
-      return bcrypt.compare(userInput.password, password);
+    verifyPassword: async (actual: string, expected: string) => {
+      return bcrypt.compare(actual, expected);
     }
   });
-  // if (options && options.index) {
-  //   schema.path('lastMod').index(options.index);
-  // }
 }

@@ -1,51 +1,18 @@
-import {inspect} from 'util';
-import express from 'express';
 import {makeFetch} from 'supertest-fetch';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-leaf';
+import {ObjectId} from '@mgcrea/mongodb-leaf';
 
 import {User, Group, Worker} from './../src/models';
 import router from './../src/routers/workers';
+import {createTestApp} from './utils/app';
 
-require('debug-utils').default();
 const DB_NAME = 'test_core-users_workers';
 
-const app = express();
-app.use(express.json());
-// Mock auth middleware
-app.use((req, res, next) => {
-  if (req.query.$user) {
-    req.user = {_id: new ObjectId(req.query.$user)};
-  }
-  next();
-});
-app.use(router);
-app.use((err, req, res, next) => {
-  if (true || !err.status || err.status === 500) {
-    console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
-  }
-  if (err.name === 'MongoError' && err.code === 121) {
-    res.status(422).end();
-    return;
-  }
-  res.status(err.status || 500).end();
-});
-const mongo = createMongoInterface();
-app.locals.mongo = mongo;
-
+const app = createTestApp({routers: [router]});
+const {mongo, insertFixture} = app.locals;
 const fetch = makeFetch(app);
-
-jest.setTimeout(10 * 1000);
-
-// Helpers
-
-const insertUserFixture = async (payload = {}) => {
-  const defaults = {username: '+33612345678', role: 'worker'};
-  return await mongo.model('User').insertOne({...defaults, ...payload});
-};
 
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
-  d('DROP!');
   await db.dropDatabase();
   await mongo.loadModel(Group);
   await mongo.loadModel(User);
@@ -91,7 +58,7 @@ describe('/workers', () => {
 
   describe('POST /workers/confirmSignUp', () => {
     it('should return 200 when both `_id` and `validationCode` are valid', async () => {
-      const {insertedId} = await insertUserFixture({validationCode: 1234});
+      const {insertedId} = await insertFixture('User', {validationCode: 1234});
       const reqBody = {_id: insertedId, validationCode: '1234'};
       const res = await fetch('/workers/confirmSignUp', {
         method: 'post',
@@ -117,7 +84,7 @@ describe('/workers', () => {
     });
 
     it('should return 403 when `validationCode` is invalid', async () => {
-      const {insertedId} = await insertUserFixture({validationCode: 1234});
+      const {insertedId} = await insertFixture('User', {validationCode: 1234});
       const reqBody = {_id: insertedId, validationCode: '0000'};
       await fetch('/workers/confirmSignUp', {
         method: 'post',
@@ -129,7 +96,7 @@ describe('/workers', () => {
 
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {insertedId} = await insertUserFixture();
+      const {insertedId} = await insertFixture('User');
       const reqBody = {
         email: 'olouvignes@gmail.com',
         phoneNumber: '+33612345678',
@@ -172,7 +139,7 @@ describe('/workers', () => {
     });
 
     it('should return 422 when `user` is valid but payload is invalid', async () => {
-      const {insertedId} = await insertUserFixture();
+      const {insertedId} = await insertFixture('User');
       const reqBody = {firstName: 'Olivier'};
       const res = await fetch(`/workers/createProfile?$user=${insertedId}`, {
         method: 'post',
