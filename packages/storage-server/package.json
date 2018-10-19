@@ -6,11 +6,9 @@
   "main": "lib/index.js",
   "module": "src/index.js",
   "scripts": {
-    "build": "babel --source-maps --out-dir lib/ --ignore **/__tests__ src/",
+    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
-    "prepare": "NODE_ENV=production npm run build",
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "babel-node src/index.js"
+    "test": "CI=true jest --runInBand --colors"
   },
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
