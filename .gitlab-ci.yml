@@ -7,11 +7,10 @@ variables:
   BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
 
 before_script:
+  - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
   - pwd
   - whoami
-  - date --rfc-2822
-  - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
-  - yarn cache dir
+  - date --iso-8601=seconds
   # - env
 
 stages:
@@ -24,6 +23,7 @@ stages:
 install:
   stage: install
   script:
+    - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
   except:
     - /^gl-.*$/
