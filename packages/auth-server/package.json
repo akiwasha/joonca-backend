@@ -13,6 +13,7 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
+    "@joonca/core-auth": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
     "express": "^4.16.3"
   },

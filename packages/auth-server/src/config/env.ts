@@ -7,3 +7,12 @@ export const NODE_HOST: string = process.env.NODE_HOST || '0.0.0.0';
 export const NODE_PORT: number = Number(process.env.NODE_PORT) || 3000;
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
+
+export const IS_MAIN: boolean =
+  require.main === module || process.argv[3] === 'webpack.config.dev.js';
+
+// Databases
+
+export const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongo:27017';
+
+export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';

@@ -1,13 +1,18 @@
 import express from 'express';
-import bodyParser from 'body-parser';
+import createError from 'http-errors';
+import createMongo, {Interface} from '@mgcrea/mongodb-leaf';
+import {name, version} from './../../package.json';
 
-import {routers, models} from '@joonca/core-users';
-
-// import express from 'express';
+import applyStartupMiddlewares from './stages/startup';
+import applyShutdownMiddlewares from './stages/shutdown';
+import routers from './../routers';
+import models from './../models';
 import log from '@joonca/utils-logger';
 
 // @types
 import {Application} from 'express';
+
+const DB_NAME = 'joonca';
 
 export default class App {
   public app: Application;
@@ -17,57 +22,59 @@ export default class App {
   }
 
   constructor() {
-    // Create expressjs application
+    // Create dependencies
     this.app = express();
-    // Bootstrap middlewares
-    App.bootstrap(this.app);
-    // Regular routers
-    this.app.use(this.router);
-    // App routers
-    Object.keys(routers).forEach(key => this.app.use(routers[key]));
+    // Link dependencies to locals
+    this.app.locals.mongo = createMongo();
+    this.app.locals.start = this.start.bind(this);
+    // Bootstrap express app
+    this.bootstrap();
   }
 
-  private static bootstrap(app: Application) {
-    // Populate `req.body` with the parsed querystring with qs
-    app.use(bodyParser.urlencoded({extended: true}));
-    // Populate `req.body` with the parsed body, or an empty object ({}) if there was no body to parse
-    app.use(bodyParser.json({limit: '16mb'}));
-    // Populate `req.body` for custom upload
-    app.use(
-      bodyParser.raw({
-        limit: '16mb',
-        type: ['image/*', 'video/*', 'audio/*', 'application/octet-stream']
-      })
-    );
+  private bootstrap() {
+    const {app} = this;
+    // Startup middlewares
+    applyStartupMiddlewares(app);
+    // App routers
+    app.use(this.router);
+    Object.keys(routers).forEach(key => app.use(routers[key]));
+    // Startup middlewares
+    applyShutdownMiddlewares(app);
+  }
+
+  public async start({dbName = DB_NAME, dropDatabase = false} = {}) {
+    const {app} = this;
+    const {mongo} = app.locals;
+    // Initialize database connection
+    app.locals.db = await mongo.connect(dbName).catch(() => process.exit(1));
+    // Drop database once connected if asked
+    if (dropDatabase) {
+      await app.locals.db.dropDatabase();
+    }
+    // Load database models
+    await mongo.loadModels(models);
   }
 
   private get router() {
     const router = express.Router();
-
     router.get('/', (req, res) => {
-      log.info('found %j', {url: req.url, ip: req.ip, headers: req.headers, body: req.body});
-      res.json({
-        time: +new Date(),
-        method: req.method,
-        url: req.url,
-        query: req.query,
-        headers: req.headers,
-        // file: req.file,
-        body: req.body,
-        ip: req.ip
-      });
+      res.json({name, endpoints: {healthz: '/healthz', version: '/version'}});
     });
-
-    router.get('/api', (req, res) => {
-      res.json({
-        message: 'I am a server route and can also be hot reloaded too!'
-      });
+    router.get('/healthz', async (req, res) => {
+      const {db} = req.app.locals;
+      const {ok} = await db.stats();
+      res.status(ok === 1 ? 200 : 500);
+      res.json({ok});
     });
-
-    router.get('/throw', (req, res) => {
-      throw new Error('damn3!');
+    router.get('/version', (req, res) => {
+      res.json({name, version});
     });
-
+    router.get('/404', (req, res) => {
+      throw createError(404);
+    });
+    router.get('/500', (req, res) => {
+      throw createError(500);
+    });
     return router;
   }
 }

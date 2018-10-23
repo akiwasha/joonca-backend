@@ -1,4 +1,5 @@
 import express, {Application} from 'express';
+import {routers as authRouters} from '@joonca/core-auth';
 
 // import express from 'express';
 import log from 'utils/logger';
@@ -14,6 +15,8 @@ export default class App {
     // Create expressjs application
     this.app = express();
     this.app.use(this.router);
+    // Load third-party routers
+    Object.keys(authRouters).forEach(key => this.app.use(authRouters[key]));
   }
   private get router() {
     const router = express.Router();
