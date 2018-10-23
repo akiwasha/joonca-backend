@@ -37,7 +37,6 @@ router.post(
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
     const {_id, verificationCode} = req.body;
-    d(req.body);
     const createdUser = await User.confirmSignUp(new ObjectId(_id), Number(verificationCode));
     res.json(createdUser);
   })

@@ -1,7 +1,6 @@
-import file from './models/file';
-import files from './routers/files';
+import sessions from './routers/sessions';
+import workers from './routers/workers';
 
-const models = {file};
-const routers = {files};
+const routers = {sessions, workers};
 
-export {models, routers};
+export {routers};

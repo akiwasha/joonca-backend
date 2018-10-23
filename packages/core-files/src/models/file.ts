@@ -6,55 +6,17 @@ import fileUploadBehavior from './behaviors/fileUploadBehavior';
 
 export default class File extends Model {
   static schema = {
-    fileName: {type: 'string', required: true, index: {unique: true}},
-    mimeType: {type: 'string', required: true},
-    size: {type: 'long', required: true},
-    uri: {type: 'string', required: false}
-  };
-  static jsonSchema = {
-    bsonType: 'object',
-    additionalProperties: false,
-    required: ['fileName', 'originalFileName', 'mimeType', 'size', 'path', 'originalPath'],
-    properties: {
-      _id: {
-        bsonType: 'objectId'
-      },
-      fileName: {
-        bsonType: 'string',
-        minLength: 1
-      },
-      originalFileName: {
-        bsonType: 'string',
-        minLength: 1
-      },
-      mimeType: {
-        bsonType: 'string'
-      },
-      size: {
-        bsonType: 'long'
-      },
-      level: {
-        bsonType: 'string',
-        enum: ['public', 'protected', 'private']
-      },
-      path: {
-        bsonType: 'string'
-      },
-      originalPath: {
-        bsonType: 'string'
-      },
-      uri: {
-        // @virtual `${level}/${owner}/${key}` ?
-        bsonType: 'string'
-      },
-      link: {
-        // @virtual
-        bsonType: 'string'
-      },
-      owner: {
-        bsonType: 'objectId'
-      }
-    }
+    fileName: {bsonType: 'string', required: true, minLength: 1},
+    originalFileName: {bsonType: 'string'},
+    mimeType: {bsonType: 'string', required: true, minLength: 1},
+    size: {bsonType: 'long', required: true},
+    path: {bsonType: 'string'},
+    originalPath: {bsonType: 'string'},
+    // s3-like storage
+    uri: {bsonType: 'string', required: false}, // `${level}/${owner}/${key}`
+    level: {bsonType: 'string', enum: ['public', 'protected', 'private'], default: 'private'},
+    owner: {bsonType: 'objectId'},
+    key: {bsonType: 'string', required: true, minLength: 1}
   };
   static plugins = [lastModifiedPlugin, shortIdPlugin, fileUploadBehavior];
 }

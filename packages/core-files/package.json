@@ -26,6 +26,7 @@
     "@babel/core": "7.1.2",
     "@types/bcrypt": "^3.0.0",
     "@types/bunyan": "^1.8.4",
+    "@types/form-data": "^2.2.1",
     "@types/http-errors": "^1.6.1",
     "@types/jest": "^23.3.5",
     "@types/lodash": "^4.14.117",

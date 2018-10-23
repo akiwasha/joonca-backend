@@ -14,13 +14,13 @@ export default router;
 //   res.json({foo: 'bar', ...req.query});
 // });
 
-router.post(
-  '/users/signIn',
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const User = db.model('User');
-    const {username, password} = req.body;
-    d({username, password});
-    res.json({ok: 1});
-  })
-);
+// router.post(
+//   '/users/signIn',
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const User = db.model('User');
+//     const {username, password} = req.body;
+//     d({username, password});
+//     res.json({ok: 1});
+//   })
+// );

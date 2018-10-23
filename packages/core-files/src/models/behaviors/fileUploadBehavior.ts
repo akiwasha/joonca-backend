@@ -12,6 +12,9 @@ import {unlink, rename} from 'fs';
 
 import {STORAGE_ROOT_PATH} from './../../config/env';
 
+// @types
+import {Model} from '@mgcrea/mongodb-leaf';
+
 const unlinkAsync = promisify(unlink);
 const renameAsync = promisify(rename);
 const mkdirpAsync = promisify(mkdirp);
@@ -26,13 +29,13 @@ const safelyMove = async (orig: string, dest: string) => {
   }
 };
 
-export default function fileUploadBehavior(model) {
+export default function fileUploadBehavior(model: Model) {
   const File = model;
   model.addStatics({
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
       try {
         const {originalname: originalFileName, mimetype: mimeType, path: originalPath, size} = file;
-        const {key = '', level = 'private', owner} = options; // {key, level, owner} in aws
+        const {key = originalFileName, level = 'private', owner} = options; // {key, level, owner} in aws
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
@@ -44,9 +47,10 @@ export default function fileUploadBehavior(model) {
           size,
           path: originalPath,
           originalPath,
-          level,
           uri,
-          owner
+          level,
+          owner,
+          key
         };
         const insertOneResponse = await File.insertOne(fileInput);
         const {result, ops, insertedCount, insertedId} = insertOneResponse;

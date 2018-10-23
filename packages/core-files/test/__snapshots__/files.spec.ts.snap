@@ -1,0 +1,17 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/files POST /files/upload should return 200 when \`reqBody\` is valid 1`] = `
+Array [
+  "fileName",
+  "mimeType",
+  "size",
+  "uri",
+  "level",
+  "owner",
+  "key",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "_id",
+]
+`;

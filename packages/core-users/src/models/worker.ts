@@ -10,19 +10,34 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 export default class Worker extends Model {
   static schema = {
-    user: {type: 'objectId', ref: 'User'},
-    email: {type: 'string', trim: true, required: true, validate: [isEmail, 'invalid email']},
-    phoneNumber: {type: 'string', trim: true, required: true, validate: [isValidMobilePhone, 'invalid phone number']},
-    firstName: {type: 'string', trim: true, required: true},
-    lastName: {type: 'string', trim: true, required: true},
-    // birthCountry: {type: String, trim: true, validate: [isISO31661Alpha3, 'invalid country']},
-    nationality: {type: 'string', trim: true, required: true, validate: [isISO31661Alpha3, 'invalid nationality']},
-    gender: {type: 'string', enum: ['male', 'female']},
+    user: {bsonType: 'objectId', required: true, ref: 'User'},
+    email: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+    phoneNumber: {
+      bsonType: 'string',
+      required: true,
+      pattern: '^(\\+?33|0)[67]\\d{8}$',
+      validate: [isValidMobilePhone, 'invalid phone number']
+    },
+    firstName: {bsonType: 'string', required: true},
+    lastName: {bsonType: 'string', required: true},
+    // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
+    nationality: {
+      bsonType: 'string',
+      required: true,
+      minLength: 3,
+      maxLength: 3,
+      validate: [isISO31661Alpha3, 'invalid nationality']
+    },
+    gender: {bsonType: 'string', enum: ['male', 'female']},
     // @TODO make schema
     avatar: {
-      fileName: {type: 'string', trim: true, required: false},
-      mimeType: {type: 'string', trim: true, required: false},
-      url: {type: 'string', validate: [isURL, 'invalid url']}
+      bsonType: 'object',
+      additionalProperties: false,
+      properties: {
+        fileName: {bsonType: 'string', required: false},
+        mimeType: {bsonType: 'string', required: false},
+        url: {bsonType: 'string', validate: [isURL, 'invalid url']}
+      }
     }
     // experiences
     // - employments
@@ -31,50 +46,6 @@ export default class Worker extends Model {
     // - courses
     // - degrees
     // languages
-  };
-  static jsonSchema = {
-    bsonType: 'object',
-    additionalProperties: false,
-    required: ['user', 'email', 'phoneNumber', 'firstName', 'lastName', 'nationality', 'gender'],
-    properties: {
-      _id: {
-        bsonType: 'objectId'
-      },
-      user: {
-        bsonType: 'objectId'
-      },
-      email: {
-        bsonType: 'string',
-        pattern: '^.+@.+$'
-      },
-      phoneNumber: {
-        bsonType: 'string',
-        pattern: '^(\\+?33|0)[67]\\d{8}$'
-      },
-      firstName: {
-        bsonType: 'string'
-      },
-      lastName: {
-        bsonType: 'string'
-      },
-      nationality: {
-        bsonType: 'string',
-        minLength: 3,
-        maxLength: 3
-      },
-      gender: {
-        enum: ['male', 'female']
-      },
-      avatar: {
-        bsonType: 'object',
-        additionalProperties: false,
-        properties: {
-          fileName: {bsonType: 'string'},
-          mimeType: {bsonType: 'string'},
-          url: {bsonType: 'string'}
-        }
-      }
-    }
   };
   static plugins = [lastModifiedPlugin, workerProfileBehavior];
 }

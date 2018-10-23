@@ -49,7 +49,7 @@ describe('/workers', () => {
   });
 
   describe('POST /workers/confirmSignUp', () => {
-    it.only('should return 200 when both `_id` and `verificationCode` are valid', async () => {
+    it('should return 200 when both `_id` and `verificationCode` are valid', async () => {
       const {_id} = await insertFixture('User', {verificationCode: 1234});
       const reqBody = {_id, verificationCode: '1234'};
       const res = await fetch('/workers/confirmSignUp', {
