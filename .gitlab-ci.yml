@@ -115,7 +115,7 @@ build:
   artifacts:
     paths:
       - build/
-    expire_in: 30 days
+    expire_in: 1 week
   # only:
   #   - master
   #   - /^build-.*$/
@@ -134,8 +134,6 @@ release:
       - node_modules/
       - packages/*/node_modules
     policy: pull
-  dependencies:
-    - build
 
 # release:
 #   stage: release
