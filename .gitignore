@@ -15,6 +15,7 @@ database/
 .build/
 build/
 lib/
+tmp/
 
 # misc
 .DS_Store
