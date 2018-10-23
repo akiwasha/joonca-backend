@@ -3,11 +3,12 @@
 // @docs https://github.com/dylang/shortid
 // @docs http://mongodb.github.io/node-mongodb-native/3.1/reference/ecmascriptnext/crud/
 
-import {cloneDeep, snakeCase} from 'lodash';
+import {cloneDeep, snakeCase, uniq} from 'lodash';
 import pluralize from 'pluralize';
 
+import jsonSchemaPlugin from './plugins/jsonSchemaPlugin';
 import findByIdPlugin from './plugins/findByIdPlugin';
-import autoCastingPlugin from './plugins/autoCastingPlugin';
+import schemaCastingPlugin from './plugins/schemaCastingPlugin';
 import debugPlugin from './plugins/debugPlugin';
 import Hooks from './utils/Hooks';
 
@@ -16,6 +17,7 @@ import Hooks from './utils/Hooks';
 import {
   Db as MongoDb,
   Collection,
+  CollectionCreateOptions,
   CollectionInsertOneOptions,
   CollectionInsertManyOptions,
   InsertOneWriteOpResult,
@@ -28,90 +30,99 @@ import {
   UpdateWriteOpResult,
   ReplaceOneOptions
 } from 'mongodb';
-import * as mongodb from 'mongodb';
+
 interface TSchema {}
 
 export default class Model {
   static internalPrePlugins = [findByIdPlugin];
-  static internalPostPlugins = [autoCastingPlugin, debugPlugin];
+  static internalPostPlugins = [schemaCastingPlugin, jsonSchemaPlugin, debugPlugin];
 
-  static collectionName = null;
-  static jsonSchema = null; // @deprecated
-  static defaults = [];
-  static plugins = [];
+  static readonly schema: object;
+  static readonly collectionName: string | null = null;
+  static readonly collectionOptions: CollectionCreateOptions = {};
+  static readonly plugins = [];
 
-  collectionName: string;
-  defaults: Array<T>;
-  plugins: Array<any>;
-  jsonSchema: Object; // @deprecated
-  schema: Object;
-  collection: Collection;
-  db: MongoDb;
-  hooks: Hooks = new Hooks();
+  public collectionName: string;
+  public collectionOptions: CollectionCreateOptions = {};
+  public schema: object;
+  private plugins: Array<any>;
 
-  constructor(db: MongoDb) {
-    const {name: modelName, collectionName, defaults, schema, jsonSchema, plugins} = this.constructor;
-    this.collectionName = collectionName ? collectionName : snakeCase(pluralize(modelName));
-    this.defaults = cloneDeep(defaults); // @TODO move to plugin!
-    this.jsonSchema = cloneDeep(jsonSchema);
+  public collection: Collection;
+  private hooks: Hooks = new Hooks();
+
+  constructor(public db: MongoDb) {
+    const {name: className, collectionName, collectionOptions, schema, plugins} = this
+      .constructor as any;
+    this.collectionName = collectionName ? collectionName : snakeCase(pluralize(className));
+    this.collectionOptions = cloneDeep(collectionOptions);
     this.schema = cloneDeep(schema);
     this.plugins = plugins;
-    this.buildJsonSchema(); // drop me once
-    this.db = db;
   }
 
   // Initialization
 
   async initialize() {
-    const {collectionName, db, defaults} = this;
     // Load plugins
     await this.loadPlugins();
-    // Build schema
-    this.buildJsonSchema();
+    // PreHooks handling
+    await this.hooks.execPre('initialize', []);
     // Setup collection
-    const doesExist = await this.hasCollection();
-    await (doesExist ? this.updateCollection() : this.createCollection());
-    this.collection = db.collection(collectionName);
-    // Load defaults
-    if (defaults.length) {
-      // Only if the collection is empty!
-      const count = await this.collection.estimatedDocumentCount({maxTimeMS: 50});
-      if (!count) {
-        await this.insertMany(defaults);
-        // const {insertedIds} = response;
-        // this.defaults = await this.find({_id: {$in: insertedIds}});
-      }
-    }
+    this.collection = await this.setupCollection();
+    // PostHooks handling
+    await this.hooks.execPost('initialize', []);
   }
 
-  private buildJsonSchema() {
-    // @TODO
-  }
-  private async hasCollection() {
+  // Collection management
+
+  public async hasCollection(): Promise<boolean> {
     const {collectionName, db} = this;
-    const collections = await db.listCollections({name: collectionName}, {nameOnly: true}).toArray();
+    const collections = await db
+      .listCollections({name: collectionName}, {nameOnly: true})
+      .toArray();
     return collections.length > 0;
   }
-  private async createCollection() {
-    const {collectionName, jsonSchema, db} = this;
-    return await db.createCollection(collectionName, {
-      validator: {
-        $jsonSchema: jsonSchema
-      }
-    });
+  private async setupCollection(): Promise<Collection<TSchema>> {
+    const {db, collectionName} = this;
+    const doesExist = await this.hasCollection();
+    await (doesExist ? this.updateCollection() : this.createCollection());
+    return db.collection(collectionName);
   }
-  private async updateCollection() {
-    const {collectionName, jsonSchema, db} = this;
+  private async createCollection(): Promise<Collection<TSchema>> {
+    const {db, collectionName, collectionOptions} = this;
+    return await db.createCollection(collectionName, collectionOptions);
+  }
+  private async updateCollection(): Promise<any> {
+    const {db, collectionName, collectionOptions} = this;
     return await db.command({
       collMod: collectionName,
-      validator: {
-        $jsonSchema: jsonSchema
-      }
+      ...collectionOptions
     });
   }
+  public async getCollectionInfo() {
+    const {collectionName, db} = this;
+    const collections = await db.listCollections({name: collectionName}).toArray();
+    if (collections.length < 1) {
+      throw new Error(`Collection "${collectionName}" not found`);
+    }
+    return collections[0];
+  }
+  get jsonSchema(): object | null {
+    const {collectionOptions} = this;
+    if (!collectionOptions.validator || !collectionOptions.validator.$jsonSchema) {
+      return null;
+    }
+    return collectionOptions.validator.$jsonSchema;
+  }
+
+  // Plugins management
+
   private async loadPlugins() {
     const {plugins} = this;
-    const allPlugins = [...Model.internalPrePlugins, ...plugins, ...Model.internalPostPlugins];
+    const allPlugins = uniq([
+      ...Model.internalPrePlugins,
+      ...plugins,
+      ...Model.internalPostPlugins
+    ]);
     allPlugins.forEach(pluginConfig => {
       if (Array.isArray(pluginConfig)) {
         pluginConfig[0](this, pluginConfig[1]);
@@ -126,8 +137,8 @@ export default class Model {
     Object.assign(this.statics, staticsMap);
   }
   addSchemaProperties(additionalProperties) {
-    const {jsonSchema} = this;
-    Object.assign(jsonSchema.properties, additionalProperties);
+    const {schema} = this;
+    Object.assign(schema, additionalProperties);
   }
   pre(hookName, callback) {
     this.hooks.pre(hookName, callback);
@@ -137,16 +148,26 @@ export default class Model {
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertOne
-  async insertOne(document: TSchema, options?: CollectionInsertOneOptions): Promise<InsertOneWriteOpResult> {
-    await this.hooks.execManyPre(['insert', 'insertOne'], [document]);
+  async insertOne(
+    document: TSchema,
+    options?: CollectionInsertOneOptions
+  ): Promise<InsertOneWriteOpResult> {
+    await this.hooks.execManyPre(['insert', 'insertOne'], [document, options]);
     const response = await this.collection.insertOne(document, options);
+    /* [ 'result', 'connection', 'message', 'ops', 'insertedCount', 'insertedId' ] */
     const {result, ops, insertedCount, insertedId} = response;
-    await this.hooks.execManyPost(['insert', 'insertOne'], [document, {result, ops, insertedCount, insertedId}]);
+    await this.hooks.execManyPost(
+      ['insert', 'insertOne'],
+      [document, {result, ops, insertedCount, insertedId}]
+    );
     return response;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertMany
-  async insertMany(documents: TSchema[], options?: CollectionInsertManyOptions): Promise<InsertWriteOpResult> {
+  async insertMany(
+    documents: TSchema[],
+    options?: CollectionInsertManyOptions
+  ): Promise<InsertWriteOpResult> {
     // PreHooks handling
     const eachPreArgs = documents.reduce((soFar, document) => soFar.concat([[document]]), []);
     await this.hooks.execEachPre('insert', eachPreArgs);
@@ -157,7 +178,9 @@ export default class Model {
     // PostHooks handling
     const eachPostArgs = documents.reduce(
       (soFar, document, index) =>
-        soFar.concat([[document, {result, ops: [ops[index]], insertedCount: 1, insertedId: insertedIds[index]}]]),
+        soFar.concat([
+          [document, {result, ops: [ops[index]], insertedCount: 1, insertedId: insertedIds[index]}]
+        ]),
       []
     );
     await this.hooks.execEachPost('insert', eachPostArgs);
@@ -192,7 +215,10 @@ export default class Model {
   ): Promise<FindAndModifyWriteOpResultObject<TSchema>> {
     // PreHooks handling
     const opMap = new Map();
-    await this.hooks.execManyPre([/* 'find', 'findOne' */ 'findOneAndUpdate'], [filter, update, options, opMap]);
+    await this.hooks.execManyPre(
+      [/* 'find', 'findOne' */ 'findOneAndUpdate'],
+      [filter, update, options, opMap]
+    );
     // Actual mongodb operation
     const resultObject = await this.collection.findOneAndUpdate(filter, update, options);
     /* { lastErrorObject: { n: 1, updatedExisting: true }, value: { _id: 5bca326a2717959b7cadf0d0, verificationCode: 1234 }, ok: 1 } */
@@ -224,7 +250,10 @@ export default class Model {
     // Actual mongodb operation
     const documents = await this.collection.find(query, options).toArray();
     // PostHooks handling
-    const eachPostArgs = documents.reduce((soFar, document) => soFar.concat([[document, query, options, opMap]]), []);
+    const eachPostArgs = documents.reduce(
+      (soFar, document) => soFar.concat([[document, query, options, opMap]]),
+      []
+    );
     await this.hooks.execEachPost('find', eachPostArgs);
     await this.hooks.execPost('findMany', [documents, query, options, opMap]);
     return documents;

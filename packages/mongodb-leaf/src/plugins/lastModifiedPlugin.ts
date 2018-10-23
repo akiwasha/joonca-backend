@@ -16,7 +16,4 @@ export default function lastModifiedPlugin(model, options) {
       update.$set = {updatedAt: currentDate};
     }
   });
-  // if (options && options.index) {
-  //   schema.path('lastMod').index(options.index);
-  // }
 }

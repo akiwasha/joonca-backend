@@ -32,10 +32,17 @@ export default class MongoInterface {
   public async disconnect(): Promise<void> {
     await this.client.close();
   }
-  public async loadModels(Models: Array<Model>): Promise<any> {
-    return Promise.all(Models.map(Model => this.loadModel(Model)));
+  // public async loadModels(Models: Array<Model>): Promise<any> {
+  //   return Promise.all(Models.map(Model => this.loadModel(Model)));
+  // }
+  public async loadModels(Models: {[s: string]: ModelConstructor}): Promise<{[s: string]: Model}> {
+    return await Object.keys(Models).reduce(async (promiseSoFar, key) => {
+      const soFar = await promiseSoFar;
+      soFar[key] = await this.loadModel(Models[key]);
+      return soFar;
+    }, Promise.resolve({}));
   }
-  public async loadModel(Model: Model): Promise<any> {
+  public async loadModel(Model: ModelConstructor): Promise<Model> {
     const {name: modelName} = Model;
     if (this.models[modelName]) {
       return this.models[modelName];
@@ -44,9 +51,15 @@ export default class MongoInterface {
     const model = new Model(this.db);
     const modelProxy = new Proxy(model, {
       get: function(target, name, receiver) {
+        // Skip proxy's constructor
+        if (name === 'constructor') {
+          return model.constructor;
+        }
+        // Wire added statics methods
         if (target.statics[name]) {
           return target.statics[name];
         }
+        // Original call
         return target[name];
       }
     });
