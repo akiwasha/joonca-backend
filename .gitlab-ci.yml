@@ -7,7 +7,6 @@ before_script:
   - whoami
   - date --rfc-2822
   - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
-  - echo $CI_JOB_TOKEN | docker login --username gitlab-ci-token --password-stdin $CI_REGISTRY
   - env
 
 variables:
@@ -18,7 +17,7 @@ stages:
   # - test
   - build
   # - deploy
-  # - release
+  - release
 
 install:
   stage: install
@@ -116,6 +115,18 @@ build:
   # only:
   #   - master
   #   - /^build-.*$/
+
+release:
+  stage: release
+  image: docker:stable
+  script:
+    - echo $CI_JOB_TOKEN | docker login --username gitlab-ci-token --password-stdin $CI_REGISTRY
+  cache:
+    key: '$CI_PROJECT_ID'
+    paths:
+      - node_modules/
+      - packages/*/node_modules
+    policy: pull
 
 # release:
 #   stage: release
