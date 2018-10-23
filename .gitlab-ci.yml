@@ -112,6 +112,10 @@ build:
       - node_modules/
       - packages/*/node_modules
     policy: pull
+  artifacts:
+    paths:
+      - build/
+    expire_in: 30 days
   # only:
   #   - master
   #   - /^build-.*$/
@@ -130,6 +134,8 @@ release:
       - node_modules/
       - packages/*/node_modules
     policy: pull
+  dependencies:
+    - build
 
 # release:
 #   stage: release
