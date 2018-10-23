@@ -121,6 +121,9 @@ release:
   image: docker:stable
   script:
     - echo $CI_JOB_TOKEN | docker login --username gitlab-ci-token --password-stdin $CI_REGISTRY
+    - docker build --pull -t $BUILD_IMAGE_TAG .
+    - docker run --rm $BUILD_IMAGE_TAG node --version
+    - docker push $BUILD_IMAGE_TAG
   cache:
     key: '$CI_PROJECT_ID'
     paths:
