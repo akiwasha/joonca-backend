@@ -1,13 +1,14 @@
 import express from 'express';
 import createError from 'http-errors';
 import createMongo, {Interface} from '@mgcrea/mongodb-leaf';
-import {name, version} from './../../package.json';
+import log from '@joonca/utils-logger';
 
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
+import {MONGODB_URI} from './../config/env';
 import routers from './../routers';
 import models from './../models';
-import log from '@joonca/utils-logger';
+import {name, version} from './../../package.json';
 
 // @types
 import {Application} from 'express';
@@ -25,7 +26,7 @@ export default class App {
     // Create dependencies
     this.app = express();
     // Link dependencies to locals
-    this.app.locals.mongo = createMongo();
+    this.app.locals.mongo = createMongo(MONGODB_URI);
     this.app.locals.start = this.start.bind(this);
     // Bootstrap express app
     this.bootstrap();

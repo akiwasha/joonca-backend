@@ -14,8 +14,11 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/core-auth": "1.0.0",
+    "@joonca/core-users": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
-    "express": "^4.16.3"
+    "body-parser": "^1.18.3",
+    "express": "^4.16.3",
+    "express-error-slack": "^1.1.0"
   },
   "devDependencies": {
     "@babel/cli": "7.1.2",
