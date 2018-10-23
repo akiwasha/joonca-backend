@@ -26,7 +26,7 @@ install:
   script:
     # - yarn config set cache-folder .yarn-cache
     # - yarn config set cache-folder "${CI_PROJECT_DIR}/../.yarn-cache"
-    - yarn congig get cach
+    - yarn congig get cache
     - yarn install --pure-lockfile --link-duplicates
   except:
     - /^gl-.*$/
