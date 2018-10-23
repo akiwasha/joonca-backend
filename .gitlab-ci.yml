@@ -7,7 +7,11 @@ before_script:
   - whoami
   - date --rfc-2822
   - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
+  - echo $CI_JOB_TOKEN | docker login --username gitlab-ci-token --password-stdin $CI_REGISTRY
   - env
+
+variables:
+  BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
 
 stages:
   - install
@@ -103,6 +107,12 @@ build:
   stage: build
   script:
     - yarn build
+  cache:
+    key: '$CI_PROJECT_ID'
+    paths:
+      - node_modules/
+      - packages/*/node_modules
+    policy: pull
   # only:
   #   - master
   #   - /^build-.*$/
