@@ -1,16 +1,18 @@
 # @docs https://docs.gitlab.com/ee/ci/yaml
 
-image: node:8 # current lts
+image: node:10 # current lts
+
+variables:
+  YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/.yarn-cache
+  BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
 
 before_script:
   - pwd
   - whoami
   - date --rfc-2822
   - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
-  - env
-
-variables:
-  BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+  - yarn cache dir
+  # - env
 
 stages:
   - install
@@ -23,7 +25,8 @@ install:
   stage: install
   script:
     # - yarn config set cache-folder .yarn-cache
-    - yarn config set cache-folder "${CI_PROJECT_DIR}/../.yarn-cache"
+    # - yarn config set cache-folder "${CI_PROJECT_DIR}/../.yarn-cache"
+    - yarn congig get cach
     - yarn install --pure-lockfile --link-duplicates
   except:
     - /^gl-.*$/
