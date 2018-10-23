@@ -46,7 +46,7 @@ export default class App {
     const {app} = this;
     const {mongo} = app.locals;
     // Initialize database connection
-    app.locals.db = await mongo.connect(dbName).catch(() => process.exit(1));
+    app.locals.db = await mongo.connect(dbName);
     // Drop database once connected if asked
     if (dropDatabase) {
       await app.locals.db.dropDatabase();

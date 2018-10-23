@@ -1,5 +1,4 @@
 FROM node:10
-EXPOSE 4000
 
 WORKDIR /app
 RUN mkdir tmp

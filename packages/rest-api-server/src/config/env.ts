@@ -1,5 +1,3 @@
-require('debug-utils').default();
-
 export const NODE_DEBUG: boolean = process.env.NODE_DEBUG
   ? process.env.NODE_DEBUG !== 'disabled'
   : process.env.NODE_ENV === 'development';
