@@ -7,7 +7,6 @@
   "module": "src/index.js",
   "typings": "typings/module.d.ts",
   "scripts": {
-    "start": "babel-node --extensions .js,.ts src/ start",
     "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
     "test": "CI=true jest --runInBand --colors"

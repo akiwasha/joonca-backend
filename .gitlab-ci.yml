@@ -12,6 +12,7 @@ before_script:
 stages:
   - install
   # - test
+  - build
   # - deploy
   # - release
 
@@ -98,18 +99,13 @@ install:
 #   only:
 #     - master
 
-# build:
-#   stage: build
-#   script:
-#     - npm run compile
-#     - scripts/gitlab-ci.sh build
-#   artifacts:
-#     name: 'online-frontend'
-#     paths:
-#       - build/
-#   only:
-#     - master
-#     - /^build-.*$/
+build:
+  stage: build
+  script:
+    - yarn build
+  # only:
+  #   - master
+  #   - /^build-.*$/
 
 # release:
 #   stage: release
