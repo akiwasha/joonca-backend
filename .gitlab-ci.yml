@@ -10,7 +10,7 @@ before_script:
   - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
   - pwd
   - whoami
-  - date --iso-8601=seconds
+  - date --rfc-2822
   # - env
 
 stages:
