@@ -30,73 +30,73 @@ install:
       - packages/*/node_modules
     policy: push
 
-lint:
-  stage: test
-  script:
-    - yarn lint
-  except:
-    - /^gl-.*$/
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-    policy: pull
+# lint:
+#   stage: test
+#   script:
+#     - yarn lint
+#   except:
+#     - /^gl-.*$/
+#   cache:
+#     key: '$CI_PROJECT_ID'
+#     paths:
+#       - node_modules/
+#     policy: pull
 
-flow:
-  stage: test
-  script:
-    - yarn flow --quiet
-  except:
-    - /^gl-.*$/
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-    policy: pull
+# flow:
+#   stage: test
+#   script:
+#     - yarn flow --quiet
+#   except:
+#     - /^gl-.*$/
+#   cache:
+#     key: '$CI_PROJECT_ID'
+#     paths:
+#       - node_modules/
+#     policy: pull
 
-jest:
-  stage: test
-  script:
-    - yarn jest --coverage
-  coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
-  artifacts:
-    paths:
-      - coverage/
-    expire_in: 30 days
-  except:
-    - /^gl-.*$/
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-    policy: pull
+# jest:
+#   stage: test
+#   script:
+#     - yarn jest --coverage
+#   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
+#   artifacts:
+#     paths:
+#       - coverage/
+#     expire_in: 30 days
+#   except:
+#     - /^gl-.*$/
+#   cache:
+#     key: '$CI_PROJECT_ID'
+#     paths:
+#       - node_modules/
+#     policy: pull
 
-code_quality:
-  stage: test
-  image: docker:stable
-  allow_failure: true
-  script:
-    - export SP_VERSION=$(echo "$CI_SERVER_VERSION" | sed 's/^\([0-9]*\)\.\([0-9]*\).*/\1-\2-stable/')
-    - docker run
-      --env SOURCE_CODE="$PWD"
-      --volume "$PWD":/code
-      --volume /var/run/docker.sock:/var/run/docker.sock
-      "registry.gitlab.com/gitlab-org/security-products/codequality:$SP_VERSION" /code
-  artifacts:
-    paths: [gl-code-quality-report.json]
+# code_quality:
+#   stage: test
+#   image: docker:stable
+#   allow_failure: true
+#   script:
+#     - export SP_VERSION=$(echo "$CI_SERVER_VERSION" | sed 's/^\([0-9]*\)\.\([0-9]*\).*/\1-\2-stable/')
+#     - docker run
+#       --env SOURCE_CODE="$PWD"
+#       --volume "$PWD":/code
+#       --volume /var/run/docker.sock:/var/run/docker.sock
+#       "registry.gitlab.com/gitlab-org/security-products/codequality:$SP_VERSION" /code
+#   artifacts:
+#     paths: [gl-code-quality-report.json]
 
-pages:
-  stage: deploy
-  dependencies:
-    - jest
-  script:
-    - mv coverage/ public/
-  artifacts:
-    paths:
-      - public/
-    expire_in: 30 days
-  only:
-    - master
+# pages:
+#   stage: deploy
+#   dependencies:
+#     - jest
+#   script:
+#     - mv coverage/ public/
+#   artifacts:
+#     paths:
+#       - public/
+#     expire_in: 30 days
+#   only:
+#     - master
 
 # build:
 #   stage: build
