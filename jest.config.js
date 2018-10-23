@@ -9,7 +9,9 @@ module.exports = {
   // resolver: '<rootDir>/test/enhanced-resolver.js',
   // setupFiles: ['<rootDir>/test/setup.js'],
   // setupTestFrameworkScriptFile: './test/setupFramework.js',
+  testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],
   transform: {
     '^.+\\.(j|t)sx?$': 'babel-jest'
-  }
+  },
+  transformIgnorePatterns: []
 };

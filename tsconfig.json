@@ -1,3 +1,5 @@
+// @docs https://kulshekhar.github.io/ts-jest/user/config/
+
 // {
 //   "compilerOptions": {
 //     "allowJs": true,
@@ -19,6 +21,12 @@
 
 {
   "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "src/*": ["./src/*"],
+      "config/*": ["./src/config/*"],
+      "utils/*": ["./src/utils/*"]
+    },
     // "allowJs": true,
     "allowSyntheticDefaultImports": true,
     "jsx": "preserve",
@@ -28,9 +36,10 @@
     "noEmit": true,
     "noImplicitAny": true,
     "outDir": "./dist/",
+    "resolveJsonModule": true,
     "skipLibCheck": true,
-    "strictNullChecks": true
-    // "target": "esnext"
+    "strictNullChecks": true,
+    "target": "esnext"
   }
 
   // {

@@ -30,9 +30,9 @@ export const createLogger = ({name = 'logger'}) => {
         type: 'raw',
         stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
           const {time, level, name, pid, msg} = chunkObj;
-          let message = `${chalk.gray(time.toISOString())} - ${colorizeLevel(level)}: ${chalk.underline(
-            name
-          )} [${pid}] - ${msg}`;
+          let message = `${chalk.gray(time.toISOString())} - ${colorizeLevel(
+            level
+          )}: ${chalk.underline(name)} [${pid}] - ${msg}`;
           if (isPristine) {
             message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
           }
@@ -45,7 +45,7 @@ export const createLogger = ({name = 'logger'}) => {
         level: 'info',
         type: 'file',
         // serializers: bunyan.stdSerializers,
-        path: 'info.log'
+        path: 'tmp/info.log'
         // period: '1d',
         // count: 30 // keep 30 back copies
       },
@@ -53,7 +53,7 @@ export const createLogger = ({name = 'logger'}) => {
         level: 'error',
         type: 'file',
         // serializers: bunyan.stdSerializers,
-        path: 'error.log'
+        path: 'tmp/error.log'
         // period: '1d',
         // count: 30 // keep 30 back copies
       }
