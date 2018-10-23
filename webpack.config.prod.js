@@ -1,31 +1,38 @@
 const webpack = require('webpack');
 const path = require('path');
+const fs = require('fs');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
-const babelrc = require('./.babelrc');
+const babelrc = JSON.parse(fs.readFileSync('./.babelrc'));
 
-babelrc.presets[0][1].modules = false;
+// babelrc.presets[0][1].modules = false;
 
 module.exports = {
   mode: 'production',
   devtool: 'source-map',
-  entry: ['./packages/core-api/src/index'],
+  entry: {
+    auth: ['./packages/auth-server/src/index'],
+    storage: ['./packages/storage-server/src/index'],
+    graphqlApi: ['./packages/graphql-api-server/src/index'],
+    restApi: ['./packages/rest-api-server/src/index']
+  },
   watch: false,
   target: 'node',
   resolve: {
+    extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules']
   },
   externals: [
     nodeExternals({
-      whitelist: [/^@core\//]
+      whitelist: [/^@mgcrea\//, /^@joonca\//]
     })
   ],
   module: {
     rules: [
       // Process application JS with Babel.
       {
-        test: /\.js?$/,
+        test: /\.(js|ts)$/,
         use: {loader: 'babel-loader', options: babelrc},
         exclude: [/[/\\\\]node_modules[/\\\\]/]
       },
@@ -37,12 +44,19 @@ module.exports = {
     ]
   },
   plugins: [
-    new webpack.NamedModulesPlugin(),
-    new webpack.NoEmitOnErrorsPlugin(),
-    new webpack.BannerPlugin({banner: 'require("source-map-support").install();', raw: true, entryOnly: false})
+    new webpack.BannerPlugin({
+      banner: [
+        'require("source-map-support").install();',
+        'require("debug-utils").default();'
+      ].join(''),
+      raw: true,
+      entryOnly: false
+    })
   ],
   optimization: {
-    minimize: false
+    minimize: false,
+    namedModules: true,
+    noEmitOnErrors: true
     // minimizer: [
     //   new UglifyJsPlugin({
     //     // Compression specific options
@@ -62,6 +76,6 @@ module.exports = {
   output: {
     pathinfo: true,
     path: path.join(__dirname, 'build'),
-    filename: 'server.js'
+    filename: '[name].bundle.js'
   }
 };

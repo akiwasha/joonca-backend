@@ -62,7 +62,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, , /^@joonca\//]
+      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, /^@joonca\//]
     })
     // nodeExternals({
     //   modulesDir: path.resolve(__dirname, '../../node_modules')
@@ -85,16 +85,20 @@ module.exports = {
   },
   plugins: [
     new StartServerPlugin({name: 'restApi.js', nodeArgs: ['--inspect=9222']}),
-    new webpack.NamedModulesPlugin(),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({
-      banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
+      banner: [
+        'require("source-map-support").install();',
+        'require("debug-utils").default();'
+      ].join(''),
       raw: true,
       entryOnly: true
     }),
     new Dotenv()
   ],
   optimization: {
+    minimize: false,
+    namedModules: true,
     noEmitOnErrors: true
   },
   output: {
