@@ -2,6 +2,7 @@ const webpack = require('webpack');
 const path = require('path');
 const fs = require('fs');
 const nodeExternals = require('webpack-node-externals');
+const CopyWebpackPlugin = require('copy-webpack-plugin');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const babelrc = JSON.parse(fs.readFileSync('./.babelrc'));
@@ -12,10 +13,9 @@ module.exports = {
   mode: 'production',
   devtool: 'source-map',
   entry: {
-    auth: ['./packages/auth-server/src/index'],
-    storage: ['./packages/storage-server/src/index'],
-    graphqlApi: ['./packages/graphql-api-server/src/index'],
-    restApi: ['./packages/rest-api-server/src/index']
+    'auth-server': ['./packages/auth-server/src/index'],
+    'storage-server': ['./packages/storage-server/src/index'],
+    'rest-api-server': ['./packages/rest-api-server/src/index']
   },
   watch: false,
   target: 'node',
@@ -45,13 +45,11 @@ module.exports = {
   },
   plugins: [
     new webpack.BannerPlugin({
-      banner: [
-        'require("source-map-support").install();',
-        'require("debug-utils").default();'
-      ].join(''),
+      banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
       raw: true,
       entryOnly: false
-    })
+    }),
+    new CopyWebpackPlugin([{from: 'packages/*/public/*', to: '.'}], {debug: 'info'})
   ],
   optimization: {
     minimize: false,
@@ -76,6 +74,6 @@ module.exports = {
   output: {
     pathinfo: true,
     path: path.join(__dirname, 'build'),
-    filename: '[name].bundle.js'
+    filename: 'packages/[name]/[name].bundle.js'
   }
 };
