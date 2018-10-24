@@ -52,6 +52,26 @@ describe('rest-api-server', () => {
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
   });
+  describe('GET /robots.txt', () => {
+    it('should return 200 with a valid robots.txt', async () => {
+      const res = await fetch('/robots.txt', {
+        method: 'get'
+      })
+        .expect(200)
+        .expect('content-type', /^text\/plain/);
+      const resBody = await res.text();
+      expect(resBody).toMatchSnapshot();
+    });
+  });
+  describe('GET /favicon.ico', () => {
+    it('should return 200 with a valid favicon.ico', async () => {
+      const res = await fetch('/favicon.ico', {
+        method: 'get'
+      })
+        .expect(200)
+        .expect('content-type', /^image\/x-icon/);
+    });
+  });
   describe('GET /404', () => {
     it('should return 404 with a valid json', async () => {
       const res = await fetch('/404', {
