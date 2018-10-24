@@ -12,17 +12,20 @@ import {name, version} from './../../package.json';
 
 // @types
 import {Application} from 'express';
+export type AppConfig = {rootDir: string};
 
 const DB_NAME = 'joonca';
 
 export default class App {
   public app: Application;
+  public cfg: AppConfig;
 
-  public static create(): App {
-    return new App();
+  public static create(cfg: AppConfig): App {
+    return new App(cfg);
   }
 
-  constructor() {
+  constructor(cfg: AppConfig) {
+    this.cfg = cfg;
     // Create dependencies
     this.app = express();
     // Link dependencies to locals
@@ -33,14 +36,14 @@ export default class App {
   }
 
   private bootstrap() {
-    const {app} = this;
+    const {app, cfg} = this;
     // Startup middlewares
-    applyStartupMiddlewares(app);
+    applyStartupMiddlewares(app, cfg);
     // App routers
     app.use(this.router);
     Object.keys(routers).forEach(key => app.use(routers[key]));
     // Startup middlewares
-    applyShutdownMiddlewares(app);
+    applyShutdownMiddlewares(app, cfg);
   }
 
   public async start({dbName = DB_NAME, dropDatabase = false} = {}) {

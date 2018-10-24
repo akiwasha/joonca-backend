@@ -7,7 +7,7 @@ module.exports = {
   // modulePathIgnorePatterns: ['<rootDir>/build', '<rootDir>/lib'],
   projects: ['<rootDir>/packages/*'],
   // resolver: '<rootDir>/test/enhanced-resolver.js',
-  // setupFiles: ['<rootDir>/test/setup.js'],
+  setupFiles: ['<rootDir>/test/setup.js'],
   // setupTestFrameworkScriptFile: './test/setupFramework.js',
   testPathIgnorePatterns: ['/node_modules/', '/build/', '/lib/'],
   testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],

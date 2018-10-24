@@ -1,12 +1,17 @@
 import createError from 'http-errors';
 import errorToSlack from 'express-error-slack';
+import express from 'express';
 
 import log from './../../utils/logger';
 import {SLACK_WEBHOOK_URL} from './../../config/env';
 
 import {Application, Request, Response, NextFunction, ErrorRequestHandler} from 'express';
+import {AppConfig} from '..';
 
-export default (app: Application) => {
+export default (app: Application, {rootDir}: AppConfig) => {
+  // Serve static files as a last resort
+  // @docs https://expressjs.com/en/starter/static-files.html
+  app.use(express.static(rootDir ? `${rootDir}/public` : 'public'));
   // Throw a 404 as a final request handler
   app.use((req, res, next) => {
     next(createError(404, `Cannot ${req.method} ${req.url}`));
@@ -17,9 +22,6 @@ export default (app: Application) => {
       errorToSlack({
         webhookUri: SLACK_WEBHOOK_URL,
         skip: (err: any, req: Request, res: Response) => {
-          // if (err.name === 'MongoError' && err.message === 'interrupted at shutdown') {
-          //   return true;
-          // }
           return err.status && err.status < 500;
         }
       })
