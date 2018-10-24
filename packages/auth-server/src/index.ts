@@ -1,4 +1,5 @@
 import log from '@joonca/utils-logger';
+import {resolve} from 'path';
 import {createServer} from 'http';
 // @local
 import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
@@ -6,7 +7,8 @@ import AppServer from './server';
 // @types
 import {AddressInfo} from 'net';
 
-const appServer = AppServer.create();
+const appConfig = {rootDir: resolve(`${__dirname}/..`)};
+const appServer = AppServer.create(appConfig);
 let app = appServer.app;
 
 export const server = createServer(app);
@@ -26,7 +28,7 @@ if (process.argv[process.argv.length - 1] === 'start') {
 if (module.hot) {
   module.hot.accept('./server', () => {
     server.removeListener('request', app);
-    const newServer = AppServer.create();
+    const newServer = AppServer.create(appConfig);
     server.on('request', newServer.app);
     app = newServer.app;
   });
