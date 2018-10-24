@@ -10,7 +10,7 @@ import jsonSchemaPlugin from './plugins/jsonSchemaPlugin';
 import findByIdPlugin from './plugins/findByIdPlugin';
 import schemaCastingPlugin from './plugins/schemaCastingPlugin';
 import debugPlugin from './plugins/debugPlugin';
-import Hooks from './utils/Hooks';
+import Hooks from './utils/hooks';
 
 // require('debug-utils').default();
 
@@ -20,6 +20,8 @@ import {
   CollectionCreateOptions,
   CollectionInsertOneOptions,
   CollectionInsertManyOptions,
+  CommonOptions,
+  DeleteWriteOpResultObject,
   InsertOneWriteOpResult,
   InsertWriteOpResult,
   FilterQuery,
@@ -46,13 +48,13 @@ export default class Model {
   public collectionOptions: CollectionCreateOptions = {};
   public schema: object;
   private plugins: Array<any>;
+  private statics: Map<string, () => void> = new Map();
 
   public collection: Collection;
   private hooks: Hooks = new Hooks();
 
   constructor(public db: MongoDb) {
-    const {name: className, collectionName, collectionOptions, schema, plugins} = this
-      .constructor as any;
+    const {name: className, collectionName, collectionOptions, schema, plugins} = this.constructor as any;
     this.collectionName = collectionName ? collectionName : snakeCase(pluralize(className));
     this.collectionOptions = cloneDeep(collectionOptions);
     this.schema = cloneDeep(schema);
@@ -70,15 +72,31 @@ export default class Model {
     this.collection = await this.setupCollection();
     // PostHooks handling
     await this.hooks.execPost('initialize', []);
+    if (this.hooks.hasPost('initialize:property')) {
+      this.execPostPropertyHooks(this.schema);
+    }
+  }
+
+  // Helper recursively parsing schema to find path where values should be casted
+  private execPostPropertyHooks(properties: {[s: string]: any}, prevPath: string = ''): void {
+    return Object.keys(properties).forEach(key => {
+      const currentPath = prevPath ? `${prevPath}.${key}` : key;
+      const {bsonType, properties: childProperties} = properties[key];
+      // Nested object case
+      const isLeaf = !(bsonType === 'object' && childProperties);
+      // Leaf case
+      this.hooks.execPost('initialize:property', [properties[key], currentPath, {isLeaf}]);
+      if (!isLeaf) {
+        this.execPostPropertyHooks(childProperties, currentPath);
+      }
+    });
   }
 
   // Collection management
 
   public async hasCollection(): Promise<boolean> {
     const {collectionName, db} = this;
-    const collections = await db
-      .listCollections({name: collectionName}, {nameOnly: true})
-      .toArray();
+    const collections = await db.listCollections({name: collectionName}, {nameOnly: true}).toArray();
     return collections.length > 0;
   }
   private async setupCollection(): Promise<Collection<TSchema>> {
@@ -106,10 +124,10 @@ export default class Model {
     }
     return collections[0];
   }
-  get jsonSchema(): object | null {
+  get jsonSchema(): object {
     const {collectionOptions} = this;
     if (!collectionOptions.validator || !collectionOptions.validator.$jsonSchema) {
-      return null;
+      return {};
     }
     return collectionOptions.validator.$jsonSchema;
   }
@@ -118,11 +136,7 @@ export default class Model {
 
   private async loadPlugins() {
     const {plugins} = this;
-    const allPlugins = uniq([
-      ...Model.internalPrePlugins,
-      ...plugins,
-      ...Model.internalPostPlugins
-    ]);
+    const allPlugins = uniq([...Model.internalPrePlugins, ...plugins, ...Model.internalPostPlugins]);
     allPlugins.forEach(pluginConfig => {
       if (Array.isArray(pluginConfig)) {
         pluginConfig[0](this, pluginConfig[1]);
@@ -132,9 +146,8 @@ export default class Model {
     });
   }
 
-  statics = {};
-  addStatics(staticsMap) {
-    Object.assign(this.statics, staticsMap);
+  addStatics(staticsMap: {[s: string]: () => void}): void {
+    Object.keys(staticsMap).forEach(key => this.statics.set(key, staticsMap[key]));
   }
   addSchemaProperties(additionalProperties) {
     const {schema} = this;
@@ -148,26 +161,17 @@ export default class Model {
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertOne
-  async insertOne(
-    document: TSchema,
-    options?: CollectionInsertOneOptions
-  ): Promise<InsertOneWriteOpResult> {
+  async insertOne(document: TSchema, options?: CollectionInsertOneOptions): Promise<InsertOneWriteOpResult> {
     await this.hooks.execManyPre(['insert', 'insertOne'], [document, options]);
     const response = await this.collection.insertOne(document, options);
     /* [ 'result', 'connection', 'message', 'ops', 'insertedCount', 'insertedId' ] */
     const {result, ops, insertedCount, insertedId} = response;
-    await this.hooks.execManyPost(
-      ['insert', 'insertOne'],
-      [document, {result, ops, insertedCount, insertedId}]
-    );
+    await this.hooks.execManyPost(['insert', 'insertOne'], [document, {result, ops, insertedCount, insertedId}]);
     return response;
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#insertMany
-  async insertMany(
-    documents: TSchema[],
-    options?: CollectionInsertManyOptions
-  ): Promise<InsertWriteOpResult> {
+  async insertMany(documents: TSchema[], options?: CollectionInsertManyOptions): Promise<InsertWriteOpResult> {
     // PreHooks handling
     const eachPreArgs = documents.reduce((soFar, document) => soFar.concat([[document]]), []);
     await this.hooks.execEachPre('insert', eachPreArgs);
@@ -178,9 +182,7 @@ export default class Model {
     // PostHooks handling
     const eachPostArgs = documents.reduce(
       (soFar, document, index) =>
-        soFar.concat([
-          [document, {result, ops: [ops[index]], insertedCount: 1, insertedId: insertedIds[index]}]
-        ]),
+        soFar.concat([[document, {result, ops: [ops[index]], insertedCount: 1, insertedId: insertedIds[index]}]]),
       []
     );
     await this.hooks.execEachPost('insert', eachPostArgs);
@@ -215,10 +217,7 @@ export default class Model {
   ): Promise<FindAndModifyWriteOpResultObject<TSchema>> {
     // PreHooks handling
     const opMap = new Map();
-    await this.hooks.execManyPre(
-      [/* 'find', 'findOne' */ 'findOneAndUpdate'],
-      [filter, update, options, opMap]
-    );
+    await this.hooks.execManyPre([/* 'find', 'findOne' */ 'findOneAndUpdate'], [filter, update, options, opMap]);
     // Actual mongodb operation
     const resultObject = await this.collection.findOneAndUpdate(filter, update, options);
     /* { lastErrorObject: { n: 1, updatedExisting: true }, value: { _id: 5bca326a2717959b7cadf0d0, verificationCode: 1234 }, ok: 1 } */
@@ -243,20 +242,46 @@ export default class Model {
   }
 
   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#find
-  async find(query: FilterQuery<TSchema>, options?: FindOneOptions): Cursor<T> {
+  async find(query: FilterQuery<TSchema>, options?: FindOneOptions): Promise<Array<TSchema | null>> {
     // PreHooks handling
     const opMap = new Map();
     await this.hooks.execManyPre(['find', 'findMany'], [query, options, opMap]);
     // Actual mongodb operation
     const documents = await this.collection.find(query, options).toArray();
     // PostHooks handling
-    const eachPostArgs = documents.reduce(
-      (soFar, document) => soFar.concat([[document, query, options, opMap]]),
-      []
-    );
+    const eachPostArgs = documents.reduce((soFar, document) => soFar.concat([[document, query, options, opMap]]), []);
     await this.hooks.execEachPost('find', eachPostArgs);
     await this.hooks.execPost('findMany', [documents, query, options, opMap]);
     return documents;
+  }
+
+  // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#deleteOne
+  async deleteOne(
+    filter: FilterQuery<TSchema>,
+    options?: CommonOptions & {bypassDocumentValidation?: boolean}
+  ): Promise<DeleteWriteOpResultObject> {
+    // PreHooks handling
+    const opMap = new Map();
+    await this.hooks.execManyPre(['delete', 'deleteOne'], [filter, options, opMap]);
+    // Actual mongodb operation
+    const resultObject = await this.collection.deleteOne(filter, options);
+    // PostHooks handling
+    await this.hooks.execManyPost(['delete', 'deleteOne'], [resultObject, filter, options, opMap]);
+    return resultObject;
+  }
+
+  // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#deleteMany
+  async deleteMany(filter: FilterQuery<TSchema>, options?: CommonOptions): Promise<DeleteWriteOpResultObject> {
+    // PreHooks handling
+    const opMap = new Map();
+    await this.hooks.execManyPre(['delete', 'deleteMany'], [filter, options, opMap]);
+    // Actual mongodb operation
+    const resultObject = await this.collection.deleteMany(filter, options);
+    // [ 'result', 'connection', 'message', 'deletedCount' ]
+    // const {result, deletedCount} = resultObject;
+    // PostHooks handling
+    await this.hooks.execManyPost(['delete', 'deleteMany'], [resultObject, filter, options, opMap]);
+    return resultObject;
   }
 }
 //

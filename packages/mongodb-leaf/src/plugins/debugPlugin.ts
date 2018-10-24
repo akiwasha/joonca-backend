@@ -28,6 +28,15 @@ export default function debugPlugin(model, options) {
   model.pre('findMany', (query: FilterQuery<TSchema>) => {
     log(`db.${collectionName}.find(${inspect(query)})`);
   });
+  model.pre(
+    'deleteOne',
+    (filter: FilterQuery<TSchema>, options?: CommonOptions & {bypassDocumentValidation?: boolean}, opMap: Map) => {
+      log(`db.${collectionName}.deleteOne(${inspect(filter)}, ${inspect(options)})`);
+    }
+  );
+  model.pre('deleteMany', (filter: FilterQuery<TSchema>, options?: CommonOptions) => {
+    log(`db.${collectionName}.deleteMany(${inspect(filter)}, ${inspect(options)})`);
+  });
 
   // ms-perf
   /*

@@ -17,6 +17,11 @@ class Test extends Model {
       items: {
         oneOf: [{bsonType: 'string'}, {bsonType: 'int'}]
       }
+    },
+    nestedObject: {
+      bsonType: 'object',
+      properties: {latitude: 'decimal', longitude: 'decimal'},
+      someInvalidProp: {latitude: 0, longitude: 0}
     }
   };
   static plugins = [jsonSchemaPlugin];
@@ -25,6 +30,10 @@ class Test extends Model {
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME);
   await db.dropDatabase();
+});
+
+afterAll(async () => {
+  await mongo.disconnect();
 });
 
 describe('jsonSchemaPlugin', () => {

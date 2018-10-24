@@ -20,6 +20,10 @@ beforeAll(async () => {
   await db.dropDatabase();
 });
 
+afterAll(async () => {
+  await mongo.disconnect();
+});
+
 describe('jsonSchemaPlugin', () => {
   let TestModel: Model;
   it('should properly loadModel ans insert defaults', async () => {

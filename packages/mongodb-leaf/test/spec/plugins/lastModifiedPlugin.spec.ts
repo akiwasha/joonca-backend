@@ -9,20 +9,7 @@ const mongo = createMongoLeaf();
 
 class Test extends Model {
   static schema = {
-    name: {type: 'string'}
-  };
-  static jsonSchema = {
-    bsonType: 'object',
-    additionalProperties: false,
-    required: ['name'],
-    properties: {
-      _id: {
-        bsonType: 'objectId'
-      },
-      name: {
-        bsonType: 'string'
-      }
-    }
+    name: {bsonType: 'string', required: true}
   };
   static plugins = [lastModifiedPlugin];
 }
@@ -30,6 +17,10 @@ class Test extends Model {
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME);
   await db.dropDatabase();
+});
+
+afterAll(async () => {
+  await mongo.disconnect();
 });
 
 describe('lastModifiedPlugin', () => {
@@ -55,7 +46,7 @@ describe('lastModifiedPlugin', () => {
   it('should properly update `updatedAt` on updateOne', async () => {
     const {insertedId} = await TestModel.insertOne({name: 'insertOne'});
     const {result} = await TestModel.updateOne({_id: insertedId}, {$set: {name: 'updateOne'}});
-    expect(result).toEqual({n: 1, nModified: 1, ok: 1});
+    expect(result).toMatchObject({n: 1, nModified: 1, ok: 1});
     const foundDoc = await TestModel.findOne({_id: insertedId});
     expect(foundDoc.createdAt instanceof Date).toBeTruthy();
     expect(foundDoc.updatedAt instanceof Date).toBeTruthy();

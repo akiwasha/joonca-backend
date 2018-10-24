@@ -56,8 +56,8 @@ export default class MongoInterface {
           return model.constructor;
         }
         // Wire added statics methods
-        if (target.statics[name]) {
-          return target.statics[name];
+        if (target.statics.has(name)) {
+          return target.statics.get(name);
         }
         // Original call
         return target[name];

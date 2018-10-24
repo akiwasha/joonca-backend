@@ -11,3 +11,5 @@ Running 10s test @ http://localhost:3000/
 Requests/sec:   6406.22
 Transfer/sec:      1.98MB
 ```
+
+- https://github.com/json-schema-faker/json-schema-faker

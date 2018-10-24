@@ -1,15 +1,6 @@
 // @docs https://docs.mongodb.com/manual/reference/operator/query/jsonSchema/
 
-const isString = maybeString => typeof maybeString === 'string';
-const pick = (object, keys) => {
-  return Object.keys(object).reduce((soFar, key) => {
-    if (!keys.includes(key)) {
-      return soFar;
-    }
-    soFar[key] = object[key];
-    return soFar;
-  }, {});
-};
+import {isString, pick} from 'lodash';
 
 const JSON_SCHEMA_VALID_KEYS = [
   'bsonType', // Accepts same string aliases used for the $type operator
@@ -63,14 +54,16 @@ export default function jsonSchemaPlugin(model, options) {
         }
         soFar.required.push(key);
       }
+      // Cleanup keys
+      const validJsonKeys = pick(otherProps, JSON_SCHEMA_VALID_KEYS);
       // Nested object case
       const isNestedObjectSchema = bsonType === 'object' && properties;
       if (isNestedObjectSchema) {
-        soFar.properties[key] = buildJsonSchemaFromObject(properties, otherProps);
+        soFar.properties[key] = buildJsonSchemaFromObject(properties, validJsonKeys);
         return soFar;
       }
       // Leaf case
-      soFar.properties[key] = {bsonType, ...pick(otherProps, JSON_SCHEMA_VALID_KEYS)};
+      soFar.properties[key] = {bsonType, ...validJsonKeys};
       return soFar;
     }, initialObjectSchema);
   };

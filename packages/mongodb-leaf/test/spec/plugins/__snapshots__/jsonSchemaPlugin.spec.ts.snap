@@ -36,6 +36,18 @@ Object {
     "name": Object {
       "bsonType": "string",
     },
+    "nestedObject": Object {
+      "additionalProperties": false,
+      "bsonType": "object",
+      "properties": Object {
+        "latitude": Object {
+          "bsonType": "decimal",
+        },
+        "longitude": Object {
+          "bsonType": "decimal",
+        },
+      },
+    },
   },
   "required": Array [
     "name",
