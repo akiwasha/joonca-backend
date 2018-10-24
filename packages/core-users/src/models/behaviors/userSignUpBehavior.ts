@@ -3,7 +3,7 @@ import {ObjectId, Int} from 'mongodb';
 import {randomBytes} from 'crypto';
 import {promisify, isString} from 'util';
 // @types
-import {Model} from '@mgcrea/mongodb-leaf';
+import {Model} from '@mgcrea/mongozest';
 // import {Long, Decimal128 as Decimal} from 'mongodb';
 
 // const randomBytesAsync = promisify(randomBytes);

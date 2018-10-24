@@ -1,6 +1,6 @@
 import express from 'express';
 import createError from 'http-errors';
-import createMongo, {Interface} from '@mgcrea/mongodb-leaf';
+import createMongo, {Interface} from '@mgcrea/mongozest';
 import log from '@joonca/utils-logger';
 
 import applyStartupMiddlewares from './stages/startup';

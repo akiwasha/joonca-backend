@@ -1,5 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mgcrea/mongodb-leaf';
+import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 

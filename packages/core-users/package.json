@@ -14,7 +14,7 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@mgcrea/mongodb-leaf": "1.0.0",
+    "@mgcrea/mongozest": "1.0.0",
     "bcrypt": "^3.0.1",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",

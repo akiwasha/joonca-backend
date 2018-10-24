@@ -1,5 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mgcrea/mongodb-leaf';
+import {ObjectId} from '@mgcrea/mongozest';
 
 import {User, Group, Worker} from './../src/models';
 import router from './../src/routers/workers';

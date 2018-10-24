@@ -1,6 +1,6 @@
-/// <reference types="@mgcrea/mongodb-leaf" />
+/// <reference types="@mgcrea/mongozest" />
 
-// import {MongoDBLeaf} from '@mgcrea/mongodb-leaf';
+// import {MongoDBLeaf} from '@mgcrea/mongozest';
 
 import Model = MongoDBLeaf.Model;
 

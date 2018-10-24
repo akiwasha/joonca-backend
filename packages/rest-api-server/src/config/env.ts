@@ -10,6 +10,8 @@ export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 
 // Databases
 
+export const EXPRESS_TRUST_PROXY = ['loopback', '172.32.0.0/12'];
+
 export const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongo:27017';
 
 export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';

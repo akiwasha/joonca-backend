@@ -1,4 +1,5 @@
 import bodyParser from 'body-parser';
+import {EXPRESS_TRUST_PROXY} from '../../config/env';
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';
@@ -15,4 +16,9 @@ export default (app: Application, cfg: AppConfig) => {
       type: ['image/*', 'video/*', 'audio/*', 'application/octet-stream']
     })
   );
+  // Enable pretty JSON output
+  app.set('json spaces', 2);
+  // Support being behind a proyx
+  // @docs https://expressjs.com/en/guide/behind-proxies.html
+  app.set('trust proxy', EXPRESS_TRUST_PROXY);
 };

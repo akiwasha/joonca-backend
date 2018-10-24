@@ -1,4 +1,4 @@
-import {Model, lastModifiedPlugin, collectionDefaultsPlugin} from '@mgcrea/mongodb-leaf';
+import {Model, lastModifiedPlugin, collectionDefaultsPlugin} from '@mgcrea/mongozest';
 import {ObjectId} from 'mongodb';
 
 export default class Group extends Model {

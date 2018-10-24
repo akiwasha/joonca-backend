@@ -15,7 +15,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/core-users": "1.0.0",
-    "@mgcrea/mongodb-leaf": "1.0.0",
+    "@mgcrea/mongozest": "1.0.0",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",
     "multer": "^1.4.1",

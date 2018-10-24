@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongodb-leaf';
+import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';

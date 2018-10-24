@@ -4,7 +4,7 @@ import fs from 'fs';
 import express from 'express';
 import {makeFetch} from 'supertest-fetch';
 import FormData from 'form-data';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-leaf';
+import createMongoInterface, {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 
 import {File} from './../src/models';

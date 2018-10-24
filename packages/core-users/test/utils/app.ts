@@ -1,6 +1,6 @@
 import {inspect} from 'util';
 import express from 'express';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongodb-leaf';
+import createMongoInterface, {ObjectId} from '@mgcrea/mongozest';
 require('debug-utils').default();
 
 import * as fixtures from './fixtures';

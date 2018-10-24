@@ -13,7 +13,7 @@ import {unlink, rename} from 'fs';
 import {STORAGE_ROOT_PATH} from './../../config/env';
 
 // @types
-import {Model} from '@mgcrea/mongodb-leaf';
+import {Model} from '@mgcrea/mongozest';
 
 const unlinkAsync = promisify(unlink);
 const renameAsync = promisify(rename);

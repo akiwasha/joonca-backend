@@ -7,7 +7,7 @@ module.exports = {
   // setupTestFrameworkScriptFile: './test/setupFramework.js',
   moduleFileExtensions: [...defaults.moduleFileExtensions, 'ts', 'tsx'],
   projects: ['<rootDir>/packages/*'],
-  setupFiles: ['<rootDir>/test/setup.js'],
+  setupFiles: ['<rootDir>/test/setup.ts'],
   testEnvironment: 'node',
   testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],
   testPathIgnorePatterns: ['/node_modules/', '/build/', '/lib/'],
