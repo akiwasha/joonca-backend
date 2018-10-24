@@ -18,6 +18,7 @@ import {Request} from 'express';
 
 export default class LocalStrategy extends Strategy {
   name = 'local';
+  mongo: any;
   constructor({mongo}) {
     super();
     this.mongo = mongo;
@@ -35,7 +36,7 @@ export default class LocalStrategy extends Strategy {
     const User = this.mongo.model('User');
     const user = await User.findOne(
       {username},
-      {projection: {username: 1, password: 1, isBlocked: 1, passwordExpiresAt: 1}}
+      {projection: {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1}}
     );
     if (!user) {
       throw createError(401, 'Invalid credentials');
@@ -43,6 +44,9 @@ export default class LocalStrategy extends Strategy {
     const passwordIsValid = await User.verifyPassword(password, user.password);
     if (!passwordIsValid) {
       throw createError(401, 'Invalid credentials');
+    }
+    if (!user.isVerified) {
+      throw createError(401, 'Requires verification');
     }
     if (user.isBlocked) {
       throw createError(403, 'User inactive');

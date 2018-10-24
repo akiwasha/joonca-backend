@@ -25,10 +25,13 @@ afterAll(async () => {
 });
 
 describe('/sessions', () => {
+  afterEach(async () => {
+    await mongo.model('User').deleteMany({});
+  });
   describe('POST /login', () => {
     it('should return 200 when `reqBody` is valid', async () => {
-      const {insertedId} = await insertFixture('User');
-      const reqBody = {username: '+33612345678', password: 'MyPassw0rd!'};
+      const {username} = await insertFixture('User', {isVerified: true});
+      const reqBody = {username, password: 'MyPassw0rd!'};
       const res = await fetch('/login', {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -42,8 +45,8 @@ describe('/sessions', () => {
       expect(resBody.username).toEqual(reqBody.username);
     });
     it('should return 400 when `username` is missing', async () => {
-      const {email, password} = await insertFixture('User');
-      const reqBody = {email, password};
+      const {email} = await insertFixture('User');
+      const reqBody = {email, password: 'MyPassw0rd!'};
       await fetch('/login', {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -51,8 +54,8 @@ describe('/sessions', () => {
       }).expect(400);
     });
     it('should return 401 when `username` is invalid', async () => {
-      const {password} = await insertFixture('User');
-      const reqBody = {username: '+11612345678', password};
+      await insertFixture('User');
+      const reqBody = {username: '+11612345678', password: 'MyPassw0rd!'};
       await fetch('/login', {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -69,7 +72,16 @@ describe('/sessions', () => {
       }).expect(401);
     });
     it('should return 401 when user is inactive/blocked', async () => {
-      const {username, password} = await insertFixture('User', {isBlocked: true});
+      const {username} = await insertFixture('User', {isBlocked: true});
+      const reqBody = {username, password: 'MyPassw0rd!'};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(401);
+    });
+    it('should return 401 when user is not verified', async () => {
+      const {username, password} = await insertFixture('User', {isVerified: false});
       const reqBody = {username, password};
       await fetch('/login', {
         method: 'post',

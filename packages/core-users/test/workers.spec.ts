@@ -24,6 +24,10 @@ afterAll(async () => {
 });
 
 describe('/workers', () => {
+  afterEach(async () => {
+    await mongo.model('User').deleteMany({});
+  });
+
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
       const {insertedId} = await insertFixture('User');

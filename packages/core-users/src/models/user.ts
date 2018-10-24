@@ -20,9 +20,7 @@ export default class User extends Model {
       maximum: 9999,
       select: false
     },
-    verificationAttempts: {
-      bsonType: 'int'
-    },
+    verificationAttempts: {bsonType: 'int'},
     isVerified: {bsonType: 'bool', default: false},
     verifiedAt: {bsonType: 'date'},
     email: {bsonType: 'string', pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
@@ -37,13 +35,13 @@ export default class User extends Model {
       items: {bsonType: 'objectId'}
     }
   };
-  static plugins = [
-    lastModifiedPlugin,
-    shortIdPlugin,
-    hashPasswordPlugin,
-    userSignUpBehavior,
-    userLogInBehavior
-  ];
+  static plugins = [lastModifiedPlugin, shortIdPlugin, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
+  // async initialize() {
+  //   await super.initialize();
+  //   const {collection} = this;
+  //   // @docs http://mongodb.github.io/node-mongodb-native/3.1/api/Collection.html#ensureIndex
+  //   const indexName = await collection.ensureIndex('username', {name: 'username', unique: true});
+  // }
 }
 
 /*
