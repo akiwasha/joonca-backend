@@ -77,6 +77,6 @@ module.exports = {
   output: {
     pathinfo: true,
     path: path.join(__dirname, 'build'),
-    filename: 'packages/[name]/[name].bundle.js'
+    filename: 'packages/[name]/index.bundle.js'
   }
 };
