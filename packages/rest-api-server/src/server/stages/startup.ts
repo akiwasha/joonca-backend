@@ -1,6 +1,6 @@
 import bodyParser from 'body-parser';
 import express from 'express';
-
+// @types
 import {Application} from 'express';
 
 export default (app: Application) => {
