@@ -49,7 +49,10 @@ module.exports = {
       raw: true,
       entryOnly: false
     }),
-    new CopyWebpackPlugin([{from: 'packages/*/public/*', to: '.'}], {debug: 'info'})
+    new CopyWebpackPlugin([
+      {from: 'packages/*-server/public/*', to: '.'},
+      {from: 'packages/*-server/tmp/.gitkeep', to: '.'}
+    ])
   ],
   optimization: {
     minimize: false,
