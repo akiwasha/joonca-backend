@@ -27,5 +27,7 @@ for module in ${packages[@]}; do
   echo "$ jq -r \"${jqCmds}\" -i package.json"
   jq -r "${jqCmds}" package.json | sponge package.json
   echo "module.exports = require('./../../jest.config');" > jest.config.js
+  mkdir test/
+  echo "require('debug-utils').default();" > test/setup.js
   cd - > /dev/null
 done
