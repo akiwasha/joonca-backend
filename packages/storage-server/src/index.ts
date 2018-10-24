@@ -1,30 +1,35 @@
 import log from '@joonca/utils-logger';
+import {resolve} from 'path';
 import {createServer} from 'http';
-import {AddressInfo} from 'net';
-
+// @local
 import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
 import AppServer from './server';
+// @types
+import {AddressInfo} from 'net';
 
-const appServer = AppServer.create();
-let currentApp = appServer.app;
+const appConfig = {rootDir: resolve(`${__dirname}/..`)};
+const appServer = AppServer.create(appConfig);
+let app = appServer.app;
 
-const server = createServer(currentApp);
+export const server = createServer(app);
 
-export default server;
+export default app;
 
-if (require.main === module) {
+if (process.argv[process.argv.length - 1] === 'start') {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-  server.listen(NODE_PORT, NODE_HOST, () => {
-    const {address, port} = <AddressInfo>server.address();
-    log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+  app.locals.start().then(() => {
+    server.listen(NODE_PORT, NODE_HOST, () => {
+      const {address, port} = <AddressInfo>server.address();
+      log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+    });
   });
 }
 
 if (module.hot) {
   module.hot.accept('./server', () => {
-    server.removeListener('request', currentApp);
-    const newServer = AppServer.create();
+    server.removeListener('request', app);
+    const newServer = AppServer.create(appConfig);
     server.on('request', newServer.app);
-    currentApp = newServer.app;
+    app = newServer.app;
   });
 }

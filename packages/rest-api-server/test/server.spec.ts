@@ -1,5 +1,4 @@
 import {makeFetch} from 'supertest-fetch';
-require('debug-utils').default();
 
 import app from './../src';
 
