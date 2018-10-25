@@ -28,7 +28,7 @@ for module in ${packages[@]}; do
   jq -r "${jqCmds}" package.json | sponge package.json
   echo -e "module.exports = {\n  ...require('../../jest.base.config.js')\n};" > jest.config.js
   echo -e "module.exports = {\n  ...require('../../babel.config.js')\n};" > babel.config.js; rm .babelrc
-  mkdir test/; echo "import './../../../test/setup';" > test/setup.ts
+  mkdir test/; echo "import './../../../test/setup';" > test/setup.ts; echo "import './../../../test/framework';" > test/framework.ts
   cd - > /dev/null
 done
 

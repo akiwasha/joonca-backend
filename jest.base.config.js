@@ -2,6 +2,7 @@ const {defaults} = require('jest-config');
 
 module.exports = {
   moduleFileExtensions: [...defaults.moduleFileExtensions, 'ts', 'tsx'],
+  setupTestFrameworkScriptFile: '<rootDir>/test/framework.ts',
   roots: ['<rootDir>/src/', '<rootDir>/test/'],
   setupFiles: ['<rootDir>/test/setup.ts'],
   testEnvironment: 'node',
