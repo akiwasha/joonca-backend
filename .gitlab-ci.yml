@@ -67,7 +67,7 @@ jest:
   artifacts:
     paths:
       - coverage/
-    expire_in: 30 days
+    expire_in: 1 week
   cache:
     key: '$CI_PROJECT_ID'
     paths:
