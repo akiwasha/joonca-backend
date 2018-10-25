@@ -18,10 +18,6 @@ const requireUser = (req: Request, res: Response, next: NextFunction) => {
 const router = createRouter();
 export default router;
 
-router.get('/me', (req, res) => {
-  res.json({foo: 'bar', ...req.query});
-});
-
 router.get(
   '/me',
   requireUser,
