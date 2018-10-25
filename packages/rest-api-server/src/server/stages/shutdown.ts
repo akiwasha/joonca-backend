@@ -12,7 +12,6 @@ export default (app: Application, {rootDir}: AppConfig) => {
   // Serve static files as a last resort
   // @docs https://expressjs.com/en/starter/static-files.html
   const publicDir = rootDir ? `${rootDir}/public` : 'public';
-  d({publicDir});
   app.use(express.static(publicDir));
   // Throw a 404 as a final request handler
   app.use((req, res, next) => {

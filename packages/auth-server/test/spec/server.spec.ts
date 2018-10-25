@@ -1,5 +1,4 @@
 import {makeFetch} from 'supertest-fetch';
-require('debug-utils').default();
 
 import app from './../../src';
 
@@ -12,8 +11,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongo.disconnect();
-  await redis.quit();
+  await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
 describe('auth-server', () => {
