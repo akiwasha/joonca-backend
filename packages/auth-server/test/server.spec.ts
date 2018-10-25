@@ -3,7 +3,7 @@ require('debug-utils').default();
 
 import app from './../src';
 
-const DB_NAME = 'test_rest-api';
+const DB_NAME = getDbName(__filename);
 const {mongo} = app.locals;
 const fetch = makeFetch(app);
 

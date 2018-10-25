@@ -15,7 +15,7 @@ before_script:
 
 stages:
   - install
-  # - test
+  - test
   - build
   # - deploy
   - release
@@ -25,8 +25,6 @@ install:
   script:
     - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
-  except:
-    - /^gl-.*$/
   cache:
     key: '$CI_PROJECT_ID'
     paths:
@@ -58,22 +56,21 @@ install:
 #       - node_modules/
 #     policy: pull
 
-# jest:
-#   stage: test
-#   script:
-#     - yarn jest --coverage
-#   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
-#   artifacts:
-#     paths:
-#       - coverage/
-#     expire_in: 30 days
-#   except:
-#     - /^gl-.*$/
-#   cache:
-#     key: '$CI_PROJECT_ID'
-#     paths:
-#       - node_modules/
-#     policy: pull
+jest:
+  stage: test
+  script:
+    - yarn jest --coverage
+  coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
+  artifacts:
+    paths:
+      - coverage/
+    expire_in: 30 days
+  cache:
+    key: '$CI_PROJECT_ID'
+    paths:
+      - node_modules/
+      - packages/*/node_modules
+    policy: pull
 
 # code_quality:
 #   stage: test

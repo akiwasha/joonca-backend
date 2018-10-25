@@ -1,0 +1,14 @@
+const {defaults} = require('jest-config');
+
+module.exports = {
+  moduleFileExtensions: [...defaults.moduleFileExtensions, 'ts', 'tsx'],
+  roots: ['<rootDir>/src/', '<rootDir>/test/'],
+  setupFiles: ['<rootDir>/test/setup.ts'],
+  testEnvironment: 'node',
+  testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],
+  transform: {'^.+\\.(j|t)sx?$': 'babel-jest'},
+  moduleNameMapper: {
+    '@joonca/(.*)': '<rootDir>/../$1/src',
+    '@mgcrea/(.*)': '<rootDir>/../$1/src'
+  }
+};

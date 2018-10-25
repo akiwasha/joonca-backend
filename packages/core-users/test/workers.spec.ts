@@ -5,7 +5,7 @@ import {User, Group, Worker} from './../src/models';
 import router from './../src/routers/workers';
 import {createTestApp} from './utils/app';
 
-const DB_NAME = 'test_core-users_workers';
+const DB_NAME = getDbName(__filename);
 
 const app = createTestApp({routers: [router]});
 const {mongo, insertFixture} = app.locals;

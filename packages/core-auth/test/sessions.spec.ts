@@ -7,7 +7,7 @@ import config from './../src/config/app';
 import router from './../src/routers/sessions';
 import {createTestApp} from './utils/app';
 
-const DB_NAME = 'test_core-users_users';
+const DB_NAME = getDbName(__filename);
 
 const {User, Group, Worker} = userModels;
 const app = createTestApp({config, routers: [router]});

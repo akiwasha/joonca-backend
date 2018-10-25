@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e # terminate on first failure
+
 command=${1:-"test"}
 
 packages=$(

@@ -3,18 +3,16 @@ import createError from 'http-errors';
 import createMongo, {Interface} from '@mgcrea/mongozest';
 import log from '@joonca/utils-logger';
 
+import {name, version} from './../../package.json';
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
-import {MONGODB_URI} from './../config/env';
+import {MONGODB_URI, DB_NAME} from './../config/env';
 import routers from './../routers';
 import models from './../models';
-import {name, version} from './../../package.json';
 
 // @types
 import {Application} from 'express';
 export type AppConfig = {rootDir: string};
-
-const DB_NAME = 'joonca';
 
 export default class App {
   public app: Application;

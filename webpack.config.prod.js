@@ -1,11 +1,10 @@
 const webpack = require('webpack');
 const path = require('path');
-const fs = require('fs');
 const nodeExternals = require('webpack-node-externals');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
-const babelrc = JSON.parse(fs.readFileSync('./.babelrc'));
+const babelrc = require('./babel.config.js');
 
 // babelrc.presets[0][1].modules = false;
 

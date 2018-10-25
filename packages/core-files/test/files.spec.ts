@@ -12,8 +12,7 @@ import router from './../src/routers/files';
 
 import {Request, Response} from 'express';
 
-require('debug-utils').default();
-const DB_NAME = 'test_core-users_files';
+const DB_NAME = getDbName(__filename);
 const FIXTURES_PATH = path.resolve(__dirname, 'fixtures');
 
 // @TODO move to core-utils
@@ -29,9 +28,7 @@ app.use((req, res, next) => {
 app.use(router);
 app.use((err: any, req: Request, res: Response, next: any) => {
   if (true || !err.status || err.status === 500) {
-    console.log(
-      inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity})
-    );
+    console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
   }
   if (err.name === 'MongoError' && err.code === 121) {
     res.status(422).end();

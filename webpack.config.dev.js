@@ -37,11 +37,10 @@ export default [config]
 
 const webpack = require('webpack');
 const path = require('path');
-const fs = require('fs');
 const nodeExternals = require('webpack-node-externals');
 const StartServerPlugin = require('start-server-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
-const babelrc = JSON.parse(fs.readFileSync('./.babelrc'));
+const babelrc = require('./babel.config.js');
 
 // babelrc.presets[0][1].modules = false;
 
@@ -87,10 +86,7 @@ module.exports = {
     new StartServerPlugin({name: 'restApi.js', nodeArgs: ['--inspect=9222']}),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({
-      banner: [
-        'require("source-map-support").install();',
-        'require("debug-utils").default();'
-      ].join(''),
+      banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
       raw: true,
       entryOnly: true
     }),

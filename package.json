@@ -10,7 +10,7 @@
   "private": true,
   "scripts": {
     "start": "rm -rf .build/*; NODE_ENV=development webpack-cli --config webpack.config.dev.js --info-verbosity verbose",
-    "test": "jest",
+    "test": "jest --runInBand",
     "build": "rm -rf build/*; NODE_ENV=production webpack-cli --config webpack.config.prod.js",
     "clean": "rm -rf node_modules; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; rm -rf lib node_modules' \\;",
     "clean:jest": "yarn jest --clearCache; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ./../../node_modules/.bin/jest --clearCache' \\;",
@@ -55,5 +55,8 @@
   },
   "workspaces": [
     "packages/*"
-  ]
+  ],
+  "jest": {
+    "projects": ["<rootDir>/packages/*"]
+  }
 }
