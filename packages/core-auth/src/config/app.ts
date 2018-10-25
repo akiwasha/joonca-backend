@@ -1,27 +1,33 @@
 // @docs http://www.passportjs.org/docs/configure/
 
 import passport from 'passport';
-import {Application} from 'express';
-
+import session from 'express-session';
+import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
 
-export default (app: Application) => {
-  /*
-    // Initialize session store
-  const redisStore = new RedisStore({
-    client: app.$redis
-  });
-  app.use(session({
-    store: redisStore,
-    secret: 'ad9dee460a6e2cda6207a482a2966df44667095b',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      maxAge: config.debug ? 31536e6 : 864e5
-    }
-  }));
-  */
+// @types
+import {Application} from 'express';
 
+const RedisStore = connectRedis(session);
+
+export default (app: Application) => {
+  // Initialize session store
+  const redisStore = new RedisStore({
+    client: app.locals.redis
+  });
+  d({redisStore});
+  app.use(
+    session({
+      store: redisStore,
+      secret: 'a8baa4abfd42cd2b1b454b50086eca99f572056f',
+      resave: false, // Forces the session to be saved back to the session store
+      saveUninitialized: false,
+      cookie: {
+        secure: true,
+        maxAge: 864e5 // 1 day
+      }
+    })
+  );
   // Initialize passport
   app.use(passport.initialize());
   // Add support for sessions

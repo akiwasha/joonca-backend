@@ -1,12 +1,15 @@
 import express from 'express';
 import createError from 'http-errors';
-import createMongo, {Interface} from '@mgcrea/mongozest';
+import createMongo from '@mgcrea/mongozest';
+import {createClient as createRedis} from 'redis';
+import {promisify} from 'util';
 import log from '@joonca/utils-logger';
 
 import {name, version} from './../../package.json';
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
-import {MONGODB_URI, DB_NAME} from './../config/env';
+import {MONGODB_URI, REDIS_URI, DB_NAME} from './../config/env';
+import configs from './../config/app';
 import routers from './../routers';
 import models from './../models';
 
@@ -26,9 +29,14 @@ export default class App {
     this.cfg = cfg;
     // Create dependencies
     this.app = express();
+    const {locals} = this.app;
     // Link dependencies to locals
-    this.app.locals.mongo = createMongo(MONGODB_URI);
-    this.app.locals.start = this.start.bind(this);
+    locals.mongo = createMongo(MONGODB_URI);
+    const redis = createRedis(REDIS_URI);
+    const quit = redis.quit;
+    redis.quit = promisify(quit).bind(redis);
+    locals.redis = redis;
+    locals.start = this.start.bind(this);
     // Bootstrap express app
     this.bootstrap();
   }
@@ -37,6 +45,8 @@ export default class App {
     const {app, cfg} = this;
     // Startup middlewares
     applyStartupMiddlewares(app, cfg);
+    // External startup middlewares
+    Object.keys(configs).forEach(key => configs[key](app, cfg));
     // App routers
     app.use(this.router);
     Object.keys(routers).forEach(key => app.use(routers[key]));

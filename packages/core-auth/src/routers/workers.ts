@@ -36,8 +36,8 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
-    const {_id, verificationCode} = req.body;
-    const createdUser = await User.confirmSignUp(new ObjectId(_id), Number(verificationCode));
-    res.json(createdUser);
+    const {username, verificationCode} = req.body;
+    const updatedUser = await User.confirmSignUp(username, verificationCode);
+    res.json(updatedUser);
   })
 );

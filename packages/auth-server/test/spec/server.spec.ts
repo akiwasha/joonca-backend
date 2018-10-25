@@ -4,7 +4,7 @@ require('debug-utils').default();
 import app from './../../src';
 
 const DB_NAME = getDbName(__filename);
-const {mongo} = app.locals;
+const {mongo, redis} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
@@ -13,6 +13,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await mongo.disconnect();
+  await redis.quit();
 });
 
 describe('auth-server', () => {

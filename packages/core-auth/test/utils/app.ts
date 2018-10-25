@@ -1,10 +1,9 @@
 // @docs http://expressjs.com/en/4x/api.html#express
 
-import {inspect} from 'util';
+import {inspect, promisify} from 'util';
 import express from 'express';
-import passport from 'passport';
-import createMongoInterface, {ObjectId} from '@mgcrea/mongozest';
-require('debug-utils').default();
+import {createClient as createRedis} from 'redis';
+import createMongo, {ObjectId} from '@mgcrea/mongozest';
 
 import * as fixtures from './fixtures';
 
@@ -20,8 +19,12 @@ const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // generic middlewares
   app.use(express.json());
   // database setup and injection
-  const mongo = createMongoInterface();
+  const mongo = createMongo(process.env.MONGODB_URI || 'mongodb://mongo:27017');
   app.locals.mongo = mongo;
+  const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379');
+  const quit = redis.quit;
+  redis.quit = promisify(quit).bind(redis);
+  app.locals.redis = redis;
   // specific app configuration from package
   if (config) {
     config(app);

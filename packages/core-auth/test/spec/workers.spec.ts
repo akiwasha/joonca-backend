@@ -3,13 +3,13 @@ import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 
-import router from './../src/routers/workers';
-import {createTestApp} from './utils/app';
+import router from './../../src/routers/workers';
+import {createTestApp} from './../utils/app';
 
 const DB_NAME = getDbName(__filename);
 
 const app = createTestApp({routers: [router]});
-const {mongo, insertFixture} = app.locals;
+const {mongo, redis, insertFixture} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
@@ -19,7 +19,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongo.disconnect();
+  await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
 describe('/workers', () => {
@@ -49,9 +49,9 @@ describe('/workers', () => {
   });
 
   describe('POST /workers/confirmSignUp', () => {
-    it('should return 200 when both `_id` and `verificationCode` are valid', async () => {
-      const {_id} = await insertFixture('User', {verificationCode: 1234});
-      const reqBody = {_id, verificationCode: '1234'};
+    it('should return 200 when both `username` and `verificationCode` are valid', async () => {
+      const {username} = await insertFixture('User', {username: '+33600000001', verificationCode: '1234'});
+      const reqBody = {username, verificationCode: '1234'};
       const res = await fetch('/workers/confirmSignUp', {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -66,8 +66,8 @@ describe('/workers', () => {
       expect(resBody.nModified).toEqual(1);
     });
 
-    it('should return 404 when `_id` is invalid', async () => {
-      const reqBody = {_id: new ObjectId(), verificationCode: '0000'};
+    it('should return 404 when `username` is invalid', async () => {
+      const reqBody = {username: 'anonymous', verificationCode: '0000'};
       await fetch('/workers/confirmSignUp', {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -76,8 +76,8 @@ describe('/workers', () => {
     });
 
     it('should return 403 when `verificationCode` is invalid', async () => {
-      const {_id} = await insertFixture('User', {verificationCode: 1234});
-      const reqBody = {_id, verificationCode: '0000'};
+      const {username} = await insertFixture('User', {username: '+33600000002', verificationCode: '1234'});
+      const reqBody = {username, verificationCode: '0000'};
       await fetch('/workers/confirmSignUp', {
         method: 'post',
         body: JSON.stringify(reqBody),

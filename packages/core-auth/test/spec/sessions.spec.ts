@@ -3,15 +3,15 @@ import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 
-import config from './../src/config/app';
-import router from './../src/routers/sessions';
-import {createTestApp} from './utils/app';
+import config from './../../src/config/app';
+import router from './../../src/routers/sessions';
+import {createTestApp} from './../utils/app';
 
 const DB_NAME = getDbName(__filename);
 
 const {User, Group, Worker} = userModels;
 const app = createTestApp({config, routers: [router]});
-const {mongo, insertFixture} = app.locals;
+const {mongo, redis, insertFixture} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
@@ -21,7 +21,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongo.disconnect();
+  await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
 describe('/sessions', () => {
