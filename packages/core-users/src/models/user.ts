@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongozest';
+import {Model, lastModifiedPlugin, schemaIndexesPlugin, shortIdPlugin} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
@@ -12,17 +12,15 @@ export default class User extends Model {
   static modelName = 'User';
   static schema = {
     username: {bsonType: 'string', required: true, index: {unique: true}},
-    password: {bsonType: 'string', required: false, select: false},
+    password: {bsonType: 'string', required: true, select: false},
     passwordExpiresAt: {bsonType: 'date'},
     isBlocked: {bsonType: 'bool', default: false},
-    verificationCode: {
-      bsonType: 'int',
-      minimum: 1000,
-      maximum: 9999,
-      select: false
-    },
-    verificationAttempts: {bsonType: 'int'},
     isVerified: {bsonType: 'bool', default: false},
+    verificationCode: {bsonType: 'string', pattern: '^\\d{4}$', select: false},
+    verificationCodes: {bsonType: 'int'},
+    verificationCodeDate: {bsonType: 'date'},
+    verificationAttempts: {bsonType: 'int'},
+    verificationAttemptDate: {bsonType: 'date'},
     verifiedAt: {bsonType: 'date'},
     email: {bsonType: 'string', pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
     phoneNumber: {
@@ -36,7 +34,14 @@ export default class User extends Model {
       items: {bsonType: 'objectId'}
     }
   };
-  static plugins = [lastModifiedPlugin, shortIdPlugin, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
+  static plugins = [
+    lastModifiedPlugin,
+    shortIdPlugin,
+    schemaIndexesPlugin,
+    hashPasswordPlugin,
+    userSignUpBehavior,
+    userLogInBehavior
+  ];
   // async initialize() {
   //   await super.initialize();
   //   const {collection} = this;
