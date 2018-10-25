@@ -20,4 +20,6 @@ export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
 
 export const EXPRESS_TRUST_PROXY = ['loopback', '172.32.0.0/12'];
 
+export const EXPRESS_CORS_ORIGIN = [/localhost/, /127\.0\.0\.1/, /\.joonca\.com$/, /\.mgcrea\.io$/ /*, /^file:/*/];
+
 export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';

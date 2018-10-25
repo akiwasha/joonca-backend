@@ -1,5 +1,6 @@
 import bodyParser from 'body-parser';
-import {EXPRESS_TRUST_PROXY} from '../../config/env';
+import cors from 'cors';
+import {EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from '../../config/env';
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';
@@ -14,6 +15,13 @@ export default (app: Application, cfg: AppConfig) => {
     bodyParser.raw({
       limit: '16mb',
       type: ['image/*', 'video/*', 'audio/*', 'application/octet-stream']
+    })
+  );
+  // Enable Cross Origin Resource Sharing
+  app.use(
+    cors({
+      origin: EXPRESS_CORS_ORIGIN,
+      credentials: true
     })
   );
   // Enable pretty JSON output
