@@ -48,10 +48,9 @@ module.exports = {
   mode: 'development',
   devtool: 'cheap-module-source-map',
   entry: {
-    auth: ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
-    storage: ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
-    graphqlApi: ['webpack/hot/poll?1000', './packages/graphql-api-server/src/index'],
-    restApi: ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
+    'auth-server': ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
+    'storage-server': ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
+    'rest-api-server': ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
   },
   watch: true,
   target: 'node',
@@ -83,7 +82,11 @@ module.exports = {
     ]
   },
   plugins: [
-    new StartServerPlugin({name: 'restApi.js', nodeArgs: ['--inspect=9222']}),
+    new StartServerPlugin({
+      name: 'packages/auth-server/build/index.js',
+      args: ['.build/packages/auth-server/build', 'start'],
+      nodeArgs: ['--inspect=9222']
+    }),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({
       banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
@@ -100,6 +103,6 @@ module.exports = {
   output: {
     pathinfo: true,
     path: path.join(__dirname, '.build'),
-    filename: '[name].js'
+    filename: 'packages/[name]/build/index.js'
   }
 };

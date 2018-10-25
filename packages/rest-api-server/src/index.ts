@@ -7,6 +7,7 @@ import AppServer from './server';
 // @types
 import {AddressInfo} from 'net';
 
+d(__dirname, resolve(`${__dirname}/..`));
 const appConfig = {rootDir: resolve(`${__dirname}/..`)};
 const appServer = AppServer.create(appConfig);
 let app = appServer.app;
@@ -15,7 +16,7 @@ export const server = createServer(app);
 
 export default app;
 
-if (process.argv[process.argv.length - 1] === 'start') {
+if (process.argv.includes('start')) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
   app.locals.start().then(() => {
     server.listen(NODE_PORT, NODE_HOST, () => {
