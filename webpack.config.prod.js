@@ -18,6 +18,10 @@ module.exports = {
   },
   watch: false,
   target: 'node',
+  node: {
+    __filename: true,
+    __dirname: true
+  },
   resolve: {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules']

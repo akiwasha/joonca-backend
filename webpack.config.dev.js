@@ -42,7 +42,9 @@ const StartServerPlugin = require('start-server-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 
-// babelrc.presets[0][1].modules = false;
+// require('debug-utils').install();
+// dd(process.argv);
+// const action = process.argv[process.argv.length - 1];
 
 module.exports = {
   mode: 'development',
@@ -54,6 +56,10 @@ module.exports = {
   },
   watch: true,
   target: 'node',
+  node: {
+    __filename: true,
+    __dirname: true
+  },
   resolve: {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules']
@@ -83,8 +89,8 @@ module.exports = {
   },
   plugins: [
     new StartServerPlugin({
-      name: 'packages/auth-server/build/index.js',
-      args: ['.build/packages/auth-server/build', 'start'],
+      name: 'packages/rest-api-server/build/index.js',
+      args: ['.build/packages/rest-api-server/build', 'start'],
       nodeArgs: ['--inspect=9222']
     }),
     new webpack.HotModuleReplacementPlugin(),
