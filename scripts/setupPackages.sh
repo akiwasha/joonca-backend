@@ -5,10 +5,6 @@ packages=$(
   find packages -maxdepth 1 -mindepth 1 -type d -print0 | xargs -0
 )
 
-"build": "babel --source-maps --extensions \".js\",\".ts\" --out-dir lib/ --ignore **/__tests__ src/",
-    "typecheck": "tsc --pretty --noEmit",
-    "test": "CI=true jest --runInBand --colors"
-
 jqCmds=".scripts = {\
   \"build\": \"babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/\", \
   \"typecheck\": \"tsc --pretty --noEmit\", \
