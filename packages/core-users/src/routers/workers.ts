@@ -4,10 +4,13 @@ import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 
+// @types
+import {Request, Response, NextFunction} from 'express';
+
 const router = createRouter();
 export default router;
 
-const requireUser = (req, res, next) => {
+const requireUser = (req: Request, res: Response, next: NextFunction) => {
   if (!req.user) {
     throw createError(401);
   }
