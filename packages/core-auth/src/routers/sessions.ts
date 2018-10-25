@@ -15,9 +15,13 @@ const authenticateLocalAsync = promisify(passport.authenticate('local', {session
 const router = createRouter();
 export default router;
 
-const handleLogInSuccess = async (user, req: Request, res: Response, next: NextFunction) => {
+const handleLogInSuccess = async (user: any, req: Request, res: Response, next: NextFunction) => {
+  // req.logIn(user, function(err) {
+  //   if (err) { return next(err); }
+  //   return res.redirect('/users/' + user.username);
+  // });
   // generate jwt
-  res.json(req.user);
+  res.json(user);
 };
 
 const handleLogInError = async (err: Error, req: Request, res: Response, next: NextFunction) => {
@@ -36,10 +40,19 @@ router.post(
   '/login',
   asyncHandler(async (req, res, next) => {
     try {
-      const user = await authenticateLocalAsync(req, res);
-      await handleLogInSuccess(user, req, res, next);
+      // @NOTE does call req.logIn (we get a populated req)
+      await authenticateLocalAsync(req, res);
+      await handleLogInSuccess(req.user, req, res, next);
     } catch (err) {
       await handleLogInError(err, req, res, next);
     }
+    // @NOTE does not call req.logIn
+    // passport.authenticate('local', (err, user) => {
+    //   if (err) {
+    //     handleLogInError(err, req, res, next);
+    //     return;
+    //   }
+    //   handleLogInSuccess(user, req, res, next);
+    // })(req, res, next);
   })
 );

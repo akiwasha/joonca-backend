@@ -1,5 +1,6 @@
 // @docs http://www.passportjs.org/docs/configure/
 
+import assert from 'assert';
 import passport from 'passport';
 import session from 'express-session';
 import connectRedis from 'connect-redis';
@@ -12,10 +13,10 @@ const RedisStore = connectRedis(session);
 
 export default (app: Application) => {
   // Initialize session store
+  assert(app.locals.redis);
   const redisStore = new RedisStore({
     client: app.locals.redis
   });
-  d({redisStore});
   app.use(
     session({
       store: redisStore,
@@ -23,7 +24,7 @@ export default (app: Application) => {
       resave: false, // Forces the session to be saved back to the session store
       saveUninitialized: false,
       cookie: {
-        secure: true,
+        secure: false,
         maxAge: 864e5 // 1 day
       }
     })
