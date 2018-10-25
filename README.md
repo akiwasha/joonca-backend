@@ -5,9 +5,7 @@
 
 ## Information
 
-This project is the [nodeJS](https://facebook.github.io/react-native/), [express](https://expressjs.com/)-based backend for the [Joonca project](https://gitlab.mgcrea.io/joonca).
-
-It was bootstraped with [`react-native init`](https://facebook.github.io/react-native/docs/getting-started.html#creating-a-new-application) following this [boilerplate with Flow, Jest, Enzyme, Prettier and ESLint](https://blog.aurity.co/creating-react-native-app-boilerplate-with-flow-jest-enzyme-prettier-and-eslint-cefdbce3b3d).
+This project is the [Node.js](https://nodejs.org/en/), [express](https://expressjs.com/)-based backend for the [Joonca project](https://gitlab.mgcrea.io/joonca).
 
 ## Contribution
 
