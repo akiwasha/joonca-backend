@@ -2,6 +2,7 @@ import {Model, lastModifiedPlugin, collectionDefaultsPlugin} from '@mgcrea/mongo
 import {ObjectId} from 'mongodb';
 
 export default class Group extends Model {
+  static modelName = 'Group';
   static schema = {
     name: {bsonType: 'string', trim: true, required: true, index: {unique: true}}
   };

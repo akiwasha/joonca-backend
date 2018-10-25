@@ -44,7 +44,7 @@ const babelrc = require('./babel.config.js');
 
 // require('debug-utils').install();
 // dd(process.argv);
-// const action = process.argv[process.argv.length - 1];
+const START_PACKAGE = process.env.START_PACKAGE ? `${process.env.START_PACKAGE}-server` : 'auth-server';
 
 module.exports = {
   mode: 'development',
@@ -89,8 +89,8 @@ module.exports = {
   },
   plugins: [
     new StartServerPlugin({
-      name: 'packages/rest-api-server/build/index.js',
-      args: ['.build/packages/rest-api-server/build', 'start'],
+      name: `packages/${START_PACKAGE}/build/index.js`,
+      args: [`.build/packages/${START_PACKAGE}/build`, 'start'],
       nodeArgs: ['--inspect=9222']
     }),
     new webpack.HotModuleReplacementPlugin(),

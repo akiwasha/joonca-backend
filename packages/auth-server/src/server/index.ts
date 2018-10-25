@@ -51,6 +51,7 @@ export default class App {
     app.locals.db = await mongo.connect(dbName);
     // Drop database once connected if asked
     if (dropDatabase) {
+      log.warn(`🚨 Droping database "${dbName}"...`);
       await app.locals.db.dropDatabase();
     }
     // Load database models

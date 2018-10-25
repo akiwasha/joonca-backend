@@ -1,7 +1,7 @@
 import {makeFetch} from 'supertest-fetch';
 require('debug-utils').default();
 
-import app from './../src';
+import app from './../../src';
 
 const DB_NAME = getDbName(__filename);
 const {mongo} = app.locals;
@@ -15,7 +15,7 @@ afterAll(async () => {
   await mongo.disconnect();
 });
 
-describe('rest-api-server', () => {
+describe('auth-server', () => {
   describe('GET /', () => {
     it('should return 200 with a valid json', async () => {
       const res = await fetch('/', {

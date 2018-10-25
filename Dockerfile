@@ -1,7 +1,6 @@
 FROM node:10
 
 WORKDIR /app
-RUN mkdir tmp
 COPY package.json .
 COPY build .
 COPY node_modules ./node_modules/

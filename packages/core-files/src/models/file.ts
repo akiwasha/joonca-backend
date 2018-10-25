@@ -5,6 +5,7 @@ import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongozest';
 import fileUploadBehavior from './behaviors/fileUploadBehavior';
 
 export default class File extends Model {
+  static modelName = 'File';
   static schema = {
     fileName: {bsonType: 'string', required: true, minLength: 1},
     originalFileName: {bsonType: 'string'},

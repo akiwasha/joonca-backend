@@ -14,10 +14,9 @@ let app = appServer.app;
 export const server = createServer(app);
 
 export default app;
-
 if (process.argv.includes('start')) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-  app.locals.start().then(() => {
+  app.locals.start({dropDatabase: NODE_ENV === 'development'}).then(() => {
     server.listen(NODE_PORT, NODE_HOST, () => {
       const {address, port} = <AddressInfo>server.address();
       log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);

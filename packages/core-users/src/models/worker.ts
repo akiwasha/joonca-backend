@@ -9,6 +9,7 @@ import workerProfileBehavior from './behaviors/workerProfileBehavior';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 export default class Worker extends Model {
+  static modelName = 'Worker';
   static schema = {
     user: {bsonType: 'objectId', required: true, ref: 'User'},
     email: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},

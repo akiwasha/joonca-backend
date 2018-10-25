@@ -9,6 +9,7 @@ import userLogInBehavior from './behaviors/userLogInBehavior';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
 export default class User extends Model {
+  static modelName = 'User';
   static schema = {
     username: {bsonType: 'string', required: true, index: {unique: true}},
     password: {bsonType: 'string', required: false, select: false},
