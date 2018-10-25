@@ -15,10 +15,10 @@ before_script:
 
 stages:
   - install
-  - test
   - build
-  # - deploy
   - release
+  - test
+  # - deploy
 
 install:
   stage: install
