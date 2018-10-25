@@ -1,59 +1,25 @@
-<!-- markdownlint-disable MD034 -->
+# Joonca Backend
 
-# Inspiration
+[![pipeline status](https://gitlab.mgcrea.io/joonca/joonca-backend/badges/master/pipeline.svg)](https://gitlab.mgcrea.io/joonca/joonca-backend/commits/master)
+[![coverage report](https://gitlab.mgcrea.io/joonca/joonca-backend/badges/master/coverage.svg)](https://gitlab.mgcrea.io/joonca/joonca-backend/commits/master)
 
-- https://github.com/inversify/inversify-express-example
+## Information
 
-## Typescript
+This project is the [nodeJS](https://facebook.github.io/react-native/), [express](https://expressjs.com/)-based backend for the [Joonca project](https://gitlab.mgcrea.io/joonca).
 
-- https://github.com/gatsbyjs/gatsby
-- https://hackernoon.com/hot-reload-all-the-things-ec0fed8ab0
-- https://artsy.github.io/blog/2017/11/27/Babel-7-and-TypeScript/
-- https://github.com/blove/typescript-express-starter
-- https://www.typescriptlang.org/docs/handbook/declaration-files/templates.html
-- https://github.com/Microsoft/TypeScript-Node-Starter/
-- https://github.com/niieani/typescript-vs-flowtype
+It was bootstraped with [`react-native init`](https://facebook.github.io/react-native/docs/getting-started.html#creating-a-new-application) following this [boilerplate with Flow, Jest, Enzyme, Prettier and ESLint](https://blog.aurity.co/creating-react-native-app-boilerplate-with-flow-jest-enzyme-prettier-and-eslint-cefdbce3b3d).
 
-## GraphQL
+## Contribution
 
-- https://github.com/apollographql/apollo-cli
-- https://github.com/graphql-boilerplates/typescript-graphql-server/tree/master/advanced
+This project uses [prettier](https://prettier.io/) to enforce coherent code styling.
 
-- https://blog.apollographql.com/modularizing-your-graphql-schema-code-d7f71d5ed5f2
+## Documentation
 
-- https://github.com/apollographql/GitHunt-API
+- [changelog](https://gitlab.mgcrea.io/joonca/joonca-backend/wikis/changelog)
 
-## Metrics
+## Authors
 
-- https://github.com/RuntimeTools/appmetrics
-- https://www.influxdata.com/blog/instrumenting-your-node-express-application/
-- https://www.influxdata.com/blog/instrumenting-your-node-express-application-viewing-your-data/
+**Olivier Louvignes**
 
-## Benchmark
-
-```bash
-wrk http://localhost:3000/
-wrk -t12 -c400 -d10s http://localhost:3000/
-```
-
-## GraphQL MongoDB
-
-https://blog.solutotlv.com/graphql-to-mongodb-or-how-i-learned-to-stop-worrying-and-love-generated-query-apis/
-
-https://blog.risingstack.com/graffiti-mongoose-mongodb-for-graphql/
-
-https://blog.apollographql.com/tutorial-building-a-graphql-server-cddaa023c035
-
-## File uploads
-
-https://blog.apollographql.com/file-uploads-with-apollo-server-2-0-5db2f3f60675
-
-## Webpack
-
-https://github.com/facebook/create-react-app/pull/3909/files
-
-https://github.com/marak/Faker.js/
-
-## MongoDB events
-
-https://docs.mongodb.com/stitch/triggers/application-events/#application-events-database
+- https://mgcrea.io
+- https://github.com/mgcrea
