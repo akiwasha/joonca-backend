@@ -15,7 +15,7 @@
     "clean": "rm -rf node_modules; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; rm -rf lib node_modules' \\;",
     "clean:jest": "yarn jest --clearCache; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ./../../node_modules/.bin/jest --clearCache' \\;",
     "build:all": "find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; yarn build' \\;",
-    "update": "ncu -u; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ncu -u' \\;",
+    "update": "ncu -a; find ./packages -maxdepth 1 -mindepth 1 -type d -execdir sh -c 'cd {}; echo \"\n> $(basename $(pwd))\"; ncu -a' \\;",
     "lint": "eslint --ext .js,.jsx 'packages/*/src'",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --list-different  'packages/*/src/**/*.js'",
