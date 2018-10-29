@@ -62,7 +62,11 @@ module.exports = {
   },
   resolve: {
     extensions: ['.ts', '.js'],
-    modules: ['src', 'node_modules']
+    modules: ['src', 'node_modules'],
+    mainFields: ['module', 'main']
+    // alias: {
+    //   '@joonca': path.resolve(__dirname, 'packages/$1/src')
+    // }
   },
   externals: [
     nodeExternals({
