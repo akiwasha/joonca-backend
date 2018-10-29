@@ -20,6 +20,11 @@ export const colorizeLevel = (level: LogLevel) => {
   }
 };
 
+let modulePrefix = '';
+export const setLoggerPrefix = (prefix: string) => {
+  modulePrefix = prefix;
+};
+
 export const createLogger = ({name = 'logger'}) => {
   let isPristine = true;
   return createBunyanLogger({
@@ -30,9 +35,9 @@ export const createLogger = ({name = 'logger'}) => {
         type: 'raw',
         stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
           const {time, level, name, pid, msg} = chunkObj;
-          let message = `${chalk.gray(time.toISOString())} - ${colorizeLevel(
-            level
-          )}: ${chalk.underline(name)} [${pid}] - ${msg}`;
+          let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${colorizeLevel(level)}: ${chalk.underline(
+            name
+          )} [${pid}] - ${msg}`;
           if (isPristine) {
             message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
           }

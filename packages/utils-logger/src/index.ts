@@ -1,6 +1,6 @@
-import {createLogger} from './bunyan';
+import {createLogger, setLoggerPrefix} from './bunyan';
 
-export {createLogger};
+export {createLogger, setLoggerPrefix};
 
 const logger = createLogger({});
 
