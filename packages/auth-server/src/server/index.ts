@@ -71,7 +71,7 @@ export default class App {
   private get router() {
     const router = express.Router();
     router.get('/', (req, res) => {
-      res.json({name, endpoints: {healthz: '/healthz', version: '/version'}});
+      res.json({name, endpoints: {healthz: '/healthz', version: '/versio2n2'}});
     });
     router.get('/healthz', async (req, res) => {
       const {db} = req.app.locals;

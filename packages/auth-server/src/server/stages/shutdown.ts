@@ -50,7 +50,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
     log.trace('Shutdown - %s %s - %d %s', req.method, req.url, status, err.name);
     res.status(status);
     if (req.accepts('json')) {
-      res.send({error: message});
+      res.json({error: message});
     } else if (req.accepts('html')) {
       res.send(`<p>${message}</p>`);
       // res.sendfile('404.html', {url: req.url});

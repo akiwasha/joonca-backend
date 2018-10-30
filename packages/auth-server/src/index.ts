@@ -1,12 +1,10 @@
 import {resolve} from 'path';
 import {createServer} from 'http';
 // @local
-import log, {setLoggerPrefix} from './utils/logger';
-import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
+import log from './utils/logger';
+import {NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_START} from './config/env';
 import AppServer from './server';
-import {name} from './../package.json';
 
-setLoggerPrefix(`🚓 ${name.split('/')[1]} - `);
 // @types
 import {AddressInfo} from 'net';
 
@@ -17,7 +15,8 @@ let app = appServer.app;
 export const server = createServer(app);
 
 export default app;
-if (process.argv.includes('start')) {
+
+if (SHOULD_START) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
   app.locals.start({dropDatabase: NODE_ENV === 'development'}).then(() => {
     server.listen(NODE_PORT, NODE_HOST, () => {

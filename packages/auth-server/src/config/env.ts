@@ -8,6 +8,8 @@ export const NODE_PORT: number = Number(process.env.NODE_PORT) || 3000;
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 
+export const SHOULD_START: boolean = process.argv.includes('start') && !process.argv.includes('webpack.config.dev.js');
+
 // Databases
 
 export const DB_NAME = process.env.DB_NAME || 'joonca';
