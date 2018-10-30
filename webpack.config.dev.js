@@ -44,15 +44,15 @@ const babelrc = require('./babel.config.js');
 
 // require('debug-utils').install();
 // dd(process.argv);
-const START_PACKAGE = process.env.START_PACKAGE ? `${process.env.START_PACKAGE}-server` : 'auth-server';
 
 module.exports = {
   mode: 'development',
   devtool: 'cheap-module-source-map',
   entry: {
-    'auth-server': ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
-    'storage-server': ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
-    'rest-api-server': ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
+    'dev-server': ['webpack/hot/poll?1000', './packages/dev-server/src/index']
+    // 'auth-server': ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
+    // 'storage-server': ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
+    // 'rest-api-server': ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
   },
   watch: true,
   target: 'node',
@@ -93,8 +93,8 @@ module.exports = {
   },
   plugins: [
     new StartServerPlugin({
-      name: `packages/${START_PACKAGE}/build/index.js`,
-      args: [`.build/packages/${START_PACKAGE}/build`, 'start'],
+      name: `packages/dev-server/build/index.js`,
+      args: [`.build/packages/dev-server/build`, 'start'],
       nodeArgs: ['--inspect=9222']
     }),
     new webpack.HotModuleReplacementPlugin(),

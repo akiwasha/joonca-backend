@@ -1,0 +1,33 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`auth-server GET / should return 200 with a valid json 1`] = `
+Array [
+  "name",
+  "endpoints",
+]
+`;
+
+exports[`auth-server GET /404 should return 404 with a valid json 1`] = `
+Array [
+  "error",
+]
+`;
+
+exports[`auth-server GET /500 should return 200 with a valid json 1`] = `
+Array [
+  "error",
+]
+`;
+
+exports[`auth-server GET /healthz should return 200 with a valid json 1`] = `
+Array [
+  "ok",
+]
+`;
+
+exports[`auth-server GET /version should return 200 with a valid json 1`] = `
+Array [
+  "name",
+  "version",
+]
+`;

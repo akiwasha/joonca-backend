@@ -57,6 +57,8 @@
     "packages/*"
   ],
   "jest": {
-    "projects": ["<rootDir>/packages/*"]
+    "projects": [
+      "<rootDir>/packages/*"
+    ]
   }
 }

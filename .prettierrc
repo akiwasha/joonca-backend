@@ -3,5 +3,5 @@
   "semi": true,
   "singleQuote": true,
   "bracketSpacing": false,
-  "arrowParens": "always"
+  "arrowParens": "never"
 }
