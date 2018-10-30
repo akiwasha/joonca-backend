@@ -1,0 +1,8 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/sessions POST /login should return 200 when \`reqBody\` is valid 1`] = `
+Array [
+  "user",
+  "session",
+]
+`;

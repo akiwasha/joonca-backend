@@ -2,6 +2,7 @@
 import {
   Model,
   lastModifiedPlugin,
+  schemaDefaultsPlugin,
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
   shortIdPlugin
@@ -14,7 +15,7 @@ import userLogInBehavior from './behaviors/userLogInBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
-const {JOONCA_ROOT_PASSWORD} = process.env;
+const {JOONCA_ROOT_PASSWORD = 'pocus'} = process.env;
 
 export default class User extends Model {
   static modelName = 'User';
@@ -25,9 +26,8 @@ export default class User extends Model {
     isBlocked: {bsonType: 'bool', default: false},
     isVerified: {bsonType: 'bool', default: false},
     verificationCode: {bsonType: 'string', pattern: '^\\d{4}$', select: false},
-    verificationCodes: {bsonType: 'int'},
     verificationCodeDate: {bsonType: 'date'},
-    verificationAttempts: {bsonType: 'int'},
+    verificationAttempts: {bsonType: 'int', default: 0},
     verificationAttemptDate: {bsonType: 'date'},
     verifiedAt: {bsonType: 'date'},
     email: {bsonType: 'string', pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
@@ -45,6 +45,7 @@ export default class User extends Model {
   static plugins = [
     lastModifiedPlugin,
     shortIdPlugin,
+    schemaDefaultsPlugin,
     schemaIndexesPlugin,
     collectionDefaultsPlugin,
     hashPasswordPlugin,

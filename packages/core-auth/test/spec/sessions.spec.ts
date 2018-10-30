@@ -29,7 +29,7 @@ describe('/sessions', () => {
     await mongo.model('User').deleteMany({});
   });
   describe('POST /login', () => {
-    it.only('should return 200 when `reqBody` is valid', async () => {
+    it('should return 200 when `reqBody` is valid', async () => {
       const {username} = await insertFixture('User', {isVerified: true});
       const reqBody = {username, password: 'MyPassw0rd!'};
       const res = await fetch('/login', {
@@ -41,9 +41,10 @@ describe('/sessions', () => {
         .expect('content-type', /^application\/json/)
         .expect('set-cookie', /^connect\.sid=/);
       const resBody = await res.json();
-      expect(Object.keys(resBody)).toMatchObject(['_id', 'username']);
-      expect(ObjectId.isValid(resBody._id)).toBeTruthy();
-      expect(resBody.username).toEqual(reqBody.username);
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      const {user} = resBody;
+      expect(ObjectId.isValid(user._id)).toBeTruthy();
+      expect(user.username).toEqual(reqBody.username);
     });
     it('should return 400 when `username` is missing', async () => {
       const {email} = await insertFixture('User');

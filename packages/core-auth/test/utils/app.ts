@@ -51,7 +51,8 @@ const createTestApp = ({config, routers = []}: TestAppOptions) => {
 
   app.locals.insertFixture = async (model: string, payload = {}) => {
     const defaults = fixtures[model];
-    const {ops} = await mongo.model(model).insertOne({...defaults, ...payload});
+    const insert = {...defaults, ...payload};
+    const {ops} = await mongo.model(model).insertOne(insert);
     return ops[0];
   };
 
