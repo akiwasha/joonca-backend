@@ -20,8 +20,8 @@ const handleLogInSuccess = async (user: any, req: Request, res: Response, next: 
   //   if (err) { return next(err); }
   //   return res.redirect('/users/' + user.username);
   // });
-  // generate jwt
-  res.json(user);
+  const session = {id: req.sessionID};
+  res.json({user, session});
 };
 
 const handleLogInError = async (err: Error, req: Request, res: Response, next: NextFunction) => {
