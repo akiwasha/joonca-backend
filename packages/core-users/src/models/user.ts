@@ -51,7 +51,7 @@ export default class User extends Model {
     userSignUpBehavior,
     userLogInBehavior
   ];
-  static defaults = [{username: 'root', password: JOONCA_ROOT_PASSWORD, role: 'admin'}];
+  static defaults = [{username: 'root', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}];
   // async initialize() {
   //   await super.initialize();
   //   const {collection} = this;

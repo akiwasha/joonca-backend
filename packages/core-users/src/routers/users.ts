@@ -28,3 +28,14 @@ router.get(
     res.json(authUser);
   })
 );
+
+router.get(
+  '/users',
+  requireUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const users = await User.find();
+    res.json(users);
+  })
+);
