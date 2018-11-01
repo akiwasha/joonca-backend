@@ -12,6 +12,13 @@ import log from '@joonca/utils-logger';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
 
+const requireAuth = (req: Request, res: Response, next: NextFunction): void => {
+  if (!req.isAuthenticated()) {
+    next(createError(401));
+  }
+  next();
+};
+
 const router = createRouter();
 export default router;
 
@@ -20,6 +27,7 @@ const handleLogInSuccess = async (user: any, req: Request, res: Response, next: 
   //   if (err) { return next(err); }
   //   return res.redirect('/users/' + user.username);
   // });
+  log.info(`Successful login from ip="${req.ip}" with username="${user.username}"`);
   const session = {id: req.sessionID};
   res.json({user, session});
 };
@@ -54,5 +62,32 @@ router.post(
     //   }
     //   handleLogInSuccess(user, req, res, next);
     // })(req, res, next);
+  })
+);
+
+router.post(
+  '/logout',
+  requireAuth,
+  asyncHandler(async (req, res, next) => {
+    const {username} = req.user;
+    req.logout();
+    log.info(`Successful logout from ip="${req.ip}" with username="${username}"`);
+    res.json({
+      ok: 1
+    });
+  })
+);
+
+router.get(
+  '/sessions',
+  requireAuth,
+  asyncHandler(async (req, res, next) => {
+    const {sessionStore} = req.app.locals;
+    const sessions = await new Promise((resolve, reject) => {
+      sessionStore.all((err, res) => {
+        err ? reject(err) : resolve(res);
+      });
+    });
+    res.json(sessions);
   })
 );

@@ -92,6 +92,74 @@ describe('/sessions', () => {
       }).expect(401);
     });
   });
+  describe('POST /logout', () => {
+    it('should return 200 when `reqBody` is valid', async () => {
+      const {username} = await insertFixture('User', {isVerified: true});
+      const reqBody = {username, password: 'MyPassw0rd!'};
+      const res = await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/)
+        .expect('set-cookie', /^connect\.sid=/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      const {user} = resBody;
+      expect(ObjectId.isValid(user._id)).toBeTruthy();
+      expect(user.username).toEqual(reqBody.username);
+    });
+    // it('should return 400 when `username` is missing', async () => {
+    //   const {email} = await insertFixture('User');
+    //   const reqBody = {email, password: 'MyPassw0rd!'};
+    //   await fetch('/login', {
+    //     method: 'post',
+    //     body: JSON.stringify(reqBody),
+    //     headers: {'Content-Type': 'application/json'}
+    //   }).expect(400);
+    // });
+    // it('should return 401 when `username` is invalid', async () => {
+    //   await insertFixture('User');
+    //   const reqBody = {username: '+11612345678', password: 'MyPassw0rd!'};
+    //   await fetch('/login', {
+    //     method: 'post',
+    //     body: JSON.stringify(reqBody),
+    //     headers: {'Content-Type': 'application/json'}
+    //   }).expect(401);
+    // });
+  });
+  describe.only('GET /sessions', () => {
+    it('should return 200 when `reqBody` is valid', async () => {
+      const res = await fetch(`/sessions?$user=${new ObjectId()}`, {
+        method: 'get',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/)
+      const resBody = await res.json();
+      d(resBody);
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+    // it('should return 400 when `username` is missing', async () => {
+    //   const {email} = await insertFixture('User');
+    //   const reqBody = {email, password: 'MyPassw0rd!'};
+    //   await fetch('/login', {
+    //     method: 'post',
+    //     body: JSON.stringify(reqBody),
+    //     headers: {'Content-Type': 'application/json'}
+    //   }).expect(400);
+    // });
+    // it('should return 401 when `username` is invalid', async () => {
+    //   await insertFixture('User');
+    //   const reqBody = {username: '+11612345678', password: 'MyPassw0rd!'};
+    //   await fetch('/login', {
+    //     method: 'post',
+    //     body: JSON.stringify(reqBody),
+    //     headers: {'Content-Type': 'application/json'}
+    //   }).expect(401);
+    // });
+  });
 
   // describe('POST /workers/signUp', () => {
   //   it('should return 200 when `reqBody` is valid', async () => {

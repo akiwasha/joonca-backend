@@ -14,12 +14,12 @@ const RedisStore = connectRedis(session);
 export default (app: Application) => {
   // Initialize session store
   assert(app.locals.redis);
-  const redisStore = new RedisStore({
+  app.locals.sessionStore = new RedisStore({
     client: app.locals.redis
   });
   app.use(
     session({
-      store: redisStore,
+      store: app.locals.sessionStore,
       secret: 'a8baa4abfd42cd2b1b454b50086eca99f572056f',
       resave: false, // Forces the session to be saved back to the session store
       saveUninitialized: false,
