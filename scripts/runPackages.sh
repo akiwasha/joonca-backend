@@ -1,17 +1,46 @@
 #!/bin/bash
+eval="$1"
+excludedPackages=()
+exitStatus=0
+underline=`tput smul`
+nounderline=`tput rmul`
 
-set -e # terminate on first failure
+# Flags & options
+while [ $# -ne 0 ]
+do
+  ARG="$1"
+  shift # get rid of $1, we saved in ARG already
+  case "$ARG" in
+  --eval)
+    eval="$1"
+    shift;;
+  --exclude|-x)
+    excludedPackages+=("$1")
+    shift;;
+  --only-changed)
+    onlyChanged=1;;
+  esac
+done
 
-command=${1:-"test"}
+allPackages=$(find packages -maxdepth 1 -mindepth 1 -type d | awk -F'/' 'NF!=1{print $2}')
+changedPackages=$(git diff @~1 --name-only | grep ^packages/ | awk -F'/' 'NF!=1{print $2}' | sort -u)
+[[ $onlyChanged -eq 1 ]] && packages="$changedPackages" || packages="$allPackages"
 
-packages=$(
-  find packages -maxdepth 1 -mindepth 1 -type d -print0 | xargs -0
-)
-
-for module in ${packages[@]}; do
-  cd ${module}
-  echo -e "\n🏛 $(basename $(pwd))"
-  echo "$ yarn ${command}"
-  yarn ${command}
+for package in ${packages[@]}; do
+  if [[ " ${excludedPackages[@]} " =~ " ${package} " ]]; then
+    continue;
+  fi
+  cd packages/${package}
+  name="${underline}$(basename $(pwd))${nounderline}"
+  echo -e "\n📦 ${name}"
+  echo "$ ${eval}"
+  eval $eval || exitStatus=$?
+  [[ $exitStatus -ne 0 ]] && echo -e "💥 ${name} failed! (exited with ${exitStatus})" || echo "✨ ${name} done"
   cd - > /dev/null
 done
+
+echo -ne "\n"
+
+if [[ "$exitStatus" -ne 0 ]]; then
+  exit 1;
+fi
