@@ -4,6 +4,7 @@ import {
   lastModifiedPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
+  schemaProjectionPlugin,
   collectionDefaultsPlugin,
   shortIdPlugin
 } from '@mgcrea/mongozest';
@@ -21,7 +22,7 @@ export default class User extends Model {
   static modelName = 'User';
   static schema = {
     username: {bsonType: 'string', required: true, index: {unique: true}},
-    password: {bsonType: 'string', required: true, select: false},
+    // password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false},
     passwordExpiresAt: {bsonType: 'date'},
     isBlocked: {bsonType: 'bool', default: false},
     isVerified: {bsonType: 'bool', default: false},
@@ -46,13 +47,14 @@ export default class User extends Model {
     lastModifiedPlugin,
     shortIdPlugin,
     schemaDefaultsPlugin,
+    schemaProjectionPlugin,
     schemaIndexesPlugin,
     collectionDefaultsPlugin,
     hashPasswordPlugin,
     userSignUpBehavior,
     userLogInBehavior
   ];
-  static defaults = [{username: 'root', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}];
+  static defaults = [{username: 'root', email: 'root@joonca.com', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}];
   // async initialize() {
   //   await super.initialize();
   //   const {collection} = this;

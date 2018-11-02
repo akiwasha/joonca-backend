@@ -12,7 +12,7 @@ export default function userLogInBehavior(model) {
   model.addStatics({
     serializeIntoSession: (user: object) => user._id.toString(),
     deserializeFromSession: async (serializedUser: string) => {
-      const user = await User.findById(serializedUser, {projection: {_id: 1, username: 1}});
+      const user = await User.findById(serializedUser, {projection: {_id: 1, username: 1, role: 1}});
       return user;
     }
   });

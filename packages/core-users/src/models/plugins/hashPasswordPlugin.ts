@@ -7,7 +7,7 @@ export default function hashPasswordPlugin(model: Model, {rounds = DEFAULT_SALT_
   const pattern = `^\\$2[ayb]\\$${rounds < 10 ? `0${rounds}` : rounds}\\$.{53}$`;
 
   model.addSchemaProperties({
-    password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60}
+    password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false}
   });
 
   const encryptPassword = async (password: string) => {
