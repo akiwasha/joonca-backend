@@ -36,7 +36,7 @@
     "@types/jest": "^23.3.9",
     "@types/lodash": "^4.14.117",
     "@types/mkdirp": "^0.5.2",
-    "@types/passport": "^0.4.6",
+    "@types/passport": "^0.4.7",
     "@types/redis": "^2.8.7",
     "@types/validator": "^9.4.2",
     "babel-jest": "^23.6.0",
@@ -44,6 +44,6 @@
     "jest": "^23.6.0",
     "supertest-fetch": "^1.2.2",
     "ts-jest": "^23.10.4",
-    "typescript": "^3.1.5"
+    "typescript": "^3.1.6"
   }
 }
