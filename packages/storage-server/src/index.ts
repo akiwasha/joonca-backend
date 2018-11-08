@@ -2,7 +2,7 @@ import log from '@joonca/utils-logger';
 import {resolve} from 'path';
 import {createServer} from 'http';
 // @local
-import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
+import {NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_START} from './config/env';
 import AppServer from './server';
 // @types
 import {AddressInfo} from 'net';
@@ -15,7 +15,7 @@ export const server = createServer(app);
 
 export default app;
 
-if (process.argv.includes('start')) {
+if (SHOULD_START) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
   app.locals.start().then(() => {
     server.listen(NODE_PORT, NODE_HOST, () => {
