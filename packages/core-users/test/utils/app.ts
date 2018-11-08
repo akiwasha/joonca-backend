@@ -25,10 +25,10 @@ const createTestApp = ({routers = []}: TestAppOptions) => {
     if (true || !err.status || err.status === 500) {
       console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
     }
-    if (err.name === 'MongoError' && err.code === 121) {
-      res.status(422).end();
-      return;
-    }
+    // if (err.name === 'MongoError' && err.code === 121) {
+    //   res.status(422).end();
+    //   return;
+    // }
     res.status(err.status || 500).end();
   });
 

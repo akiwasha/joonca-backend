@@ -1,9 +1,8 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin} from '@mgcrea/mongozest';
+import {Model} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone, isISO31661Alpha3, isURL} from 'validator';
 
-// import hashPasswordPlugin from './plugins/hashPasswordPlugin';
-// import signUpBehavior from './behaviors/signUpBehavior';
+import defaultPlugins from './plugins/defaultPlugins';
 import workerProfileBehavior from './behaviors/workerProfileBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
@@ -11,7 +10,7 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
-    user: {bsonType: 'objectId', required: true, ref: 'User'},
+    user: {bsonType: 'objectId', required: true, ref: 'User'}, // @NOTE or reverse?
     email: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
     phoneNumber: {
       bsonType: 'string',
@@ -31,15 +30,16 @@ export default class Worker extends Model {
     },
     gender: {bsonType: 'string', enum: ['male', 'female']},
     // @TODO make schema
-    avatar: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        fileName: {bsonType: 'string', required: false},
-        mimeType: {bsonType: 'string', required: false},
-        url: {bsonType: 'string', validate: [isURL, 'invalid url']}
-      }
-    }
+    avatar: {bsonType: 'string', validate: [isURL, 'invalid url']}
+    // avatar: {
+    //   bsonType: 'object',
+    //   additionalProperties: false,
+    //   properties: {
+    //     fileName: {bsonType: 'string', required: false},
+    //     mimeType: {bsonType: 'string', required: false},
+    //     url: {bsonType: 'string', validate: [isURL, 'invalid url']}
+    //   }
+    // }
     // experiences
     // - employments
     // - internships
@@ -48,5 +48,19 @@ export default class Worker extends Model {
     // - degrees
     // languages
   };
-  static plugins = [lastModifiedPlugin, workerProfileBehavior];
+  static plugins = [...defaultPlugins, workerProfileBehavior];
 }
+
+/*
+data: "/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAA"
+fileName: "IMG_0001.JPG"
+fileSize: 6209998
+height: 2848
+isVertical: false
+latitude: 38.0374445
+longitude: -122.80317833333334
+origURL: "assets-library://asset/asset.JPG?id=106E99A1-4F6A-45A2-B320-B0AD4A8E8473&ext=JPG"
+timestamp: "2011-03-13T00:17:25Z"
+uri: "file:///Users/olivier/Library/Developer/CoreSimulator/Devices/2DB82042-BD95-4EB3-A17B-BE43EE71C4F6/data/Containers/Data/Application/838BC54D-6FEB-496D-A695-3A72CECF3174/Documents/images/A6D2583C-B3EC-405D-A193-1E92EE74D24E.jpg"
+width: 4288
+*/

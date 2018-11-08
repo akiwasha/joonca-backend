@@ -19,8 +19,9 @@ import Group from './models/group';
 import Worker from './models/worker';
 
 import users from './routers/users';
+import workers from './routers/workers';
 
 const models = {User, Group, Worker};
-const routers = {users};
+const routers = {users, workers};
 
 export {models, routers};

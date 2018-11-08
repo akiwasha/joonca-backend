@@ -1,15 +1,8 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {
-  Model,
-  lastModifiedPlugin,
-  schemaDefaultsPlugin,
-  schemaIndexesPlugin,
-  schemaProjectionPlugin,
-  collectionDefaultsPlugin,
-  shortIdPlugin
-} from '@mgcrea/mongozest';
+import {Model} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
+import defaultPlugins from './plugins/defaultPlugins';
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import userSignUpBehavior from './behaviors/userSignUpBehavior';
 import userLogInBehavior from './behaviors/userLogInBehavior';
@@ -43,18 +36,10 @@ export default class User extends Model {
       items: {bsonType: 'objectId'}
     }
   };
-  static plugins = [
-    lastModifiedPlugin,
-    shortIdPlugin,
-    schemaDefaultsPlugin,
-    schemaProjectionPlugin,
-    schemaIndexesPlugin,
-    collectionDefaultsPlugin,
-    hashPasswordPlugin,
-    userSignUpBehavior,
-    userLogInBehavior
+  static plugins = [...defaultPlugins, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
+  static defaults = [
+    {username: 'root', email: 'root@joonca.com', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}
   ];
-  static defaults = [{username: 'root', email: 'root@joonca.com', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}];
   // async initialize() {
   //   await super.initialize();
   //   const {collection} = this;

@@ -58,14 +58,13 @@ router.get(
   })
 );
 
-
 router.patch(
   '/users/:sid',
   requireUser({role: 'admin'}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
-    const {_sid, ...payload} = req.body
+    const {_sid, ...payload} = req.body;
     const {result, matchedCount} = await User.updateOne({_sid: req.params.sid}, {$set: payload});
     // const {result, modifiedCount, matchedCount, upsertedId, upsertedCount} = response;
     if (!matchedCount) {

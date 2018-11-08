@@ -1,9 +1,9 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
 
-import {User, Group, Worker} from './../src/models';
-import router from './../src/routers/workers';
-import {createTestApp} from './utils/app';
+import {User, Group, Worker} from './../../src/models';
+import router from './../../src/routers/workers';
+import {createTestApp} from './../utils/app';
 
 const DB_NAME = getDbName(__filename);
 
@@ -72,7 +72,7 @@ describe('/workers', () => {
       }).expect(403);
     });
 
-    it('should return 422 when `user` is valid but payload is invalid', async () => {
+    it.only('should return 422 when `user` is valid but payload is invalid', async () => {
       const {insertedId} = await insertFixture('User');
       const reqBody = {firstName: 'Olivier'};
       const res = await fetch(`/workers/createProfile?$user=${insertedId}`, {
