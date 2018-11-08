@@ -1,5 +1,6 @@
 import createError from 'http-errors';
 import {memoize, isMatch} from 'lodash';
+import {BYPASS_AUTH_CHECKS} from './../config/env';
 // @types
 import {Request, Response, NextFunction} from 'express';
 
@@ -11,12 +12,18 @@ export const requireAuthentication = (req: Request, res: Response, next: NextFun
   next();
 };
 
-export const requireUser = memoize((filter) => (req: Request, res: Response, next: NextFunction): void => {
+export const requireUser = memoize(filter => (req: Request, res: Response, next: NextFunction): void => {
+  if (BYPASS_AUTH_CHECKS) {
+    next();
+    return;
+  }
   if (!req.isAuthenticated()) {
+    d('requireUser -> no auth :(');
     next(createError(401));
     return;
   }
   if (!isMatch(req.user, filter)) {
+    d('requireUser -> no match :(', req.user, filter);
     next(createError(401));
     return;
   }

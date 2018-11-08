@@ -22,15 +22,15 @@ const requireAuth = (req: Request, res: Response, next: NextFunction): void => {
 const router = createRouter();
 export default router;
 
-const handleLogInSuccess = async (user: any, req: Request, res: Response, next: NextFunction) => {
-  // req.logIn(user, function(err) {
-  //   if (err) { return next(err); }
-  //   return res.redirect('/users/' + user.username);
-  // });
-  log.info(`Successful login from ip="${req.ip}" with username="${user.username}"`);
-  const session = {id: req.sessionID};
-  res.json({user, session});
-};
+// const handleLogInSuccess = async (user: any, req: Request, res: Response, next: NextFunction) => {
+//   // req.logIn(user, function(err) {
+//   //   if (err) { return next(err); }
+//   //   return res.redirect('/users/' + user.username);
+//   // });
+//   log.info(`Successful login from ip="${req.ip}" with username="${user.username}"`);
+//   const session = {id: req.sessionID};
+//   res.json({user, session});
+// };
 
 const handleLogInError = async (err: Error, req: Request, res: Response, next: NextFunction) => {
   const remoteAddress = req.ip;
@@ -50,7 +50,10 @@ router.post(
     try {
       // @NOTE does call req.logIn (we get a populated req)
       await authenticateLocalAsync(req, res);
-      await handleLogInSuccess(req.user, req, res, next);
+      const {sessionID, user} = req;
+      log.info(`Successful login from ip="${req.ip}" with username="${user.username}"`);
+      const session = {id: sessionID};
+      res.json({user, session});
     } catch (err) {
       await handleLogInError(err, req, res, next);
     }
@@ -75,6 +78,17 @@ router.post(
     res.json({
       ok: 1
     });
+  })
+);
+
+router.get(
+  '/me',
+  requireAuth,
+  asyncHandler(async (req, res, next) => {
+    const {sessionID, user} = req;
+    log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
+    const session = {id: sessionID};
+    res.json({user, session});
   })
 );
 
