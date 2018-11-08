@@ -1,6 +1,9 @@
 import Logger, {createLogger as createBunyanLogger, LogLevel} from 'bunyan';
 import through2 from 'through2';
 import chalk from 'chalk';
+import mkdirp from 'mkdirp';
+
+export const LOGS_PATH = `${process.cwd()}/tmp`;
 
 export const colorizeLevel = (level: LogLevel) => {
   switch (level) {
@@ -27,6 +30,7 @@ export const setLoggerPrefix = (prefix: string) => {
 
 export const createLogger = ({name = 'logger'}) => {
   let isPristine = true;
+  mkdirp.sync(LOGS_PATH);
   return createBunyanLogger({
     name,
     streams: [
@@ -50,7 +54,7 @@ export const createLogger = ({name = 'logger'}) => {
         level: 'info',
         type: 'file',
         // serializers: bunyan.stdSerializers,
-        path: 'tmp/info.log'
+        path: `${LOGS_PATH}/info.log`
         // period: '1d',
         // count: 30 // keep 30 back copies
       },
@@ -58,7 +62,7 @@ export const createLogger = ({name = 'logger'}) => {
         level: 'error',
         type: 'file',
         // serializers: bunyan.stdSerializers,
-        path: 'tmp/error.log'
+        path: `${LOGS_PATH}/error.log`
         // period: '1d',
         // count: 30 // keep 30 back copies
       }
