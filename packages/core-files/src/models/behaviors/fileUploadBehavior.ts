@@ -7,6 +7,7 @@ import mkdirp from 'mkdirp';
 // import createError from 'http-errors';
 import {promisify} from 'util';
 import {omit} from 'lodash';
+import log from '@joonca/utils-logger';
 
 import {unlink, rename} from 'fs';
 
@@ -33,36 +34,45 @@ export default function fileUploadBehavior(model: Model) {
   const File = model;
   model.addStatics({
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
+      const {originalname: originalFileName, mimetype: mimeType, path: originalPath, size} = file;
       try {
-        const {originalname: originalFileName, mimetype: mimeType, path: originalPath, size} = file;
-        const {key = originalFileName, level = 'private', owner} = options; // {key, level, owner} in aws
+        const {key = originalFileName, level = 'private', owner, replace = true} = options; // {key, level, owner} in aws
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
         const uri = `${level}/${owner}/${key}`;
+        const targetPath = `${STORAGE_ROOT_PATH}/files/${uri}`;
         const fileInput = {
           fileName,
           originalFileName,
           mimeType,
           size,
-          path: originalPath,
+          path: targetPath,
           originalPath,
           uri,
           level,
           owner,
           key
         };
-        const insertOneResponse = await File.insertOne(fileInput);
+        const existingFile = await File.findOne({uri}, {projection: {_id: 1, _sid: 1}});
+        const insertOneResponse =
+          replace && existingFile
+            ? await File.replaceOne(
+                {uri},
+                {...fileInput, _id: existingFile._id, _sid: existingFile._sid},
+                {upsert: true}
+              )
+            : await File.insertOne(fileInput);
         const {result, ops, insertedCount, insertedId} = insertOneResponse;
         const insertedFile = ops[0];
         // @TODO postInsert
-        const targetPath = `${STORAGE_ROOT_PATH}/files/${uri}`;
-        await safelyMove(insertedFile.path, targetPath);
+        await safelyMove(originalPath, targetPath);
         // Return response
-        return omit(insertedFile, ['originalFileName', 'path', 'originalPath']);
+        return omit(insertedFile, ['path', 'originalPath']);
       } catch (err) {
+        log.warn(`Error while processing file="${originalFileName}" at path=${originalPath}`);
         await unlinkAsync(file.path).catch(err => {
-          console.warn(`Failed to unlink missing file at path="${file.path}"`);
+          log.warn(`Failed to unlink missing file at path="${file.path}"`);
         });
         throw err;
       }

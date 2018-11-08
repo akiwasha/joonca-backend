@@ -3,6 +3,7 @@
 exports[`/files POST /files/upload should return 200 when \`reqBody\` is valid 1`] = `
 Array [
   "fileName",
+  "originalFileName",
   "mimeType",
   "size",
   "uri",

@@ -7,13 +7,13 @@ import FormData from 'form-data';
 import createMongoInterface, {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 
-import {File} from './../src/models';
-import router from './../src/routers/files';
+import {File} from './../../src/models';
+import router from './../../src/routers/files';
 
 import {Request, Response} from 'express';
 
 const DB_NAME = getDbName(__filename);
-const FIXTURES_PATH = path.resolve(__dirname, 'fixtures');
+const FIXTURES_PATH = path.resolve(__dirname, '..', 'fixtures');
 
 // @TODO move to core-utils
 const app = express();
@@ -51,6 +51,7 @@ const insertUserFixture = async (payload = {}) => {
 };
 const insertFileFixture = async (payload = {}) => {
   const filePath = `${FIXTURES_PATH}/image.jpg`;
+  const objectId = new ObjectId();
   const defaults = {
     fileName: 'foo.jpg',
     originalFileName: 'bar.jpg',
@@ -58,6 +59,9 @@ const insertFileFixture = async (payload = {}) => {
     size: 86240,
     path: filePath,
     originalPath: filePath,
+    level: 'private',
+    uri: `private/${objectId}/foo.jpg`,
+    owner: objectId,
     key: 'foo.jpg'
   };
   return await mongo.model('File').insertOne({...defaults, ...payload});
@@ -94,14 +98,14 @@ describe('/files', () => {
       expect(resBody.owner).toEqual(insertedId.toString());
     });
 
-    it('should return 401 when `user` is missing', async () => {
-      const formData = new FormData();
-      formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
-      const res = await fetch(`/files/upload`, {
-        method: 'post',
-        body: formData
-      }).expect(401);
-    });
+    // it('should return 401 when `user` is missing', async () => {
+    //   const formData = new FormData();
+    //   formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/image.jpg`));
+    //   const res = await fetch(`/files/upload`, {
+    //     method: 'post',
+    //     body: formData
+    //   }).expect(401);
+    // });
 
     // it('should return 422 when `reqBody` is invalid', async () => {
     //   const {insertedId} = await insertUserFixture();

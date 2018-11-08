@@ -1,5 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, lastModifiedPlugin, shortIdPlugin} from '@mgcrea/mongozest';
+import defaultPlugins from './plugins/defaultPlugins';
 // import {isEmail, isMobilePhone} from 'validator';
 
 import fileUploadBehavior from './behaviors/fileUploadBehavior';
@@ -14,12 +15,12 @@ export default class File extends Model {
     path: {bsonType: 'string'},
     originalPath: {bsonType: 'string'},
     // s3-like storage
-    uri: {bsonType: 'string', required: false}, // `${level}/${owner}/${key}`
+    uri: {bsonType: 'string', required: true, index: {unique: true}}, // `${level}/${owner}/${key}`
     level: {bsonType: 'string', enum: ['public', 'protected', 'private'], default: 'private'},
     owner: {bsonType: 'objectId'},
     key: {bsonType: 'string', required: true, minLength: 1}
   };
-  static plugins = [lastModifiedPlugin, shortIdPlugin, fileUploadBehavior];
+  static plugins = [...defaultPlugins, fileUploadBehavior];
 }
 
 /*

@@ -6,18 +6,12 @@ import multer from 'multer';
 import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
+import {requireUser} from '@joonca/core-auth';
 
 import {STORAGE_ROOT_PATH, STORAGE_MAX_FILE_SIZE} from './../config/env';
 
 const router = createRouter();
 export default router;
-
-const requireUser = (req, res, next) => {
-  if (!req.user) {
-    throw createError(401);
-  }
-  next();
-};
 
 // Upload related routes
 const upload = multer({
@@ -35,12 +29,12 @@ router.param('fileId', (req, res, next, id) => {
 
 router.post(
   '/files/upload',
-  requireUser,
+  requireUser({role: 'admin'}),
   upload.single('file'),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const File = db.model('File');
-    const createdFile = await File.uploadSingle(req.file, {...req.body, owner: req.user._id, createdBy: req.user._id});
+    const createdFile = await File.uploadSingle(req.file, {...req.body, ...req.query, owner: req.user._id, createdBy: req.user._id});
     res.json(createdFile);
   })
 );

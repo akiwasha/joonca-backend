@@ -8,4 +8,5 @@ interface UploadOptions {
   key: string;
   level?: UploadLevel;
   owner: ObjectId;
+  replace: bool
 }
