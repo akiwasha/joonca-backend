@@ -46,10 +46,10 @@ export default class App {
     // Startup middlewares
     applyStartupMiddlewares(app, cfg);
     // External startup middlewares
-    Object.keys(configs).forEach((key) => configs[key](app, cfg));
+    Object.keys(configs).forEach(key => configs[key](app, cfg));
     // App routers
     app.use(this.router);
-    Object.keys(routers).forEach((key) => app.use(routers[key]));
+    Object.keys(routers).forEach(key => app.use(routers[key]));
     // Startup middlewares
     applyShutdownMiddlewares(app, cfg);
   }

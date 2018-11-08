@@ -70,7 +70,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, /^@joonca\//]
+      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, /^@mongozest\//, /^@joonca\//]
     })
     // nodeExternals({
     //   modulesDir: path.resolve(__dirname, '../../node_modules')

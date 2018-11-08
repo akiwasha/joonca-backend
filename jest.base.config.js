@@ -10,6 +10,7 @@ module.exports = {
   transform: {'^.+\\.(j|t)sx?$': 'babel-jest'},
   moduleNameMapper: {
     '@joonca/(.*)': '<rootDir>/../$1/src',
+    '@mongozest/(.*)': '<rootDir>/../mongozest-$1/src',
     '@mgcrea/(.*)': '<rootDir>/../$1/src'
   }
 };

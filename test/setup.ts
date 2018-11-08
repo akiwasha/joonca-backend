@@ -1,6 +1,8 @@
-require('debug-utils').install();
 import {basename, relative} from 'path';
 import {kebabCase} from 'lodash';
+
+process.env.NODE_DEBUG_VERBOSE = '1';
+require('debug-utils').install();
 
 global.getDbName = fileName => {
   const baseName = basename(fileName, '.ts');

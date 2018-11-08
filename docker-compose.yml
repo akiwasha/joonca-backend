@@ -1,14 +1,5 @@
 version: '3'
-
-# rs.initiate({
-#   _id: 'rs0',
-#   members: [
-#     {
-#       _id: 0,
-#       host: 'mongo:27017'
-#     }
-#   ]
-# });
+# @bootstrap dkc exec mongo mongo --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]});"
 
 services:
   mongo:
@@ -20,7 +11,7 @@ services:
       - '27017:27017'
       - '28017:28017'
     volumes:
-      - ./database/mongodb:/data/db
+      - ./data/mongo:/data/db
 
   redis:
     container_name: joonca_redis
@@ -29,4 +20,4 @@ services:
     ports:
       - '6379:6379'
     volumes:
-      - ./database/redis:/data/db
+      - ./data/redis:/data/db

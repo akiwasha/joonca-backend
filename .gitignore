@@ -8,7 +8,7 @@ node_modules/.bin/
 .idea/
 .history/
 coverage/
-database/
+data/
 
 # production
 .env

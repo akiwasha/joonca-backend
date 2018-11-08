@@ -1,4 +1,40 @@
 {
   "javascript.validate.enable": false,
-  "typescript.tsdk": "node_modules/typescript/lib"
+  "vsicons.associations.folders": [
+    {
+      "icon": "asset",
+      "extensions": ["assets", ".assets", "files"],
+      "format": "svg"
+    },
+    {
+      "icon": "mongodb",
+      "extensions": ["mongodb", "mongo"],
+      "format": "svg"
+    },
+    {
+      "icon": "db",
+      "extensions": ["db", "database", "sql", "data"],
+      "format": "svg"
+    },
+    {
+      "icon": "route",
+      "extensions": ["route", "routes", "_route", "_routes", "routers"],
+      "format": "svg"
+    },
+    {
+      "icon": "flow",
+      "extensions": ["flow", "flow-typed"],
+      "format": "svg"
+    },
+    {
+      "icon": "api",
+      "extensions": ["api", ".api", "store"],
+      "format": "svg"
+    },
+    {
+      "icon": "model",
+      "extensions": ["models", ".models", "behaviors", "modules"],
+      "format": "svg"
+    }
+  ]
 }
