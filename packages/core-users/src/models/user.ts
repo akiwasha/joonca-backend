@@ -31,6 +31,7 @@ export default class User extends Model {
       validate: [isValidMobilePhone, 'invalid phoneNumber']
     },
     role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},
+    worker: {bsonType: 'objectId', ref: 'Worker'},
     groups: {
       bsonType: 'array',
       items: {bsonType: 'objectId'}

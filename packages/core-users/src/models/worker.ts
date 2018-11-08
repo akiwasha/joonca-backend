@@ -10,7 +10,8 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
-    user: {bsonType: 'objectId', required: true, ref: 'User'}, // @NOTE or reverse?
+    firstName: {bsonType: 'string', required: true},
+    lastName: {bsonType: 'string', required: true},
     email: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
     phoneNumber: {
       bsonType: 'string',
@@ -18,8 +19,6 @@ export default class Worker extends Model {
       pattern: '^(\\+?33|0)[67]\\d{8}$',
       validate: [isValidMobilePhone, 'invalid phone number']
     },
-    firstName: {bsonType: 'string', required: true},
-    lastName: {bsonType: 'string', required: true},
     // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
     nationality: {
       bsonType: 'string',
@@ -29,7 +28,6 @@ export default class Worker extends Model {
       validate: [isISO31661Alpha3, 'invalid nationality']
     },
     gender: {bsonType: 'string', enum: ['male', 'female']},
-    // @TODO make schema
     avatar: {bsonType: 'string', validate: [isURL, 'invalid url']}
     // avatar: {
     //   bsonType: 'object',

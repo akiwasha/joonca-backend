@@ -41,7 +41,7 @@ export default function fileUploadBehavior(model: Model) {
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
         const uri = `${level}/${owner}/${key}`;
-        const targetPath = `${STORAGE_ROOT_PATH}/files/${uri}`;
+        const targetPath = `/files/${uri}`; // relative to STORAGE_ROOT_PATH
         const fileInput = {
           fileName,
           originalFileName,
@@ -66,7 +66,7 @@ export default function fileUploadBehavior(model: Model) {
         const {result, ops, insertedCount, insertedId} = insertOneResponse;
         const insertedFile = ops[0];
         // @TODO postInsert
-        await safelyMove(originalPath, targetPath);
+        await safelyMove(originalPath, `${STORAGE_ROOT_PATH}${targetPath}`);
         // Return response
         return omit(insertedFile, ['path', 'originalPath']);
       } catch (err) {

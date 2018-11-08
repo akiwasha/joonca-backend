@@ -29,18 +29,40 @@ router.param('fileId', (req, res, next, id) => {
 
 router.post(
   '/files/upload',
-  requireUser({role: 'admin'}),
+  requireUser({isVerified: true, isBlocked: false}),
   upload.single('file'),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const File = db.model('File');
-    const createdFile = await File.uploadSingle(req.file, {...req.body, ...req.query, owner: req.user._id, createdBy: req.user._id});
+    const createdFile = await File.uploadSingle(req.file, {
+      ...req.body,
+      ...req.query,
+      owner: req.user._id,
+      createdBy: req.user._id
+    });
     res.json(createdFile);
   })
 );
 
 router.get(
+  '/files/contents/:level/:owner/:key',
+  requireUser({isVerified: true, isBlocked: false}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const File = db.model('File');
+    const {level, owner, key} = req.params;
+    const uri = `${level}/${owner}/${key}`;
+    const file = await File.findOne({uri}, {projection: {_id: 1, path: 1}});
+    if (!file) {
+      throw createError(404);
+    }
+    res.sendFile(file.path, {root: STORAGE_ROOT_PATH});
+  })
+);
+
+router.get(
   '/files/:fileId/contents',
+  requireUser({isVerified: true, isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const File = db.model('File');
