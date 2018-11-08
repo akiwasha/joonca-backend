@@ -1,9 +1,9 @@
 import {makeFetch} from 'supertest-fetch';
 
-import app from './../src';
+import app from './../../src';
 
 const DB_NAME = getDbName(__filename);
-const {mongo} = app.locals;
+const {mongo, redis} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
@@ -11,7 +11,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await mongo.disconnect();
+  await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
 describe('rest-api-server', () => {
