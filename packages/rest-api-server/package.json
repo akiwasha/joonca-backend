@@ -24,8 +24,8 @@
     "redis": "^2.8.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.1.2",
-    "@babel/core": "7.1.2",
+    "@babel/cli": "7.1.5",
+    "@babel/core": "7.1.5",
     "@babel/node": "^7.0.0",
     "jest": "^23.6.0",
     "typescript": "^3.1.6"

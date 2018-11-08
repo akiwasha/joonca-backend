@@ -19,15 +19,15 @@
     "bcrypt": "^3.0.2",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",
-    "validator": "^10.8.0"
+    "validator": "^10.9.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.1.2",
-    "@babel/core": "7.1.2",
+    "@babel/cli": "7.1.5",
+    "@babel/core": "7.1.5",
     "@types/bcrypt": "^3.0.0",
     "@types/http-errors": "^1.6.1",
     "@types/jest": "^23.3.9",
-    "@types/lodash": "^4.14.117",
+    "@types/lodash": "^4.14.118",
     "@types/validator": "^9.4.2",
     "babel-jest": "^23.6.0",
     "jest": "^23.6.0",
