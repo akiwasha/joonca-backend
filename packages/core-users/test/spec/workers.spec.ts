@@ -1,7 +1,7 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
 
-import {User, Group, Worker} from './../../src/models';
+import models from './../../src/models';
 import router from './../../src/routers/workers';
 import {createTestApp} from './../utils/app';
 
@@ -14,9 +14,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModel(Group);
-  await mongo.loadModel(User);
-  await mongo.loadModel(Worker);
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {
