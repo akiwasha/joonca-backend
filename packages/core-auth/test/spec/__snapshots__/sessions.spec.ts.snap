@@ -3,7 +3,9 @@
 exports[`/sessions GET /sessions should return 200 when \`reqBody\` is valid 1`] = `
 Array [
   "cookie",
-  "passport",
+  "devices",
+  "lastSeen",
+  "lastIp",
   "id",
 ]
 `;
