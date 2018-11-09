@@ -5,6 +5,7 @@ import passport from 'passport';
 import session from 'express-session';
 import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
+import {deviceTrackingMiddleware} from './../utils/session';
 
 // @types
 import {Application} from 'express';
@@ -54,4 +55,6 @@ export default (app: Application) => {
       done(err);
     }
   });
+  // Add devices tracking in session
+  app.use(deviceTrackingMiddleware);
 };
