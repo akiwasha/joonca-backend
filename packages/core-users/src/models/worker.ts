@@ -10,6 +10,7 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
+    // user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
     firstName: {bsonType: 'string', required: true},
     lastName: {bsonType: 'string', required: true},
     email: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
