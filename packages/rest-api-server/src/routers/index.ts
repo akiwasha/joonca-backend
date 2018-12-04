@@ -1,5 +1,7 @@
-import {routers as userRouters} from '@joonca/core-users';
+import {routers as usersRouters} from '@joonca/core-users';
+import {routers as missionsRouters} from '@joonca/core-missions';
 
 export default {
-  ...userRouters
+  ...usersRouters,
+  ...missionsRouters
 };
