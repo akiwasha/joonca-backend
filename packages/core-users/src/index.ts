@@ -15,6 +15,7 @@
 // export {bootstrap, routers, schemas, USER_ACTIVITY_CODES};
 
 export {default as models} from './models';
+import * as schemas from './models/schemas';
 
 import users from './routers/users';
 import organizations from './routers/organizations';
@@ -22,4 +23,4 @@ import workers from './routers/workers';
 
 const routers = {organizations, users, workers};
 
-export {routers};
+export {routers, schemas};

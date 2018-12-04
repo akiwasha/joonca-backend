@@ -1,0 +1,124 @@
+export const geoPointSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    type: {bsonType: 'string', required: true, enum: ['Point']},
+    coordinates: {
+      bsonType: 'array',
+      required: true,
+      minItems: 2,
+      maxItems: 2,
+      items: [
+        {bsonType: 'decimal', minimum: -180, maximum: 180}, // longitude
+        {bsonType: 'decimal', minimum: -90, maximum: 90} // latitude
+      ]
+    }
+  }
+};
+
+export const placeSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    name: {bsonType: 'string', required: true},
+    streetNumber: {bsonType: 'string', required: false},
+    route: {bsonType: 'string', required: false},
+    postalCode: {bsonType: 'string', required: true},
+    locality: {bsonType: 'string', required: true},
+    country: {bsonType: 'string', required: true},
+    location: {...geoPointSchema, required: true}
+  }
+};
+
+export const addressOrganizationSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    contactName: {bsonType: 'string', required: false},
+    firstLine: {bsonType: 'string', required: true},
+    secondLine: {bsonType: 'string', required: false},
+    thirdLine: {bsonType: 'string', required: false},
+    zipCode: {bsonType: 'string', required: true},
+    city: {bsonType: 'string', required: true},
+    country: {bsonType: 'string', required: true}
+  }
+};
+
+// Bruce
+
+export const positionSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    name: {bsonType: 'string', required: true},
+    ogr: {bsonType: 'int', required: false}
+  }
+};
+
+export const experienceSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    // type: {bsonType: 'string', required: true, enum: ['internship', 'employment']},
+    organization: {bsonType: 'string', required: true},
+    category: {bsonType: 'string', required: false},
+    designation: {bsonType: 'string', required: false},
+    title: {bsonType: 'string', required: true},
+    location: {bsonType: 'string', required: true},
+    summary: {bsonType: 'string', required: false},
+    startDate: {bsonType: 'date', required: true},
+    endDate: {bsonType: 'date', required: true},
+    isUnderway: {bsonType: 'bool', required: true, default: false}
+  }
+};
+
+// @TODO degree enum
+export const certificateSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    degree: {bsonType: 'string', required: true},
+    field: {bsonType: 'string', required: true},
+    organization: {bsonType: 'string', required: true},
+    title: {bsonType: 'string', required: true},
+    location: {bsonType: 'string', required: true},
+    summary: {bsonType: 'string', required: false},
+    year: {bsonType: 'int', required: true, minimum: 1900, maximum: 2100}
+  }
+};
+
+export const licenceYearSchemaType = {bsonType: 'int', minimum: 1900, maximum: 2100};
+
+export const licensesSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  minProperties: 1,
+  properties: {
+    moto: licenceYearSchemaType,
+    auto: licenceYearSchemaType,
+    truck: licenceYearSchemaType,
+    bus: licenceYearSchemaType
+  }
+};
+
+export const bankAccountSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$', required: true},
+    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z]{2})([A-Z]{3})?$', required: true}
+  }
+};
+
+export const languageLevelSchemaType = {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']};
+
+export const languagesSchema = {
+  bsonType: 'object',
+  additionalProperties: true,
+  // patternProperties: '^[a-z]{2}$',
+  minProperties: 1,
+  properties: {
+    fr: languageLevelSchemaType,
+    en: languageLevelSchemaType
+  }
+};
