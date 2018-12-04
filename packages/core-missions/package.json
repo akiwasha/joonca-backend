@@ -1,0 +1,39 @@
+{
+  "name": "@joonca/core-missions",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.ts",
+  "typings": "typings/module.d.ts",
+  "scripts": {
+    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
+    "typecheck": "tsc --pretty --noEmit",
+    "test": "CI=true jest --runInBand --colors"
+  },
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@mgcrea/mongozest": "1.0.0",
+    "@mongozest/express-resource": "1.0.0",
+    "@joonca/core-users": "1.0.0",
+    "bcrypt": "^3.0.2",
+    "express-async-handler": "^1.1.4",
+    "http-errors": "^1.7.1",
+    "validator": "^10.9.0"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.1.5",
+    "@babel/core": "7.1.6",
+    "@types/bcrypt": "^3.0.0",
+    "@types/http-errors": "^1.6.1",
+    "@types/jest": "^23.3.10",
+    "@types/lodash": "^4.14.118",
+    "@types/validator": "^9.4.3",
+    "babel-jest": "^23.6.0",
+    "jest": "^23.6.0",
+    "supertest-fetch": "^1.2.2",
+    "ts-jest": "^23.10.5",
+    "typescript": "^3.2.1"
+  }
+}

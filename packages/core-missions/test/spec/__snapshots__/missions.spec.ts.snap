@@ -1,0 +1,25 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
+Array [
+  "category",
+  "headCount",
+  "designation",
+  "experienceLevel",
+  "educationDegree",
+  "languages",
+  "salary",
+  "salaryType",
+  "dateSlots",
+  "place",
+  "title",
+  "description",
+  "contactNumber",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "startsAt",
+  "endsAt",
+  "_id",
+]
+`;
