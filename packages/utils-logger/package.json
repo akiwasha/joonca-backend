@@ -22,9 +22,9 @@
   },
   "devDependencies": {
     "@babel/cli": "7.1.5",
-    "@babel/core": "7.1.5",
+    "@babel/core": "7.1.6",
     "@types/bunyan": "^1.8.5",
     "@types/through2": "^2.0.34",
-    "typescript": "^3.1.6"
+    "typescript": "^3.2.1"
   }
 }
