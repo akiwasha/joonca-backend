@@ -1,7 +1,9 @@
 import {models as userModels} from '@joonca/core-users';
 import {models as missionModels} from '@joonca/core-missions';
+import {models as fileModels} from '@joonca/core-files';
 
 export default {
   ...userModels,
-  ...missionModels
+  ...missionModels,
+  ...fileModels
 };

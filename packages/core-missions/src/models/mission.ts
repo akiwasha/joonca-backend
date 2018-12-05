@@ -17,8 +17,9 @@ export default class Mission extends Model {
   static schema = {
     // Positions
     headCount: {bsonType: 'int', required: true},
-    category: {bsonType: 'string', required: true},
-    designation: {bsonType: 'string', required: true},
+    position: {bsonType: 'objectId', ref: 'Position', required: true},
+    // category: {bsonType: 'string', required: true},
+    // designation: {bsonType: 'string', required: true},
     // - experience
     experienceLevel: {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']},
     educationDegree: {bsonType: 'string'},

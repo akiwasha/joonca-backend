@@ -9,7 +9,7 @@ export default class Position extends Model {
     description: {bsonType: 'string', required: true},
     category: {bsonType: 'string', required: true},
     designation: {bsonType: 'string', required: true},
-    picture: {bsonType: 'string', validate: [isURL, 'invalid url']}
+    picture: {bsonType: 'string', validate: [isURL, 'invalid url'], file: true}
   };
   static plugins = [...defaultPlugins];
 }

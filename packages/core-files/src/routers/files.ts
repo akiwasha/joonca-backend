@@ -45,12 +45,29 @@ router.post(
 );
 
 router.get(
-  '/files/contents/:level/:owner/:key',
+  '/files/contents/public/*',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const File = db.model('File');
+    const key = req.params[0];
+    const uri = `public/${key}`;
+    const file = await File.findOne({uri}, {projection: {_id: 1, path: 1}});
+    d(uri, file.path);
+    if (!file) {
+      throw createError(404);
+    }
+    res.sendFile(file.path, {root: STORAGE_ROOT_PATH});
+  })
+);
+
+router.get(
+  '/files/contents/:level/:owner/*',
   requireUser({isVerified: true, isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const File = db.model('File');
-    const {level, owner, key} = req.params;
+    const {level, owner} = req.params;
+    const key = req.params[0];
     const uri = `${level}/${owner}/${key}`;
     const file = await File.findOne({uri}, {projection: {_id: 1, path: 1}});
     if (!file) {
