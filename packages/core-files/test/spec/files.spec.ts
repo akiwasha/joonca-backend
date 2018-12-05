@@ -7,7 +7,7 @@ import FormData from 'form-data';
 import createMongoInterface, {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 
-import {File} from './../../src/models';
+import {models} from './../../src';
 import router from './../../src/routers/files';
 
 import {Request, Response} from 'express';
@@ -60,6 +60,7 @@ const insertFileFixture = async (payload = {}) => {
     path: filePath,
     originalPath: filePath,
     level: 'private',
+    status: 'active',
     uri: `private/${objectId}/foo.jpg`,
     owner: objectId,
     key: 'foo.jpg'
@@ -70,8 +71,7 @@ const insertFileFixture = async (payload = {}) => {
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModel(userModels.User);
-  await mongo.loadModel(File);
+  await mongo.loadModels({...models, User: userModels.User});
 });
 
 afterAll(async () => {
