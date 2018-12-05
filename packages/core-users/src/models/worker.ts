@@ -11,8 +11,8 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
-    // user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
-    avatar: {bsonType: 'string', validate: [isURL, 'invalid url']},
+    user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
+    avatar: {bsonType: 'string', file: true},
     firstName: {bsonType: 'string', required: true},
     lastName: {bsonType: 'string', required: true},
     email: {
@@ -44,7 +44,7 @@ export default class Worker extends Model {
     bankAccount: bankAccountSchema,
     siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}
   };
-  static plugins = [...defaultPlugins, schemaFakerPlugin, workerProfileBehavior];
+  static plugins = [...defaultPlugins, workerProfileBehavior];
 }
 
 /*

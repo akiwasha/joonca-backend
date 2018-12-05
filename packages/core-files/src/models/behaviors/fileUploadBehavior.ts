@@ -15,6 +15,7 @@ import {STORAGE_ROOT_PATH} from './../../config/env';
 
 // @types
 import {Model} from '@mgcrea/mongozest';
+import {FilterQuery} from 'mongodb';
 
 const unlinkAsync = promisify(unlink);
 const renameAsync = promisify(rename);
@@ -33,23 +34,47 @@ const safelyMove = async (orig: string, dest: string) => {
 export default function fileUploadBehavior(model: Model) {
   const File = model;
   model.addStatics({
+    getUri: ({key, level, owner, status, id}) => {
+      const isPending = status === 'pending';
+      const uri = [level, level !== 'public' ? owner : null, isPending ? '.tmp' : null, key].filter(Boolean).join('/');
+      return uri;
+    },
+    getPath: ({uri}) => `/files/${uri}`,
+    activate: async (query: FilterQuery<any>, params: {[s: string]: string}) => {
+      const actualQuery = {...query, status: 'pending'};
+      const file = await File.findOne(actualQuery, {
+        projection: {_id: 1, _sid: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
+      });
+      if (!file) {
+        return;
+      }
+      const {key, level, owner, createdAt} = file;
+      const status = 'active';
+      const finalKey = key.replace(/:_?s?id/, params.id);
+      const nextUri = File.getUri({key: finalKey, level, owner, status});
+      const nextPath = File.getPath({uri: nextUri});
+      await safelyMove(`${STORAGE_ROOT_PATH}${file.path}`, `${STORAGE_ROOT_PATH}${nextPath}`);
+      await File.updateOne(actualQuery, {$set: {key: finalKey, uri: nextUri, path: nextPath, status}});
+      return {uri: nextUri, path: nextPath, createdAt};
+    },
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
-      const {originalname: originalFileName, mimetype: mimeType, path: originalPath, size} = file;
+      const {originalname: originalFileName, filename: uploadId, mimetype: mimeType, path: originalPath, size} = file;
       try {
-        const {key = originalFileName, level = 'private', owner, replace = true} = options; // {key, level, owner} in aws
+        const {key = originalFileName, level = 'private', owner, status = 'pending', replace = true} = options; // {key, level, owner} in aws
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
-        const uri = `${level}/${owner}/${key}`;
-        const targetPath = `/files/${uri}`; // relative to STORAGE_ROOT_PATH
+        const uri = model.getUri({key, level, owner, status, id: uploadId});
+        const nextPath = model.getPath({uri}); // relative to STORAGE_ROOT_PATH
         const fileInput = {
           fileName,
           originalFileName,
           mimeType,
           size,
-          path: targetPath,
+          path: nextPath,
           originalPath,
           uri,
+          status,
           level,
           owner,
           key
@@ -66,7 +91,7 @@ export default function fileUploadBehavior(model: Model) {
         const {result, ops, insertedCount, insertedId} = insertOneResponse;
         const insertedFile = ops[0];
         // @TODO postInsert
-        await safelyMove(originalPath, `${STORAGE_ROOT_PATH}${targetPath}`);
+        await safelyMove(originalPath, `${STORAGE_ROOT_PATH}${nextPath}`);
         // Return response
         return omit(insertedFile, ['path', 'originalPath']);
       } catch (err) {

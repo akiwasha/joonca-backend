@@ -12,8 +12,9 @@ export default class File extends Model {
     originalFileName: {bsonType: 'string'},
     mimeType: {bsonType: 'string', required: true, minLength: 1},
     size: {bsonType: 'long', required: true},
-    path: {bsonType: 'string'},
+    path: {bsonType: 'string', required: true},
     originalPath: {bsonType: 'string'},
+    status: {bsonType: 'string', enum: ['pending', 'active', 'deleted'], required: true},
     // s3-like storage
     uri: {bsonType: 'string', required: true, index: {unique: true}}, // `${level}/${owner}/${key}`
     level: {bsonType: 'string', enum: ['public', 'protected', 'private'], default: 'private'},

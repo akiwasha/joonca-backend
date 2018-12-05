@@ -12,10 +12,14 @@ export default function workerProfileBehavior(model: Model) {
       if (!user) {
         throw createError(403);
       }
-      const update = await Worker.updateOne({user: userId}, {$set: {...workerInput, user: userId}}, {upsert: true});
-      // @NOTE what should we do with the upserted id?
-      const {ok, n, nModified} = update.result;
-      return {ok, n, nModified};
+      const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
+      // @TODO properly support upsert!
+      // const update = await Worker.updateOne({user: userId}, {$set: {...workerInput, user: userId}}, {upsert: true});
+      const operation = existingWorker
+        ? await Worker.findAndUpdateOne({user: userId}, {$set: {...workerInput, user: userId}}, {returnOriginal: false})
+        : await Worker.insertOne({...workerInput, user: userId});
+      const result = existingWorker ? operation.value : operation.ops[0];
+      return result;
     }
   });
 }

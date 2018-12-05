@@ -1,7 +1,10 @@
-import file from './models/file';
+export {default as models} from './models';
+
 import files from './routers/files';
 
-const models = {file};
+import schemaFilePlugin from './models/plugins/schemaFilePlugin';
+export {schemaFilePlugin};
+
 const routers = {files};
 
-export {models, routers};
+export {routers};

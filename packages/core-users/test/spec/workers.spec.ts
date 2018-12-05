@@ -1,6 +1,8 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
+import tmp from 'tmp';
 
+import {models as fileModels} from '@joonca/core-files';
 import models from './../../src/models';
 import router from './../../src/routers/workers';
 import {createTestApp} from './../utils/app';
@@ -8,13 +10,13 @@ import {createTestApp} from './../utils/app';
 const DB_NAME = getDbName(__filename);
 
 const app = createTestApp({routers: [router]});
-const {mongo, insertFixture} = app.locals;
+const {mongo, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(models);
+  await mongo.loadModels({...models, ...fileModels});
 });
 
 afterAll(async () => {
@@ -27,17 +29,19 @@ describe('/workers', () => {
   });
 
   describe('POST /workers/createProfile', () => {
-    it('should return 200 when both `user` and payload are valid', async () => {
-      const {insertedId} = await insertFixture('User');
+    it.only('should return 200 when both `user` and payload are valid', async () => {
+      const {_id: insertedUserId} = await insertFixture('User');
+      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const {uri, createdAt} = await insertFixture('File', {
+        owner: insertedUserId,
+        uri: `protected/${insertedUserId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+        path: tmpFileName.replace(/^\/tmp/, '')
+      });
       const reqBody = {
-        email: 'olouvignes@gmail.com',
-        phoneNumber: '+33612345678',
-        firstName: 'Olivier',
-        lastName: 'Louvignes',
-        nationality: 'FRA',
-        gender: 'male'
+        ...getFixture('Worker'),
+        avatar: `${uri}?t=${createdAt.getTime()}`
       };
-      const res = await fetch(`/workers/createProfile?$user=${insertedId}`, {
+      const res = await fetch(`/workers/createProfile?$user=${insertedUserId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -45,10 +49,10 @@ describe('/workers', () => {
         .expect(200)
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
-      expect(Object.keys(resBody)).toMatchObject(['ok', 'n', 'nModified']);
-      expect(resBody.ok).toEqual(1);
-      expect(resBody.n).toEqual(1);
-      expect(resBody.nModified).toEqual(0);
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(resBody.avatar).toEqual(
+        `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+      );
     });
 
     it('should return 401 when `user` is missing', async () => {
@@ -70,8 +74,8 @@ describe('/workers', () => {
       }).expect(403);
     });
 
-    it.only('should return 422 when `user` is valid but payload is invalid', async () => {
-      const {insertedId} = await insertFixture('User');
+    it('should return 422 when `user` is valid but payload is invalid', async () => {
+      const {_id} = await insertFixture('User');
       const reqBody = {firstName: 'Olivier'};
       const res = await fetch(`/workers/createProfile?$user=${insertedId}`, {
         method: 'post',

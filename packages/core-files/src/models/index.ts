@@ -1,3 +1,3 @@
 import File from './file';
 
-export {File};
+export default {File};
