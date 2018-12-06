@@ -48,6 +48,7 @@
     "jest-webpack-resolver": "^0.3.0",
     "start-server-webpack-plugin": "^2.2.5",
     "typescript": "^3.2.1",
+    "uglifyjs-webpack-plugin": "^2.0.1",
     "webpack": "^4.26.1",
     "webpack-cli": "^3.1.2",
     "webpack-command": "^0.4.2",
