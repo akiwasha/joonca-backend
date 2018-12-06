@@ -26,10 +26,13 @@ export default (app: Application) => {
       saveUninitialized: false,
       cookie: {
         secure: false,
+        // domain:'.yourdomain.com',
         maxAge: 864e5 // 1 day
       }
     })
   );
+  // Disabled X-Powered-By header
+  app.disable('x-powered-by');
   // Initialize passport
   app.use(passport.initialize());
   // Add support for sessions

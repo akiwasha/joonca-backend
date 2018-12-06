@@ -15,7 +15,7 @@
   "dependencies": {
     "@joonca/core-users": "1.0.0",
     "@joonca/auth-server": "1.0.0",
-    "@joonca/rest-api-server": "1.0.0",
+    "@joonca/api-server": "1.0.0",
     "express": "^4.16.4"
   },
   "devDependencies": {
