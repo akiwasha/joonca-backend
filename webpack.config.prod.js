@@ -28,7 +28,7 @@ module.exports = {
   },
   externals: [
     nodeExternals({
-      whitelist: [/^@mgcrea\//, /^@joonca\//]
+      whitelist: [/^@mgcrea\//, /^@mongozest\//, /^@joonca\//]
     })
   ],
   module: {
