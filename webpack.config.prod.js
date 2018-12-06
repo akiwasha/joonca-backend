@@ -12,9 +12,9 @@ module.exports = {
   mode: 'production',
   devtool: 'source-map',
   entry: {
+    'api-server': ['./packages/api-server/src/index'],
     'auth-server': ['./packages/auth-server/src/index'],
-    'storage-server': ['./packages/storage-server/src/index'],
-    'rest-api-server': ['./packages/rest-api-server/src/index']
+    'storage-server': ['./packages/storage-server/src/index']
   },
   watch: false,
   target: 'node',
