@@ -1,4 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
+import {getDbName} from './../utils';
 
 import app from './../../src';
 

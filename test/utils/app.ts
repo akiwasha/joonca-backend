@@ -4,17 +4,25 @@ import {inspect, promisify} from 'util';
 import express from 'express';
 import {createClient as createRedis} from 'redis';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
-
-import * as fixtures from './fixtures';
-
-import {Application} from 'express';
+import {Application, Request, Response, NextFunction} from 'express';
 
 interface TestAppOptions {
-  config: (app: Application) => void;
+  config?: (app: Application) => void;
   routers: express.Router[];
 }
 
-const createTestApp = ({config, routers = []}: TestAppOptions) => {
+export const breakdownMiddleware = (err: any, req: Request, res: Response, next: NextFunction) => {
+  if (!err.status || err.status === 500) {
+    console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
+  }
+  if (err.name === 'MongoError' && err.code === 121) {
+    res.status(422).end();
+    return;
+  }
+  res.status(err.status || 500).json({error: err.message || 'Internal Error'});
+};
+
+export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   const app = express();
   // generic middlewares
   app.use(express.json());
@@ -38,25 +46,13 @@ const createTestApp = ({config, routers = []}: TestAppOptions) => {
   });
   routers.forEach(router => app.use(router));
   // Test breakdown middleware
-  app.use((err, req, res, next) => {
-    if (true || !err.status || err.status === 500) {
-      console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
-    }
-    if (err.name === 'MongoError' && err.code === 121) {
-      res.status(422).end();
-      return;
-    }
-    res.status(err.status || 500).end();
-  });
+  app.use(breakdownMiddleware);
 
+  app.locals.mongo = mongo;
+  app.locals.getFixture = (model: string) => global.fixtures[model.toLowerCase()];
   app.locals.insertFixture = async (model: string, payload = {}) => {
-    const defaults = fixtures[model];
-    const insert = {...defaults, ...payload};
-    const {ops} = await mongo.model(model).insertOne(insert);
-    return ops[0];
+    const operation = await mongo.model(model).insertOne({...app.locals.getFixture(model), ...payload});
+    return operation.ops[0];
   };
-
   return app;
 };
-
-export {createTestApp};

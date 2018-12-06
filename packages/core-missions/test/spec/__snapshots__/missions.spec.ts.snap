@@ -2,9 +2,7 @@
 
 exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
 Array [
-  "category",
   "headCount",
-  "designation",
   "experienceLevel",
   "educationDegree",
   "languages",
@@ -15,6 +13,7 @@ Array [
   "title",
   "description",
   "contactNumber",
+  "position",
   "createdAt",
   "updatedAt",
   "_sid",

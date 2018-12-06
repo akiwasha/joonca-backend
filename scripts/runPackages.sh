@@ -1,4 +1,6 @@
 #!/bin/bash
+# @eg bash scripts/runPackages.sh --bail --eval "yarn test"
+
 eval="$1"
 excludedPackages=()
 exitStatus=0
@@ -17,12 +19,14 @@ do
   --exclude|-x)
     excludedPackages+=("$1")
     shift;;
+  --bail|-b)
+    bail=1;;
   --only-changed)
     onlyChanged=1;;
   esac
 done
 
-allPackages=$(find packages -maxdepth 1 -mindepth 1 -type d | awk -F'/' 'NF!=1{print $2}')
+allPackages=$(find packages -maxdepth 1 -mindepth 1 -type d | awk -F'/' 'NF!=1{print $2}' | sort -u)
 changedPackages=$(git diff @~1 --name-only | grep ^packages/ | awk -F'/' 'NF!=1{print $2}' | sort -u)
 [[ $onlyChanged -eq 1 ]] && packages="$changedPackages" || packages="$allPackages"
 
@@ -35,7 +39,12 @@ for package in ${packages[@]}; do
   echo -e "\n📦 ${name}"
   echo "$ ${eval}"
   eval $eval || exitStatus=$?
-  [[ $exitStatus -ne 0 ]] && echo -e "💥 ${name} failed! (exited with ${exitStatus})" || echo "✨ ${name} done"
+  if [[ $exitStatus -ne 0 ]]; then
+    echo -e "💥 ${name} failed! (exited with ${exitStatus})"
+    [[ $bail -eq 1 ]] && exit ${exitStatus}
+  else
+    echo "✨ ${name} done"
+  fi
   cd - > /dev/null
 done
 

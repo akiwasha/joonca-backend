@@ -1,7 +1,6 @@
 export const user = {
   username: '+33612345678',
   password: 'MyPassw0rd!',
-  verificationAttempts: 0, // @todo defaults
   role: 'worker'
 };
 

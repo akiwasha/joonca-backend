@@ -1,26 +1,26 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
+import {values} from 'lodash';
 import tmp from 'tmp';
 
 import {models as fileModels} from '@joonca/core-files';
 import models from './../../src/models';
 import router from './../../src/routers/workers';
-import {createTestApp} from './../utils/app';
+import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
-
 const app = createTestApp({routers: [router]});
-const {mongo, insertFixture, getFixture} = app.locals;
+const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...models, ...fileModels});
+  await mongo.loadModels(values({...models, ...fileModels}));
 });
 
 afterAll(async () => {
-  await mongo.disconnect();
+  await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
 describe('/workers', () => {
@@ -29,7 +29,7 @@ describe('/workers', () => {
   });
 
   describe('POST /workers/createProfile', () => {
-    it.only('should return 200 when both `user` and payload are valid', async () => {
+    it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: insertedUserId} = await insertFixture('User');
       const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
@@ -55,15 +55,6 @@ describe('/workers', () => {
       );
     });
 
-    it('should return 401 when `user` is missing', async () => {
-      const reqBody = {firstName: 'Olivier', lastName: 'Louvignes'};
-      const res = await fetch(`/workers/createProfile`, {
-        method: 'post',
-        body: JSON.stringify(reqBody),
-        headers: {'Content-Type': 'application/json'}
-      }).expect(401);
-    });
-
     it('should return 403 when `user` is invalid', async () => {
       const invalidId = new ObjectId();
       const reqBody = {user: invalidId, firstName: 'Olivier', lastName: 'Louvignes'};
@@ -75,9 +66,9 @@ describe('/workers', () => {
     });
 
     it('should return 422 when `user` is valid but payload is invalid', async () => {
-      const {_id} = await insertFixture('User');
+      const {_id: insertedUserId} = await insertFixture('User');
       const reqBody = {firstName: 'Olivier'};
-      const res = await fetch(`/workers/createProfile?$user=${insertedId}`, {
+      const res = await fetch(`/workers/createProfile?$user=${insertedUserId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}

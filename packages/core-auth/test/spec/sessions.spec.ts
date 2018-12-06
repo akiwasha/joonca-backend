@@ -5,7 +5,7 @@ import {values} from 'lodash';
 
 import config from './../../src/config/app';
 import router from './../../src/routers/sessions';
-import {createTestApp} from './../utils/app';
+import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 
@@ -17,6 +17,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
+  await redis.flushdb();
   await mongo.loadModels(values(userModels));
 });
 
