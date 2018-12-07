@@ -29,7 +29,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // database setup and injection
   const mongo = createMongo(process.env.MONGODB_URI || 'mongodb://mongo:27017');
   app.locals.mongo = mongo;
-  const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379');
+  const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379/2');
   const quit = redis.quit;
   redis.quit = promisify(quit).bind(redis);
   app.locals.redis = redis;
@@ -39,8 +39,8 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   }
   // Mock auth middleware
   app.use((req, res, next) => {
-    if (req.query.$user) {
-      req.user = {_id: new ObjectId(req.query.$user)};
+    if (!req.user && req.query.$user) {
+      req.user = {_id: new ObjectId(req.query.$user), role: 'admin', isBlocked: false};
     }
     next();
   });

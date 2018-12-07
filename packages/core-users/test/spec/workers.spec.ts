@@ -3,9 +3,9 @@ import {ObjectId} from '@mgcrea/mongozest';
 import {values} from 'lodash';
 import tmp from 'tmp';
 
-import {models as fileModels} from '@joonca/core-files';
 import models from './../../src/models';
 import router from './../../src/routers/workers';
+import {models as fileModels} from '@joonca/core-files';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);

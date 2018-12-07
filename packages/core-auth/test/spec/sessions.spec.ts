@@ -1,7 +1,7 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
-import {values} from 'lodash';
+import {values, reject} from 'lodash';
 
 import config from './../../src/config/app';
 import router from './../../src/routers/sessions';
@@ -114,7 +114,8 @@ describe('/sessions', () => {
   });
   describe('GET /sessions', () => {
     it('should return 200 when `reqBody` is valid', async () => {
-      const res = await fetch(`/sessions?$user=${new ObjectId()}`, {
+      const {_id: insertedUserId} = await insertFixture('User', {role: 'admin', isVerified: true});
+      const res = await fetch(`/sessions?$user=${insertedUserId}`, {
         method: 'get',
         headers: {'Content-Type': 'application/json'}
       })
@@ -123,7 +124,7 @@ describe('/sessions', () => {
       const resBody = await res.json();
       expect(Array.isArray(resBody)).toBeTruthy();
       expect(resBody.length > 0).toBeTruthy();
-      expect(Object.keys(resBody[0])).toMatchSnapshot();
+      expect(reject(Object.keys(resBody[0]), 'passport')).toMatchSnapshot();
     });
   });
 });

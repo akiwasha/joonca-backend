@@ -1,4 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
+import {values} from 'lodash';
 import {ObjectId} from '@mgcrea/mongozest';
 
 import models from './../../src/models';
