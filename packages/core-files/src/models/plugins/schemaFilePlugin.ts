@@ -30,6 +30,7 @@ export default function schemaFilePlugin(model: Model, {suffix = '_'} = {}) {
         const uri = get(insert, path).split('?')[0];
         const File = model.otherModel('File');
         // Activate pending file
+        // @TODO http request to storage service!
         const {uri: nextUri, createdAt} = await File.activate({uri}, {id: _sid});
         // Update local uri ref accordingly (@TODO use populated _ids?)
         const docUri = `${nextUri}?t=${createdAt.getTime()}`;

@@ -54,7 +54,6 @@ router.get(
     const key = req.params[0];
     const uri = `public/${key}`;
     const file = await File.findOne({uri}, {projection: {_id: 1, path: 1}});
-    d(uri, file.path);
     if (!file) {
       throw createError(404);
     }

@@ -27,6 +27,7 @@ const safelyMove = async (orig: string, dest: string) => {
     await mkdirpAsync(destDirname);
   } catch (err) {
   } finally {
+    log.debug(`fs.renameAsync("${orig}", "${dest}")`);
     await renameAsync(orig, dest);
   }
 };
@@ -64,8 +65,9 @@ export default function fileUploadBehavior(model: Model) {
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
         const fileName = path.basename(key);
-        const uri = model.getUri({key, level, owner, status, id: uploadId});
-        const nextPath = model.getPath({uri}); // relative to STORAGE_ROOT_PATH
+        const finalKey = key.replace(/:_?s?id/, uploadId);
+        const uri = File.getUri({key: finalKey, level, owner, status, id: uploadId});
+        const nextPath = File.getPath({uri}); // relative to STORAGE_ROOT_PATH
         const fileInput = {
           fileName,
           originalFileName,
