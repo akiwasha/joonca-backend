@@ -35,4 +35,4 @@ router.get(
   })
 );
 
-createResource('Worker', {router, plugins: defaultPlugins}).build();
+createResource('Worker', {router, middleware: requireUser({role: 'admin'}), plugins: defaultPlugins}).build();

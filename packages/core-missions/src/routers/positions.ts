@@ -3,7 +3,7 @@ import assert from 'assert';
 import asyncHandler from 'express-async-handler';
 // import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
-// import {requireUser} from '@joonca/core-auth';
+import {requireUser} from '@joonca/core-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
@@ -34,4 +34,4 @@ export default router;
 //   })
 // );
 
-createResource('Position', {router, plugins: defaultPlugins}).build();
+createResource('Position', {router, middleware: requireUser({}), plugins: defaultPlugins}).build();
