@@ -1,6 +1,7 @@
 import createError from 'http-errors';
 import {Strategy} from 'passport';
 import {Request} from 'express';
+import {mapValues, pickBy, toString} from 'lodash';
 
 // class AsyncStrategy extends Strategy {
 //   constructor() {
@@ -29,15 +30,15 @@ export default class LocalStrategy extends Strategy {
       .catch(this.error);
   }
   async authenticateAsync(req: Request, options) {
-    const {username, password} = req.body;
-    if (!username) {
+    const {username, email, password} = req.body;
+    const filter = pickBy(mapValues({username, email}, toString), Boolean);
+    if (!Object.keys(filter).length) {
       throw createError(400, 'Missing credentials');
     }
     const User = this.mongo.model('User');
-    const user = await User.findOne(
-      {username},
-      {projection: {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1}}
-    );
+    const user = await User.findOne(filter, {
+      projection: {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1}
+    });
     if (!user) {
       throw createError(401, 'Invalid credentials');
     }
