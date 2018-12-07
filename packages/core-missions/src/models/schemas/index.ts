@@ -3,7 +3,6 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 export const phoneNumberSchema = {
   bsonType: 'string',
-  required: true,
   pattern: '^(\\+?33|0)[67]\\d{8}$',
   validate: [isValidMobilePhone, 'invalid phone number']
 };
