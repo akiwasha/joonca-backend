@@ -23,7 +23,7 @@ export const requireUser = memoize(filter => (req: Request, res: Response, next:
     next(createError(401));
     return;
   }
-  if (!isMatch(req.user, filter)) {
+  if (filter && !isMatch(req.user, filter)) {
     d('requireUser -> no match :(', req.user, filter);
     next(createError(401));
     return;

@@ -34,4 +34,4 @@ export default router;
 //   })
 // );
 
-createResource('Position', {router, middleware: requireUser({}), plugins: defaultPlugins}).build();
+createResource('Position', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();

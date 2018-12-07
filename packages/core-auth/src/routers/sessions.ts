@@ -7,6 +7,8 @@ import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import {promisify} from 'util';
 
+import {requireUser} from './../utils/auth';
+
 import log from '@joonca/utils-logger';
 // import log from './../utils/logger';
 
@@ -70,7 +72,7 @@ router.post(
 
 router.post(
   '/logout',
-  requireAuth,
+  requireUser(),
   asyncHandler(async (req, res, next) => {
     const {username} = req.user;
     req.logout();
@@ -83,7 +85,7 @@ router.post(
 
 router.get(
   '/me',
-  requireAuth,
+  requireUser({isBlocked: false}),
   asyncHandler(async (req, res, next) => {
     const {sessionID, user} = req;
     log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
@@ -94,7 +96,7 @@ router.get(
 
 router.get(
   '/sessions',
-  requireAuth,
+  requireUser({role: 'admin', isBlocked: false}),
   asyncHandler(async (req, res, next) => {
     const {sessionStore} = req.app.locals;
     const sessions = await new Promise((resolve, reject) => {

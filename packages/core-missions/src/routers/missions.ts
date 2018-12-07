@@ -34,4 +34,4 @@ export default router;
 //   })
 // );
 
-createResource('Mission', {router, middleware: requireUser({}), plugins: defaultPlugins}).build();
+createResource('Mission', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();

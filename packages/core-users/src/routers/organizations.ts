@@ -26,4 +26,8 @@ export default router;
 
 // router.use()
 
-createResource('Organization', {router, middleware: requireUser({role: 'admin'}), plugins: defaultPlugins}).build();
+createResource('Organization', {
+  router,
+  middleware: requireUser({role: 'admin', isBlocked: false}),
+  plugins: defaultPlugins
+}).build();
