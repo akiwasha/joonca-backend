@@ -18,12 +18,18 @@ export default app;
 
 if (SHOULD_START) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-  app.locals.start({dropDatabase: NODE_ENV === 'development'}).then(() => {
-    server.listen(NODE_PORT, NODE_HOST, () => {
-      const {address, port} = <AddressInfo>server.address();
-      log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+  app.locals
+    .start({dropDatabase: NODE_ENV === 'development'})
+    .then(() => {
+      server.listen(NODE_PORT, NODE_HOST, () => {
+        const {address, port} = <AddressInfo>server.address();
+        log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
+      });
+    })
+    .catch((err: Error) => {
+      log.error(`💥 Express server failed to start with, error "${err.message}"`, err.stack);
+      process.exit(1);
     });
-  });
 }
 
 if (module.hot) {
