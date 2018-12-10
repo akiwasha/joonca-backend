@@ -41,8 +41,9 @@ export default class Mission extends Model {
     place: {...placeSchema, required: true},
 
     // Infos
+    organization: {bsonType: 'objectId', ref: 'Organization', required: true},
     title: {bsonType: 'string', required: true},
-    description: {bsonType: 'string', required: false},
+    information: {bsonType: 'string', required: false},
     contactNumber: phoneNumberSchema,
     picture: {bsonType: 'string', validate: [isURL, 'invalid url']}
   };

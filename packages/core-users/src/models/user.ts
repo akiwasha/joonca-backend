@@ -81,3 +81,33 @@ db.createCollection( "people" , {
 # Cognito
 {"ClientId":"479g8tjskoqb8jjosn1ucbi8c1","Username":"+33605226225","Password":"Foobarbaz8","UserAttributes":[{"Name":"phone_number","Value":"+33605226225"},{"Name":"email","Value":"olouvignes@gmail.com"}],"ValidationData":null}
 */
+
+/*
+# qonto
+avatar: {,…}
+avatar_thumb: {,…}
+birth_city: "Le Chesnay"
+birth_country: "FR"
+birth_zipcode: "78150"
+birthdate: "1986-02-22"
+default_avatar: {,…}
+default_avatar_thumb: {,…}
+email: "olivier@mgcrea.io"
+first_name: "Olivier"
+full_name: "Olivier Louvignes"
+gender: "male"
+id: "71c15f55-d64b-47b7-9ab3-c63e6d251775"
+last_name: "Louvignes"
+locale: "fr"
+mfa_enabled: true
+mfa_method: "by_sms"
+onboarded: true
+otp_enabled: true
+otp_method: "by_sms"
+pending_email: null
+pending_phone_number: null
+phone_number: "+33605226225"
+phone_number_verified: true
+security_pin_set: false
+timezone: "Europe/Paris"
+*/

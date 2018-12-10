@@ -6,7 +6,7 @@ export default class Position extends Model {
   static modelName = 'Position';
   static schema = {
     name: {bsonType: 'string', required: true, index: {unique: true}},
-    description: {bsonType: 'string', required: true},
+    description: {bsonType: 'string', required: false},
     category: {bsonType: 'string', required: true},
     designation: {bsonType: 'string', required: true},
     picture: {bsonType: 'string', validate: [isURL, 'invalid url'], file: true}
