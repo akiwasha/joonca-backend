@@ -18,3 +18,19 @@ Array [
   "_id",
 ]
 `;
+
+exports[`/users POST /users should support avatar upload 1`] = `
+Array [
+  "_id",
+  "username",
+  "password",
+  "role",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "isBlocked",
+  "isVerified",
+  "verificationAttempts",
+  "avatar",
+]
+`;

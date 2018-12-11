@@ -29,16 +29,9 @@ describe('/users', () => {
   });
 
   describe('POST /users', () => {
-    it.only('should return 200 when payload is valid', async () => {
-      // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
-      // const {uri, createdAt} = await insertFixture('File', {
-      //   owner: insertedUserId,
-      //   uri: `protected/${insertedUserId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
-      //   path: tmpFileName.replace(/^\/tmp/, '')
-      // });
+    it('should return 200 when payload is valid', async () => {
       const reqBody = {
         ...getFixture('User.fmarchal')
-        // avatar: `${uri}?t=${createdAt.getTime()}`
       };
       const res = await fetch(`/users`, {
         method: 'post',
@@ -49,6 +42,31 @@ describe('/users', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+
+    it('should support avatar upload', async () => {
+      const {_id: insertedUserId} = await insertFixture('User');
+      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const {uri, createdAt} = await insertFixture('File', {
+        owner: insertedUserId,
+        uri: `protected/${insertedUserId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+        path: tmpFileName.replace(/^\/tmp/, '')
+      });
+      const reqBody = {
+        avatar: `${uri}?t=${createdAt.getTime()}`
+      };
+      const res = await fetch(`/users/${insertedUserId}`, {
+        method: 'patch',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(resBody.avatar).toEqual(
+        `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+      );
     });
 
     it('should return 403 when `user` is invalid', async () => {
