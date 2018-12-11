@@ -1,1 +1,1 @@
-jest.setTimeout(20 * 1000);
+jest.setTimeout(120 * 1000);
