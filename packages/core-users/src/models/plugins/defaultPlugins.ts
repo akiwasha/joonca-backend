@@ -3,6 +3,7 @@ import {
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
   schemaProjectionPlugin,
+  schemaValidationPlugin,
   collectionDefaultsPlugin,
   shortIdPlugin
 } from '@mgcrea/mongozest';
@@ -14,6 +15,7 @@ export default [
   shortIdPlugin,
   schemaDefaultsPlugin,
   schemaProjectionPlugin,
+  schemaValidationPlugin,
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
   schemaFilePlugin

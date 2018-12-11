@@ -1,0 +1,20 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/users POST /users should return 200 when payload is valid 1`] = `
+Array [
+  "username",
+  "password",
+  "firstName",
+  "lastName",
+  "email",
+  "phoneNumber",
+  "role",
+  "isVerified",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "isBlocked",
+  "verificationAttempts",
+  "_id",
+]
+`;

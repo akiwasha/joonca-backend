@@ -49,9 +49,17 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   app.use(breakdownMiddleware);
 
   app.locals.mongo = mongo;
-  app.locals.getFixture = (model: string) => global.fixtures[model.toLowerCase()];
-  app.locals.insertFixture = async (model: string, payload = {}) => {
-    const operation = await mongo.model(model).insertOne({...app.locals.getFixture(model), ...payload});
+  app.locals.getFixture = (name: string) => {
+    const [model, fixture] = name.split('.');
+    const key = (fixture ? `${model}_${fixture}` : model).toLowerCase();
+    if (!global.fixtures[key]) {
+      throw new Error(`Fixture "${key}" not found`);
+    }
+    return global.fixtures[key];
+  };
+  app.locals.insertFixture = async (name: string, payload = {}) => {
+    const [model, fixture] = name.split('.');
+    const operation = await mongo.model(model).insertOne({...app.locals.getFixture(name), ...payload});
     return operation.ops[0];
   };
   return app;
