@@ -1,7 +1,7 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
-import {values, reject} from 'lodash';
+import {values, without} from 'lodash';
 
 import config from './../../src/config/app';
 import router from './../../src/routers/sessions';
@@ -124,7 +124,7 @@ describe('/sessions', () => {
       const resBody = await res.json();
       expect(Array.isArray(resBody)).toBeTruthy();
       expect(resBody.length > 0).toBeTruthy();
-      expect(reject(Object.keys(resBody[0]), 'passport')).toMatchSnapshot();
+      expect(without(Object.keys(resBody[0]), 'passport')).toMatchSnapshot();
     });
   });
 });
