@@ -68,25 +68,5 @@ describe('/users', () => {
         `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       );
     });
-
-    it('should return 403 when `user` is invalid', async () => {
-      const invalidId = new ObjectId();
-      const reqBody = {user: invalidId, firstName: 'Olivier', lastName: 'Louvignes'};
-      const res = await fetch(`/workers/createProfile?$user=${invalidId}`, {
-        method: 'post',
-        body: JSON.stringify(reqBody),
-        headers: {'Content-Type': 'application/json'}
-      }).expect(403);
-    });
-
-    it('should return 422 when `user` is valid but payload is invalid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
-      const reqBody = {firstName: 'Olivier'};
-      const res = await fetch(`/workers/createProfile?$user=${insertedUserId}`, {
-        method: 'post',
-        body: JSON.stringify(reqBody),
-        headers: {'Content-Type': 'application/json'}
-      }).expect(422);
-    });
   });
 });

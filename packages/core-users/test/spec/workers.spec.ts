@@ -29,7 +29,7 @@ describe('/workers', () => {
   });
 
   describe('POST /workers/createProfile', () => {
-    it.only('should return 200 when both `user` and payload are valid', async () => {
+    it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: insertedUserId} = await insertFixture('User');
       // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       // const {uri, createdAt} = await insertFixture('File', {
