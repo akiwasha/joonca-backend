@@ -1,3 +1,3 @@
-import {queryPlugin, shortIdPlugin} from '@mongozest/express-resource';
+import {queryPlugin, shortIdPlugin, createdByPlugin} from '@mongozest/express-resource';
 
-export default [queryPlugin, shortIdPlugin];
+export default [queryPlugin, shortIdPlugin, createdByPlugin];

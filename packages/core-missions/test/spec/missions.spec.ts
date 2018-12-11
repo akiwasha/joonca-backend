@@ -33,7 +33,8 @@ describe('/missions', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User');
       const {_id: positionId} = await insertFixture('Position');
-      const body = {...missionFixture, position: positionId};
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const body = {...missionFixture, organization: organizationId, position: positionId};
       const res = await fetch('/missions', {
         method: 'post',
         body: JSON.stringify(body),

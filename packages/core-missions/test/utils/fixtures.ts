@@ -13,8 +13,26 @@ export const position = {
   designation: '11682'
 };
 
+export const organization_magenta = {
+  name: 'Magenta',
+  contactEmail: 'olivier@mgcrea.io',
+  legal: {
+    name: 'MAGENTA CREATIONS',
+    form: 'SARL',
+    number: '51255026000016',
+    sector: '6201Z'
+  },
+  address: {
+    firstLine: '8 Rue des Anciennes Granges',
+    zipCode: '78860',
+    city: 'Saint Nom La Bretèche',
+    country: 'FRA'
+  }
+};
+
 export const mission = {
   headCount: 2,
+  position: null,
   // category: 'N11',
   // designation: '11682',
   experienceLevel: 'B1',
@@ -41,7 +59,7 @@ export const mission = {
     location: {type: 'Point', coordinates: [2.416557, 48.874273]}
   },
   title: 'Mission',
-  description:
+  information:
     "Avec l'appui d'une équipe opérationnelle et sous la supervision de la D.A.F., vous aurez en charge les missions opérationnelles suivantes",
   contactNumber: '+33605222333'
 };
