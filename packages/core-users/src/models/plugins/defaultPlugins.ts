@@ -1,4 +1,5 @@
 import {
+  createdByPlugin,
   lastModifiedPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
@@ -11,6 +12,7 @@ import {
 import {schemaFilePlugin} from '@joonca/core-files';
 
 export default [
+  createdByPlugin,
   lastModifiedPlugin,
   shortIdPlugin,
   schemaDefaultsPlugin,

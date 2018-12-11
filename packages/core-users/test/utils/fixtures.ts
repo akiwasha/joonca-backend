@@ -4,6 +4,23 @@ export const user = {
   role: 'worker'
 };
 
+export const organization_magenta = {
+  name: 'Magenta',
+  contactEmail: 'olivier@mgcrea.io',
+  legal: {
+    name: 'MAGENTA CREATIONS',
+    form: 'SARL',
+    number: '51255026000016',
+    sector: '6201Z'
+  },
+  address: {
+    firstLine: '8 Rue des Anciennes Granges',
+    zipCode: '78860',
+    city: 'Saint Nom La Bretèche',
+    country: 'FRA'
+  }
+};
+
 export const user_fmarchal = {
   username: 'frederic.marchal@ivalisgroup.com',
   password: 'LNe3WpNP{Abceh9f',
@@ -16,10 +33,6 @@ export const user_fmarchal = {
 };
 
 export const worker = {
-  email: 'olouvignes@gmail.com',
-  phoneNumber: '+33612345678',
-  firstName: 'Olivier',
-  lastName: 'Louvignes',
   nationality: 'FRA',
   gender: 'male'
 };
