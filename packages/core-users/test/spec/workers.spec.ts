@@ -28,6 +28,22 @@ describe('/workers', () => {
     await mongo.model('User').deleteMany({});
   });
 
+  describe.only('POST /workers', () => {
+    it('should return 200 when both `user` and payload are valid', async () => {
+      const {_id: insertedUserId} = await insertFixture('User');
+      const reqBody = getFixture('Worker.olouvignes', {user: insertedUserId});
+      const res = await fetch(`/workers?$user=${insertedUserId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: insertedUserId} = await insertFixture('User');

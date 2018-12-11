@@ -105,8 +105,8 @@ export const bankAccountSchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
-    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$', required: true},
-    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z]{2})([A-Z]{3})?$', required: true}
+    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$'},
+    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z]{2})([A-Z]{3})?$'}
   }
 };
 

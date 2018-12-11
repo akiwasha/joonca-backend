@@ -1,5 +1,25 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/workers POST /workers should return 200 when both \`user\` and payload are valid 1`] = `
+Array [
+  "user",
+  "nationality",
+  "gender",
+  "experiences",
+  "certificates",
+  "licenses",
+  "languages",
+  "qualities",
+  "siren",
+  "bankAccount",
+  "createdBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "_id",
+]
+`;
+
 exports[`/workers POST /workers/createProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
   "nationality",
