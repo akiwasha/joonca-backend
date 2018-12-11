@@ -38,8 +38,8 @@ export const addressOrganizationSchema = {
     firstLine: {bsonType: 'string', required: true},
     secondLine: {bsonType: 'string', required: false},
     thirdLine: {bsonType: 'string', required: false},
-    zipCode: {bsonType: 'string', required: true},
-    city: {bsonType: 'string', required: true},
+    postalCode: {bsonType: 'string', required: true},
+    locality: {bsonType: 'string', required: true},
     country: {bsonType: 'string', required: true}
   }
 };
