@@ -8,7 +8,7 @@ export default class Organization extends Model {
   static modelName = 'Organization';
   static schema = {
     name: {bsonType: 'string', required: true},
-    avatar: {bsonType: 'string', validate: [isURL, 'invalid url']},
+    avatar: {bsonType: 'string', file: true},
     // legalName: {bsonType: 'string', required: true},
     // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
     // legalForm: {bsonType: 'string', enum: ['EURL', 'SA', 'SARL', 'SAS']},

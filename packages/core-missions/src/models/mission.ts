@@ -46,7 +46,7 @@ export default class Mission extends Model {
     information: {bsonType: 'string', required: false},
     contactNumber: phoneNumberSchema,
     isDraft: {bsonType: 'bool', default: false},
-    picture: {bsonType: 'string', validate: [isURL, 'invalid url']}
+    picture: {bsonType: 'string', file: true}
   };
   static plugins = [missionDatesPlugin, ...defaultPlugins];
 }
