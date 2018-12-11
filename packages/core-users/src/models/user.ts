@@ -47,7 +47,15 @@ export default class User extends Model {
   };
   static plugins = [...defaultPlugins, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
   static defaults = [
-    {username: 'root', email: 'root@joonca.com', password: JOONCA_ROOT_PASSWORD, role: 'admin', isVerified: true}
+    {
+      username: 'olivier@mgcrea.io',
+      email: 'olivier@mgcrea.io',
+      firstName: 'Olivier',
+      lastName: 'Louvignes',
+      password: JOONCA_ROOT_PASSWORD,
+      role: 'admin',
+      isVerified: true
+    }
   ];
   // async initialize() {
   //   await super.initialize();
