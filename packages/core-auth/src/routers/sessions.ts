@@ -102,6 +102,8 @@ router.get(
   requireUser({role: 'admin', isBlocked: false}),
   asyncHandler(async (req, res, next) => {
     const {sessionStore} = req.app.locals;
+    // const {populate} = req.query;
+    // d({populate});
     const sessions = await new Promise((resolve, reject) => {
       sessionStore.all((err, res) => {
         err ? reject(err) : resolve(res);

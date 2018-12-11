@@ -47,9 +47,21 @@ describe('/sessions', () => {
       expect(ObjectId.isValid(user._id)).toBeTruthy();
       expect(user.username).toEqual(reqBody.username);
     });
-    it('should return 400 when `username` is missing', async () => {
-      const {email} = await insertFixture('User');
+    it('should return 200 when signing in with `email`', async () => {
+      const {email} = await insertFixture('User', {isVerified: true});
       const reqBody = {email, password: 'MyPassw0rd!'};
+      await fetch('/login', {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/)
+        .expect('set-cookie', /^connect\.sid=/);
+    });
+    it('should return 400 when payload is missing auth key', async () => {
+      const {email} = await insertFixture('User');
+      const reqBody = {foo: email, password: 'MyPassw0rd!'};
       await fetch('/login', {
         method: 'post',
         body: JSON.stringify(reqBody),
