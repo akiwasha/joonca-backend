@@ -45,7 +45,7 @@ export default class User extends Model {
       items: {bsonType: 'objectId'}
     }
   };
-  static plugins = [...defaultPlugins, hashPasswordPlugin, userSignUpBehavior, userLogInBehavior];
+  static plugins = [hashPasswordPlugin, userSignUpBehavior, userLogInBehavior, ...defaultPlugins];
   static defaults = [
     {
       username: 'olivier@mgcrea.io',

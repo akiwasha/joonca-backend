@@ -3,6 +3,7 @@ import {
   lastModifiedPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
+  schemaCastingPlugin,
   schemaProjectionPlugin,
   schemaValidationPlugin,
   collectionDefaultsPlugin,
@@ -20,5 +21,6 @@ export default [
   schemaValidationPlugin,
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
-  schemaFilePlugin
+  schemaFilePlugin,
+  [schemaCastingPlugin, {castDecimalsAsFloats: true}]
 ];

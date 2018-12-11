@@ -15,12 +15,12 @@ Array [
   "information",
   "contactNumber",
   "organization",
+  "startsAt",
+  "endsAt",
   "createdAt",
   "updatedAt",
   "_sid",
   "isDraft",
-  "startsAt",
-  "endsAt",
   "_id",
 ]
 `;

@@ -3,6 +3,7 @@ import {
   lastModifiedPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
+  schemaCastingPlugin,
   schemaProjectionPlugin,
   schemaValidationPlugin,
   collectionDefaultsPlugin,
@@ -12,13 +13,14 @@ import {
 import {schemaFilePlugin} from '@joonca/core-files';
 
 export default [
-  lastModifiedPlugin,
   createdByPlugin,
+  lastModifiedPlugin,
   shortIdPlugin,
   schemaDefaultsPlugin,
   schemaProjectionPlugin,
   schemaValidationPlugin,
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
-  schemaFilePlugin
+  schemaFilePlugin,
+  [schemaCastingPlugin, {castDecimalsAsFloats: true}]
 ];

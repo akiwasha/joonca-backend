@@ -21,7 +21,7 @@ export default class File extends Model {
     owner: {bsonType: 'objectId'},
     key: {bsonType: 'string', required: true, minLength: 1}
   };
-  static plugins = [...defaultPlugins, fileUploadBehavior];
+  static plugins = [fileUploadBehavior, ...defaultPlugins];
 }
 
 /*

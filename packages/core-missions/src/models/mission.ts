@@ -48,7 +48,7 @@ export default class Mission extends Model {
     isDraft: {bsonType: 'bool', default: false},
     picture: {bsonType: 'string', validate: [isURL, 'invalid url']}
   };
-  static plugins = [...defaultPlugins, missionDatesPlugin];
+  static plugins = [missionDatesPlugin, ...defaultPlugins];
 }
 
 /*

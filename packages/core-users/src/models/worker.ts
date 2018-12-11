@@ -29,7 +29,7 @@ export default class Worker extends Model {
     bankAccount: bankAccountSchema,
     siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}
   };
-  static plugins = [...defaultPlugins, workerProfileBehavior];
+  static plugins = [workerProfileBehavior, ...defaultPlugins];
 }
 
 /*
