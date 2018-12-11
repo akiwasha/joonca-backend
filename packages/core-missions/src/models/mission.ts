@@ -42,7 +42,7 @@ export default class Mission extends Model {
 
     // Infos
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-    title: {bsonType: 'string', required: true},
+    title: {bsonType: 'string', required: false},
     information: {bsonType: 'string', required: false},
     contactNumber: phoneNumberSchema,
     isDraft: {bsonType: 'bool', default: false},

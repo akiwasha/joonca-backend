@@ -87,9 +87,12 @@ router.get(
   '/me',
   requireUser({isBlocked: false}),
   asyncHandler(async (req, res, next) => {
-    const {sessionID, user} = req;
-    log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {sessionID} = req;
     const session = {id: sessionID};
+    const user = await User.findOne(req.user._id, {projection: {password: 0}});
+    log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
     res.json({user, session});
   })
 );

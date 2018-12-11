@@ -15,6 +15,9 @@ export default class User extends Model {
   static modelName = 'User';
   static schema = {
     username: {bsonType: 'string', required: true, index: {unique: true}},
+    avatar: {bsonType: 'string', file: true},
+    firstName: {bsonType: 'string', required: false},
+    lastName: {bsonType: 'string', required: false},
     // password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false},
     passwordExpiresAt: {bsonType: 'date'},
     isBlocked: {bsonType: 'bool', default: false},
@@ -24,11 +27,17 @@ export default class User extends Model {
     verificationAttempts: {bsonType: 'int', default: 0},
     verificationAttemptDate: {bsonType: 'date'},
     verifiedAt: {bsonType: 'date'},
-    email: {bsonType: 'string', pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+    email: {
+      bsonType: 'string',
+      required: false,
+      pattern: '^.+@.+$',
+      validate: [isEmail, 'invalid email']
+    },
     phoneNumber: {
       bsonType: 'string',
-      pattern: '^(\\+?33|0)[67]\\d{8}$',
-      validate: [isValidMobilePhone, 'invalid phoneNumber']
+      required: false,
+      pattern: '^(\\+?33|0)[1234567]\\d{8}$',
+      validate: [isValidMobilePhone, 'invalid phone number']
     },
     role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},
     groups: {

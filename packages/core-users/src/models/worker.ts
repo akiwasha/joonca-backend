@@ -12,21 +12,6 @@ export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
     user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
-    avatar: {bsonType: 'string', file: true},
-    firstName: {bsonType: 'string', required: true},
-    lastName: {bsonType: 'string', required: true},
-    email: {
-      bsonType: 'string',
-      required: true,
-      pattern: '^.+@.+$',
-      validate: [isEmail, 'invalid email']
-    },
-    phoneNumber: {
-      bsonType: 'string',
-      required: true,
-      pattern: '^(\\+?33|0)[1234567]\\d{8}$',
-      validate: [isValidMobilePhone, 'invalid phone number']
-    },
     // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
     nationality: {
       bsonType: 'string',
