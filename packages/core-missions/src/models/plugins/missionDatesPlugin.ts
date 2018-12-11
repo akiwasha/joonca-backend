@@ -1,5 +1,8 @@
 import {Model} from '@mgcrea/mongozest';
 
+const moveISODate = (isoDate: string, days: number) =>
+  new Date(new Date(isoDate).getTime() + days * 864e5).toISOString();
+
 export default function missionDatesPlugin(model: Model) {
   model.addSchemaProperties({
     startsAt: {bsonType: 'date'},
@@ -7,10 +10,14 @@ export default function missionDatesPlugin(model: Model) {
   });
 
   const getDateSlotsBoundaries = (dateSlots: Array<any>) => {
+    // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
     return dateSlots.reduce((soFar, dateSlot) => {
       const {startDate, startTime, endDate, endTime} = dateSlot;
-      const startsAt = `${startDate.slice(0, 10)}T${startTime.slice(11, 23)}Z`;
-      const endsAt = `${endDate.slice(0, 10)}T${endTime.slice(11, 23)}Z`;
+      const endsNextDay = new Date(endTime) <= new Date(startTime);
+      const startsAt = `${startDate.slice(0, 10)}T${startTime.slice(11, 23)}`;
+      const endsAt = !endsNextDay
+        ? `${endDate.slice(0, 10)}T${endTime.slice(11, 23)}Z`
+        : `${moveISODate(endDate, 1).slice(0, 10)}T${endTime.slice(11, 23)}`;
       if (!soFar.startsAt || soFar.startsAt > startsAt) {
         soFar.startsAt = startsAt;
       }
