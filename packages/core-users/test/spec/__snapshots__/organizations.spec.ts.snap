@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/organizations POST /organizations should return 200 when both \`user\` and payload are valid 1`] = `
+Array [
+  "name",
+  "contactEmail",
+  "legal",
+  "address",
+  "createdBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "_id",
+]
+`;

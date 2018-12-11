@@ -30,7 +30,7 @@ export const placeSchema = {
   }
 };
 
-export const addressOrganizationSchema = {
+export const addressSchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {

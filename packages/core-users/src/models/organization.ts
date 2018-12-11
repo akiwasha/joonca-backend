@@ -1,6 +1,7 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model} from '@mgcrea/mongozest';
 import {isEmail, isISO31661Alpha3, isURL} from 'validator';
+import {addressSchema} from './schemas';
 
 import defaultPlugins from './plugins/defaultPlugins';
 
@@ -32,19 +33,7 @@ export default class Organization extends Model {
         // shareCapital: {bsonType: 'double'}, // @TODO virtual
       }
     },
-    address: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        contactName: {bsonType: 'string', required: false},
-        firstLine: {bsonType: 'string', required: false},
-        secondLine: {bsonType: 'string', required: false},
-        thirdLine: {bsonType: 'string', required: false},
-        zipCode: {bsonType: 'string', required: false},
-        city: {bsonType: 'string', required: false},
-        country: {bsonType: 'string', required: false}
-      }
-    }
+    address: addressSchema
   };
   static plugins = [...defaultPlugins];
 }

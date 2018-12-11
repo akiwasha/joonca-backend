@@ -28,7 +28,7 @@ describe('/workers', () => {
     await mongo.model('User').deleteMany({});
   });
 
-  describe.only('POST /workers', () => {
+  describe('POST /workers', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: insertedUserId} = await insertFixture('User');
       const reqBody = getFixture('Worker.olouvignes', {user: insertedUserId});
