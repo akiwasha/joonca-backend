@@ -19,6 +19,9 @@ export default function schemaFilePlugin(model: Model, {suffix = '_'} = {}) {
 
   // Handle document insertion
   model.post('insert', async (insert: T, options, operation) => {
+    if (!propsWithFile.size) {
+      return;
+    }
     const {ops} = operation.get('result');
     const inserted = ops[0];
     const {_id, _sid} = inserted;
@@ -41,22 +44,37 @@ export default function schemaFilePlugin(model: Model, {suffix = '_'} = {}) {
     }, Promise.resolve());
   });
 
-  // model.post('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
-  //   const propsWithFileArray = Array.from(propsWithFile.entries());
-  //   await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
-  //     const soFar = await promiseSoFar;
-  //     const [path, options] = entry;
-  //     if (has(update.$set, path)) {
-  //       const uri = get(update.$set, path).split('?')[0];
-  //       const File = model.otherModel('File');
-  //       // Activate pending file
-  //       const {uri: nextUri, createdAt} = await File.activate({uri}, {id: _sid});
-  //       // Update local uri ref accordingly (@TODO use populated _ids?)
-  //       await model.updateOne({_id}, {$set: {[path]: `${nextUri}?t=${createdAt.getTime()}`}});
-  //     }
-  //     return soFar;
-  //   }, Promise.resolve());
-  // });
+  model.post(
+    'updateOne',
+    async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema, options, operation) => {
+      if (!propsWithFile.size) {
+        return;
+      }
+      const result = operation.get('result');
+      const propsWithFileArray = Array.from(propsWithFile.entries());
+      await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
+        const soFar = await promiseSoFar;
+        const [path, options] = entry;
+        if (has(update.$set, path)) {
+          const uri = get(update.$set, path).split('?')[0];
+          const File = model.otherModel('File');
+          // Activate pending file
+          const {_sid} = await model.findOne(filter, {projection: {_sid: 1}});
+          const activatedFile = await File.activate({uri}, {id: _sid});
+          if (!activatedFile) {
+            // Already activated?
+            return;
+          }
+          const {uri: nextUri, createdAt} = activatedFile;
+          const docUri = `${nextUri}?t=${createdAt.getTime()}`;
+          // Update local uri ref accordingly (@TODO use populated _ids?)
+          await model.updateOne(filter, {$set: {[path]: docUri}});
+          set(result.value, path, docUri);
+        }
+        return soFar;
+      }, Promise.resolve());
+    }
+  );
 }
 
 // export default function hashPasswordPlugin(model: Model, {rounds = DEFAULT_SALT_WORK_FACTOR} = {}) {

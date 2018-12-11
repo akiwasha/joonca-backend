@@ -95,6 +95,6 @@ router.get(
 
 createResource('File', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireUser({role: 'admin', isVerified: true, isBlocked: false}),
   plugins: defaultPlugins
 }).build();

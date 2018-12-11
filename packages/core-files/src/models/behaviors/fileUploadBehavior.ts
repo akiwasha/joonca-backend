@@ -55,7 +55,7 @@ export default function fileUploadBehavior(model: Model) {
       const nextUri = File.getUri({key: finalKey, level, owner, status});
       const nextPath = File.getPath({uri: nextUri});
       await safelyMove(`${STORAGE_ROOT_PATH}${file.path}`, `${STORAGE_ROOT_PATH}${nextPath}`);
-      await File.updateOne(actualQuery, {$set: {key: finalKey, uri: nextUri, path: nextPath, status}});
+      const {result} = await File.updateOne(actualQuery, {$set: {key: finalKey, uri: nextUri, path: nextPath, status}});
       return {uri: nextUri, path: nextPath, createdAt};
     },
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
