@@ -23,15 +23,14 @@ export default router;
 //   })
 // );
 
-// router.get(
-//   '/workers/fake',
-//   // requireUser({role: 'worker'}),
-//   asyncHandler(async (req, res) => {
-//     const {mongo: db} = req.app.locals;
-//     const Worker = db.model('Worker');
-//     const createdWorker = await Worker.insertFakeOne();
-//     res.json(createdWorker);
-//   })
-// );
+router.get(
+  '/public/missions',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const missions = await Mission.find({isDraft: false}, {projection: {}});
+    res.json(missions);
+  })
+);
 
 createResource('Mission', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();
