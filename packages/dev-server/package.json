@@ -19,11 +19,11 @@
     "express": "^4.16.4"
   },
   "devDependencies": {
-    "@babel/cli": "7.1.5",
-    "@babel/core": "7.1.6",
-    "@babel/node": "^7.0.0",
+    "@babel/cli": "7.2.0",
+    "@babel/core": "7.2.0",
+    "@babel/node": "^7.2.0",
     "@types/redis": "^2.8.8",
     "jest": "^23.6.0",
-    "typescript": "^3.2.1"
+    "typescript": "^3.2.2"
   }
 }
