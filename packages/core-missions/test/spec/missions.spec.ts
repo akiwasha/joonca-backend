@@ -11,7 +11,7 @@ import {mission as missionFixture} from './../utils/fixtures';
 const DB_NAME = getDbName(__filename);
 
 const app = createTestApp({routers: [router]});
-const {mongo, redis, insertFixture} = app.locals;
+const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
 
 beforeAll(async () => {
@@ -26,7 +26,11 @@ afterAll(async () => {
 
 describe('/missions', () => {
   afterEach(async () => {
-    await mongo.model('User').deleteMany({});
+    await Promise.all([
+      mongo.model('User').deleteMany({}),
+      mongo.model('Position').deleteMany({}),
+      mongo.model('Organization').deleteMany({})
+    ]);
   });
 
   describe('POST /missions', () => {

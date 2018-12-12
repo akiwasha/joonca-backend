@@ -24,8 +24,8 @@ export const organization_magenta = {
   },
   address: {
     firstLine: '8 Rue des Anciennes Granges',
-    zipCode: '78860',
-    city: 'Saint Nom La Bretèche',
+    postalCode: '78860',
+    locality: 'Saint Nom La Bretèche',
     country: 'FRA'
   }
 };

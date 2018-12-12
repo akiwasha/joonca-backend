@@ -17,6 +17,8 @@ Array [
   "organization",
   "startsAt",
   "endsAt",
+  "dayCount",
+  "hourCount",
   "createdAt",
   "updatedAt",
   "_sid",

@@ -28,7 +28,10 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
-    const missions = await Mission.find({isDraft: false}, {projection: {}, populate: {position: 1}});
+    const missions = await Mission.find(
+      {isDraft: false},
+      {projection: {}, populate: {position: 1, organization: {name: 1}}}
+    );
     res.json(missions);
   })
 );

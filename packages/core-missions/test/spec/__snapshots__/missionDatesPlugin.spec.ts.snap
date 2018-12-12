@@ -1,0 +1,10 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`missionDatesPlugin reduceDateSlots should properly handle a basic single dateSlot 1`] = `
+Object {
+  "dayCount": 7,
+  "endsAt": "2018-11-14T18:00:00.000Z",
+  "hourCount": 8,
+  "startsAt": "2018-11-08T10:00:00.000",
+}
+`;
