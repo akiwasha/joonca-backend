@@ -1,5 +1,6 @@
 import {
   createdByPlugin,
+  populatePlugin,
   lastModifiedPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
@@ -22,5 +23,6 @@ export default [
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
   schemaFilePlugin,
+  populatePlugin,
   [schemaCastingPlugin, {castDecimalsAsFloats: true}]
 ];
