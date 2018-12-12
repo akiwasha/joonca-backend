@@ -51,7 +51,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   app.locals.mongo = mongo;
   app.locals.getFixture = (name: string) => {
     const [model, fixture] = name.split('.');
-    const key = (fixture ? `${model}_${fixture}` : model).toLowerCase();
+    const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
     if (!global.fixtures[key]) {
       throw new Error(`Fixture "${key}" not found`);
     }
