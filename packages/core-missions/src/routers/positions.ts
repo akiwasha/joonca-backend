@@ -34,4 +34,14 @@ export default router;
 //   })
 // );
 
+router.get(
+  '/public/positions',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Position = db.model('Position');
+    const positions = await Position.find({isDraft: false}, {projection: {}});
+    res.json(positions);
+  })
+);
+
 createResource('Position', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();

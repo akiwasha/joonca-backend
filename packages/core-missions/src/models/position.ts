@@ -9,6 +9,7 @@ export default class Position extends Model {
     description: {bsonType: 'string', required: false},
     category: {bsonType: 'string', required: true},
     designation: {bsonType: 'string', required: true},
+    isDraft: {bsonType: 'bool', default: false},
     picture: {bsonType: 'string', file: true}
   };
   static plugins = [...defaultPlugins];
