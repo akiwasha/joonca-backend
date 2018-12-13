@@ -30,7 +30,7 @@ router.get(
     const Mission = db.model('Mission');
     const missions = await Mission.find(
       {isDraft: false},
-      {projection: {}, populate: {position: 1, organization: {name: 1}}}
+      {projection: {}, populate: {position: {_id: 1, _sid: 1, name: 1}, organization: {_id: 1, _sid: 1, name: 1}}}
     );
     res.json(missions);
   })

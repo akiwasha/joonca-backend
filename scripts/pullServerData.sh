@@ -53,8 +53,8 @@ docker run -it --rm -v /tmp:/tmp mongo:4 mongodump --host host.docker.internal -
 echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
 docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore --host ${MONGODB_TARGET_HOST} --port ${MONGODB_TARGET_PORT} --drop ${dumpDirectory}
 
-if [[ $withData == "1" ]]; then
-  dataDirectory="/srv/docker/joonca/volumes"
-  echo -e "\n> Performing data rsync from directory=\"${dataDirectory}\" ..."
-  rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" ${user}@${server}:${dataDirectory}/storage data/ ${@:2};
-fi
+# if [[ $withData == "1" ]]; then
+dataDirectory="/srv/docker/joonca/volumes"
+echo -e "\n> Performing data rsync from directory=\"${dataDirectory}\" ..."
+rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" ${user}@${server}:${dataDirectory}/storage data/ ${@:2};
+# fi
