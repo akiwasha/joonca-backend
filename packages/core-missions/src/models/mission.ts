@@ -18,6 +18,7 @@ export default class Mission extends Model {
     // Positions
     headCount: {bsonType: 'int', required: true},
     position: {bsonType: 'objectId', ref: 'Position', required: true},
+    positionDetails: {bsonType: 'string'},
     // category: {bsonType: 'string', required: true},
     // designation: {bsonType: 'string', required: true},
     // - experience
@@ -36,9 +37,11 @@ export default class Mission extends Model {
       maxItems: 9,
       items: dateSlotSchema
     },
+    scheduleDetails: {bsonType: 'string'},
 
     // Places
     place: {...placeSchema, required: true},
+    placeDetails: {bsonType: 'string'},
 
     // Infos
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
