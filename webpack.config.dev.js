@@ -38,7 +38,9 @@ export default [config]
 const webpack = require('webpack');
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
-const StartServerPlugin = require('start-server-webpack-plugin');
+// const StartServerPlugin = require('start-server-webpack-plugin');
+const NodemonPlugin = require('nodemon-webpack-plugin');
+
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 
@@ -92,10 +94,24 @@ module.exports = {
     ]
   },
   plugins: [
-    new StartServerPlugin({
-      name: `packages/dev-server/build/index.js`,
-      args: [`.build/packages/dev-server/build`, 'start'],
-      nodeArgs: ['--inspect=9222']
+    // new StartServerPlugin({
+    //   name: `packages/dev-server/build/index.js`,
+    //   args: [`.build/packages/dev-server/build`, 'start', '--dev'],
+    //   nodeArgs: ['--inspect=9222']
+    // }),
+    new NodemonPlugin({
+      /// Arguments to pass to the script being watched.
+      args: ['start', '--dev'],
+      // What to watch.
+      // watch: path.resolve('./dist'),
+      ignore: ['*.js.map'],
+      verbose: true,
+      nodeArgs: ['--inspect=9222'],
+      // If using more than one entry, you can specify
+      // which output file will be restarted.
+      // script: './dist/server.js',
+      // Extensions to watch
+      ext: 'js,ts,json'
     }),
     new webpack.HotModuleReplacementPlugin(),
     new webpack.BannerPlugin({
