@@ -13,6 +13,7 @@ import log from '@joonca/utils-logger';
 // import log from './../utils/logger';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
+const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
 
 const requireAuth = (req: Request, res: Response, next: NextFunction): void => {
   if (!req.isAuthenticated()) {
@@ -47,13 +48,37 @@ const handleLogInError = async (err: Error, req: Request, res: Response, next: N
 // @TODO https://github.com/AdamPflug/express-brute
 
 router.post(
+  '/login/device',
+  asyncHandler(async (req, res, next) => {
+    try {
+      // @NOTE does call req.logIn (we get a populated req)
+      await authenticateDeviceAsync(req, res);
+      const {sessionID, user} = req;
+      log.info(`Successful device login from ip="${req.ip}" with username="${user.username}"`);
+      const session = {id: sessionID};
+      res.json({user, session});
+    } catch (err) {
+      await handleLogInError(err, req, res, next);
+    }
+    // @NOTE does not call req.logIn
+    // passport.authenticate('local', (err, user) => {
+    //   if (err) {
+    //     handleLogInError(err, req, res, next);
+    //     return;
+    //   }
+    //   handleLogInSuccess(user, req, res, next);
+    // })(req, res, next);
+  })
+);
+
+router.post(
   '/login',
   asyncHandler(async (req, res, next) => {
     try {
       // @NOTE does call req.logIn (we get a populated req)
       await authenticateLocalAsync(req, res);
       const {sessionID, user} = req;
-      log.info(`Successful login from ip="${req.ip}" with username="${user.username}"`);
+      log.info(`Successful local login from ip="${req.ip}" with username="${user.username}"`);
       const session = {id: sessionID};
       res.json({user, session});
     } catch (err) {
@@ -72,7 +97,7 @@ router.post(
 
 router.post(
   '/logout',
-  requireUser(),
+  requireUser({}),
   asyncHandler(async (req, res, next) => {
     const {username} = req.user;
     req.logout();
