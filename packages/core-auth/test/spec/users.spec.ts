@@ -3,13 +3,14 @@ import {ObjectId} from '@mgcrea/mongozest';
 import {values} from 'lodash';
 import tmp from 'tmp';
 
-import models from './../../src/models';
-import router from './../../src/routers/users';
+import config from './../../src/config/app';
+import models from '../../src/models';
+import router from '../../src/routers/users';
 import {models as fileModels} from '@joonca/core-files';
-import {createTestApp, getDbName} from './../utils';
+import {createTestApp, getDbName} from '../../test/utils';
 
 const DB_NAME = getDbName(__filename);
-const app = createTestApp({routers: [router]});
+const app = createTestApp({config, routers: [router]});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
 
@@ -30,10 +31,11 @@ describe('/users', () => {
 
   describe('POST /users', () => {
     it('should return 200 when payload is valid', async () => {
+      const {_id: insertedUserId} = await insertFixture('User');
       const reqBody = {
-        ...getFixture('User.fmarchal')
+        ...getFixture('user.fmarchal')
       };
-      const res = await fetch(`/users`, {
+      const res = await fetch(`/users?$user=${insertedUserId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -55,7 +57,7 @@ describe('/users', () => {
       const reqBody = {
         avatar: `${uri}?t=${createdAt.getTime()}`
       };
-      const res = await fetch(`/users/${insertedUserId}`, {
+      const res = await fetch(`/users/${insertedUserId}?$user=${insertedUserId}`, {
         method: 'patch',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}

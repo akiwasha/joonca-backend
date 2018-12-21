@@ -14,7 +14,8 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/core-users": "1.0.0",
+    "@joonca/core-files": "1.0.0",
+    "@joonca/utils-auth": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
     "@mgcrea/mongozest": "1.0.0",
     "connect-redis": "^3.4.0",
@@ -39,12 +40,14 @@
     "@types/mkdirp": "^0.5.2",
     "@types/passport": "^0.4.7",
     "@types/redis": "^2.8.8",
+    "@types/tmp": "^0.0.33",
     "@types/useragent": "^2.1.1",
     "@types/validator": "^9.4.3",
     "babel-jest": "^23.6.0",
     "form-data": "^2.3.3",
     "jest": "^23.6.0",
     "supertest-fetch": "^1.2.2",
+    "tmp": "^0.0.33",
     "ts-jest": "^23.10.5",
     "typescript": "^3.2.2"
   }

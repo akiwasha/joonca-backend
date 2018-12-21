@@ -6,7 +6,7 @@ import multer from 'multer';
 import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
-import {requireUser} from '@joonca/core-auth';
+import {requireUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/express-resource';
 import defaultPlugins from './plugins/defaultPlugins';
 

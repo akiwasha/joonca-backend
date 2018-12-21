@@ -1,14 +1,12 @@
 import fs from 'fs';
-import {values} from 'lodash';
 import {makeFetch} from 'supertest-fetch';
 import FormData from 'form-data';
 import {ObjectId} from '@mgcrea/mongozest';
+import {models as authModels} from '@joonca/core-auth';
 
-import {models as userModels} from '@joonca/core-users';
 import {models} from './../../src';
 import router from './../../src/routers/files';
-import {createTestApp, getDbName} from './../utils';
-import {path as FIXTURES_PATH} from './../utils/fixtures';
+import {createTestApp, getDbName, path as FIXTURES_PATH} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({routers: [router]});
@@ -18,7 +16,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(values(models).concat(userModels.User));
+  await mongo.loadModels({...authModels, ...models});
 });
 
 afterAll(async () => {
@@ -32,7 +30,7 @@ describe('/files', () => {
 
   describe('POST /files/upload', () => {
     it('should return 200 when `reqBody` is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
       const formData = new FormData();
       formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/files/image.jpg`));
       formData.append('key', 'profile.jpg');
@@ -71,8 +69,8 @@ describe('/files', () => {
 
   describe('GET /files/:fileId/contents', () => {
     it('should return 200 when `fileId` is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
-      const {_id: insertedFileId} = await insertFixture('File', {
+      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
+      const {_id: insertedFileId} = await insertFixture('file.existingFile', {
         owner: insertedUserId,
         uri: `private/${insertedUserId}/foo.jpg`
       });

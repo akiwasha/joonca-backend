@@ -1,15 +1,14 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
-import {models as userModels} from '@joonca/core-users';
 import {values, without} from 'lodash';
 
 import config from './../../src/config/app';
+import models from '../../src/models';
 import router from './../../src/routers/sessions';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 
-const {User, Group, Worker} = userModels;
 const app = createTestApp({config, routers: [router]});
 const {mongo, redis, insertFixture} = app.locals;
 const fetch = makeFetch(app);
@@ -18,7 +17,7 @@ beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
   await redis.flushdb();
-  await mongo.loadModels(values(userModels));
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {

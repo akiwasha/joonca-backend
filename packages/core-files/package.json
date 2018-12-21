@@ -14,8 +14,8 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
+    "@joonca/utils-auth": "1.0.0",
     "@mongozest/express-resource": "1.0.0",
-    "@joonca/core-users": "1.0.0",
     "@mgcrea/mongozest": "1.0.0",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",
@@ -23,6 +23,7 @@
     "validator": "^10.9.0"
   },
   "devDependencies": {
+    "@joonca/core-auth": "1.0.0",
     "@babel/cli": "7.2.0",
     "@babel/core": "7.2.0",
     "@types/bcrypt": "^3.0.0",

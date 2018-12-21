@@ -1,8 +1,6 @@
 import createError from 'http-errors';
 import {memoize, isMatch} from 'lodash';
-import {BYPASS_AUTH_CHECKS} from './../config/env';
-import {Resource} from '@mongozest/express-resource';
-// @types
+import {BYPASS_AUTH_CHECKS} from './config/env';
 import {Request, Response, NextFunction} from 'express';
 
 export const requireAuthentication = (req: Request, res: Response, next: NextFunction): void => {

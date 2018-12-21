@@ -1,12 +1,16 @@
 export const path = __dirname;
 
-export const user = {
-  username: '+33612345678',
-  password: 'MyPassw0rd!',
-  role: 'worker'
+export const file = {
+  fileName: 'picture.jpg',
+  key: 'workers/:_sid/picture.jpg',
+  level: 'protected',
+  mimeType: 'image/jpeg',
+  originalFileName: 'portrait.jpg',
+  size: 21590,
+  status: 'pending'
 };
 
-export const file = {
+export const file_existingFile = {
   fileName: 'foo.jpg',
   originalFileName: 'bar.jpg',
   mimeType: 'image/jpeg',

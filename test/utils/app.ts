@@ -5,6 +5,9 @@ import express from 'express';
 import {createClient as createRedis} from 'redis';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
 import {Application, Request, Response, NextFunction} from 'express';
+import {upperFirst, camelCase} from 'lodash';
+
+import * as fixtures from './fixtures';
 
 interface TestAppOptions {
   config?: (app: Application) => void;
@@ -49,17 +52,20 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   app.use(breakdownMiddleware);
 
   app.locals.mongo = mongo;
+  app.locals.fixtures = fixtures;
   app.locals.getFixture = (name: string) => {
+    const {fixtures} = app.locals;
     const [model, fixture] = name.split('.');
     const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
-    if (!global.fixtures[key]) {
+    if (!fixtures[key]) {
       throw new Error(`Fixture "${key}" not found`);
     }
-    return global.fixtures[key];
+    return fixtures[key];
   };
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');
-    const operation = await mongo.model(model).insertOne({...app.locals.getFixture(name), ...payload});
+    const modelName = upperFirst(camelCase(model));
+    const operation = await mongo.model(modelName).insertOne({...app.locals.getFixture(name), ...payload});
     return operation.ops[0];
   };
   return app;

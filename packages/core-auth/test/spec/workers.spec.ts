@@ -3,6 +3,7 @@ import {ObjectId} from '@mgcrea/mongozest';
 import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 
+import models from '../../src/models';
 import router from './../../src/routers/workers';
 import {createTestApp, getDbName} from './../utils';
 
@@ -15,7 +16,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(values(userModels));
+  await mongo.loadModels({...models, ...userModels});
 });
 
 afterAll(async () => {

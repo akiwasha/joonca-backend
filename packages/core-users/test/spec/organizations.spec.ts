@@ -1,11 +1,9 @@
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mgcrea/mongozest';
-import {values} from 'lodash';
-import tmp from 'tmp';
+import {models as authModels} from '@joonca/core-auth';
+import {models as fileModels} from '@joonca/core-files';
 
 import models from './../../src/models';
 import router from './../../src/routers/organizations';
-import {models as fileModels} from '@joonca/core-files';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
@@ -16,7 +14,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(values({...models, ...fileModels}));
+  await mongo.loadModels({...authModels, ...fileModels, ...models});
 });
 
 afterAll(async () => {

@@ -6,8 +6,7 @@ import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import {promisify} from 'util';
-
-import {requireUser} from './../utils/auth';
+import {requireUser} from '@joonca/utils-auth';
 
 import log from '@joonca/utils-logger';
 // import log from './../utils/logger';

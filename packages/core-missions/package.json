@@ -16,6 +16,8 @@
   "dependencies": {
     "@mgcrea/mongozest": "1.0.0",
     "@mongozest/express-resource": "1.0.0",
+    "@joonca/utils-auth": "1.0.0",
+    "@joonca/core-auth": "1.0.0",
     "@joonca/core-files": "1.0.0",
     "@joonca/core-users": "1.0.0",
     "bcrypt": "^3.0.2",

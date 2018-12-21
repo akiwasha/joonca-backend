@@ -10,6 +10,7 @@ Array [
   "phoneNumber",
   "role",
   "isVerified",
+  "createdBy",
   "createdAt",
   "updatedAt",
   "_sid",
@@ -23,6 +24,10 @@ exports[`/users POST /users should support avatar upload 1`] = `
 Array [
   "_id",
   "username",
+  "firstName",
+  "lastName",
+  "email",
+  "phoneNumber",
   "password",
   "role",
   "createdAt",

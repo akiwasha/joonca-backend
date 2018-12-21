@@ -1,6 +1,6 @@
 import {Router as createRouter} from 'express';
 import createResource from '@mongozest/express-resource';
-import {requireUser} from '@joonca/core-auth';
+import {requireUser} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();

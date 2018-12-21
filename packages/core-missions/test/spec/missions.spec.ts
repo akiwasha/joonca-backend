@@ -1,12 +1,10 @@
 import {makeFetch} from 'supertest-fetch';
-import {values} from 'lodash';
-import {ObjectId} from '@mgcrea/mongozest';
+import {models as authModels} from '@joonca/core-auth';
+import {models as userModels} from '@joonca/core-users';
 
 import models from './../../src/models';
-import {models as userModels} from '@joonca/core-users';
 import router from './../../src/routers/missions';
 import {createTestApp, getDbName} from './../utils';
-import {mission as missionFixture} from './../utils/fixtures';
 
 const DB_NAME = getDbName(__filename);
 
@@ -17,7 +15,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...models, ...userModels});
+  await mongo.loadModels({...models, ...authModels, ...userModels});
 });
 
 afterAll(async () => {
@@ -38,7 +36,7 @@ describe('/missions', () => {
       const {_id: userId} = await insertFixture('User');
       const {_id: positionId} = await insertFixture('Position');
       const {_id: organizationId} = await insertFixture('Organization.magenta');
-      const body = {...missionFixture, organization: organizationId, position: positionId};
+      const body = {...getFixture('mission'), organization: organizationId, position: positionId};
       const res = await fetch('/missions', {
         method: 'post',
         body: JSON.stringify(body),

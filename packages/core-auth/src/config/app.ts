@@ -5,6 +5,7 @@ import passport from 'passport';
 import session from 'express-session';
 import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
+import DeviceStrategy from './../strategies/device';
 import {deviceTrackingMiddleware} from './../utils/session';
 
 // @types
@@ -39,6 +40,7 @@ export default (app: Application) => {
   app.use(passport.session());
   // Add auth strategies
   passport.use(new LocalStrategy(app.locals));
+  passport.use(new DeviceStrategy(app.locals));
   // LogIn related serialization
   passport.serializeUser((user, done) => {
     const User = app.locals.mongo.model('User');

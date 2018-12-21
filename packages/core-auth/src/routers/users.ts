@@ -2,7 +2,7 @@ import {Router as createRouter} from 'express';
 import assert from 'assert';
 import {pick} from 'lodash';
 import asyncHandler from 'express-async-handler';
-import {requireUser} from '@joonca/core-auth';
+import {requireUser} from '@joonca/utils-auth';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';

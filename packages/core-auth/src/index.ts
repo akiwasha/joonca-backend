@@ -1,8 +1,6 @@
 import config from './config/app';
-import sessions from './routers/sessions';
-import workers from './routers/workers';
-export * from './utils/auth';
+export {default as routers} from './routers';
+export {default as models} from './models';
+// import * as schemas from './models/schemas';
 
-const routers = {sessions, workers};
-
-export {config, routers};
+export {config};
