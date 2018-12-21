@@ -17,6 +17,8 @@ import {mapValues, pickBy, toString} from 'lodash';
 //   }
 // }
 
+const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1};
+
 export default class LocalStrategy extends Strategy {
   name = 'local';
   mongo: any;
@@ -37,10 +39,13 @@ export default class LocalStrategy extends Strategy {
     }
     const User = this.mongo.model('User');
     const user = await User.findOne(filter, {
-      projection: {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1}
+      projection: USER_PROJECTION
     });
     if (!user) {
       throw createError(401, 'Invalid credentials');
+    }
+    if (user.isBlocked) {
+      throw createError(403, 'User inactive');
     }
     const passwordIsValid = await User.verifyPassword(password, user.password);
     if (!passwordIsValid) {
@@ -48,9 +53,6 @@ export default class LocalStrategy extends Strategy {
     }
     if (!user.isVerified) {
       throw createError(401, 'Requires verification');
-    }
-    if (user.isBlocked) {
-      throw createError(403, 'User inactive');
     }
     if (user.passwordExpiresAt > 0 && user.passwordExpiresAt < Date.now()) {
       throw createError(403, 'Password expired');

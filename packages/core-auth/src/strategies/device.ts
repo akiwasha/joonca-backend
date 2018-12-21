@@ -1,21 +1,11 @@
 import createError from 'http-errors';
 import {Strategy} from 'passport';
 import {Request} from 'express';
-import {mapValues, pickBy, toString} from 'lodash';
+import {includesObjectId} from '@mgcrea/mongozest';
+import log from '@joonca/utils-logger';
 
-// class AsyncStrategy extends Strategy {
-//   constructor() {
-//     super();
-//     const authenticate = this.authenticate.bind(this);
-//     this.authenticate = (req: Request, options) => {
-//       return authenticate(req, options)
-//         .then(this.success)
-//         .catch(this.error);
-//     };
-//     d('this.constructor.name', this.constructor.name);
-//     d('this.constructor.authenticate', this.authenticate);
-//   }
-// }
+const DEVICE_PROJECTION = {_sid: 1};
+const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1};
 
 export default class DeviceStrategy extends Strategy {
   name = 'device';
@@ -30,36 +20,39 @@ export default class DeviceStrategy extends Strategy {
       .catch(this.error);
   }
   async authenticateAsync(req: Request, options) {
-    d('DeviceStrategy.authenticateAsync');
-    const {phoneNumber, device} = req.body;
+    const {username, device: udid} = req.body;
     const User = this.mongo.model('User');
-    const user = await User.findOne(
-      {phoneNumber},
-      {
-        projection: {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1},
-        populate: {devices: 1}
-      }
-    );
-    if (!user) {
+    const Device = this.mongo.model('Device');
+    const device = await Device.findOne({udid}, {projection: DEVICE_PROJECTION});
+    if (!device) {
       throw createError(401, 'Invalid credentials');
     }
-    d({phoneNumber, device, user});
-    throw createError(401, 'Invalid credentials');
-    // const passwordIsValid = await User.verifyPassword(password, user.password);
-    // if (!passwordIsValid) {
-    //   throw createError(401, 'Invalid credentials');
-    // }
-    // if (!user.isVerified) {
-    //   throw createError(401, 'Requires verification');
-    // }
-    // if (user.isBlocked) {
-    //   throw createError(403, 'User inactive');
-    // }
-    // if (user.passwordExpiresAt > 0 && user.passwordExpiresAt < Date.now()) {
-    //   throw createError(403, 'Password expired');
-    // }
-    // const deserializedUser = await User.deserializeFromSession(user._id.toString());
-    // return deserializedUser;
+    const filter = {username};
+    let user = await User.findOne(filter, {
+      projection: USER_PROJECTION
+    });
+    if (!user) {
+      log.warn(`Creating new user with username="${username}" from device="${udid}"`);
+      user = await User.signUp(
+        {
+          username,
+          phoneNumber: username,
+          devices: [device._id]
+        },
+        'worker'
+      );
+    } else if (!includesObjectId(user.devices, device._id)) {
+      throw createError(501); // @TODO
+    }
+    if (user.isBlocked) {
+      throw createError(403, 'User inactive');
+    }
+    if (!user.isVerified) {
+      throw createError(401, 'Requires verification');
+    }
+    const deserializedUser = await User.deserializeFromSession(user._id.toString());
+    log.info(`Successful local login from ip="${req.ip}" with username="${username}"`);
+    return deserializedUser;
   }
 }
 

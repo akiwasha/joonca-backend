@@ -2,6 +2,11 @@ import useragent from 'useragent';
 // @types
 import {Request, Response, NextFunction} from 'express';
 
+const getBrowserInfo = (userAgent: string) => {
+  const {family, major, minor, patch, device, os} = useragent.parse(userAgent).toJSON();
+  return {browser: {family, major, minor, patch}, device, os};
+};
+
 export const deviceTrackingMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const currentDate = new Date();
   const userAgent = req.get('user-agent');
@@ -9,11 +14,8 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
     const {devices = []} = req.session;
     const currentDevice = devices.find(device => device.userAgent === userAgent);
     if (!currentDevice) {
-      const {family, major, minor, patch, device, os} = useragent.parse(userAgent).toJSON();
       const newDevice = {
-        browser: {family, major, minor, patch},
-        device,
-        os,
+        ...getBrowserInfo(userAgent),
         userAgent: userAgent,
         lastSeen: currentDate,
         lastIp: req.ip,

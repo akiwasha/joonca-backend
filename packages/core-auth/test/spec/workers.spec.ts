@@ -4,7 +4,7 @@ import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 
 import models from '../../src/models';
-import router from './../../src/routers/workers';
+import router from '../../src/routers/workers';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);

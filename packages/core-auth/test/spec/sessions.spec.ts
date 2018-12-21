@@ -28,6 +28,7 @@ describe('/sessions', () => {
   afterEach(async () => {
     await mongo.model('User').deleteMany({});
   });
+
   describe('POST /login', () => {
     it('should return 200 when `reqBody` is valid', async () => {
       const {username} = await insertFixture('User', {isVerified: true});
@@ -104,6 +105,7 @@ describe('/sessions', () => {
       }).expect(401);
     });
   });
+
   describe('POST /logout', () => {
     it('should return 200 when `reqBody` is valid', async () => {
       const {username} = await insertFixture('User', {isVerified: true});
@@ -123,6 +125,7 @@ describe('/sessions', () => {
       expect(user.username).toEqual(reqBody.username);
     });
   });
+
   describe('GET /sessions', () => {
     it('should return 200 when `reqBody` is valid', async () => {
       const {_id: insertedUserId} = await insertFixture('User', {role: 'admin', isVerified: true});

@@ -7,19 +7,11 @@ import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import {promisify} from 'util';
 import {requireUser} from '@joonca/utils-auth';
-
 import log from '@joonca/utils-logger';
 // import log from './../utils/logger';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
 const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
-
-const requireAuth = (req: Request, res: Response, next: NextFunction): void => {
-  if (!req.isAuthenticated()) {
-    next(createError(401));
-  }
-  next();
-};
 
 const router = createRouter();
 export default router;
@@ -37,9 +29,11 @@ export default router;
 const handleLogInError = async (err: Error, req: Request, res: Response, next: NextFunction) => {
   const remoteAddress = req.ip;
   const {userAgent = 'n/a'} = req.headers;
-  const {username = 'n/a'} = req.body;
+  const {username = 'n/a', phoneNumber, email} = req.body;
   log.warn(
-    `Failed login attempt with username="${username}" from ip="${remoteAddress}", userAgent="${userAgent}", got error="${err.toString()}".`
+    `Failed login attempt with username="${phoneNumber ||
+      email ||
+      username}" from ip="${remoteAddress}", userAgent="${userAgent}", got error="${err.toString()}".`
   );
   next(err);
 };

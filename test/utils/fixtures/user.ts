@@ -8,9 +8,19 @@ export const user = {
   role: 'worker'
 };
 
+export const user_olouvignes = {
+  username: 'olouvignes@gmail.com',
+  password: 'MyPassw0rd!',
+  firstName: 'Olivier',
+  lastName: 'Louvignes',
+  email: 'olouvignes@gmail.com',
+  phoneNumber: '+33605226225',
+  role: 'worker'
+};
+
 export const user_fmarchal = {
   username: 'frederic.marchal@ivalisgroup.com',
-  password: 'LNe3WpNP{Abceh9f',
+  password: 'MyPassw0rd!',
   firstName: 'Frédéric',
   lastName: 'Marchal',
   email: 'frederic.marchal@ivalisgroup.com',

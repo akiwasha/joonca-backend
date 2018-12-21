@@ -1,3 +1,4 @@
+// import assert from 'assert';
 import createError from 'http-errors';
 import {ObjectId, Int} from 'mongodb';
 import {randomBytes} from 'crypto';
@@ -5,6 +6,7 @@ import {promisify, isString} from 'util';
 import {IS_PRODUCTION} from './../../config/env';
 // @types
 import {Model} from '@mgcrea/mongozest';
+import log from '@joonca/utils-logger';
 // import {Long, Decimal128 as Decimal} from 'mongodb';
 
 // const randomBytesAsync = promisify(randomBytes);
@@ -25,20 +27,23 @@ export default function signUpBehavior(model: Model) {
         throw createError(404);
       }
       const {_id: groupId} = group;
-      const response = await User.insertOne({
+      const {ops} = await User.insertOne({
         ...userInput,
         role: roleName,
         groups: [groupId],
-        verificationCode: '0000',
+        verificationCode: '8888',
         verificationCodeDate: new Date()
       });
-      const {insertedCount, insertedId} = response;
-      const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
-      return document;
+      // const {insertedCount, insertedId, ops} = response;
+      // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
+      return ops[0];
     },
     confirmSignUp: async (username: string, verificationCode: string) => {
       const User = model;
-      // const user = await User.findOne({_id}, {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1}});
+      // assert(Object.keys(filter).length > 0);
+      log.info(
+        `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
+      );
       const {value: user} = await User.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
@@ -59,8 +64,12 @@ export default function signUpBehavior(model: Model) {
         }
       }
       if (user.verificationCode !== verificationCode) {
+        log.warn(
+          `User with username="${username}" failed to confirm signUp with verificationCode="${verificationCode}"`
+        );
         throw createError(403);
       }
+      log.info(`User with username="${username}" successfully confirmed signUp`);
       const update = await User.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
       // const {result, matchedCount, modifiedCount} = update;
       const {ok, n, nModified} = update.result;

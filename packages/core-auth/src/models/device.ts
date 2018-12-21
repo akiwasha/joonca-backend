@@ -2,12 +2,44 @@
 import {Model} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
+import deviceCheckInBehavior from './behaviors/deviceCheckInBehavior';
+import userAgentPlugin from './plugins/userAgentPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
+
+const systemSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    name: {bsonType: 'string'},
+    version: {bsonType: 'string'},
+    locale: {bsonType: 'string'},
+    timezone: {bsonType: 'string'}
+  }
+};
+
+const applicationSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    name: {bsonType: 'string'},
+    bundleId: {bsonType: 'string'},
+    version: {bsonType: 'string'},
+    buildNumber: {bsonType: 'string'}
+  }
+};
 
 export default class Device extends Model {
   static modelName = 'Device';
   static schema = {
-    udid: {bsonType: 'string', required: true, index: {unique: true}}
+    udid: {bsonType: 'string', required: true, index: {unique: true}},
+    brand: {bsonType: 'string'},
+    manufacturer: {bsonType: 'string'},
+    isTablet: {bsonType: 'bool'},
+    hasNotch: {bsonType: 'bool'},
+    lastSeenAt: {bsonType: 'date', default: Date.now},
+    system: systemSchema,
+    application: applicationSchema,
+    isBlocked: {bsonType: 'bool', default: false}
   };
-  static plugins = [...defaultPlugins];
+  static plugins = [userAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
 }
