@@ -24,16 +24,27 @@ router.post(
   })
 );
 
-router.get(
-  '/workers/fake',
-  // requireUser({role: 'worker'}),
+router.post(
+  '/workers/updateProfile',
+  requireUser({role: 'worker'}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const createdWorker = await Worker.insertFakeOne();
-    res.json(createdWorker);
+    const updatedWorker = await Worker.updateProfile(req.body, req.user._id);
+    res.json(updatedWorker);
   })
 );
+
+// router.get(
+//   '/workers/fake',
+//   // requireUser({role: 'worker'}),
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const Worker = db.model('Worker');
+//     const createdWorker = await Worker.insertFakeOne();
+//     res.json(createdWorker);
+//   })
+// );
 
 createResource('Worker', {
   router,

@@ -47,6 +47,10 @@ export default class User extends Model {
     devices: {
       bsonType: 'array',
       items: {bsonType: 'objectId', ref: 'Device'}
+    },
+    worker: {
+      bsonType: 'objectId',
+      ref: 'Worker'
     }
   };
   static plugins = [hashPasswordPlugin, userSignUpBehavior, userLogInBehavior, ...defaultPlugins];

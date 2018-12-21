@@ -1,76 +1,64 @@
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
+import {pick} from 'lodash';
 
 export default function workerProfileBehavior(model: Model) {
   const Worker = model;
   model.addStatics({
-    createProfile: async (workerInput: object, userId: ObjectId) => {
+    createProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1}});
+      const user = await User.findOne({_id: userId}, {projection: {_id: 1, worker: 1}});
       if (!user) {
         throw createError(403);
       }
-      const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
-      // @TODO properly support upsert!
-      // const update = await Worker.updateOne({user: userId}, {$set: {...workerInput, user: userId}}, {upsert: true});
-      const operation = existingWorker
-        ? await Worker.findAndUpdateOne({user: userId}, {$set: {...workerInput, user: userId}}, {returnOriginal: false})
-        : await Worker.insertOne({...workerInput, user: userId});
-      const result = existingWorker ? operation.value : operation.ops[0];
-      return result;
+      // if (user.worker) {
+      //   throw createError(409, 'Existing worker');
+      // }
+
+      // First create/update the worker
+      const {gender, nationality, birthDate} = profileInput;
+      const workerInput = {gender, nationality, birthDate, user: userId};
+      const operation = user.worker
+        ? await Worker.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
+        : await Worker.insertOne(workerInput);
+      const worker = user.worker ? operation.value : operation.ops[0];
+      // const {ops: insertOps} = await Worker.insertOne(workerInput);
+      // const worker = insertOps[0]; // @TODO fix shitty API!
+
+      // Then let's update the user
+      const {firstName, lastName, email} = profileInput;
+      const userInput = {firstName, lastName, email, worker: worker._id};
+      const {result: updateResult} = await User.updateOne({_id: userId}, {$set: userInput});
+
+      return worker;
+    },
+    updateProfile: async (profileInput: object, userId: ObjectId) => {
+      const User = model.otherModel('User');
+      assert(userId, 'Missing required `userId`');
+      const user = await User.findOne({_id: userId}, {projection: {_id: 1, worker: 1}});
+      if (!user || !user.worker) {
+        throw createError(403);
+      }
+      // First create/update the worker
+      const workerInput = pick(profileInput, 'licenses');
+      const operation = await Worker.findOneAndUpdate({_id: user.worker}, {$set: workerInput}, {returnOriginal: false});
+      const worker = operation.value;
+      // Then let's update the user if required
+      const userInput = pick(profileInput, 'firstName', 'lastName', 'email');
+      if (Object.keys(userInput).length) {
+        await User.updateOne({_id: userId}, {$set: userInput});
+      }
+
+      return worker;
     }
   });
 }
 
-/*
-{ result:
-     { n: 1,
-       nModified: 0,
-       upserted: [ { index: 0, _id: 5bc70ef5f317f987c9550463 } ],
-       opTime:
-        { ts: Timestamp { _bsontype: 'Timestamp', low_: 15, high_: 1539772149 },
-          t: 2 },
-       electionId: 7fffffff0000000000000002,
-       ok: 1,
-       operationTime: Timestamp { _bsontype: 'Timestamp', low_: 15, high_: 1539772149 },
-       '$clusterTime':
-        { clusterTime: Timestamp { _bsontype: 'Timestamp', low_: 15, high_: 1539772149 },
-          signature:
-           { hash:
-              Binary {
-                _bsontype: 'Binary',
-                sub_type: 0,
-                position: 20,
-                buffer: <Buffer 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00> },
-             keyId: 0 } } },
-    modifiedCount: 0,
-    upsertedId: { index: 0, _id: 5bc70ef5f317f987c9550463 },
-    upsertedCount: 1,
-    matchedCount: 0 }
-
- { result:
-     { n: 1,
-       nModified: 1,
-       opTime:
-        { ts: Timestamp { _bsontype: 'Timestamp', low_: 16, high_: 1539772149 },
-          t: 2 },
-       electionId: 7fffffff0000000000000002,
-       ok: 1,
-       operationTime: Timestamp { _bsontype: 'Timestamp', low_: 16, high_: 1539772149 },
-       '$clusterTime':
-        { clusterTime: Timestamp { _bsontype: 'Timestamp', low_: 16, high_: 1539772149 },
-          signature:
-           { hash:
-              Binary {
-                _bsontype: 'Binary',
-                sub_type: 0,
-                position: 20,
-                buffer: <Buffer 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00> },
-             keyId: 0 } } },
-    modifiedCount: 1,
-    upsertedId: null,
-    upsertedCount: 0,
-    matchedCount: 1 } ]
-*/
+// const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
+// const update = await Worker.updateOne({user: userId}, {$set: workerInput, {upsert: true});
+// const operation = user.worker
+//   ? await Worker.findAndUpdateOne({user: userId}, {$set: workerInput}, {returnOriginal: false})
+//   : await Worker.insertOne(workerInput);
+// const worker = user.worker ? operation.value : operation.ops[0];

@@ -22,8 +22,9 @@ Array [
 
 exports[`/workers POST /workers/createProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
-  "nationality",
   "gender",
+  "nationality",
+  "birthDate",
   "user",
   "createdAt",
   "updatedAt",

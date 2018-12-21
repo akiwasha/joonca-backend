@@ -1,6 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, schemaFakerPlugin} from '@mgcrea/mongozest';
-import {isEmail, isMobilePhone, isISO31661Alpha3, isURL} from 'validator';
+import {isEmail, isMobilePhone, isISO31661Alpha2, isISO31661Alpha3, isURL} from 'validator';
 
 import {experienceSchema, certificateSchema, licensesSchema, languagesSchema, bankAccountSchema} from './schemas';
 import defaultPlugins from './plugins/defaultPlugins';
@@ -12,13 +12,14 @@ export default class Worker extends Model {
   static modelName = 'Worker';
   static schema = {
     user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
+    birthDate: {bsonType: 'date'},
     // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
     nationality: {
       bsonType: 'string',
       required: true,
-      minLength: 3,
-      maxLength: 3,
-      validate: [isISO31661Alpha3, 'invalid nationality']
+      minLength: 2,
+      maxLength: 2,
+      validate: [isISO31661Alpha2, 'invalid nationality']
     },
     gender: {bsonType: 'string', required: true, enum: ['male', 'female']},
     experiences: {bsonType: 'array', default: [], items: experienceSchema},

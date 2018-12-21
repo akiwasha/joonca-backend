@@ -36,5 +36,6 @@
       "extensions": ["models", ".models", "behaviors", "modules"],
       "format": "svg"
     }
-  ]
+  ],
+  "eslint.enable": false
 }

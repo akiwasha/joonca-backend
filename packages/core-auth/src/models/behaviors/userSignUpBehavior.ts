@@ -67,7 +67,7 @@ export default function signUpBehavior(model: Model) {
         log.warn(
           `User with username="${username}" failed to confirm signUp with verificationCode="${verificationCode}"`
         );
-        throw createError(403);
+        throw createError(403, 'Invalid verification code');
       }
       log.info(`User with username="${username}" successfully confirmed signUp`);
       const update = await User.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});

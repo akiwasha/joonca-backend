@@ -1,6 +1,10 @@
 export const worker_createProfile = {
-  nationality: 'FRA',
-  gender: 'male'
+  firstName: 'Olivier',
+  lastName: 'Louvignes',
+  gender: 'male',
+  birthDate: '1986-02-22T00:00:00.000Z',
+  nationality: 'FR',
+  email: 'olouvignes@gmail.com'
 };
 
 export const worker_olouvignes = {

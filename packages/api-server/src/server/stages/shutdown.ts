@@ -31,9 +31,16 @@ export default (app: Application, {rootDir}: AppConfig) => {
   }
   // Convert MongoError to HttpErrors
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {
-    if (err instanceof MongoError) {
+    const isMongoError = err instanceof MongoError || err.name === 'MongoError';
+    if (isMongoError) {
+      // Validation error
+      if (err.code === 121) {
+        res.status(422).end();
+        return;
+      }
+      d('MONGOERROR', err.code);
+      // Duplicate key errors
       const {errmsg = ''} = err;
-      // Handle duplicate key errors
       if (errmsg.startsWith('E11000')) {
         next(createError(409));
         return;

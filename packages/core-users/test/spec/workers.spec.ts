@@ -29,7 +29,7 @@ describe('/workers', () => {
 
   describe('POST /workers', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: insertedUserId} = await insertFixture('user.olouvignes');
       const reqBody = getFixture('worker.olouvignes', {user: insertedUserId});
       const res = await fetch(`/workers?$user=${insertedUserId}`, {
         method: 'post',
@@ -45,7 +45,7 @@ describe('/workers', () => {
 
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: insertedUserId} = await insertFixture('user.olouvignes');
       // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       // const {uri, createdAt} = await insertFixture('File', {
       //   owner: insertedUserId,
