@@ -1,16 +1,10 @@
-// import assert from 'assert';
 import createError from 'http-errors';
-import {ObjectId, Int} from 'mongodb';
-import {randomBytes} from 'crypto';
-import {promisify, isString} from 'util';
-import {IS_PRODUCTION} from './../../config/env';
+import got from 'got';
+import {IS_PRODUCTION, MJ_SMS_TOKEN} from '../../config/env';
+
 // @types
 import {Model} from '@mgcrea/mongozest';
 import log from '@joonca/utils-logger';
-// import {Long, Decimal128 as Decimal} from 'mongodb';
-
-// const randomBytesAsync = promisify(randomBytes);
-// d((await randomBytesAsync(2)).readInt16LE());
 
 const getRandomInt = (length: number): string =>
   String(Math.floor(Math.random() * Math.floor(Math.pow(10, length) - 1))).padStart(length, '0');
@@ -27,12 +21,19 @@ export default function signUpBehavior(model: Model) {
         throw createError(404);
       }
       const {_id: groupId} = group;
+      const verificationCode = getRandomInt(4);
       const {ops} = await User.insertOne({
         ...userInput,
         role: roleName,
         groups: [groupId],
-        verificationCode: '8888',
+        verificationCode,
         verificationCodeDate: new Date()
+      });
+      // Mailjet send SMS
+      got.post('https://api.mailjet.com/v4/sms-send', {
+        json: true,
+        headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
+        body: {From: 'Joonca', To: '+33605226225', Text: `Votre code est ${verificationCode}`}
       });
       // const {insertedCount, insertedId, ops} = response;
       // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
