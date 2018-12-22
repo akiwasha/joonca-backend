@@ -92,7 +92,6 @@ export const licenceYearSchemaType = {bsonType: 'int', minimum: 1900, maximum: 2
 export const licensesSchema = {
   bsonType: 'object',
   additionalProperties: false,
-  minProperties: 1,
   properties: {
     moto: licenceYearSchemaType,
     auto: licenceYearSchemaType,
@@ -120,5 +119,40 @@ export const languagesSchema = {
   properties: {
     fr: languageLevelSchemaType,
     en: languageLevelSchemaType
+  }
+};
+
+export const weekdaySlotsSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    mondayMorning: {bsonType: 'bool', required: true},
+    mondayAfternoon: {bsonType: 'bool', required: true},
+    mondayEvening: {bsonType: 'bool', required: true},
+    mondayNight: {bsonType: 'bool', required: true},
+    tuesdayMorning: {bsonType: 'bool', required: true},
+    tuesdayAfternoon: {bsonType: 'bool', required: true},
+    tuesdayEvening: {bsonType: 'bool', required: true},
+    tuesdayNight: {bsonType: 'bool', required: true},
+    wednesdayMorning: {bsonType: 'bool', required: true},
+    wednesdayAfternoon: {bsonType: 'bool', required: true},
+    wednesdayEvening: {bsonType: 'bool', required: true},
+    wednesdayNight: {bsonType: 'bool', required: true},
+    thursdayMorning: {bsonType: 'bool', required: true},
+    thursdayAfternoon: {bsonType: 'bool', required: true},
+    thursdayEvening: {bsonType: 'bool', required: true},
+    thursdayNight: {bsonType: 'bool', required: true},
+    fridayMorning: {bsonType: 'bool', required: true},
+    fridayAfternoon: {bsonType: 'bool', required: true},
+    fridayEvening: {bsonType: 'bool', required: true},
+    fridayNight: {bsonType: 'bool', required: true},
+    saturdayMorning: {bsonType: 'bool', required: true},
+    saturdayAfternoon: {bsonType: 'bool', required: true},
+    saturdayEvening: {bsonType: 'bool', required: true},
+    saturdayNight: {bsonType: 'bool', required: true},
+    sundayMorning: {bsonType: 'bool', required: true},
+    sundayAfternoon: {bsonType: 'bool', required: true},
+    sundayEvening: {bsonType: 'bool', required: true},
+    sundayNight: {bsonType: 'bool', required: true}
   }
 };

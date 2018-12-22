@@ -42,7 +42,10 @@ export default function workerProfileBehavior(model: Model) {
         throw createError(403);
       }
       // First create/update the worker
-      const workerInput = pick(profileInput, 'licenses');
+      const workerInput = pick(profileInput, 'availableSlots', 'licenses', 'homePlace');
+      if (!Object.keys(workerInput).length) {
+        throw createError(400);
+      }
       const operation = await Worker.findOneAndUpdate({_id: user.worker}, {$set: workerInput}, {returnOriginal: false});
       const worker = operation.value;
       // Then let's update the user if required

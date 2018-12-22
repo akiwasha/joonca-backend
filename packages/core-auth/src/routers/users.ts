@@ -15,8 +15,8 @@ const router = createRouter();
 export default router;
 
 router.get(
-  '/me',
-  requireUser({role: 'admin'}),
+  '/users/me',
+  requireUser({role: 'admin', isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');

@@ -1,6 +1,7 @@
 import createError from 'http-errors';
 import errorToSlack from 'express-error-slack';
 import express from 'express';
+import {MongoError} from 'mongodb';
 
 import log from './../../utils/logger';
 import {SLACK_WEBHOOK_URL} from './../../config/env';
@@ -28,6 +29,26 @@ export default (app: Application, {rootDir}: AppConfig) => {
       })
     );
   }
+  // Convert MongoError to HttpErrors
+  app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+    const isMongoError = err instanceof MongoError || err.name === 'MongoError';
+    if (isMongoError) {
+      // Validation error
+      if (err.code === 121) {
+        next(createError(422));
+        return;
+      }
+      // Duplicate key errors
+      const {errmsg = ''} = err;
+      if (errmsg.startsWith('E11000')) {
+        next(createError(409));
+        return;
+      }
+      next(createError(400));
+      return;
+    }
+    next(err);
+  });
   app.use((err: any, req: Request, res: Response, next: NextFunction) => {
     const status = err.status || 500;
     const message = err.message || 'Error';

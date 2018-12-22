@@ -51,7 +51,7 @@ export default class DeviceStrategy extends Strategy {
       throw createError(401, 'Requires verification');
     }
     const deserializedUser = await User.deserializeFromSession(user._id.toString());
-    log.info(`Successful local login from ip="${req.ip}" with username="${username}"`);
+    log.info(`Successful device login from ip="${req.ip}" with username="${username}"`);
     return deserializedUser;
   }
 }

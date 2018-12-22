@@ -2,7 +2,15 @@
 import {Model, schemaFakerPlugin} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone, isISO31661Alpha2, isISO31661Alpha3, isURL} from 'validator';
 
-import {experienceSchema, certificateSchema, licensesSchema, languagesSchema, bankAccountSchema} from './schemas';
+import {
+  experienceSchema,
+  certificateSchema,
+  licensesSchema,
+  languagesSchema,
+  bankAccountSchema,
+  weekdaySlotsSchema,
+  placeSchema
+} from './schemas';
 import defaultPlugins from './plugins/defaultPlugins';
 import workerProfileBehavior from './behaviors/workerProfileBehavior';
 
@@ -27,7 +35,9 @@ export default class Worker extends Model {
     licenses: licensesSchema,
     languages: languagesSchema,
     qualities: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
+    availableSlots: weekdaySlotsSchema,
     bankAccount: bankAccountSchema,
+    homePlace: placeSchema,
     siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}
   };
   static plugins = [workerProfileBehavior, ...defaultPlugins];

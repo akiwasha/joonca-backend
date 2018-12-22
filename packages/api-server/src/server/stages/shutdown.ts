@@ -35,10 +35,9 @@ export default (app: Application, {rootDir}: AppConfig) => {
     if (isMongoError) {
       // Validation error
       if (err.code === 121) {
-        res.status(422).end();
+        next(createError(422, err.message));
         return;
       }
-      d('MONGOERROR', err.code);
       // Duplicate key errors
       const {errmsg = ''} = err;
       if (errmsg.startsWith('E11000')) {
@@ -56,17 +55,6 @@ export default (app: Application, {rootDir}: AppConfig) => {
     if (status === 500) {
       log.error('%s: %s\n', err.name, err.message, err.stack);
     } else {
-      log.warn(
-        '%s: %s\n',
-        err.name,
-        err.message,
-        err.stack
-          ? err.stack
-              .split('\n')
-              .slice(1, 2)
-              .join('\n')
-          : ''
-      );
       log.trace('%s: %s\n', err.name, err.message, err.stack);
     }
     log.trace('Shutdown - %s %s - %d %s', req.method, req.url, status, err.name);

@@ -37,7 +37,6 @@ router.post(
     // Authenticate with device
     await authenticateDeviceAsync(req, res);
     const {sessionID, user} = req;
-    log.info(`Successful device login from ip="${req.ip}" with username="${user.username}"`);
     const session = {id: sessionID};
     res.json({user, session});
   })
