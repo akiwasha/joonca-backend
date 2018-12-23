@@ -13,6 +13,23 @@ import {Request, Response, NextFunction} from 'express';
 const router = createRouter();
 export default router;
 
+router.get('/workers/me', requireUser({role: 'worker'}), (req, res, next) => {
+  if (!req.user.worker) {
+    next(createError(400));
+    return;
+  }
+  req.url = `/workers/${req.user.worker}`;
+  req.bypassAuth = true;
+  next('route');
+});
+
+/*
+router.get('/me/*', (req, res, next) => {
+  req.url = req.url.replace(/^\/me/, `/users/${req.user.id}`);
+  next('route');
+});
+*/
+
 router.post(
   '/workers/createProfile',
   requireUser({role: 'worker'}),
@@ -46,6 +63,8 @@ router.post(
 //   })
 // );
 
+// @TODO
+// {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user.worker}]}
 createResource('Worker', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),

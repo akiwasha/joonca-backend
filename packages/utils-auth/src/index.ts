@@ -13,7 +13,7 @@ export const requireAuthentication = (req: Request, res: Response, next: NextFun
 };
 
 export const requireUser = memoize(filter => (req: Request, res: Response, next: NextFunction): void => {
-  if (BYPASS_AUTH_CHECKS) {
+  if (BYPASS_AUTH_CHECKS || req.bypassAuth) {
     next();
     return;
   }

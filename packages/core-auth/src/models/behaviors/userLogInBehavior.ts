@@ -7,7 +7,16 @@ import {promisify, isString} from 'util';
 // const randomBytesAsync = promisify(randomBytes);
 // d((await randomBytesAsync(2)).readInt16LE());
 
-const AUTH_USER_PROJECTION = {_id: 1, _sid: 1, username: 1, email: 1, role: 1, isVerified: 1, isBlocked: 1};
+export const AUTH_USER_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  username: 1,
+  email: 1,
+  role: 1,
+  isVerified: 1,
+  isBlocked: 1,
+  worker: 1
+};
 
 export default function userLogInBehavior(model) {
   const User = model;

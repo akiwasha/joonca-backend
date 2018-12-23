@@ -28,11 +28,12 @@ export default function workerProfileBehavior(model: Model) {
       // const worker = insertOps[0]; // @TODO fix shitty API!
 
       // Then let's update the user
-      const {firstName, lastName, email} = profileInput;
-      const userInput = {firstName, lastName, email, worker: worker._id};
+      const {avatar, firstName, lastName, email} = profileInput;
+      const userInput = {avatar, firstName, lastName, email, worker: worker._id};
       const {result: updateResult} = await User.updateOne({_id: userId}, {$set: userInput});
-
-      return worker;
+      // Return populated-like result
+      const profile = {...worker, user: userInput};
+      return profile;
     },
     updateProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
@@ -41,7 +42,7 @@ export default function workerProfileBehavior(model: Model) {
       if (!user || !user.worker) {
         throw createError(403);
       }
-      // First create/update the worker
+      // First update the worker
       const workerInput = pick(profileInput, 'availableSlots', 'licenses', 'homePlace');
       if (!Object.keys(workerInput).length) {
         throw createError(400);
@@ -49,12 +50,13 @@ export default function workerProfileBehavior(model: Model) {
       const operation = await Worker.findOneAndUpdate({_id: user.worker}, {$set: workerInput}, {returnOriginal: false});
       const worker = operation.value;
       // Then let's update the user if required
-      const userInput = pick(profileInput, 'firstName', 'lastName', 'email');
+      const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
       if (Object.keys(userInput).length) {
         await User.updateOne({_id: userId}, {$set: userInput});
       }
-
-      return worker;
+      // Return populated-like result
+      const profile = {...worker, user: userInput};
+      return profile;
     }
   });
 }
