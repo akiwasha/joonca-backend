@@ -4,7 +4,7 @@
 import path from 'path';
 import mkdirp from 'mkdirp';
 // import mime from 'mime/lite';
-// import createError from 'http-errors';
+import createError from 'http-errors';
 import {promisify} from 'util';
 import {omit} from 'lodash';
 import log from '@joonca/utils-logger';
@@ -59,6 +59,9 @@ export default function fileUploadBehavior(model: Model) {
       return {uri: nextUri, path: nextPath, createdAt};
     },
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
+      if (!file) {
+        throw createError(400, 'Missing file');
+      }
       const {originalname: originalFileName, filename: uploadId, mimetype: mimeType, path: originalPath, size} = file;
       try {
         const {key = originalFileName, level = 'private', owner, status = 'pending', replace = true} = options; // {key, level, owner} in aws

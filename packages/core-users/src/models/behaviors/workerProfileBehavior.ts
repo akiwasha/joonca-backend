@@ -24,7 +24,7 @@ export default function workerProfileBehavior(model: Model) {
       const operation = existingWorker // = user.worker // @NOTE ugly side-effect if 2nd request does fail!
         ? await Worker.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
         : await Worker.insertOne(workerInput);
-      const worker = user.worker ? operation.value : operation.ops[0];
+      const worker = existingWorker ? operation.value : operation.ops[0];
       // const {ops: insertOps} = await Worker.insertOne(workerInput);
       // const worker = insertOps[0]; // @TODO fix shitty API!
 
