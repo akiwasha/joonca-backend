@@ -20,7 +20,8 @@ export default function workerProfileBehavior(model: Model) {
       // First create/update the worker
       const {gender, nationality, birthDate} = profileInput;
       const workerInput = {gender, nationality, birthDate, user: userId};
-      const operation = user.worker
+      const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
+      const operation = existingWorker // = user.worker // @NOTE ugly side-effect if 2nd request does fail!
         ? await Worker.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
         : await Worker.insertOne(workerInput);
       const worker = user.worker ? operation.value : operation.ops[0];
