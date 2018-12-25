@@ -32,6 +32,7 @@ export default function signUpBehavior(model: Model) {
       // Mailjet send SMS
       const {username: userPhoneNumber} = userInput;
       log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
+      d({MJ_SMS_TOKEN});
       await got.post('https://api.mailjet.com/v4/sms-send', {
         json: true,
         headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
