@@ -83,7 +83,10 @@ export default function signUpBehavior(model: Model) {
       const {phoneNumber: userPhoneNumber} = await User.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}});
       const verificationCode = getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
-      const {ops} = await User.updateOne({_id: userId}, {$push: {devices: [deviceId]}, $set: {...verificationPayload}});
+      const {result} = await User.updateOne(
+        {_id: userId},
+        {$push: {devices: deviceId}, $set: {...verificationPayload}}
+      );
       // Mailjet send SMS
       log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
       got.post('https://api.mailjet.com/v4/sms-send', {
@@ -93,7 +96,7 @@ export default function signUpBehavior(model: Model) {
       });
       // const {insertedCount, insertedId, ops} = response;
       // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
-      return ops[0];
+      return result;
     }
   });
 }
