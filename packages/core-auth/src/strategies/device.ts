@@ -20,7 +20,6 @@ export default class DeviceStrategy extends Strategy {
       .catch(this.error);
   }
   async authenticateAsync(req: Request, options) {
-    const {_id: userId} = req.user;
     const {username, device: udid} = req.body;
     const User = this.mongo.model('User');
     const Device = this.mongo.model('Device');
@@ -44,7 +43,7 @@ export default class DeviceStrategy extends Strategy {
       );
     } else if (!includesObjectId(user.devices, device._id)) {
       log.warn(`Attaching new device="${udid}" to username="${username}" `);
-      await User.attachDevice(userId, device._id);
+      await User.attachDevice(user._id, device._id);
     }
     if (user.isBlocked) {
       throw createError(403, 'User inactive');
