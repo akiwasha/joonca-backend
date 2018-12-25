@@ -26,7 +26,7 @@ export default router;
 //   res.json({user, session});
 // };
 
-const handleLogInError = async (err: Error, req: Request, res: Response, next: NextFunction) => {
+const handleLogInError = async (err: Error, req: Request, res: Response) => {
   const remoteAddress = req.ip;
   const {userAgent = 'n/a'} = req.headers;
   const {username = 'n/a', phoneNumber, email} = req.body;
@@ -35,14 +35,14 @@ const handleLogInError = async (err: Error, req: Request, res: Response, next: N
       email ||
       username}" from ip="${remoteAddress}", userAgent="${userAgent}", got error="${err.toString()}".`
   );
-  next(err);
+  throw err;
 };
 
 // @TODO https://github.com/AdamPflug/express-brute
 
 router.post(
   '/login/device',
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     try {
       // @NOTE does call req.logIn (we get a populated req)
       await authenticateDeviceAsync(req, res);
@@ -51,7 +51,7 @@ router.post(
       const session = {id: sessionID};
       res.json({user, session});
     } catch (err) {
-      await handleLogInError(err, req, res, next);
+      await handleLogInError(err, req, res);
     }
     // @NOTE does not call req.logIn
     // passport.authenticate('local', (err, user) => {
@@ -66,7 +66,7 @@ router.post(
 
 router.post(
   '/login',
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     try {
       // @NOTE does call req.logIn (we get a populated req)
       await authenticateLocalAsync(req, res);
@@ -74,7 +74,7 @@ router.post(
       const session = {id: sessionID};
       res.json({user, session});
     } catch (err) {
-      await handleLogInError(err, req, res, next);
+      await handleLogInError(err, req, res);
     }
     // @NOTE does not call req.logIn
     // passport.authenticate('local', (err, user) => {
@@ -90,7 +90,7 @@ router.post(
 router.post(
   '/logout',
   requireUser({}),
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     const {username} = req.user;
     req.logout();
     log.info(`Successful logout from ip="${req.ip}" with username="${username}"`);
@@ -103,7 +103,7 @@ router.post(
 router.get(
   '/me',
   requireUser({isBlocked: false}),
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
     const {sessionID} = req;
@@ -117,7 +117,7 @@ router.get(
 router.get(
   '/sessions',
   requireUser({role: 'admin', isBlocked: false}),
-  asyncHandler(async (req, res, next) => {
+  asyncHandler(async (req, res) => {
     const {sessionStore} = req.app.locals;
     // const {populate} = req.query;
     // d({populate});

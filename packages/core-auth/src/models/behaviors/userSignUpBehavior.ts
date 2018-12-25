@@ -32,7 +32,7 @@ export default function signUpBehavior(model: Model) {
       // Mailjet send SMS
       const {username: userPhoneNumber} = userInput;
       log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-      got.post('https://api.mailjet.com/v4/sms-send', {
+      await got.post('https://api.mailjet.com/v4/sms-send', {
         json: true,
         headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
         body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
@@ -89,7 +89,7 @@ export default function signUpBehavior(model: Model) {
       );
       // Mailjet send SMS
       log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-      got.post('https://api.mailjet.com/v4/sms-send', {
+      await got.post('https://api.mailjet.com/v4/sms-send', {
         json: true,
         headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
         body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
