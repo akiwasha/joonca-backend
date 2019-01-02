@@ -3,7 +3,7 @@
 image: node:10 # current lts
 
 variables:
-  YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/.yarn-cache
+  YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
 
 before_script:
@@ -136,7 +136,6 @@ release:
       - node_modules/
       - packages/*/node_modules
     policy: pull
-
 # release:
 #   stage: release
 #   script:
