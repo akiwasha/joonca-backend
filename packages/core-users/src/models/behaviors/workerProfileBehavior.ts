@@ -30,7 +30,10 @@ export default function workerProfileBehavior(model: Model) {
 
       // Then let's update the user
       const {avatar, firstName, lastName, email} = profileInput;
-      const userInput = {avatar, firstName, lastName, email, worker: worker._id};
+      const userInput = {firstName, lastName, email, worker: worker._id};
+      if (avatar) {
+        userInput.avatar = avatar;
+      }
       const {result: updateResult} = await User.updateOne({_id: userId}, {$set: userInput});
       // Return populated-like result
       const profile = {...worker, user: userInput};
