@@ -23,17 +23,10 @@ Array [
 
 exports[`Worker signUp POST /login/device (bis) should return 200 once user is verfied 2`] = `
 Object {
-  "session": Object {
-    "id": "4VbApdgFeD-i-NZJcG5d3DEYOTKNn-Cw",
-  },
-  "user": Object {
-    "_id": "5c1d032822a5f1919c8de7d8",
-    "_sid": "1GtMygQZOD",
-    "isBlocked": false,
-    "isVerified": true,
-    "role": "worker",
-    "username": "+33605226225",
-  },
+  "isBlocked": false,
+  "isVerified": true,
+  "role": "worker",
+  "username": "+33605226225",
 }
 `;
 
@@ -58,16 +51,9 @@ Array [
 
 exports[`Worker signUp POST /workers/confirmSignUp should return 200 when \`reqBody\` is valid 2`] = `
 Object {
-  "session": Object {
-    "id": "1bOk7t4gOSJRNP97fb68vtyVlxUWCsGB",
-  },
-  "user": Object {
-    "_id": "5c1d032822a5f1919c8de7d8",
-    "_sid": "1GtMygQZOD",
-    "isBlocked": false,
-    "isVerified": true,
-    "role": "worker",
-    "username": "+33605226225",
-  },
+  "isBlocked": false,
+  "isVerified": true,
+  "role": "worker",
+  "username": "+33605226225",
 }
 `;

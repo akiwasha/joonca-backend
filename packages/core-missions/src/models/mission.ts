@@ -2,6 +2,7 @@
 import {Model} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone, isISO31661Alpha3, isURL} from 'validator';
 import {phoneNumberSchema, dateSlotSchema, placeSchema} from './schemas';
+import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';
 import {schemas as userSchemas} from '@joonca/core-users';
 
@@ -38,6 +39,7 @@ export default class Mission extends Model {
       items: dateSlotSchema
     },
     scheduleDetails: {bsonType: 'string'},
+    // scheduleVirtuals
 
     // Places
     place: {...placeSchema, required: true},
@@ -48,10 +50,11 @@ export default class Mission extends Model {
     title: {bsonType: 'string', required: false},
     information: {bsonType: 'string', required: false},
     contactNumber: phoneNumberSchema,
+    isClosed: {bsonType: 'bool', default: false},
     isDraft: {bsonType: 'bool', default: false},
     picture: {bsonType: 'string', file: true}
   };
-  static plugins = [missionDatesPlugin, ...defaultPlugins];
+  static plugins = [missionDatesPlugin, missionApplicationBehavior, ...defaultPlugins];
 }
 
 /*
@@ -129,5 +132,98 @@ width: 4288
     },
     "timestamp": "2018-11-26T15:12:14.557Z"
   }
+}
+*/
+
+/*
+{
+  "objectId": "CTkLsAOFEc",
+
+  "level": [60, 99],
+  "startingAt": {
+    "__type": "Date",
+    "iso": "2018-09-13T00:00:00.000Z"
+  },
+  "week": [true, true, true, true, true, false, false],
+  "education": [{
+    "degree": "OTHER",
+    "required": false,
+    "fieldName_fr": null
+  }, {
+    "degree": "OTHER",
+    "required": false,
+    "fieldName_fr": null
+  }],
+  "stagesCount": {
+    "FRFlIutLew": 0,
+    "1LVZIPXn5X": 1,
+    "gAadEckpjn": 0,
+    "PYF9b0ev0p": 0,
+    "CtmiWniWVt": 0
+  },
+  "title": "Responsable d'affaires en industrie",
+  "imageId": "Transit",
+  "place": {...},
+  // "placeLocation": {
+  //   "__type": "GeoPoint",
+  //   "latitude": 48.671873,
+  //   "longitude": -0.09501699999999999
+  // },
+  "placeArea": "FRA-61",
+  "placeDescription": "Cette mission aura lieu à Avoine (61150).",
+  "category": "CDI",
+  "levelDescription": "Expérience exigée de 5 ans",
+  "endingAt": null,
+  "dateCaption": "Indéfinie",
+  "dateDescription": "La mission commence le 13/09/2018.",
+  "income": 4166.28,
+  "incomeCaption": "27.47 € / h",
+  "wage": 27.47,
+  "incomeDescription": "Votre salaire sera d'environ 27.47 € brut par heure",
+  "timeDescription": "35H Horaires normaux.",
+  "educationDescription": ".\n.",
+  "information": "Le Pole Nucléaire recherche un Responsable d'Affaires multi sites (Plaque COVAL)\n\n\nPlus précisément, vous: \n\n- Assurerez le suivi de la réalisation des projets à la fois d'un point de vue technique, financier, contractuel et commercial. \n\n- Managerez les équipes travaux en interne et des sous-traitants.\n\n- Serez le garant de la qualité et de la sécurité des réalisations.\n\n - Développerez l'activité auprès de nos clients.",
+  "client": {
+    "__type": "Pointer",
+    "className": "_User",
+    "objectId": "2yLioKkhmr"
+  },
+  "organization": {},
+  "position": {},
+  "applicationsCount": 1,
+  "assignmentsCount": 1,
+  "candidaciesCount": 1,
+  "clientStatus": "recruitment",
+  "closed": false,
+  "draft": false,
+  "masterStatus": "pending",
+  "prospect": true,
+  "semanticTitle": "responsable-d-affaires-en-industrie",
+  "solved": true,
+  "source": "Pôle emploi",
+  "sourceCode": "076SYKG",
+  "step": 0,
+  "placeTown": "Avoine",
+  "feature": {
+    "__type": "Pointer",
+    "className": "Feature",
+    "objectId": "1iG95Dc1JB"
+  },
+  "job": {
+    "__type": "Pointer",
+    "className": "Job",
+    "objectId": "3sToDT90Sx"
+  },
+  "accounting": {
+    "__type": "Pointer",
+    "className": "Accounting",
+    "objectId": "gf1zAUGIMs"
+  },
+  "createdAt": "2018-08-31T02:07:56.734Z",
+  "updatedAt": "2018-09-14T01:01:26.952Z",
+  "tags": ["ctklsaofec", "gf1zaugims", "2yliokkhmr", "6wt0oqtytt", "fi53g0soc1", "qz6lots0m2", "responsable", "d", "affaires", "en", "industrie", "recruitment", "pending", "avoine"],
+  "stagesCount_1LVZIPXn5X": 1,
+  "__type": "Object",
+  "className": "Mission"
 }
 */

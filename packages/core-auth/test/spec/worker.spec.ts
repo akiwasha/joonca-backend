@@ -67,7 +67,10 @@ describe('Worker', () => {
       it('should return 200 when `reqBody` is valid', async () => {
         const {phoneNumber} = getFixture('user.olouvignes');
         const {udid: device} = getFixture('device.olouvignes');
-        const reqBody = {username: phoneNumber, device, verificationCode: '8888'};
+        const {verificationCode} = await mongo
+          .model('User')
+          .findOne({username: phoneNumber}, {projection: {verificationCode: 1}});
+        const reqBody = {username: phoneNumber, device, verificationCode};
         const res = await fetch('/workers/confirmSignUp', {
           method: 'post',
           body: JSON.stringify(reqBody),
@@ -77,7 +80,7 @@ describe('Worker', () => {
           .expect('content-type', /^application\/json/);
         const resBody = await res.json();
         expect(Object.keys(resBody)).toMatchSnapshot();
-        expect(resBody).toMatchSnapshot();
+        expect(omit(resBody.user, '_id', '_sid')).toMatchSnapshot();
       });
     });
     // Confirm that future login are now working properly
@@ -95,7 +98,7 @@ describe('Worker', () => {
           .expect('content-type', /^application\/json/);
         const resBody = await res.json();
         expect(Object.keys(resBody)).toMatchSnapshot();
-        expect(resBody).toMatchSnapshot();
+        expect(omit(resBody.user, '_id', '_sid')).toMatchSnapshot();
       });
     });
 

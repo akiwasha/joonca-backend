@@ -39,6 +39,7 @@ export default class Organization extends Model {
 }
 
 /*
+// qonto
 {
   "meta": {"current_page": 1, "next_page": null, "prev_page": null, "total_pages": 1, "total_count": 1, "per_page": 25},
   "organizations": [
@@ -195,5 +196,37 @@ export default class Organization extends Model {
       "with_debit_card": true
     }
   ]
+}
+*/
+
+/*
+// bruce
+{
+  "objectId": "6WT0OQTYTT",
+  "name": "GENIE ELECTRIQUE ET THERMIQUE",
+  "presentation": "Il n'y a aucune information sur cette entreprise pour le moment.",
+  "createdAt": "2018-05-24T02:04:33.696Z",
+  "updatedAt": "2018-08-06T18:34:43.075Z",
+  "tags": ["6wt0oqtytt", "genie", "electrique", "et", "thermique"],
+  "prospect": true,
+  "ACL": {
+    "2yLioKkhmr": {
+      "read": true,
+      "write": true
+    },
+    "*": {
+      "read": true
+    },
+    "role:Administrator": {
+      "read": true,
+      "write": true
+    },
+    "role:Master": {
+      "read": true,
+      "write": true
+    }
+  },
+  "__type": "Object",
+  "className": "Organization"
 }
 */

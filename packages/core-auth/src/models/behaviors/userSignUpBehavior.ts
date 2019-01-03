@@ -1,6 +1,6 @@
 import createError from 'http-errors';
 import got from 'got';
-import {IS_PRODUCTION, MJ_SMS_TOKEN} from '../../config/env';
+import {IS_TEST, IS_PROD, MJ_SMS_TOKEN} from '../../config/env';
 
 // @types
 import {Model, ObjectId} from '@mgcrea/mongozest';
@@ -30,13 +30,15 @@ export default function signUpBehavior(model: Model) {
         ...verificationPayload
       });
       // Mailjet send SMS
-      const {username: userPhoneNumber} = userInput;
-      log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-      await got.post('https://api.mailjet.com/v4/sms-send', {
-        json: true,
-        headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
-        body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
-      });
+      if (!IS_TEST) {
+        const {username: userPhoneNumber} = userInput;
+        log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
+        await got.post('https://api.mailjet.com/v4/sms-send', {
+          json: true,
+          headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
+          body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
+        });
+      }
       // const {insertedCount, insertedId, ops} = response;
       // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
       return ops[0];
@@ -55,7 +57,7 @@ export default function signUpBehavior(model: Model) {
       if (!user) {
         throw createError(404);
       }
-      if (IS_PRODUCTION) {
+      if (IS_PROD) {
         // Rate-limiting throttle
         const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate * 1;
         if (elapsedTimeSinceLastVerification < 2000) {

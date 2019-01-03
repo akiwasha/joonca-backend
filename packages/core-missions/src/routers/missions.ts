@@ -3,7 +3,7 @@ import assert from 'assert';
 import asyncHandler from 'express-async-handler';
 // import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
-import {requireUser} from '@joonca/utils-auth';
+import {requireUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
@@ -39,4 +39,20 @@ router.get(
   })
 );
 
-createResource('Mission', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();
+router.post(
+  '/missions/:_sid/apply',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const application = await Mission.createApplication(req.params._sid, req.user.worker._id);
+    res.json(application);
+  })
+);
+
+createResource('Mission', {
+  router,
+  middleware: requireUser({role: 'admin', isBlocked: false}),
+  plugins: defaultPlugins
+}).build();

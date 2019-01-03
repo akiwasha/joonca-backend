@@ -31,13 +31,13 @@ describe('/missions', () => {
     ]);
   });
 
-  describe('POST /missions', () => {
+  describe('POST /missions', async () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User');
       const {_id: positionId} = await insertFixture('Position');
       const {_id: organizationId} = await insertFixture('Organization.magenta');
       const body = {...getFixture('mission'), organization: organizationId, position: positionId};
-      const res = await fetch('/missions', {
+      const res = await fetch(`/missions?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(body),
         headers: {'Content-Type': 'application/json'}
@@ -48,14 +48,16 @@ describe('/missions', () => {
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
 
-    // it('should return 401 when `user` is missing', async () => {
-    //   const reqBody = {firstName: 'Olivier', lastName: 'Louvignes'};
-    //   const res = await fetch(`/missions/createProfile`, {
-    //     method: 'post',
-    //     body: JSON.stringify(reqBody),
-    //     headers: {'Content-Type': 'application/json'}
-    //   }).expect(401);
-    // });
+    it('should return 422 when `organization` is missing', async () => {
+      const {_id: userId} = await insertFixture('User');
+      const {_id: positionId} = await insertFixture('Position');
+      const body = {...getFixture('mission'), position: positionId};
+      const res = await fetch(`/missions?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      }).expect(422);
+    });
 
     // it('should return 403 when `user` is invalid', async () => {
     //   const invalidId = new ObjectId();
@@ -76,5 +78,25 @@ describe('/missions', () => {
     //     headers: {'Content-Type': 'application/json'}
     //   }).expect(422);
     // });
+  });
+
+  describe('POST /missions/:_sid/apply', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_sid: missionSid} = await insertFixture('Mission', {position: positionId, organization: organizationId});
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/apply?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
   });
 });

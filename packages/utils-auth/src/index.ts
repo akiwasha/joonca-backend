@@ -31,3 +31,17 @@ export const requireUser = memoize(filter => (req: Request, res: Response, next:
   }
   next();
 });
+
+export const populateUserWorker = memoize(
+  projection => async (req: Request, res: Response, next: NextFunction): void => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const worker = await Worker.findOne({user: req.user._id}, {projection});
+    if (!worker) {
+      next(createError(400));
+      return;
+    }
+    req.user.worker = worker;
+    next();
+  }
+);

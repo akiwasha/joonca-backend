@@ -29,7 +29,7 @@ describe('/workers', () => {
 
   describe('POST /workers', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.olouvignes');
+      const {_id: insertedUserId} = await insertFixture('user.worker');
       const reqBody = getFixture('worker.olouvignes', {user: insertedUserId});
       const res = await fetch(`/workers?$user=${insertedUserId}`, {
         method: 'post',
@@ -45,7 +45,7 @@ describe('/workers', () => {
 
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.olouvignes');
+      const {_id: insertedUserId} = await insertFixture('user.worker');
       // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       // const {uri, createdAt} = await insertFixture('File', {
       //   owner: insertedUserId,
@@ -69,16 +69,6 @@ describe('/workers', () => {
       // expect(resBody.avatar).toEqual(
       //   `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       // );
-    });
-
-    it('should return 403 when `user` is invalid', async () => {
-      const invalidId = new ObjectId();
-      const reqBody = {user: invalidId, gender: 'male', nationality: 'FRA'};
-      const res = await fetch(`/workers/createProfile?$user=${invalidId}`, {
-        method: 'post',
-        body: JSON.stringify(reqBody),
-        headers: {'Content-Type': 'application/json'}
-      }).expect(403);
     });
 
     it('should return 422 when `user` is valid but payload is invalid', async () => {

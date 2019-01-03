@@ -8,8 +8,8 @@ export const worker_createProfile = {
 };
 
 export const worker_olouvignes = {
-  user: '5c0ff1e4b87afe2021a84ce9',
-  nationality: 'FRA',
+  user: null,
+  nationality: 'FR',
   gender: 'male',
   experiences: [
     {

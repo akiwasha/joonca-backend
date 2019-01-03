@@ -1,8 +1,7 @@
 export const mission = {
   headCount: 2,
   position: null,
-  // category: 'N11',
-  // designation: '11682',
+  positionDetails: '',
   experienceLevel: 'B1',
   educationDegree: 'BTS',
   languages: {fr: 'B1'},
@@ -17,6 +16,7 @@ export const mission = {
       endTime: '1970-01-01T18:00:00.000Z'
     }
   ],
+  scheduleDetails: '',
   place: {
     name: '15 Rue Diderot, 93170 Bagnolet, France',
     streetNumber: '15',
@@ -26,6 +26,9 @@ export const mission = {
     country: 'France',
     location: {type: 'Point', coordinates: [2.416557, 48.874273]}
   },
+  placeDetails: '',
+  // Infos
+  organization: null,
   title: 'Mission',
   information:
     "Avec l'appui d'une équipe opérationnelle et sous la supervision de la D.A.F., vous aurez en charge les missions opérationnelles suivantes",

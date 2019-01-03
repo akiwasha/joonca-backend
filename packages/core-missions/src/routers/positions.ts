@@ -33,4 +33,8 @@ router.get(
   })
 );
 
-createResource('Position', {router, middleware: requireUser({isBlocked: false}), plugins: defaultPlugins}).build();
+createResource('Position', {
+  router,
+  middleware: requireUser({role: 'admin', isBlocked: false}),
+  plugins: defaultPlugins
+}).build();

@@ -31,11 +31,11 @@ describe('/users', () => {
 
   describe('POST /users', () => {
     it('should return 200 when payload is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: userId} = await insertFixture('User.admin');
       const reqBody = {
         ...getFixture('user.fmarchal')
       };
-      const res = await fetch(`/users?$user=${insertedUserId}`, {
+      const res = await fetch(`/users?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -47,17 +47,17 @@ describe('/users', () => {
     });
 
     it('should support avatar upload', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: userId} = await insertFixture('User.admin');
       const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
-        owner: insertedUserId,
-        uri: `protected/${insertedUserId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+        owner: userId,
+        uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
         path: tmpFileName.replace(/^\/tmp/, '')
       });
       const reqBody = {
         avatar: `${uri}?t=${createdAt.getTime()}`
       };
-      const res = await fetch(`/users/${insertedUserId}?$user=${insertedUserId}`, {
+      const res = await fetch(`/users/${userId}?$user=${userId}`, {
         method: 'patch',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -67,7 +67,7 @@ describe('/users', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
       expect(resBody.avatar).toEqual(
-        `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+        `protected/${userId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       );
     });
   });

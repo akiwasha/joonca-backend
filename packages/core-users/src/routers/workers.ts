@@ -19,20 +19,13 @@ router.get('/workers/me', requireUser({role: 'worker'}), (req, res, next) => {
     return;
   }
   req.url = `/workers/${req.user.worker}`;
-  req.bypassAuth = true;
+  req.bypassAuth = true; // @TODO $or auth rules
   next('route');
 });
-
-/*
-router.get('/me/*', (req, res, next) => {
-  req.url = req.url.replace(/^\/me/, `/users/${req.user.id}`);
-  next('route');
-});
-*/
 
 router.post(
   '/workers/createProfile',
-  requireUser({role: 'worker'}),
+  requireUser({role: 'worker', isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
@@ -43,10 +36,11 @@ router.post(
 
 router.post(
   '/workers/updateProfile',
-  requireUser({role: 'worker'}),
+  requireUser({role: 'worker', isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
+    db(req.user);
     const updatedWorker = await Worker.updateProfile(req.body, req.user._id);
     res.json(updatedWorker);
   })

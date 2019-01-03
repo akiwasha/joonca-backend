@@ -2,10 +2,12 @@
 
 import {inspect, promisify} from 'util';
 import express from 'express';
+import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
 import {Application, Request, Response, NextFunction} from 'express';
 import {upperFirst, camelCase} from 'lodash';
+import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
 
 import * as fixtures from './fixtures';
 
@@ -41,9 +43,12 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
     config(app);
   }
   // Mock auth middleware
-  app.use((req, res, next) => {
+  app.use(async (req, res, next) => {
     if (!req.user && req.query.$user) {
-      req.user = {_id: new ObjectId(req.query.$user), role: 'admin', isBlocked: false};
+      req.user = await mongo.model('User').findById(req.query.$user, {projection: AUTH_USER_PROJECTION});
+      if (!req.user) {
+        next(createError(403));
+      }
     }
     next();
   });
@@ -53,14 +58,14 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
 
   app.locals.mongo = mongo;
   app.locals.fixtures = fixtures;
-  app.locals.getFixture = (name: string) => {
+  app.locals.getFixture = (name: string, payload = {}) => {
     const {fixtures} = app.locals;
     const [model, fixture] = name.split('.');
     const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
     if (!fixtures[key]) {
       throw new Error(`Fixture "${key}" not found`);
     }
-    return fixtures[key];
+    return {...fixtures[key], ...payload};
   };
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');

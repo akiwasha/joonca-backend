@@ -9,9 +9,9 @@ module.exports = {
   testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],
   transform: {'^.+\\.(j|t)sx?$': 'babel-jest'},
   moduleNameMapper: {
-    'src/(.*)': '<rootDir>/src/$1',
-    '@joonca/(.*)': '<rootDir>/../$1/src',
-    '@mongozest/(.*)': '<rootDir>/../mongozest-$1/src',
-    '@mgcrea/(.*)': '<rootDir>/../$1/src'
+    '^src/(.*)': '<rootDir>/src/$1',
+    '^@joonca/(.*)': '<rootDir>/../$1/src',
+    '^@mongozest/(.*)': '<rootDir>/../mongozest-$1/src',
+    '^@mgcrea/(.*)': '<rootDir>/../$1/src'
   }
 };

@@ -86,14 +86,14 @@ describe('/sessions', () => {
         headers: {'Content-Type': 'application/json'}
       }).expect(401);
     });
-    it('should return 401 when user is inactive/blocked', async () => {
+    it('should return 403 when user is inactive/blocked', async () => {
       const {username} = await insertFixture('User', {isBlocked: true});
       const reqBody = {username, password: 'MyPassw0rd!'};
       await fetch('/login', {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
-      }).expect(401);
+      }).expect(403);
     });
     it('should return 401 when user is not verified', async () => {
       const {username, password} = await insertFixture('User', {isVerified: false});

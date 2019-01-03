@@ -4,17 +4,21 @@ exports[`/missions POST /missions should return 200 when payload is valid 1`] = 
 Array [
   "headCount",
   "position",
+  "positionDetails",
   "experienceLevel",
   "educationDegree",
   "languages",
   "salary",
   "salaryType",
   "dateSlots",
+  "scheduleDetails",
   "place",
+  "placeDetails",
+  "organization",
   "title",
   "information",
   "contactNumber",
-  "organization",
+  "createdBy",
   "startsAt",
   "endsAt",
   "dayCount",
@@ -22,7 +26,15 @@ Array [
   "createdAt",
   "updatedAt",
   "_sid",
+  "isClosed",
   "isDraft",
   "_id",
+]
+`;
+
+exports[`/missions POST /missions/:_sid/apply should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "application",
 ]
 `;
