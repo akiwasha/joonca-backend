@@ -8,13 +8,13 @@ export default function deviceCheckInBehavior(model) {
   const Device = model;
   model.addStatics({
     checkIn: async (payload: object) => {
-      const {udid} = payload;
+      const {udid, ...otherProps} = payload;
       if (!udid) {
         throw createError(400);
       }
       let {value: device} = await Device.findOneAndUpdate(
         {udid},
-        {$set: {lastSeenAt: Date.now()}},
+        {$set: {...otherProps, lastSeenAt: Date.now()}},
         {
           projection: DEVICE_PROJECTION
         }
