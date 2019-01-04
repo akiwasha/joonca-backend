@@ -7,6 +7,10 @@ export const worker_createProfile = {
   email: 'olouvignes@gmail.com'
 };
 
+export const worker_updateProfile = {
+  licenses: {auto: 2019}
+};
+
 export const worker_olouvignes = {
   user: null,
   nationality: 'FR',

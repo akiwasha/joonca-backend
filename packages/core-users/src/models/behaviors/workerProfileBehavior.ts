@@ -39,19 +39,14 @@ export default function workerProfileBehavior(model: Model) {
       const profile = {...worker, user: userInput};
       return profile;
     },
-    updateProfile: async (profileInput: object, userId: ObjectId) => {
+    updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
       const User = model.otherModel('User');
-      assert(userId, 'Missing required `userId`');
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1, worker: 1}});
-      if (!user || !user.worker) {
-        throw createError(403);
-      }
       // First update the worker
       const workerInput = pick(profileInput, 'availableSlots', 'licenses', 'homePlace');
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
-      const operation = await Worker.findOneAndUpdate({_id: user.worker}, {$set: workerInput}, {returnOriginal: false});
+      const operation = await Worker.findOneAndUpdate({_id: workerId}, {$set: workerInput}, {returnOriginal: false});
       const worker = operation.value;
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');

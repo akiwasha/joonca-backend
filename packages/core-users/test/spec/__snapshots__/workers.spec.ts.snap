@@ -34,3 +34,22 @@ Array [
   "_id",
 ]
 `;
+
+exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
+Array [
+  "_id",
+  "user",
+  "nationality",
+  "gender",
+  "experiences",
+  "certificates",
+  "licenses",
+  "languages",
+  "qualities",
+  "siren",
+  "bankAccount",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+]
+`;

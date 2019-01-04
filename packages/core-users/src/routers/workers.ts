@@ -4,7 +4,7 @@ import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
-import {requireUser} from '@joonca/utils-auth';
+import {requireUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
@@ -13,7 +13,7 @@ import {Request, Response, NextFunction} from 'express';
 const router = createRouter();
 export default router;
 
-router.get('/workers/me', requireUser({role: 'worker'}), (req, res, next) => {
+router.get('/workers/me', requireUser({role: 'worker', isBlocked: false}), (req, res, next) => {
   if (!req.user.worker) {
     next(createError(400));
     return;
@@ -37,10 +37,11 @@ router.post(
 router.post(
   '/workers/updateProfile',
   requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const updatedWorker = await Worker.updateProfile(req.body, req.user._id);
+    const updatedWorker = await Worker.updateProfile(req.body, req.user._id, req.user.worker._id);
     res.json(updatedWorker);
   })
 );

@@ -29,9 +29,9 @@ describe('/workers', () => {
 
   describe('POST /workers', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.worker');
-      const reqBody = getFixture('worker.olouvignes', {user: insertedUserId});
-      const res = await fetch(`/workers?$user=${insertedUserId}`, {
+      const {_id: userId} = await insertFixture('user.worker');
+      const reqBody = getFixture('worker.olouvignes', {user: userId});
+      const res = await fetch(`/workers?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -45,11 +45,11 @@ describe('/workers', () => {
 
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.worker');
+      const {_id: userId} = await insertFixture('user.worker');
       // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       // const {uri, createdAt} = await insertFixture('File', {
-      //   owner: insertedUserId,
-      //   uri: `protected/${insertedUserId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+      //   owner: userId,
+      //   uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
       //   path: tmpFileName.replace(/^\/tmp/, '')
       // });
       // const reqBody = {
@@ -57,7 +57,7 @@ describe('/workers', () => {
       //   avatar: `${uri}?t=${createdAt.getTime()}`
       // };
       const reqBody = getFixture('worker.createProfile');
-      const res = await fetch(`/workers/createProfile?$user=${insertedUserId}`, {
+      const res = await fetch(`/workers/createProfile?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
@@ -67,18 +67,35 @@ describe('/workers', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
       // expect(resBody.avatar).toEqual(
-      //   `protected/${insertedUserId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+      //   `protected/${userId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       // );
     });
 
     it('should return 422 when `user` is valid but payload is invalid', async () => {
-      const {_id: insertedUserId} = await insertFixture('User');
+      const {_id: userId} = await insertFixture('User');
       const reqBody = {gender: 'male'};
-      const res = await fetch(`/workers/createProfile?$user=${insertedUserId}`, {
+      const res = await fetch(`/workers/createProfile?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
         headers: {'Content-Type': 'application/json'}
       }).expect(422);
+    });
+  });
+
+  describe('POST /workers/updateProfile', () => {
+    it('should return 200 when both `user` and payload are valid', async () => {
+      const {_id: userId} = await insertFixture('user.worker');
+      const {_id: workerId} = await insertFixture('worker.olouvignes', {user: userId});
+      const reqBody = getFixture('worker.updateProfile');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
     });
   });
 });
