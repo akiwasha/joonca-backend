@@ -60,7 +60,7 @@ jest:
   stage: test
   services:
     - name: mongo:4
-      command: ['--replSet rs0']
+      command: '--replSet rs0'
     - name: redis:3
   script:
     - yarn jest --coverage
