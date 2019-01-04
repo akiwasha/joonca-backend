@@ -15,7 +15,7 @@ export default function deviceCheckInBehavior(model) {
       const update = {...otherProps, lastSeenAt: Date.now()};
       // Assign to original user if possible
       if (reqUser && reqUser._id) {
-        await Device.updateOne({udid, createdBy: {$exists: false}}, {createdBy: reqUser._id});
+        await Device.updateOne({udid, createdBy: {$exists: false}}, {$set: {createdBy: reqUser._id}});
         update.updatedBy = reqUser._id;
       }
       let {value: device} = await Device.findOneAndUpdate(
