@@ -19,7 +19,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Device = db.model('Device');
-    const result = await Device.checkIn(req.body);
+    const result = await Device.checkIn(req.body, req.user);
     res.json(result);
   })
 );

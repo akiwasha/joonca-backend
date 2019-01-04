@@ -7,14 +7,20 @@ const DEVICE_PROJECTION = {_id: 1, _sid: 1, isBlocked: 1};
 export default function deviceCheckInBehavior(model) {
   const Device = model;
   model.addStatics({
-    checkIn: async (payload: object) => {
+    checkIn: async (payload: object, reqUser: object | undefined) => {
       const {udid, ...otherProps} = payload;
       if (!udid) {
         throw createError(400);
       }
+      const update = {...otherProps, lastSeenAt: Date.now()};
+      // Assign to original user if possible
+      if (reqUser && reqUser._id) {
+        await Device.updateOne({udid, createdBy: {$exists: false}}, {createdBy: reqUser._id});
+        update.updatedBy = reqUser._id;
+      }
       let {value: device} = await Device.findOneAndUpdate(
         {udid},
-        {$set: {...otherProps, lastSeenAt: Date.now()}},
+        {$set: update},
         {
           projection: DEVICE_PROJECTION
         }
