@@ -21,26 +21,12 @@ export default function signUpBehavior(model: Model) {
         throw createError(404);
       }
       const {_id: groupId} = group;
-      const verificationCode = getRandomInt(4);
-      const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
       const {ops} = await User.insertOne({
         ...userInput,
         role: roleName,
         groups: [groupId],
-        ...verificationPayload
+        isVerified: false
       });
-      // Mailjet send SMS
-      if (!IS_TEST) {
-        const {username: userPhoneNumber} = userInput;
-        log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-        await got.post('https://api.mailjet.com/v4/sms-send', {
-          json: true,
-          headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
-          body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
-        });
-      }
-      // const {insertedCount, insertedId, ops} = response;
-      // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
       return ops[0];
     },
     confirmSignUp: async (username: string, verificationCode: string) => {
@@ -82,20 +68,38 @@ export default function signUpBehavior(model: Model) {
     },
     attachDevice: async (userId: ObjectId, deviceId: ObjectId, roleName: string) => {
       const User = model;
+      const Device = model.otherModel('Device');
       const {phoneNumber: userPhoneNumber} = await User.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}});
       const verificationCode = getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
-      const {result} = await User.updateOne(
-        {_id: userId},
-        {$push: {devices: deviceId}, $set: {...verificationPayload}}
-      );
+      // Transaction
+      let result;
+      const session = model.startSession();
+      session.startTransaction();
+      try {
+        const {result: userResult} = await User.updateOne(
+          {_id: userId},
+          {$push: {devices: deviceId}, $set: {...verificationPayload}},
+          {session}
+        );
+        const {result: deviceResult} = await Device.updateOne({_id: deviceId}, {$set: {ownedBy: userId}}, {session});
+        const foo = await session.commitTransaction();
+        session.endSession();
+        result = userResult;
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
       // Mailjet send SMS
-      log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-      await got.post('https://api.mailjet.com/v4/sms-send', {
-        json: true,
-        headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
-        body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
-      });
+      if (!IS_TEST) {
+        log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
+        await got.post('https://api.mailjet.com/v4/sms-send', {
+          json: true,
+          headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
+          body: {From: 'Joonca', To: userPhoneNumber, Text: `Votre code est ${verificationCode}`}
+        });
+      }
       // const {insertedCount, insertedId, ops} = response;
       // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
       return result;
