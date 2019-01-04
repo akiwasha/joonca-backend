@@ -40,7 +40,6 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    db(req.user);
     const updatedWorker = await Worker.updateProfile(req.body, req.user._id);
     res.json(updatedWorker);
   })
