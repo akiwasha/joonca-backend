@@ -62,6 +62,10 @@ jest:
     - name: mongo:4
       command: ['--replSet', 'rs0']
     - name: redis:3
+  before_script:
+    - env
+    - docker --version
+  # - docker exec mongo mongo --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]});"
   script:
     - yarn jest --coverage
   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
