@@ -1,0 +1,59 @@
+import {makeFetch} from 'supertest-fetch';
+import {models as authModels} from '@joonca/core-auth';
+import {models as userModels} from '@joonca/core-users';
+
+import models from './../../src/models';
+import router from './../../src/routers/applications';
+import {createTestApp, getDbName} from './../utils';
+
+const DB_NAME = getDbName(__filename);
+
+const app = createTestApp({routers: [router]});
+const {mongo, redis, insertFixture, getFixture} = app.locals;
+const fetch = makeFetch(app);
+
+beforeAll(async () => {
+  const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
+  await db.dropDatabase();
+  await mongo.loadModels({...models, ...authModels, ...userModels});
+});
+
+afterAll(async () => {
+  await Promise.all([redis.quit(), mongo.disconnect()]);
+});
+
+describe('/applications', () => {
+  afterEach(async () => {
+    await Promise.all([
+      mongo.model('User').deleteMany({}),
+      mongo.model('Position').deleteMany({}),
+      mongo.model('Organization').deleteMany({})
+    ]);
+  });
+
+  describe('GET /workers/me/applications', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_id: applicationId} = await insertFixture('Application', {worker: workerId, mission: missionId});
+      const body = {};
+      const res = await fetch(`/workers/me/applications?$user=${userId}`, {
+        method: 'get',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      d({resBody});
+      expect(Array.isArray(resBody)).toBeTruthy();
+      expect(resBody.length).toEqual(1);
+      expect(resBody).toMatchSnapshot();
+    });
+  });
+});

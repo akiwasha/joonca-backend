@@ -16,10 +16,16 @@ router.get(
   '/workers/me/applications',
   requireUser({role: 'worker', isBlocked: false}),
   populateUserWorker({_id: 1}),
-  (req, res, next) => {
-    d(req.user);
-    res.json({ok: 1});
-  }
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_id: workerId} = req.user.worker;
+    const applications = await Application.find(
+      {worker: workerId},
+      {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}}
+    );
+    res.json(applications);
+  })
 );
 
 createResource('Application', {
