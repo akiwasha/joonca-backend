@@ -1,12 +1,8 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`/applications GET /workers/me/applications should return 200 when payload is valid 1`] = `
-Array [
-  Object {
-    "_id": "5c2f7bc8c7d9ed2118d83ce5",
-    "mission": "5c2f7bc8c7d9ed2118d83ce4",
-    "workerStatus": "applying",
-    "workerStatusDate": "2019-01-04T15:28:28.930Z",
-  },
-]
+Object {
+  "workerStatus": "applying",
+  "workerStatusDate": "2019-01-04T15:28:28.930Z",
+}
 `;

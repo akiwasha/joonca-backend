@@ -53,7 +53,7 @@ describe('/applications', () => {
       const resBody = await res.json();
       expect(Array.isArray(resBody)).toBeTruthy();
       expect(resBody.length).toEqual(1);
-      expect(omit(resBody, '_id', 'mission')).toMatchSnapshot();
+      expect(omit(resBody[0], '_id', 'mission')).toMatchSnapshot();
     });
   });
 });
