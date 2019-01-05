@@ -2,6 +2,7 @@
 
 image: node:10 # current lts
 
+
 variables:
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
@@ -32,6 +33,19 @@ install:
       - packages/*/node_modules
     policy: push
 
+# setup:
+#   stage: install
+#   image:
+#     name: mongo:4
+#     entrypoint: [""]
+#   services:
+#     - name: mongo:4
+#       alias: mongo
+#       command: ['--replSet', 'rs0']
+#   script:
+#     - "echo mongo --eval \"rs.initiate({_id: 'rs0', members: [{_id: 0, host: '${MONGO_PORT_27017_TCP_ADDR}:27017'}]});\" mongodb://${MONGO_PORT_27017_TCP_ADDR}:27017"
+#     - "mongo --eval \"rs.initiate({_id: 'rs0', members: [{_id: 0, host: '${MONGO_PORT_27017_TCP_ADDR}:27017'}]});\" mongodb://${MONGO_PORT_27017_TCP_ADDR}:27017"
+
 # lint:
 #   stage: test
 #   script:
@@ -59,13 +73,9 @@ install:
 jest:
   stage: test
   services:
-    - name: mongo:4
-      command: ['--replSet', 'rs0']
+    - name: mgcrea/mongo-rs:4
+      alias: mongo
     - name: redis:3
-  before_script:
-    - env
-    - docker --version
-  # - docker exec mongo mongo --eval "rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongo:27017'}]});"
   script:
     - yarn jest --coverage
   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'

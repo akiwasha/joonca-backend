@@ -1,4 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
+import {omit} from 'lodash';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
 
@@ -50,10 +51,9 @@ describe('/applications', () => {
         .expect(200)
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
-      d({resBody});
       expect(Array.isArray(resBody)).toBeTruthy();
       expect(resBody.length).toEqual(1);
-      expect(resBody).toMatchSnapshot();
+      expect(omit(resBody, '_id', 'mission')).toMatchSnapshot();
     });
   });
 });
