@@ -80,7 +80,7 @@ describe('/missions', () => {
     // });
   });
 
-  describe('POST /missions/:_sid/apply', () => {
+  describe('POST /worker/missions/:_sid/apply', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
@@ -88,7 +88,7 @@ describe('/missions', () => {
       const {_id: organizationId} = await insertFixture('Organization.magenta');
       const {_sid: missionSid} = await insertFixture('Mission', {position: positionId, organization: organizationId});
       const body = {};
-      const res = await fetch(`/missions/${missionSid}/apply?$user=${userId}`, {
+      const res = await fetch(`/worker/missions/${missionSid}/apply?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(body),
         headers: {'Content-Type': 'application/json'}

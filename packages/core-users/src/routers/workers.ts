@@ -18,7 +18,7 @@ router.get('/workers/me', requireUser({role: 'worker', isBlocked: false}), (req,
     next(createError(400));
     return;
   }
-  req.url = `/workers/${req.user.worker}`;
+  req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
   req.bypassAuth = true; // @TODO $or auth rules
   next('route');
 });

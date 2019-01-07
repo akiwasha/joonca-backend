@@ -8,3 +8,12 @@ Object {
   "startsAt": "2018-11-08T10:00:00.000",
 }
 `;
+
+exports[`missionDatesPlugin reduceDateSlots should properly handle a nextDay single dateSlot 1`] = `
+Object {
+  "dayCount": 1,
+  "endsAt": "2018-11-09T02:00:00.000",
+  "hourCount": 8,
+  "startsAt": "2018-11-08T18:00:00.000",
+}
+`;

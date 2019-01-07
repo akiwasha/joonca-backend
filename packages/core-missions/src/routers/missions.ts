@@ -23,6 +23,21 @@ export default router;
 //   })
 // );
 
+export const PUBLIC_MISSIONS_PROJECTION = {};
+export const PUBLIC_MISSIONS_POPULATION = {
+  position: {_id: 1, _sid: 1, name: 1, picture: 1},
+  organization: {_id: 1, _sid: 1, name: 1}
+};
+
+export const WORKER_MISSIONS_PROJECTION = {};
+export const WORKER_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
+export const WORKER_ORGANIZATIONS_PROJECTION = {_id: 1, _sid: 1, name: 1};
+
+export const WORKER_MISSIONS_POPULATION = {
+  position: WORKER_POSITIONS_PROJECTION,
+  organization: WORKER_ORGANIZATIONS_PROJECTION
+};
+
 router.get(
   '/public/missions',
   asyncHandler(async (req, res) => {
@@ -31,8 +46,26 @@ router.get(
     const missions = await Mission.find(
       {isDraft: false},
       {
-        projection: {},
-        populate: {position: {_id: 1, _sid: 1, name: 1, picture: 1}, organization: {_id: 1, _sid: 1, name: 1}}
+        projection: PUBLIC_MISSIONS_PROJECTION,
+        population: PUBLIC_MISSIONS_POPULATION
+      }
+    );
+    res.json(missions);
+  })
+);
+
+router.get(
+  '/worker/missions',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const missions = await Mission.find(
+      {isDraft: false},
+      {
+        projection: WORKER_MISSIONS_PROJECTION,
+        population: WORKER_MISSIONS_POPULATION
       }
     );
     res.json(missions);
@@ -40,7 +73,7 @@ router.get(
 );
 
 router.post(
-  '/missions/:_sid/apply',
+  '/worker/missions/:_sid/apply',
   requireUser({role: 'worker', isBlocked: false}),
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {

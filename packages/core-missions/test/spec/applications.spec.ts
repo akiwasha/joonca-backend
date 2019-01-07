@@ -32,7 +32,7 @@ describe('/applications', () => {
     ]);
   });
 
-  describe('GET /workers/me/applications', () => {
+  describe('GET /worker/applications', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
@@ -44,7 +44,7 @@ describe('/applications', () => {
       });
       const {_id: applicationId} = await insertFixture('Application', {worker: workerId, mission: missionId});
       const body = {};
-      const res = await fetch(`/workers/me/applications?$user=${userId}`, {
+      const res = await fetch(`/worker/applications?$user=${userId}`, {
         method: 'get',
         headers: {'Content-Type': 'application/json'}
       })
