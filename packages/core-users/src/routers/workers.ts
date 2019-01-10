@@ -23,6 +23,16 @@ router.get('/workers/me', requireUser({role: 'worker', isBlocked: false}), (req,
   next('route');
 });
 
+router.patch('/workers/me', requireUser({role: 'worker', isBlocked: false}), (req, res, next) => {
+  if (!req.user.worker) {
+    next(createError(400));
+    return;
+  }
+  req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+  req.bypassAuth = true; // @TODO $or auth rules
+  next('route');
+});
+
 router.post(
   '/workers/createProfile',
   requireUser({role: 'worker', isBlocked: false}),

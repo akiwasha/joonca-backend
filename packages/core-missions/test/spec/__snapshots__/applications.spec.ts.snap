@@ -1,8 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`/applications GET /worker/applications should return 200 when payload is valid 1`] = `
+exports[`/applications DELETE /worker/applications/:_sid should return 200 when payload is valid 1`] = `
 Object {
-  "workerStatus": "applying",
-  "workerStatusDate": "2019-01-04T15:28:28.930Z",
+  "ok": 1,
 }
 `;

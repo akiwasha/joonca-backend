@@ -1,5 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
-import {omit} from 'lodash';
+import {isPlainObject} from 'lodash';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
 
@@ -27,6 +27,7 @@ describe('/applications', () => {
   afterEach(async () => {
     await Promise.all([
       mongo.model('User').deleteMany({}),
+      mongo.model('Worker').deleteMany({}),
       mongo.model('Position').deleteMany({}),
       mongo.model('Organization').deleteMany({})
     ]);
@@ -42,7 +43,12 @@ describe('/applications', () => {
         position: positionId,
         organization: organizationId
       });
-      const {_id: applicationId} = await insertFixture('Application', {worker: workerId, mission: missionId});
+      const {_id: applicationId} = await insertFixture('Application', {
+        worker: workerId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
       const body = {};
       const res = await fetch(`/worker/applications?$user=${userId}`, {
         method: 'get',
@@ -53,7 +59,36 @@ describe('/applications', () => {
       const resBody = await res.json();
       expect(Array.isArray(resBody)).toBeTruthy();
       expect(resBody.length).toEqual(1);
-      expect(omit(resBody[0], '_id', 'mission', 'position')).toMatchSnapshot();
+      // expect(omit(resBody[0], '_id', 'mission', 'position', 'organization')).toMatchSnapshot();
+    });
+  });
+
+  describe('DELETE /worker/applications/:_sid/cancel', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application', {
+        worker: workerId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      const body = {};
+      const res = await fetch(`/worker/applications/${applicationSid}?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(isPlainObject(resBody)).toBeTruthy();
+      expect(resBody).toMatchSnapshot();
     });
   });
 });

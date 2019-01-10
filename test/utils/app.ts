@@ -6,7 +6,7 @@ import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
 import {Application, Request, Response, NextFunction} from 'express';
-import {upperFirst, camelCase} from 'lodash';
+import {upperFirst, camelCase, cloneDeep} from 'lodash';
 import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
 
 import * as fixtures from './fixtures';
@@ -65,7 +65,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
     if (!fixtures[key]) {
       throw new Error(`Fixture "${key}" not found`);
     }
-    return {...fixtures[key], ...payload};
+    return cloneDeep(Object.assign(fixtures[key], payload));
   };
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');

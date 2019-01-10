@@ -22,7 +22,8 @@ export default function deviceCheckInBehavior(model) {
         {udid},
         {$set: update},
         {
-          projection: DEVICE_PROJECTION
+          projection: DEVICE_PROJECTION,
+          returnOriginal: false
         }
       );
       if (device) {

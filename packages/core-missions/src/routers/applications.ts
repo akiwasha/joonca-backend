@@ -1,4 +1,5 @@
 import {Router as createRouter} from 'express';
+import {Decimal128} from 'mongodb';
 import assert from 'assert';
 import asyncHandler from 'express-async-handler';
 // import createError from 'http-errors';
@@ -9,6 +10,18 @@ import {WORKER_MISSIONS_PROJECTION, WORKER_POSITIONS_PROJECTION} from './mission
 
 // @types
 import {Request, Response, NextFunction} from 'express';
+
+export const WORKER_APPLICATIONS_PROJECTION = {
+  _sid: 1,
+  mission: 1,
+  workerStatus: 1,
+  workerStatusDate: 1,
+  createdAt: 1
+};
+export const WORKER_ORGANIZATIONS_PROJECTION = {
+  _sid: 1,
+  name: 1
+};
 
 const router = createRouter();
 export default router;
@@ -34,35 +47,137 @@ router.get(
           from: 'missions',
           localField: 'mission',
           foreignField: '_id',
-          as: 'application_mission'
+          as: 'missions'
         }
       },
       {
         $lookup: {
           from: 'positions',
-          localField: 'application_mission.position',
+          localField: 'position',
           foreignField: '_id',
-          as: 'application_mission_position'
+          as: 'positions'
+        }
+      },
+      {
+        $lookup: {
+          from: 'organizations',
+          localField: 'organization',
+          foreignField: '_id',
+          as: 'organizations'
+        }
+      },
+      {
+        $addFields: {
+          mission: {$arrayElemAt: ['$missions', 0]},
+          position: {$arrayElemAt: ['$positions', 0]},
+          organization: {$arrayElemAt: ['$organizations', 0]}
         }
       },
       {
         $project: {
-          mission: {$arrayElemAt: ['$application_mission', 0]},
-          position: {$arrayElemAt: ['$application_mission_position', 0]},
-          workerStatus: 1,
-          workerStatusDate: 1
-        }
-      },
-      {
-        $project: {
+          ...WORKER_APPLICATIONS_PROJECTION,
           mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
-          workerStatus: 1,
-          workerStatusDate: 1
+          organization: WORKER_ORGANIZATIONS_PROJECTION
+        }
+      },
+      {
+        $project: {
+          ...WORKER_APPLICATIONS_PROJECTION,
+          mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
+          position: WORKER_POSITIONS_PROJECTION,
+          organization: WORKER_ORGANIZATIONS_PROJECTION
         }
       }
+      // {
+      //   $replaceRoot: {newRoot: {$mergeObjects: [{$arrayElemAt: ['$missions', 0]}, '$$ROOT']}}
+      // }
+
+      // { $lookup: { from: 'roles', localField: 'grantedRequesters.role', foreignField: '_id', as: '_resultingRolesArray' } }, { $addFields: { 'grantedRequesters.role': { $arrayElemAt: ['$_resultingRolesArray', 0] } } },
+      // {
+      //   $facet: {
+      //     mission: [
+      //       {
+      //         $lookup: {
+      //           from: 'missions',
+      //           localField: 'mission',
+      //           foreignField: '_id',
+      //           as: 'mission'
+      //         }
+      //       }
+      //       // {
+      //       //   $project: WORKER_MISSIONS_PROJECTION
+      //       // }
+      //     ],
+      //     position: [
+      //       {
+      //         $lookup: {
+      //           from: 'positions',
+      //           localField: 'position',
+      //           foreignField: '_id',
+      //           as: 'position'
+      //         }
+      //       },
+      //       {
+      //         $project: WORKER_POSITIONS_PROJECTION
+      //       }
+      //     ],
+      //     organization: [
+      //       {
+      //         $lookup: {
+      //           from: 'organizations',
+      //           localField: 'organization',
+      //           foreignField: '_id',
+      //           as: 'organization'
+      //         }
+      //       },
+      //       {
+      //         $project: WORKER_ORGANIZATIONS_PROJECTION
+      //       }
+      //     ]
+      //   }
+      // }
+
+      // {
+      //   $project: {
+      //     ...WORKER_APPLICATIONS_PROJECTION,
+      //     mission: {$arrayElemAt: ['$application_mission', 0]},
+      //     position: {$arrayElemAt: ['$application_mission_position', 0]}
+      //   }
+      // },
+      // {
+      //   $project: {
+      //     ...WORKER_APPLICATIONS_PROJECTION,
+      //     mission: 1,
+      //     position: WORKER_POSITIONS_PROJECTION
+      //   }
+      // }
     ]);
+    applications.forEach(application => {
+      const {salary} = application.mission;
+      if (salary instanceof Decimal128) {
+        application.mission.salary = salary.toString() * 1;
+      }
+    });
     res.json(applications);
+  })
+);
+
+router.post(
+  '/worker/applications/:_sid/cancel',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_id: workerId} = req.user.worker;
+    const {_sid} = req.params;
+    const application = await Application.findOneAndUpdate(
+      {_sid},
+      {$set: {workerStatus: 'cancelled', workerStatusDate: new Date()}},
+      {returnOriginal: false}
+    );
+    res.json({ok: 1});
   })
 );
 

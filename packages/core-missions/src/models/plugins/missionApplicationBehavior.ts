@@ -8,16 +8,19 @@ export default function missionApplicationBehavior(model: Model) {
   model.addStatics({
     createApplication: async (missionSid: string, workerId: ObjectId) => {
       assert(missionSid, 'Missing required `missionSid`');
-      const mission = await Mission.findOne({_sid: missionSid}, {projection: {_id: 1, isClosed: 1}});
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, position: 1, organization: 1, isClosed: 1}}
+      );
       if (!mission) {
         throw createError(404);
       }
-      const {_id: missionId, isClosed} = mission;
+      const {_id: missionId, position, organization, isClosed} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is closed');
       }
       const Application = model.otherModel('Application');
-      const {ops} = await Application.insertOne({mission: missionId, worker: workerId});
+      const {ops} = await Application.insertOne({mission: missionId, position, organization, worker: workerId});
       const application = ops[0];
       return {ok: 1, application: application._sid};
     }
