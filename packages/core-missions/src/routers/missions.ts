@@ -55,6 +55,22 @@ router.get(
 );
 
 router.get(
+  '/public/missions/:_sid',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const mission = await Mission.findOne(
+      {_sid: req.params._sid, isDraft: false},
+      {
+        projection: PUBLIC_MISSIONS_PROJECTION,
+        population: PUBLIC_MISSIONS_POPULATION
+      }
+    );
+    res.json(mission);
+  })
+);
+
+router.get(
   '/worker/missions',
   requireUser({role: 'worker', isBlocked: false}),
   populateUserWorker({_id: 1}),
