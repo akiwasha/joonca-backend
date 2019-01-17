@@ -16,6 +16,8 @@ export const DB_NAME = process.env.DB_NAME || 'joonca';
 
 export const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongo:27017';
 
+export const MONGODB_ROOT_PASSWORD = process.env.MONGODB_ROOT_PASSWORD || '';
+
 export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
 
 // Others

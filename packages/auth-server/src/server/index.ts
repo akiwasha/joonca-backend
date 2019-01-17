@@ -8,7 +8,7 @@ import log from '@joonca/utils-logger';
 import {name, version} from './../../package.json';
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
-import {MONGODB_URI, REDIS_URI, DB_NAME} from './../config/env';
+import {MONGODB_URI, MONGODB_ROOT_PASSWORD, REDIS_URI, DB_NAME} from './../config/env';
 import configs from './../config/app';
 import routers from './../routers';
 import models from './../models';
@@ -31,7 +31,13 @@ export default class App {
     this.app = express();
     const {locals} = this.app;
     // Link dependencies to locals
-    locals.mongo = createMongo(MONGODB_URI);
+    const mongoOptions = MONGODB_ROOT_PASSWORD
+      ? {
+          ['auth.user']: 'root',
+          ['auth.password']: MONGODB_ROOT_PASSWORD
+        }
+      : {};
+    locals.mongo = createMongo(MONGODB_URI, mongoOptions);
     const redis = createRedis(REDIS_URI);
     const quit = redis.quit;
     redis.quit = promisify(quit).bind(redis);
