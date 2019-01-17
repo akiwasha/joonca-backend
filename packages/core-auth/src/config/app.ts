@@ -7,6 +7,7 @@ import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
 import DeviceStrategy from './../strategies/device';
 import {deviceTrackingMiddleware} from './../utils/session';
+import {IS_PROD, EXPRESS_COOKIE_DOMAIN, EXPRESS_SESSION_SECRET} from '../config/env';
 
 // @types
 import {Application} from 'express';
@@ -22,13 +23,13 @@ export default (app: Application) => {
   app.use(
     session({
       store: app.locals.sessionStore,
-      secret: 'a8baa4abfd42cd2b1b454b50086eca99f572056f',
+      secret: EXPRESS_SESSION_SECRET,
       resave: false, // Forces the session to be saved back to the session store
-      saveUninitialized: false,
+      saveUninitialized: false, // Forces a session that is "uninitialized" to be saved to the store
       cookie: {
-        secure: false,
-        // domain:'.yourdomain.com',
-        maxAge: 864e5 // 1 day
+        secure: IS_PROD,
+        maxAge: 864e5, // 1 day
+        ...(EXPRESS_COOKIE_DOMAIN ? {domain: EXPRESS_COOKIE_DOMAIN} : {})
       }
     })
   );
