@@ -33,8 +33,7 @@ export default class App {
     // Link dependencies to locals
     const mongoOptions = MONGODB_ROOT_PASSWORD
       ? {
-          ['auth.user']: 'root',
-          ['auth.password']: MONGODB_ROOT_PASSWORD
+          auth: {user: 'root', password: MONGODB_ROOT_PASSWORD}
         }
       : {};
     locals.mongo = createMongo(MONGODB_URI, mongoOptions);
