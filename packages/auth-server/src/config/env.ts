@@ -20,9 +20,11 @@ export const MONGODB_ROOT_PASSWORD = process.env.MONGODB_ROOT_PASSWORD || '';
 
 export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
 
+export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
+
 // Others
 
-export const EXPRESS_TRUST_PROXY = ['loopback', '172.32.0.0/12'];
+export const EXPRESS_TRUST_PROXY = ['loopback', 'linklocal', 'uniquelocal'];
 
 export const EXPRESS_CORS_ORIGIN = [/localhost/, /127\.0\.0\.1/, /\.joonca\.com$/, /\.mgcrea\.io$/ /*, /^file:/*/];
 

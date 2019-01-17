@@ -8,7 +8,7 @@ import log from '@joonca/utils-logger';
 import {name, version} from './../../package.json';
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
-import {MONGODB_URI, MONGODB_ROOT_PASSWORD, REDIS_URI, DB_NAME} from './../config/env';
+import {MONGODB_URI, MONGODB_ROOT_PASSWORD, REDIS_URI, REDIS_PASSWORD, DB_NAME} from './../config/env';
 import configs from './../config/app';
 import routers from './../routers';
 import models from './../models';
@@ -30,14 +30,19 @@ export default class App {
     // Create dependencies
     this.app = express();
     const {locals} = this.app;
-    // Link dependencies to locals
+    // Use locals to store database refs
     const mongoOptions = MONGODB_ROOT_PASSWORD
       ? {
           auth: {user: 'root', password: MONGODB_ROOT_PASSWORD}
         }
       : {};
     locals.mongo = createMongo(MONGODB_URI, mongoOptions);
-    const redis = createRedis(REDIS_URI);
+    const redisOptions = REDIS_PASSWORD
+      ? {
+          password: REDIS_PASSWORD
+        }
+      : {};
+    const redis = createRedis(REDIS_URI, redisOptions);
     const quit = redis.quit;
     redis.quit = promisify(quit).bind(redis);
     locals.redis = redis;
@@ -61,9 +66,12 @@ export default class App {
 
   public async start({dbName = DB_NAME, dropDatabase = false} = {}) {
     const {app} = this;
-    const {mongo} = app.locals;
-    // Initialize database connection
+    const {mongo, redis} = app.locals;
+    // Initialize database connections
     app.locals.db = await mongo.connect(dbName);
+    if (!redis.connected) {
+      throw new Error(`Redis client failed to connect to server [${REDIS_URI}]`);
+    }
     // Drop database once connected if asked
     if (dropDatabase) {
       log.warn(`🚨 Droping database "${dbName}"...`);
