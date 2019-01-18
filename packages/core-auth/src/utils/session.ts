@@ -41,7 +41,7 @@ export const sessionMiddlewareConditions = (middleware: Function) => (
   res: Response,
   next: NextFunction
 ) => {
-  if (req.path === '/healthz') {
+  if (['/', '/healthz'].includes(req.path)) {
     next();
   } else {
     middleware(req, res, next);
