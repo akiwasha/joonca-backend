@@ -11,27 +11,41 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
   const currentDate = new Date();
   const userAgent = req.get('user-agent');
   if (req.session) {
-    const {devices = []} = req.session;
-    const currentDevice = devices.find(device => device.userAgent === userAgent);
-    if (!currentDevice) {
-      const newDevice = {
-        ...getBrowserInfo(userAgent),
-        userAgent: userAgent,
-        lastSeen: currentDate,
-        lastIp: req.ip,
-        createdAt: currentDate
-      };
-      devices.push(newDevice);
-    } else {
-      currentDevice.lastSeen = currentDate;
-      currentDevice.lastIp = req.ip;
+    if (userAgent) {
+      const {devices = []} = req.session;
+      const currentDevice = devices.find(device => device.userAgent === userAgent);
+      if (!currentDevice) {
+        const newDevice = {
+          ...getBrowserInfo(userAgent),
+          userAgent: userAgent,
+          lastSeen: currentDate,
+          lastIp: req.ip,
+          createdAt: currentDate
+        };
+        devices.push(newDevice);
+      } else {
+        currentDevice.lastSeen = currentDate;
+        currentDevice.lastIp = req.ip;
+      }
+      // Break reference to handle default
+      req.session.devices = devices.slice();
     }
-    // Break reference to handle default
-    req.session.devices = devices.slice();
     req.session.lastSeen = currentDate;
     req.session.lastIp = req.ip;
   }
   next();
+};
+
+export const sessionMiddlewareConditions = (middleware: Function) => (
+  req: Request,
+  res: Response,
+  next: NextFunction
+) => {
+  if (req.path === '/healthz') {
+    next();
+  } else {
+    middleware(req, res, next);
+  }
 };
 
 /*

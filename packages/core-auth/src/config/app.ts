@@ -6,7 +6,7 @@ import session from 'express-session';
 import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
 import DeviceStrategy from './../strategies/device';
-import {deviceTrackingMiddleware} from './../utils/session';
+import {deviceTrackingMiddleware, sessionMiddlewareConditions} from './../utils/session';
 import {IS_PROD, EXPRESS_COOKIE_DOMAIN, EXPRESS_SESSION_SECRET} from '../config/env';
 
 // @types
@@ -21,17 +21,19 @@ export default (app: Application) => {
     client: app.locals.redis
   });
   app.use(
-    session({
-      store: app.locals.sessionStore,
-      secret: EXPRESS_SESSION_SECRET,
-      resave: false, // Forces the session to be saved back to the session store
-      saveUninitialized: false, // Forces a session that is "uninitialized" to be saved to the store
-      cookie: {
-        secure: IS_PROD,
-        maxAge: 864e5, // 1 day
-        ...(EXPRESS_COOKIE_DOMAIN ? {domain: EXPRESS_COOKIE_DOMAIN} : {})
-      }
-    })
+    sessionMiddlewareConditions(
+      session({
+        store: app.locals.sessionStore,
+        secret: EXPRESS_SESSION_SECRET,
+        resave: false, // Forces the session to be saved back to the session store
+        saveUninitialized: false, // Forces a session that is "uninitialized" to be saved to the store
+        cookie: {
+          secure: IS_PROD,
+          maxAge: 864e5, // 1 day
+          ...(EXPRESS_COOKIE_DOMAIN ? {domain: EXPRESS_COOKIE_DOMAIN} : {})
+        }
+      })
+    )
   );
   // Disabled X-Powered-By header
   app.disable('x-powered-by');
