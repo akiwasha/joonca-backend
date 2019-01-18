@@ -30,8 +30,10 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
       // Break reference to handle default
       req.session.devices = devices.slice();
     }
+    req.session.lastPath = req.path;
     req.session.lastSeen = currentDate;
     req.session.lastIp = req.ip;
+    req.session.save(err => {});
   }
   next();
 };
