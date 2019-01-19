@@ -42,7 +42,7 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
     if (!req.session.firstIp) {
       req.session.firstIp = req.ip;
     }
-    req.session.save(err => {});
+    req.session.save(err => {}); // force resave (as resave === false in createRedis options)
   }
   next();
 };
