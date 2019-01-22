@@ -7,6 +7,24 @@ import log from '@joonca/utils-logger';
 const writeFileAsync = promisify(fs.writeFile);
 const existsAsync = promisify(fs.exists);
 
+export const parseDesignations = async () => {
+  d('damn', __dirname);
+  const [designations] = await Promise.all([
+    csv().fromFile(`${__dirname}/assets/unix_referentiel_appellation_v337_utf8.csv`)
+  ]);
+
+  const designationProfessions = designations.reduce((soFar, designation) => {
+    soFar[designation.code_ogr] = designation.code_rome;
+    return soFar;
+  }, {});
+  await writeFileAsync(
+    `${__dirname}/../build/designation_professions.json`,
+    JSON.stringify(designationProfessions, null, 2)
+  );
+
+  d({designation: designations[0]});
+};
+
 export const parseActivities = async () => {
   d('damn', __dirname);
   const [links, activities, skills] = await Promise.all([
@@ -34,6 +52,7 @@ export const parseActivities = async () => {
   await writeFileAsync(`${__dirname}/../build/skills.json`, JSON.stringify(activityLabels, null, 2));
 
   d({link: links[0], activity: activities[0], skill: skills[0]});
+  /*
   const linksByRomeCode = groupBy(links, 'code_rome');
   const romeCodeActivities = Object.keys(linksByRomeCode).reduce((soFar, romeCode) => {
     const subLinks = linksByRomeCode[romeCode];
@@ -61,7 +80,6 @@ export const parseActivities = async () => {
   }, {});
   await writeFileAsync(`${__dirname}/../build/profession_skills.json`, JSON.stringify(romeCodeSkills, null, 2));
 
-  /*
   const romeCodeDetails = Object.keys(linksByRomeCode).reduce((soFar, romeCode) => {
     const subLinks = linksByRomeCode[romeCode];
 
