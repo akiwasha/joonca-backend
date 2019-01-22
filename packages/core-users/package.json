@@ -23,13 +23,13 @@
     "validator": "^10.9.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.2.0",
-    "@babel/core": "7.2.0",
+    "@babel/cli": "7.2.3",
+    "@babel/core": "7.2.2",
     "@types/bcrypt": "^3.0.0",
     "@types/http-errors": "^1.6.1",
     "@types/jest": "^23.3.10",
     "@types/lodash": "^4.14.119",
-    "@types/validator": "^9.4.3",
+    "@types/validator": "^10.9.0",
     "babel-jest": "^23.6.0",
     "jest": "^23.6.0",
     "supertest-fetch": "^1.2.2",
