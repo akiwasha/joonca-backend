@@ -9,6 +9,7 @@ export default class Position extends Model {
     description: {bsonType: 'string', required: false},
     category: {bsonType: 'string', required: true},
     designation: {bsonType: 'string', required: true},
+    skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
     isDraft: {bsonType: 'bool', default: false},
     picture: {bsonType: 'string', file: true}
   };

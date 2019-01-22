@@ -1,0 +1,32 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/positions POST /positions should return 200 when payload is valid 1`] = `
+Array [
+  "name",
+  "description",
+  "category",
+  "designation",
+  "createdBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "isDraft",
+  "_id",
+]
+`;
+
+exports[`/positions POST /positions should return 200 when payload is valid with a picture 1`] = `
+Array [
+  "name",
+  "description",
+  "category",
+  "designation",
+  "skills",
+  "createdBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "isDraft",
+  "_id",
+]
+`;
