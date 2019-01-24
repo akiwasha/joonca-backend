@@ -44,6 +44,8 @@ export default class Mission extends Model {
     // Places
     place: {...placeSchema, required: true},
     placeDetails: {bsonType: 'string'},
+    placePublicName: {bsonType: 'string'},
+    placePrivacy: {bsonType: 'string', required: true, enum: ['public', 'private'], default: 'private'},
 
     // Infos
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
