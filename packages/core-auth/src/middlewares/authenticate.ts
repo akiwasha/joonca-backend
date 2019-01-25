@@ -6,7 +6,7 @@ import passport from 'passport';
 import {promisify} from 'util';
 import log from '@joonca/utils-logger';
 
-const authenticateApiKeyAsync = promisify(passport.authenticate('api-key', {session: true}));
+const authenticateApiKeyAsync = promisify(passport.authenticate('api-key', {session: false}));
 // const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
 
 const API_KEY_REGEXP = /^ApiKey (.+)$/;
