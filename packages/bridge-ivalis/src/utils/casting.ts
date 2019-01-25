@@ -1,6 +1,8 @@
 import {forwardGeocodePlace} from '@joonca/utils-maps';
 import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER} from 'src/config/env';
 
+const MINIMUM_SALARY = 10.03;
+
 const asUTCDate = (date: Date) => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes(), 0));
 
@@ -13,7 +15,8 @@ const castSchedule = schedule => {
   const scheduleMeetingDate = new Date(meetingTime);
   const startDate = asUTCDate(scheduleStartDate);
   const startTime = asUTCTime(scheduleStartDate);
-  const endDate = asUTCDate(scheduleEndDate);
+  // const endDate = asUTCDate(scheduleEndDate);
+  const endDate = startDate; // Single days @WARN J+1 handling
   const endTime = asUTCTime(scheduleEndDate);
   const meetingDeltaTime = new Date(scheduleStartDate.getTime() - scheduleMeetingDate.getTime());
   const dateSlot = {startDate, endDate, startTime, endTime, weekDays, meetingDeltaTime};
@@ -39,7 +42,7 @@ export const castOrderAsMission = async order => {
     educationDegree: 'NXP', // "profile": "Le profile",
     languageLevels: {fr: 'A1'},
     // - salary
-    salary: maxHourlyRate * 1,
+    salary: maxHourlyRate ? maxHourlyRate * 1 : MINIMUM_SALARY,
     salaryType: 'hourly',
 
     // Dates

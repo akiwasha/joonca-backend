@@ -36,7 +36,11 @@ export const processOrderNotifications = async (notifications: Array<any>) => {
       }
       // Acknowledge notifications byRecordId
       const notificationIds = map(records, 'id');
-      await acknowledgeNotifications(notificationIds);
+      try {
+        await acknowledgeNotifications(notificationIds);
+      } catch (err) {
+        log.warn('Failed to acknowledge notifications!');
+      }
       const {name, id} = job;
       return {ok: 1, n: 1, job: {name, id}};
     })

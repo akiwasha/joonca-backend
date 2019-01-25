@@ -62,3 +62,26 @@ describe('ordersQueue', () => {
     });
   });
 });
+
+// describe.only('cli', () => {
+//   it('should handle a pull job', () => {
+//     // expect.assertions(3);
+//     return new Promise((resolve, reject) => {
+//       ordersQueue.process('*', 1, ordersWorker);
+//       notificationsQueue.process('*', 1, notificationsWorker);
+//       notificationsQueue.on('completed', (job, data) => {
+//         const {name, id} = job;
+//         d('notificationsQueue', {job: {name, id}, data});
+//       });
+//       ordersQueue.on('completed', (job, data) => {
+//         const {name, id} = job;
+//         d('ordersQueue', {job: {name, id}, data});
+//         // resolve();
+//       });
+//       notificationsQueue.on('failed', (job, err) => {
+//         reject(err);
+//       });
+//       notificationsQueue.add('fetch', {});
+//     });
+//   });
+// });

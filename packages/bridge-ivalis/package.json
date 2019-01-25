@@ -6,7 +6,11 @@
   "main": "lib/index.js",
   "module": "src/index.ts",
   "typings": "typings/module.d.ts",
+  "bin": {
+    "bridge-ivalis": "lib/bin/index.ts"
+  },
   "scripts": {
+    "start": "babel-node src/bin/index.ts",
     "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
     "test": "CI=true jest --runInBand --colors --no-cache"

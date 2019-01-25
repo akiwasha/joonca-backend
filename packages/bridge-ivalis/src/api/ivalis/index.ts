@@ -1,5 +1,11 @@
+import fs from 'fs';
+import {promisify} from 'util';
 import assert from 'assert';
 import client from './client';
+import {isPlainObject} from 'lodash';
+import {FIXTURES_PATH} from 'src/config/env';
+
+const readFile = promisify(fs.readFile);
 
 export const fetchApiAccount = async () => {
   const {body} = await client.get('/apiaccount');
@@ -7,10 +13,12 @@ export const fetchApiAccount = async () => {
 };
 
 export const fetchNotifications = async () => {
-  const {body} = await client.get('/notification');
+  // const {body} = await client.get('/notification');
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
   // Checks
-  assert(body && body.notifications && body.notifications.list);
-  const {list} = body.notifications;
+  assert(isPlainObject(body));
+  const {list = []} = body.notifications;
   assert(Array.isArray(list));
   return list;
 };

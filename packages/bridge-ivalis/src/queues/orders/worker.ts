@@ -10,6 +10,7 @@ export const processCreateJob = async (job: Job) => {
   const {recordId} = data;
   const order = await getOrder(recordId);
   const mission = await castOrderAsMission(order);
+  d({mission});
   const {_id} = await createMission(mission);
   return Promise.resolve({ok: 1, n: 1, _id});
 };
@@ -17,7 +18,7 @@ export const processCreateJob = async (job: Job) => {
 export default async (job: Job, done: DoneCallback) => {
   const {id, name, queue, data} = job;
   log.info(`${queue.name} job="${name}/${id}" is being processed...`);
-  // d('PROCESS_START', {id, name, data});
+  d('PROCESS_START', {id, name, data});
   try {
     switch (name) {
       case 'create':
@@ -28,7 +29,7 @@ export default async (job: Job, done: DoneCallback) => {
         throw new Error(`Unhandled jobName="${name}"`);
     }
   } catch (err) {
-    // d('PROCESS_ERR', {id, name, err});
+    d('PROCESS_ERR', {id, name, err});
     done(err);
     return;
   }
