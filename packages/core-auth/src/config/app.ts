@@ -6,8 +6,10 @@ import session from 'express-session';
 import connectRedis from 'connect-redis';
 import LocalStrategy from './../strategies/local';
 import DeviceStrategy from './../strategies/device';
+import ApiKeyStrategy from './../strategies/api-key';
+import authenticateMiddleware from './../middlewares/authenticate';
 import {deviceTrackingMiddleware, sessionMiddlewareConditions} from './../utils/session';
-import {IS_PROD, EXPRESS_COOKIE_DOMAIN, EXPRESS_SESSION_SECRET} from '../config/env';
+import {IS_PROD, EXPRESS_COOKIE_DOMAIN, EXPRESS_SESSION_SECRET} from './env';
 
 // @types
 import {Application} from 'express';
@@ -44,6 +46,7 @@ export default (app: Application) => {
   // Add auth strategies
   passport.use(new LocalStrategy(app.locals));
   passport.use(new DeviceStrategy(app.locals));
+  passport.use(new ApiKeyStrategy(app.locals));
   // LogIn related serialization
   passport.serializeUser((user, done) => {
     const User = app.locals.mongo.model('User');
@@ -63,6 +66,8 @@ export default (app: Application) => {
       done(err);
     }
   });
+  // Stateless auth
+  app.use(authenticateMiddleware);
   // Add devices tracking in session
   app.use(deviceTrackingMiddleware);
 };

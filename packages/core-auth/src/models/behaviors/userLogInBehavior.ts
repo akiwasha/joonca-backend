@@ -26,6 +26,9 @@ export default function userLogInBehavior(model) {
       const user = await User.findById(serializedUser, {
         projection: AUTH_USER_PROJECTION
       });
+      if (!user) {
+        throw createError(500, `Failed to deserialize user ${serializedUser} from session`);
+      }
       return user;
     }
   });

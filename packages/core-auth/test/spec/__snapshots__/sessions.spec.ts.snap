@@ -4,8 +4,12 @@ exports[`/sessions GET /sessions should return 200 when \`reqBody\` is valid 1`]
 Array [
   "cookie",
   "devices",
+  "lastPath",
   "lastSeen",
   "lastIp",
+  "firstPath",
+  "firstSeen",
+  "firstIp",
   "id",
 ]
 `;
