@@ -16,17 +16,17 @@ const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 export default class Mission extends Model {
   static modelName = 'Mission';
   static schema = {
-    // Positions
+    // Position
     headCount: {bsonType: 'int', required: true},
     position: {bsonType: 'objectId', ref: 'Position', required: true},
     positionDetails: {bsonType: 'string'},
     // category: {bsonType: 'string', required: true},
     // designation: {bsonType: 'string', required: true},
-    // - experience
-    experienceLevel: {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']},
-    educationDegree: {bsonType: 'string'},
-    languages: languagesSchema,
-    // - salary
+    // - Experience
+    experienceLevel: {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], default: 'A1'},
+    educationDegree: {bsonType: 'string', enum: ['NXP', 'BEP', 'BAC', 'BTS', 'LCG', 'MSG'], default: 'NXP'},
+    languageLevels: languagesSchema,
+    // - Salary
     salary: {bsonType: 'decimal', required: true},
     salaryType: {bsonType: 'string', required: true, enum: ['hourly', 'monthly', 'yearly']},
 
@@ -39,6 +39,7 @@ export default class Mission extends Model {
       items: dateSlotSchema
     },
     scheduleDetails: {bsonType: 'string'},
+    enrollmentDeadline: {bsonType: 'date', required: false},
     // scheduleVirtuals
 
     // Places
@@ -49,12 +50,22 @@ export default class Mission extends Model {
 
     // Infos
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-    title: {bsonType: 'string', required: false},
-    information: {bsonType: 'string', required: false},
+    internalReference: {bsonType: 'string', required: false},
+    privateDetails: {bsonType: 'string', required: false},
+    publicDetails: {bsonType: 'string', required: false},
     contactNumber: phoneNumberSchema,
-    isClosed: {bsonType: 'bool', default: false},
+    // picture: {bsonType: 'string', file: true},
+
+    // Status
+    status: {bsonType: 'string', required: true, enum: ['draft', 'open', 'closed'], default: 'draft'},
+    // Virtuals
     isDraft: {bsonType: 'bool', default: false},
-    picture: {bsonType: 'string', file: true}
+    isOpen: {bsonType: 'bool', default: true},
+    isClosed: {bsonType: 'bool', default: false},
+
+    // Source
+    provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
+    providerId: {bsonType: 'string', required: false}
   };
   static plugins = [missionDatesPlugin, missionApplicationBehavior, ...defaultPlugins];
 }

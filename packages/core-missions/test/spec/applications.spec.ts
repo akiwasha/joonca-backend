@@ -63,7 +63,7 @@ describe('/applications', () => {
     });
   });
 
-  describe('DELETE /worker/applications/:_sid/cancel', () => {
+  describe('POST /worker/applications/:_sid/cancel', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
@@ -80,7 +80,7 @@ describe('/applications', () => {
         organization: organizationId
       });
       const body = {};
-      const res = await fetch(`/worker/applications/${applicationSid}?$user=${userId}`, {
+      const res = await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
         method: 'post',
         headers: {'Content-Type': 'application/json'}
       })

@@ -1,7 +1,14 @@
 import {isMobilePhone} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
+// https://github.com/catamphetamine/libphonenumber-js
 export const phoneNumberSchema = {
+  bsonType: 'string',
+  pattern: '^(\\+?33|0)\\d{1}\\d{8}$'
+  // validate: [isValidMobilePhone, 'invalid phone number']
+};
+
+export const mobilePhoneNumberSchema = {
   bsonType: 'string',
   pattern: '^(\\+?33|0)[67]\\d{8}$',
   validate: [isValidMobilePhone, 'invalid phone number']
@@ -50,9 +57,9 @@ export const dateSlotSchema = {
     endDate: {bsonType: 'date', required: true},
     startTime: {bsonType: 'date', required: true},
     endTime: {bsonType: 'date', required: false},
-    weekDays: {bsonType: 'array', required: true, items: {bsonType: 'int'}},
-    expectedHours: {bsonType: 'int', required: false},
-    meetingDelta: {bsonType: 'int', required: false}
+    weekDays: {bsonType: 'array', required: true, items: {bsonType: 'int'}, default: [0, 1, 2, 3, 4, 5, 6]}, // @TODO not working?
+    expectedDuration: {bsonType: 'date', required: false},
+    meetingDeltaTime: {bsonType: 'date', required: false}
   }
 };
 

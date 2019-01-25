@@ -177,7 +177,7 @@ router.post(
       {$set: {workerStatus: 'cancelled', workerStatusDate: new Date()}},
       {returnOriginal: false}
     );
-    res.json({ok: 1});
+    res.json({ok: 1, n: application ? 1 : 0});
   })
 );
 
