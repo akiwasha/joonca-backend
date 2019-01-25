@@ -1,0 +1,64 @@
+import Queue from 'bull';
+import Bluebird from 'bluebird';
+import {omit, mapValues} from 'lodash';
+import {queue as notificationsQueue, worker as notificationsWorker} from './../../src/queues/notifications';
+import {queue as ordersQueue, worker as ordersWorker} from './../../src/queues/orders';
+
+// d(notificationsQueue.clients[0]);
+
+jest.mock('src/api/ivalis');
+jest.mock('src/api/joonca');
+
+beforeAll(() => Promise.all([notificationsQueue.clean(0), ordersQueue.clean(0)]));
+
+afterAll(() =>
+  Promise.all([notificationsQueue.empty(), ordersQueue.empty()]).then(() =>
+    Promise.all([notificationsQueue.close(), ordersQueue.close()])
+  )
+);
+
+describe('notificationsQueue', () => {
+  it('should export functions', async () => {
+    expect(typeof notificationsQueue).toEqual('object');
+    expect(notificationsQueue instanceof Queue).toBeTruthy();
+  });
+  it('should handle a pull job', () => {
+    expect.assertions(3);
+    return new Promise((resolve, reject) => {
+      notificationsQueue.process('*', 1, notificationsWorker);
+      notificationsQueue.on('completed', (job, data) => {
+        expect(Object.keys(data)).toMatchSnapshot();
+        expect(Object.keys(data.order)).toMatchSnapshot();
+        expect(mapValues(data.order, order => omit(order, 'id', 'job.id'))).toMatchSnapshot();
+        resolve();
+      });
+      notificationsQueue.on('failed', (job, err) => {
+        reject(err);
+      });
+      notificationsQueue.add('fetch', {});
+    });
+  });
+});
+
+describe('ordersQueue', () => {
+  it('should export functions', async () => {
+    expect(typeof ordersQueue).toEqual('object');
+    expect(ordersQueue instanceof Queue).toBeTruthy();
+  });
+  it('should handle a pull job', () => {
+    expect.assertions(1);
+    return new Promise((resolve, reject) => {
+      ordersQueue.process('*', 1, ordersWorker);
+      ordersQueue.on('completed', (job, data) => {
+        expect(Object.keys(data)).toMatchSnapshot();
+        resolve();
+      });
+      ordersQueue.on('failed', (job, err) => {
+        reject(err);
+      });
+      ordersQueue.add('create', {
+        recordId: 'a0K1X0000000pgZUAQ'
+      });
+    });
+  });
+});

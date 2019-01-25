@@ -1,0 +1,40 @@
+import fs from 'fs';
+import assert from 'assert';
+import got from 'got';
+import {promisify} from 'util';
+import {FIXTURES_PATH} from 'src/config/env';
+import client from './../client';
+
+const readFile = promisify(fs.readFile);
+const writeFile = promisify(fs.writeFile);
+// got.get(url, [options])
+
+export const fetchApiAccount = async () => {
+  const {body} = await client.get('/apiaccount');
+  // await writeFile(`${__dirname}/out.json`, JSON.stringify({body}, null, 2));
+  return body;
+};
+
+export const fetchNotifications = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
+  // Checks
+  assert(body && body.notifications && body.notifications.list);
+  const {list} = body.notifications;
+  assert(Array.isArray(list));
+  return list;
+};
+
+export const acknowledgeNotifications = async (list = []) => {
+  assert(Array.isArray(list) && list.length > 0);
+  return {ok: 1};
+};
+
+export const getOrder = async (id: string) => {
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/order.json`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
+  body.order.id = id; // override id
+  // Checks
+  assert(body && body.order);
+  return body.order;
+};

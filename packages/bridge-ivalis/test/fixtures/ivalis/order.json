@@ -1,0 +1,65 @@
+{
+  "body": {
+    "order": {
+      "hrProviderId": "0011p000026ChpAAAS",
+      "id": "a0K1X0000000pgZUAQ",
+      "idValis": 1414679,
+      "mission": {
+        "description": {
+          "longDescription": "Grande description",
+          "privateDetails": "Détails privés",
+          "publicDetails": "Détails publics",
+          "shortDescription": "Petite description"
+        },
+        "id": "a0J1X0000009NGiUAM",
+        "idValis": 838628,
+        "location": {
+          "address": {
+            "city": "SAINT-MALO",
+            "country": "FRANCE",
+            "postalCode": 35400,
+            "state": "ILLE-ET-VILAINE",
+            "street": "C.C. Carrefour La Madeleine - avenue de la Flaudais"
+          },
+          "comment": "Venir en tongs"
+        },
+        "schedule": {
+          "endTime": "2019-02-19T02:00:00.000",
+          "estimatedDuration": 6,
+          "meetingTime": "2019-02-18T19:50:00.000",
+          "startTime": "2019-02-18T20:00:00.000"
+        },
+        "subProject": {
+          "date": "2019-02-18",
+          "id": "a071p00001JwhOzAAJ",
+          "idValis": 706449,
+          "project": {
+            "id": "a061p00000sNVkeAAG",
+            "idValis": 773645,
+            "store": {
+              "brand": "SEPHORA",
+              "name": "SAINT MALO",
+              "reference": 642521
+            }
+          }
+        }
+      },
+      "reply": "",
+      "request": {
+        "additionalPersonsMandatory": false,
+        "comment": "Un commentaire sur la demande",
+        "enrollmentDeadline": "2019-02-18T18:00:00.000",
+        "level": "Le niveau",
+        "maxHourlyRate": 15.13,
+        "maxHourlyRateCurrency": "EUR",
+        "numberAdditionalPersons": 3,
+        "numberPersons": 10,
+        "profile": "Le profile",
+        "role": "Le rôle"
+      },
+      "status": "pending",
+      "subsidiary": "FRANCE",
+      "timestamp": "2019-01-17T12:59:46.000+0000"
+    }
+  }
+}

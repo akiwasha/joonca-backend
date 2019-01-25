@@ -1,0 +1,16 @@
+import {resolve} from 'path';
+
+export const NODE_ENV: string = process.env.NODE_ENV || 'development';
+export const PACKAGE_NAME: string = process.env.npm_package_name || '';
+export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
+export const IS_TEST: boolean = NODE_ENV === 'test';
+export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
+
+export const IVALIS_ORGANIZATION_ID: string = '5c4ac9bc0405f793cf059a65';
+export const IVALIS_POSITION_ID: string = '5c4212a9ddbc28dd66289f3b';
+export const IVALIS_CONTACT_NUMBER: string = '+33181881280';
+export const IVALIS_API_ENDPOINT: string = 'https://esb.test.ivalisgroup.com/services/hrprovider/v0.2';
+export const IVALIS_API_KEY: string = '501a8bcc-a5cc-4fae-a0fe-8571901e6535';
+
+export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
+export const JOONCA_API_KEY: string = process.env.JOONCA_API_KEY || '';
