@@ -1,12 +1,16 @@
 export const mission = {
+  // Position
   headCount: 2,
   position: null,
   positionDetails: '',
+  // - Experience
   experienceLevel: 'B1',
   educationDegree: 'BTS',
-  languages: {fr: 'B1'},
+  languageLevels: {fr: 'B1'},
+  // - Salary
   salary: 9.9,
   salaryType: 'hourly',
+  // Dates
   dateSlots: [
     {
       startDate: '2018-11-08T00:00:00.000Z',
@@ -17,6 +21,7 @@ export const mission = {
     }
   ],
   scheduleDetails: '',
+  // Places
   place: {
     name: '15 Rue Diderot, 93170 Bagnolet, France',
     streetNumber: '15',
@@ -29,8 +34,8 @@ export const mission = {
   placeDetails: '',
   // Infos
   organization: null,
-  title: 'Mission',
-  information:
+  internalReference: 'Mission',
+  publicDetails:
     "Avec l'appui d'une équipe opérationnelle et sous la supervision de la D.A.F., vous aurez en charge les missions opérationnelles suivantes",
   contactNumber: '+33605222333'
 };
