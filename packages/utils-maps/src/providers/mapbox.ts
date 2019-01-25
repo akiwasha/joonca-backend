@@ -1,0 +1,57 @@
+import createError from 'http-errors';
+import MapboxClient from '@mapbox/mapbox-sdk';
+import geocodingServiceFactory from '@mapbox/mapbox-sdk/services/geocoding';
+import {MAPBOX_API_TOKEN} from './../config/env';
+
+export const client: MapboxClient = new MapboxClient({accessToken: MAPBOX_API_TOKEN});
+export const geocodingService = geocodingServiceFactory(client);
+
+export const getDerivedPlaceFromFeature = feature => {
+  const {address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
+  const place = {
+    name,
+    streetNumber,
+    route,
+    postalCode: '',
+    locality: '',
+    country: '',
+    location
+  };
+  return context.reduce((soFar, value) => {
+    const {id, text} = value;
+    if (id.startsWith('country.')) {
+      soFar.country = text; // eslint-disable-line no-param-reassign
+    } else if (id.startsWith('place.')) {
+      soFar.locality = text; // eslint-disable-line no-param-reassign
+    } else if (id.startsWith('postcode.')) {
+      soFar.postalCode = text; // eslint-disable-line no-param-reassign
+    }
+    return soFar;
+  }, place);
+};
+
+export const forwardGeocode = async (query, options = {}) => {
+  const proximity = [2.349014, 48.864716]; // Paris
+  const request = geocodingService.forwardGeocode({
+    query,
+    mode: 'mapbox.places',
+    countries: ['FR'],
+    language: ['fr-FR'],
+    types: ['address'],
+    proximity,
+    ...options
+  });
+  const {body, statusCode} = await request.send();
+  if (statusCode !== 200) {
+    throw createError(statusCode, body);
+  }
+  return body;
+};
+
+export const forwardGeocodePlace = async (query, options) => {
+  const {features = []} = await forwardGeocode(query, options);
+  if (!features.length) {
+    return null;
+  }
+  return getDerivedPlaceFromFeature(features[0]);
+};
