@@ -1,6 +1,7 @@
 import {Job, DoneCallback} from 'bull';
-import {getOrder} from 'src/api/ivalis';
+import {getOrder, replyOrder} from 'src/api/ivalis';
 import {createMission} from 'src/api/joonca';
+import {USER_AGENT} from 'src/config/env';
 // import {groupBy, sortBy, mapValues} from 'lodash';
 import {castOrderAsMission} from 'src/utils/casting';
 import log from '@joonca/utils-logger';
@@ -10,8 +11,8 @@ export const processCreateJob = async (job: Job) => {
   const {recordId} = data;
   const order = await getOrder(recordId);
   const mission = await castOrderAsMission(order);
-  d({mission});
-  const {_id} = await createMission(mission);
+  const {_id, _sid} = await createMission(mission);
+  await replyOrder(recordId, true, {idExternal: _sid, reply: {comment: USER_AGENT}});
   return Promise.resolve({ok: 1, n: 1, _id});
 };
 

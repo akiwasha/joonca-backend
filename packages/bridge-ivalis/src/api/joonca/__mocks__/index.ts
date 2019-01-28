@@ -16,5 +16,5 @@ const writeFile = promisify(fs.writeFile);
 
 export const createMission = async mission => {
   assert(mission);
-  return {...mission, _id: '5c4b0a45c6f65037743f94f9'};
+  return {...mission, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
 };

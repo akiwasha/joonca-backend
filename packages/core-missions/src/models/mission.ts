@@ -1,6 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model} from '@mgcrea/mongozest';
-import {isEmail, isMobilePhone, isISO31661Alpha3, isURL} from 'validator';
 import {phoneNumberSchema, dateSlotSchema, placeSchema} from './schemas';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';
@@ -9,8 +8,6 @@ import {schemas as userSchemas} from '@joonca/core-users';
 const {languagesSchema} = userSchemas;
 
 import defaultPlugins from './plugins/defaultPlugins';
-
-const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 // @TODO move-me to standalone package
 export default class Mission extends Model {
@@ -24,7 +21,8 @@ export default class Mission extends Model {
     // designation: {bsonType: 'string', required: true},
     // - Experience
     experienceLevel: {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], default: 'A1'},
-    educationDegree: {bsonType: 'string', enum: ['NXP', 'BEP', 'BAC', 'BTS', 'LCG', 'MSG'], default: 'NXP'},
+    // educationDegree: {bsonType: 'string', enum: ['NXP', 'BEP', 'BAC', 'BTS', 'LCG', 'MSG'], default: 'NXP'},
+    educationLevel: {bsonType: 'string', enum: ['L6', 'L5', 'L4', 'L3', 'L2', 'L1'], default: 'L6'},
     languageLevels: languagesSchema,
     // - Salary
     salary: {bsonType: 'decimal', required: true},
@@ -68,6 +66,7 @@ export default class Mission extends Model {
     providerId: {bsonType: 'string', required: false}
   };
   static plugins = [missionDatesPlugin, missionApplicationBehavior, ...defaultPlugins];
+  // static indexes = [[{mission: 1, position: 1, worker: 1}, {unique: true}]];
 }
 
 /*

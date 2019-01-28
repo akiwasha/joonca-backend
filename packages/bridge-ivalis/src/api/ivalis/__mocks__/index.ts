@@ -1,6 +1,6 @@
 import fs from 'fs';
 import assert from 'assert';
-import got from 'got';
+// import {isPlainObject} from 'lodash';
 import {promisify} from 'util';
 import {FIXTURES_PATH} from 'src/config/env';
 import client from './../client';
@@ -37,4 +37,9 @@ export const getOrder = async (id: string) => {
   // Checks
   assert(body && body.order);
   return body.order;
+};
+
+export const replyOrder = async (id: string, answer: boolean, reply = {}) => {
+  // assert(isPlainObject(reply));
+  return '';
 };

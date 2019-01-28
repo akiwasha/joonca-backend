@@ -39,7 +39,7 @@ export const castOrderAsMission = async order => {
     positionDetails: description.publicDetails,
     // - experience
     experienceLevel: 'A1', // "level": "Le niveau",
-    educationDegree: 'NXP', // "profile": "Le profile",
+    educationLevel: 'L6', // "profile": "Le profile",
     languageLevels: {fr: 'A1'},
     // - salary
     salary: maxHourlyRate ? maxHourlyRate * 1 : MINIMUM_SALARY,

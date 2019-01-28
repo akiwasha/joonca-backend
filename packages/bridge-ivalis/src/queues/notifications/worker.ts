@@ -47,7 +47,7 @@ export const processOrderNotifications = async (notifications: Array<any>) => {
   );
 };
 
-// @NOTE allow partial failures
+// @TODO allow partial failures
 export const processFetchJob = async (job: Job) => {
   const notifications = await fetchNotifications();
   const byObjectTypes = groupBy(notifications, 'object');

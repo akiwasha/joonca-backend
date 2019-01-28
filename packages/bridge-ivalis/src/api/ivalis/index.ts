@@ -13,9 +13,9 @@ export const fetchApiAccount = async () => {
 };
 
 export const fetchNotifications = async () => {
-  // const {body} = await client.get('/notification');
-  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
-  const {body} = JSON.parse(buffer.toString('utf8'));
+  const {body} = await client.get('/notification');
+  // const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
+  // const {body} = JSON.parse(buffer.toString('utf8'));
   // Checks
   assert(isPlainObject(body));
   const {list = []} = body.notifications;
@@ -36,4 +36,11 @@ export const getOrder = async (id: string) => {
   // Checks
   assert(body && body.order);
   return body.order;
+};
+
+export const replyOrder = async (id: string, answer: boolean, reply = {}) => {
+  const query = new URLSearchParams([['response', answer ? 'accept' : 'reject']]);
+  const {body} = await client.post(`/order/${id}/reply`, {query, body: {order: reply}, json: true});
+  // body === ''
+  return {ok: 1};
 };
