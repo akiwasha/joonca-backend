@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "description": "",
   "main": "lib/index.js",
-  "module": "src/index.js",
+  "module": "src/index.ts",
   "scripts": {
     "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
