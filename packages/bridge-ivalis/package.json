@@ -19,18 +19,14 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
+    "@joonca/utils-queues": "1.0.0",
     "@joonca/utils-maps": "1.0.0",
-    "async-exit-hook": "^2.0.1",
-    "bluebird": "^3.5.3",
-    "bull": "^3.6.0",
     "got": "^9.6.0",
     "lodash": "^4.17.11"
   },
   "devDependencies": {
     "@babel/cli": "7.2.3",
     "@babel/core": "7.2.2",
-    "@types/bluebird": "^3.5.25",
-    "@types/bull": "^3.5.5",
     "@types/got": "^9.4.0",
     "@types/lodash": "^4.14.120",
     "bluebird": "^3.5.3",

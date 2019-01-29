@@ -3,7 +3,7 @@ import {promisify} from 'util';
 import assert from 'assert';
 import client from './client';
 import {isPlainObject} from 'lodash';
-import {FIXTURES_PATH} from 'src/config/env';
+import {FIXTURES_PATH, IVALIS_ACKNOWLEDGE} from 'src/config/env';
 
 const readFile = promisify(fs.readFile);
 
@@ -26,7 +26,9 @@ export const fetchNotifications = async () => {
 export const acknowledgeNotifications = async (list = []) => {
   assert(Array.isArray(list) && list.length > 0);
   const reqBody = {notifications: {list: list.map(id => ({id}))}};
-  const {body} = await client.post('/notification/acknowledge', {body: reqBody, json: true});
+  if (IVALIS_ACKNOWLEDGE) {
+    const {body} = await client.post('/notification/acknowledge', {body: reqBody, json: true});
+  }
   // body === 'n'
   return {ok: 1};
 };

@@ -32,6 +32,7 @@ export const castOrderAsMission = async order => {
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
   const {longDescription, privateDetails, publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
+  const place = await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`);
   return {
     // Position
     headCount: numberPersons * 1,
@@ -51,8 +52,9 @@ export const castOrderAsMission = async order => {
     enrollmentDeadline: new Date(enrollmentDeadline),
 
     // Places
-    place: await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`),
+    place: {...place, name: street},
     placeDetails: location.comment,
+    placePrivacy: 'private',
 
     // Infos
     organization: IVALIS_ORGANIZATION_ID,

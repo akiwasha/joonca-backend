@@ -18,8 +18,6 @@ export const processCreateJob = async (job: Job) => {
 
 export default async (job: Job, done: DoneCallback) => {
   const {id, name, queue, data} = job;
-  log.info(`${queue.name} job="${name}/${id}" is being processed...`);
-  d('PROCESS_START', {id, name, data});
   try {
     switch (name) {
       case 'create':
@@ -30,7 +28,6 @@ export default async (job: Job, done: DoneCallback) => {
         throw new Error(`Unhandled jobName="${name}"`);
     }
   } catch (err) {
-    d('PROCESS_ERR', {id, name, err});
     done(err);
     return;
   }

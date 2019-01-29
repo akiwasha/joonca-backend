@@ -38,6 +38,23 @@ describe('notificationsQueue', () => {
       notificationsQueue.add('fetch', {});
     });
   });
+  // @TODO move to utils-queue
+  it('should handle a process failure', () => {
+    expect.assertions(1);
+    return new Promise((resolve, reject) => {
+      notificationsQueue.process('*', 1, (job, done) => {
+        done(new Error('SomeErrorMessage'));
+      });
+      notificationsQueue.on('completed', (job, data) => {
+        reject();
+      });
+      notificationsQueue.on('failed', (job, err) => {
+        expect(err.message).toEqual('SomeErrorMessage');
+        resolve();
+      });
+      notificationsQueue.add('fetch', {});
+    });
+  });
 });
 
 describe('ordersQueue', () => {
