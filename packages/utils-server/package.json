@@ -1,0 +1,31 @@
+{
+  "name": "@joonca/utils-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.ts",
+  "typings": "typings/module.d.ts",
+  "scripts": {
+    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
+    "typecheck": "tsc --pretty --noEmit",
+    "test": "CI=true jest --runInBand --colors"
+  },
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@joonca/utils-logger": "1.0.0",
+    "@mgcrea/mongozest": "1.0.0",
+    "async-exit-hook": "^2.0.1",
+    "bluebird": "^3.5.3",
+    "chalk": "^2.4.2",
+    "redis": "^2.8.0"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.2.3",
+    "@babel/core": "7.2.2",
+    "@types/bluebird": "^3.5.25",
+    "@types/bull": "^3.5.5",
+    "typescript": "^3.2.2"
+  }
+}

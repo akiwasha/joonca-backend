@@ -1,0 +1,33 @@
+{
+  "name": "@joonca/queue-server",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.ts",
+  "scripts": {
+    "start": "babel-node --root-mode upward --extensions .js,.ts src/ -- start",
+    "start:watch": "nodemon --watch src --ext 'ts' --exec 'yarn start'",
+    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
+    "typecheck": "tsc --pretty --noEmit",
+    "test": "CI=true jest --runInBand --colors"
+  },
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@joonca/core-files": "1.0.0",
+    "@joonca/core-users": "1.0.0",
+    "@joonca/utils-logger": "1.0.0",
+    "body-parser": "^1.18.3",
+    "bull-arena": "^2.5.2",
+    "cors": "^2.8.5",
+    "express": "^4.16.4"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.2.3",
+    "@babel/core": "7.2.2",
+    "@babel/node": "^7.2.0",
+    "jest": "^23.6.0",
+    "typescript": "^3.2.2"
+  }
+}
