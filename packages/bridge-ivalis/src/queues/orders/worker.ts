@@ -1,10 +1,10 @@
 import {Job, DoneCallback} from 'bull';
+import log from '@joonca/utils-logger';
 import {getOrder, replyOrder} from 'src/api/ivalis';
 import {createMission} from 'src/api/joonca';
 import {USER_AGENT} from 'src/config/env';
 // import {groupBy, sortBy, mapValues} from 'lodash';
 import {castOrderAsMission} from 'src/utils/casting';
-import log from '@joonca/utils-logger';
 
 export const processCreateJob = async (job: Job) => {
   const {id, name, data} = job;

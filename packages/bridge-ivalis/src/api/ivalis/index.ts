@@ -23,7 +23,7 @@ export const fetchNotifications = async () => {
   return list;
 };
 
-export const acknowledgeNotifications = async (list = []) => {
+export const acknowledgeNotifications = async (list: Array<string> = []) => {
   assert(Array.isArray(list) && list.length > 0);
   const reqBody = {notifications: {list: list.map(id => ({id}))}};
   if (IVALIS_ACKNOWLEDGE) {

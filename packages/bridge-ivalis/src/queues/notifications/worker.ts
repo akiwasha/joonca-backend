@@ -6,7 +6,8 @@ import log from '@joonca/utils-logger';
 import {fetchNotifications, acknowledgeNotifications} from 'src/api/ivalis';
 import ordersQueue from 'src/queues/orders';
 
-const sortByLocale = (array, key) => array.sort((a, b) => a[key].localeCompare(b[key]));
+const sortByLocale = (array: Array<{[s: string]: any}>, key: string) =>
+  array.sort((a, b) => a[key].localeCompare(b[key]));
 
 export const processOrderNotifications = async (notifications: Array<any>) => {
   // const byObjectTypes = groupBy(notifications, 'object');
@@ -35,7 +36,7 @@ export const processOrderNotifications = async (notifications: Array<any>) => {
         throw new Error(`Unhandled records`);
       }
       // Acknowledge notifications byRecordId
-      const notificationIds = map(records, 'id');
+      const notificationIds: Array<string> = map(records, 'id');
       try {
         await acknowledgeNotifications(notificationIds);
       } catch (err) {
