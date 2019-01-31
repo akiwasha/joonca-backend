@@ -6,8 +6,8 @@ import exitHook from 'async-exit-hook';
 import log from '@joonca/utils-logger';
 import chalk from 'chalk';
 
-export const createQueue = (queueName: string, redisUri: string) => {
-  const queue = new Queue(queueName, redisUri);
+export const createQueue = (queueName: string, redisUri: string, redisOpts: object = {}) => {
+  const queue = new Queue(queueName, redisUri, redisOpts);
 
   queue.on('error', (err: Error) => {
     const {name: errorName = 'UnknownError', message = err} = err;

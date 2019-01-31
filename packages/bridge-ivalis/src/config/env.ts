@@ -3,10 +3,12 @@ import {name, version} from './../../package.json';
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 export const PACKAGE_NAME: string = name || process.env.npm_package_name || '';
-export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
 export const IS_TEST: boolean = NODE_ENV === 'test';
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
-
+// Databases
+export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
+export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
+// Others
 export const USER_AGENT: string = `${name}@${version}`;
 export const IVALIS_ACKNOWLEDGE: boolean = false;
 export const IVALIS_ORGANIZATION_ID: string = '5c4ac9bc0405f793cf059a65';
