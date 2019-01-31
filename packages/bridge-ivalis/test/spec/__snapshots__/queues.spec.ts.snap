@@ -53,13 +53,6 @@ Array [
   "ok",
   "n",
   "_id",
-]
-`;
-
-exports[`ordersQueue should handle a pull job 2`] = `
-Array [
-  "ok",
-  "n",
-  "_id",
+  "_sid",
 ]
 `;

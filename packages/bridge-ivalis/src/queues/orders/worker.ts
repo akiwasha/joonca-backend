@@ -10,10 +10,17 @@ export const processCreateJob = async (job: Job) => {
   const {id, name, data} = job;
   const {recordId} = data;
   const order = await getOrder(recordId);
+  const {status} = order;
+  job.progress(25);
   const mission = await castOrderAsMission(order);
+  job.progress(50);
   const {_id, _sid} = await createMission(mission);
-  await replyOrder(recordId, true, {idExternal: _sid, reply: {comment: USER_AGENT}});
-  return Promise.resolve({ok: 1, n: 1, _id});
+  if (status === 'pending') {
+    job.progress(75);
+    await replyOrder(recordId, true, {idExternal: _sid, reply: {comment: USER_AGENT}});
+  }
+  job.progress(100);
+  return Promise.resolve({ok: 1, n: 1, _id, _sid});
 };
 
 export default async (job: Job, done: DoneCallback) => {

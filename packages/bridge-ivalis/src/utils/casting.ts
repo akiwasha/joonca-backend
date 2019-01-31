@@ -1,3 +1,4 @@
+import assert from 'assert';
 import {forwardGeocodePlace} from '@joonca/utils-maps';
 import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER} from 'src/config/env';
 
@@ -9,9 +10,13 @@ const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(),
 const castSchedule = schedule => {
   // d({schedule});
   const weekDays = [0, 1, 2, 3, 4, 5, 6];
+  // { before: { estimatedDuration: 10, meetingTime: '2019-02-18T08:00:00.000', startTime: '2019-02-18T08:15:00.000' } }
   const {startTime: scheduleStartTime, meetingTime, endTime: scheduleEndTime, estimatedDuration} = schedule;
+  assert((scheduleStartTime && scheduleEndTime) || (scheduleStartTime && estimatedDuration), 'Invalid Ivalis schedule');
+  const safeScheduleEndTime =
+    scheduleEndTime || new Date(+new Date(scheduleStartTime) + estimatedDuration * 36e5).toISOString();
   const scheduleStartDate = new Date(scheduleStartTime);
-  const scheduleEndDate = new Date(scheduleEndTime);
+  const scheduleEndDate = new Date(safeScheduleEndTime);
   const scheduleMeetingDate = new Date(meetingTime);
   const startDate = asUTCDate(scheduleStartDate);
   const startTime = asUTCTime(scheduleStartDate);

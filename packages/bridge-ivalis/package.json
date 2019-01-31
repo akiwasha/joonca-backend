@@ -19,8 +19,8 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@joonca/utils-queues": "1.0.0",
     "@joonca/utils-maps": "1.0.0",
+    "@joonca/utils-queues": "1.0.0",
     "got": "^9.6.0",
     "lodash": "^4.17.11"
   },

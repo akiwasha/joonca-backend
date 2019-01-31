@@ -1,6 +1,8 @@
-import got from 'got';
+import got, {Response, RetryFunction} from 'got';
 import {USER_AGENT, IVALIS_API_ENDPOINT, IVALIS_API_KEY} from 'src/config/env';
+import log, {chalk} from '@joonca/utils-logger';
 
+const name = 'Ivalis';
 const client = got.extend({
   baseUrl: IVALIS_API_ENDPOINT,
   // responseType: 'json',
@@ -8,6 +10,20 @@ const client = got.extend({
   headers: {
     'X-Api-Key': IVALIS_API_KEY,
     'User-Agent': USER_AGENT
+  },
+  hooks: {
+    afterResponse: [
+      (response: Response<string>, retryWithMergedOptions: RetryFunction) => {
+        const {body, statusCode} = response;
+        if (statusCode !== 200) {
+          log.warn(
+            `${name} API returned a non 200 statusCode=${chalk.yellow(statusCode)} with body=${chalk.green(body)}`
+          );
+        }
+        // No changes otherwise
+        return response;
+      }
+    ]
   }
 });
 

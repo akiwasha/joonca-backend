@@ -11,11 +11,9 @@ jest.mock('src/api/joonca');
 
 beforeAll(() => Promise.all([notificationsQueue.clean(0), ordersQueue.clean(0)]));
 
-afterAll(() =>
-  Promise.all([notificationsQueue.empty(), ordersQueue.empty()]).then(() =>
-    Promise.all([notificationsQueue.close(), ordersQueue.close()])
-  )
-);
+afterAll(() => Promise.all([notificationsQueue.close(), ordersQueue.close()]));
+
+afterEach(() => Promise.all([notificationsQueue.empty(), ordersQueue.empty()]));
 
 describe('notificationsQueue', () => {
   it('should export functions', async () => {
@@ -39,22 +37,22 @@ describe('notificationsQueue', () => {
     });
   });
   // @TODO move to utils-queue
-  it('should handle a process failure', () => {
-    expect.assertions(1);
-    return new Promise((resolve, reject) => {
-      notificationsQueue.process('*', 1, (job, done) => {
-        done(new Error('SomeErrorMessage'));
-      });
-      notificationsQueue.on('completed', (job, data) => {
-        reject();
-      });
-      notificationsQueue.on('failed', (job, err) => {
-        expect(err.message).toEqual('SomeErrorMessage');
-        resolve();
-      });
-      notificationsQueue.add('fetch', {});
-    });
-  });
+  // it('should handle a process failure', () => {
+  //   expect.assertions(1);
+  //   return new Promise((resolve, reject) => {
+  //     notificationsQueue.process('*', 1, (job, done) => {
+  //       done(new Error('SomeErrorMessage'));
+  //     });
+  //     notificationsQueue.on('completed', (job, data) => {
+  //       reject();
+  //     });
+  //     notificationsQueue.on('failed', (job, err) => {
+  //       expect(err.message).toEqual('SomeErrorMessage');
+  //       resolve();
+  //     });
+  //     notificationsQueue.add('fetch', {});
+  //   });
+  // });
 });
 
 describe('ordersQueue', () => {
