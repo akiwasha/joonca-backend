@@ -1,13 +1,24 @@
 // @docs https://github.com/OptimalBits/bull/blob/develop/REFERENCE.md
 
-import Queue from 'bull';
+import Queue, {QueueOptions} from 'bull';
+import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
 import exitHook from 'async-exit-hook';
 import log from '@joonca/utils-logger';
 import chalk from 'chalk';
+import {parse} from 'url';
 
-export const createQueue = (queueName: string, redisUri: string, redisOpts: object = {}) => {
-  const queue = new Queue(queueName, redisUri, redisOpts);
+export const createQueue = (queueName: string, redisUri: string, queueOptions: QueueOptions = {}) => {
+  const {hostname: host = '127.0.0.1', port = '6379', pathname = '/0'} = parse(redisUri);
+  // Add support for a separate password input
+  const redisOptions: RedisOptions = {
+    ...(queueOptions.redis || {}),
+    host,
+    port: parseInt(port, 10),
+    db: parseInt(pathname.slice(1), 10)
+  };
+
+  const queue = new Queue(queueName, {...queueOptions, redis: redisOptions});
 
   queue.on('error', (err: Error) => {
     const {name: errorName = 'UnknownError', message = err} = err;
