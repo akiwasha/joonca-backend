@@ -1,4 +1,3 @@
-import log from '@joonca/utils-logger';
 import createQueue from '@joonca/utils-queues';
 
 import {REDIS_URI, PACKAGE_NAME} from 'src/config/env';

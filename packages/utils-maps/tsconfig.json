@@ -4,7 +4,10 @@
     "baseUrl": "src",
     "paths": {
       "src/*": ["*"]
-    }
+    },
+    "outFile": "./typings/module.d.ts",
+    "isolatedModules": false,               /* Transpile each file as a separate module (similar to 'ts.transpileModule'). */
+    // "outDir": "./lib",                        /* Redirect output structure to the directory. */
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "**/*.spec.ts"]

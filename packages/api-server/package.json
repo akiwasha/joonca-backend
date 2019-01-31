@@ -5,7 +5,7 @@
   "description": "",
   "main": "lib/index.js",
   "module": "src/index.ts",
-  "typings": "typings/module.d.ts",
+  "typings": "src/index",
   "scripts": {
     "start": "babel-node --root-mode upward --extensions .js,.ts src/ -- start",
     "start:watch": "nodemon --watch src --ext 'ts' --exec 'yarn start'",
