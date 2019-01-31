@@ -1,3 +1,4 @@
+import {RequestOptions} from 'https';
 import got, {Response, RetryFunction} from 'got';
 import {USER_AGENT, IVALIS_API_ENDPOINT, IVALIS_API_KEY} from 'src/config/env';
 import log, {chalk} from '@joonca/utils-logger';
@@ -22,6 +23,12 @@ const client = got.extend({
         }
         // No changes otherwise
         return response;
+      }
+    ],
+    beforeRequest: [
+      (requestOptions: RequestOptions) => {
+        const {method = '', href = ''} = requestOptions;
+        log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${href}"`)} using ${name} API`);
       }
     ]
   }
