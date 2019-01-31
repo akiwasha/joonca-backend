@@ -34,6 +34,10 @@ export default async (job: Job, done: DoneCallback) => {
         throw new Error(`Unhandled jobName="${name}"`);
     }
   } catch (err) {
+    // Forward HTTP response body
+    if (err && err.body) {
+      err.message = `${err.message}: ${JSON.stringify(err.body)}`;
+    }
     done(err);
     return;
   }

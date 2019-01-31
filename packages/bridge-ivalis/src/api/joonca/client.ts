@@ -17,7 +17,7 @@ const client = got.extend({
         const {body, statusCode} = response;
         if (statusCode !== 200) {
           log.warn(
-            `${name} API returned a non 200 statusCode=${chalk.yellow(statusCode)} with body=${chalk.green(body)}`
+            `${name} API returned a non 200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
           );
         }
         // No changes otherwise
