@@ -5,12 +5,7 @@ import {REDIS_URI, REDIS_PASSWORD, PACKAGE_NAME} from 'src/config/env';
 
 const QUEUE_NAME = `${PACKAGE_NAME}/orders`;
 
-const redisOptions = REDIS_PASSWORD
-  ? {
-      password: REDIS_PASSWORD
-    }
-  : {};
-
-const queue = createQueue(QUEUE_NAME, REDIS_URI, {redis: redisOptions});
+const REDIS_URI_WITH_PASSWORD = REDIS_URI.replace('redis://', `redis://${REDIS_PASSWORD ? `${REDIS_PASSWORD}@` : ''}`);
+const queue = createQueue(QUEUE_NAME, REDIS_URI_WITH_PASSWORD);
 
 export default queue;
