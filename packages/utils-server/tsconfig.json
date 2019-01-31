@@ -1,19 +1,11 @@
 {
-  "extends": "../../tsconfig"
-  // {
-  //   "compilerOptions": {
-  //     "module": "commonjs",
-  //     "esModuleInterop": true,
-  //     "target": "es6",
-  //     "noImplicitAny": true,
-  //     "moduleResolution": "node",
-  //     "sourceMap": true,
-  //     "outDir": "dist",
-  //     "baseUrl": ".",
-  //     "paths": {
-  //       "*": ["node_modules/*", "typings/*"]
-  //     }
-  //   },
-  //   "include": ["src/**/*", "typings/**/*"]
-  // }
+  "extends": "../../tsconfig",
+  "compilerOptions": {
+    "baseUrl": "src",
+    "paths": {
+      "src/*": ["*"]
+    }
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "**/*.spec.ts"]
 }
