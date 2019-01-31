@@ -15,6 +15,8 @@ export const createQueue = (queueName: string, redisUri: string, redisOpts: obje
     if (err.stack) {
       log.trace(`💥 ${queueName} ${err.stack}`);
     }
+    // Die on error
+    process.exit(1);
   });
 
   queue.on('waiting', function(id) {
