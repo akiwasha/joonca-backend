@@ -24,7 +24,9 @@ export default async (req: Request, res: Response, next: NextFunction) => {
       log.info(`Successful login attempt with ApiKey for user="${user._id}" (username="${user.username}")`);
       next();
     } catch (err) {
+      log.warn(`Failed login attempt with ApiKey header="${authorization}"`);
       next(err);
     }
   }
+  next();
 };
