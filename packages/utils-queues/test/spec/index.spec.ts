@@ -1,7 +1,7 @@
-import queueFactory from './../../src';
+import {createQueue} from './../../src';
 
 describe('@joonca/utils-queues', () => {
   it('should export functions', () => {
-    expect(typeof queueFactory).toEqual('function');
+    expect(typeof createQueue).toEqual('function');
   });
 });

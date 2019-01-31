@@ -8,7 +8,7 @@
   "scripts": {
     "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
-    "test": "exit 0"
+    "test": "exit 0;"
   },
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
