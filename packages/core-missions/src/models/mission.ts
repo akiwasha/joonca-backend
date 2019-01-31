@@ -63,10 +63,10 @@ export default class Mission extends Model {
 
     // Source
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-    providerId: {bsonType: 'string', required: false}
+    providerId: {bsonType: 'string', required: false, default: '${_sid}'}
   };
   static plugins = [missionDatesPlugin, missionApplicationBehavior, ...defaultPlugins];
-  // static indexes = [[{mission: 1, position: 1, worker: 1}, {unique: true}]];
+  static indexes = [[{provider: 1, providerId: 1}, {unique: true}]];
 }
 
 /*
