@@ -1,7 +1,7 @@
 import {makeFetch} from 'supertest-fetch';
 import {getDbName} from './../utils';
 
-import app from './../../src';
+import app, {stopQueues} from './../../src';
 
 const DB_NAME = getDbName(__filename);
 const {mongo, redis} = app.locals;
@@ -12,6 +12,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await stopQueues();
   await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 

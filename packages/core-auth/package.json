@@ -44,12 +44,11 @@
     "@types/tmp": "^0.0.33",
     "@types/useragent": "^2.1.1",
     "@types/validator": "^10.9.0",
-    "babel-jest": "^23.6.0",
+    "babel-jest": "^24.0.0",
     "form-data": "^2.3.3",
-    "jest": "^23.6.0",
+    "jest": "^24.0.0",
     "supertest-fetch": "^1.2.2",
     "tmp": "^0.0.33",
-    "ts-jest": "^23.10.5",
     "typescript": "^3.2.2"
   }
 }

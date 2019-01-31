@@ -5,6 +5,7 @@ import {NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_START} from './config/env';
 import {name, version} from './../package.json';
 import log from './utils/logger';
 
+import {start as startQueues, stop as stopQueues} from './queues';
 import models from './models';
 import routers from './routers';
 import stages from './stages';
@@ -20,6 +21,8 @@ const httpServer = createHttpServer(app);
 
 export default app;
 
+export {startQueues, stopQueues};
+
 if (SHOULD_START) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
   app.locals
@@ -30,6 +33,11 @@ if (SHOULD_START) {
         log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
       });
     })
+    .then(() =>
+      startQueues().then(() => {
+        log.info(`🚀 Queues started!`);
+      })
+    )
     .catch((err: Error) => {
       log.error(`💥 Express server failed to start with, error "${err.message}"`, err.stack);
       process.exit(1);

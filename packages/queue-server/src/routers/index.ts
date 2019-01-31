@@ -1,8 +1,10 @@
 // import {routers as fileRouters} from '@joonca/core-files';
 import {Router as createRouter} from 'express';
-import {requireUser} from '@joonca/utils-auth';
-import {REDIS_URI} from '../config/env';
+import {requireAdminUser} from '@joonca/utils-auth';
+import {REDIS_URI, IS_PROD} from 'src/config/env';
 import Arena from 'bull-arena';
+
+import {Request, Response, NextFunction} from 'express';
 
 const arena = Arena(
   {
@@ -21,7 +23,7 @@ const arena = Arena(
   },
   {
     // Make the arena dashboard become available at {my-site.com}/arena.
-    basePath: '/queues',
+    // basePath: '/arena',
 
     // Let express handle the listening.
     disableListen: true
@@ -29,7 +31,10 @@ const arena = Arena(
 );
 
 const queues = createRouter();
-queues.use('/', requireUser({role: 'admin', isVerified: true, isBlocked: false}), arena);
+const skipMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  next();
+};
+queues.use('/arena', IS_PROD ? requireAdminUser : skipMiddleware, arena);
 
 export default {
   queues

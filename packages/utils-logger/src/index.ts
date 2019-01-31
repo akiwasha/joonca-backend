@@ -1,6 +1,7 @@
+import chalk from 'chalk';
 import {createLogger, setLoggerPrefix} from './bunyan';
 
-export {createLogger, setLoggerPrefix};
+export {createLogger, setLoggerPrefix, chalk};
 
 const logger = createLogger({});
 

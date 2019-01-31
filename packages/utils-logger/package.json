@@ -15,7 +15,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "bunyan": "^1.8.12",
-    "chalk": "^2.4.1",
+    "chalk": "^2.4.2",
     "mkdirp": "^0.5.1",
     "through2": "^3.0.0",
     "winston": "^3.1.0"

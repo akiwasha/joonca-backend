@@ -1,5 +1,43 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`queue-server GET / should return 200 with a valid json 1`] = `
+Array [
+  "name",
+  "endpoints",
+]
+`;
+
+exports[`queue-server GET /404 should return 404 with a valid json 1`] = `
+Array [
+  "error",
+]
+`;
+
+exports[`queue-server GET /500 should return 200 with a valid json 1`] = `
+Array [
+  "error",
+]
+`;
+
+exports[`queue-server GET /healthz should return 200 with a valid json 1`] = `
+Array [
+  "ok",
+]
+`;
+
+exports[`queue-server GET /robots.txt should return 200 with a valid robots.txt 1`] = `
+"User-agent: *
+Disallow: /
+"
+`;
+
+exports[`queue-server GET /version should return 200 with a valid json 1`] = `
+Array [
+  "name",
+  "version",
+]
+`;
+
 exports[`rest-api-server GET / should return 200 with a valid json 1`] = `
 Array [
   "name",

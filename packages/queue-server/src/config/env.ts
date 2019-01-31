@@ -8,6 +8,8 @@ export const NODE_PORT: number = Number(process.env.NODE_PORT) || 3000;
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 
+export const IS_PROD: boolean = NODE_ENV === 'production';
+
 export const SHOULD_START: boolean = process.argv.includes('start') && !process.argv.includes('--dev');
 
 // Databases

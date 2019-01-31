@@ -6,7 +6,21 @@ const StartServerPlugin = require('start-server-webpack-plugin');
 const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const babelrc = require('./babel.config.js');
 
-// babelrc.presets[0][1].modules = false;
+const monorepoSrcResolver = {
+  apply(resolver) {
+    const target = resolver.ensureHook('resolve');
+    resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
+      const {path: innerPath, request: innerRequest} = request;
+      if (innerRequest.startsWith('src/')) {
+        const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
+        const newRequest = {...request, request: newInnerRequest};
+        const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
+        return resolver.doResolve(target, newRequest, message, context, callback);
+      }
+      return callback();
+    });
+  }
+};
 
 module.exports = {
   mode: 'production',
@@ -14,7 +28,8 @@ module.exports = {
   entry: {
     'api-server': ['./packages/api-server/src/index'],
     'auth-server': ['./packages/auth-server/src/index'],
-    'storage-server': ['./packages/storage-server/src/index']
+    'storage-server': ['./packages/storage-server/src/index'],
+    'queue-server': ['./packages/queue-server/src/index']
   },
   watch: false,
   target: 'node',
@@ -25,6 +40,7 @@ module.exports = {
   resolve: {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules']
+    // plugins: [monorepoSrcResolver]
   },
   externals: [
     nodeExternals({

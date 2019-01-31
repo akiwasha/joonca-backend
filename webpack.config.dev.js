@@ -44,8 +44,21 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 
-// require('debug-utils').install();
-// dd(process.argv);
+const monorepoSrcResolver = {
+  apply(resolver) {
+    const target = resolver.ensureHook('resolve');
+    resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
+      const {path: innerPath, request: innerRequest} = request;
+      if (innerRequest.startsWith('src/')) {
+        const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
+        const newRequest = {...request, request: newInnerRequest};
+        const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
+        return resolver.doResolve(target, newRequest, message, context, callback);
+      }
+      return callback();
+    });
+  }
+};
 
 module.exports = {
   mode: 'development',
@@ -54,7 +67,8 @@ module.exports = {
     'dev-server': ['webpack/hot/poll?1000', './packages/dev-server/src/index']
     // 'auth-server': ['webpack/hot/poll?1000', './packages/auth-server/src/index'],
     // 'storage-server': ['webpack/hot/poll?1000', './packages/storage-server/src/index'],
-    // 'rest-api-server': ['webpack/hot/poll?1000', './packages/rest-api-server/src/index']
+    // 'api-server': ['webpack/hot/poll?1000', './packages/api-server/src/index']
+    // 'queue-server': ['webpack/hot/poll?1000', './packages/queue-server/src/index']
   },
   watch: true,
   target: 'node',
@@ -66,9 +80,7 @@ module.exports = {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules'],
     mainFields: ['module', 'main']
-    // alias: {
-    //   '@joonca': path.resolve(__dirname, 'packages/$1/src')
-    // }
+    // plugins: [monorepoSrcResolver]
   },
   externals: [
     nodeExternals({
@@ -101,6 +113,7 @@ module.exports = {
     // }),
     new NodemonPlugin({
       /// Arguments to pass to the script being watched.
+      // args: ['start'],
       args: ['start', '--dev'],
       // What to watch.
       // watch: path.resolve('./dist'),

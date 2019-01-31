@@ -8,13 +8,14 @@
   "scripts": {
     "start": "babel-node --root-mode upward --extensions .js,.ts src/ -- start",
     "start:watch": "nodemon --watch src --ext 'ts' --exec 'yarn start'",
-    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
+    "build": "babel --root-mode upward --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
     "typecheck": "tsc --pretty --noEmit",
     "test": "CI=true jest --runInBand --colors"
   },
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
+    "@joonca/bridge-ivalis": "1.0.0",
     "@joonca/core-files": "1.0.0",
     "@joonca/core-users": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
@@ -27,7 +28,7 @@
     "@babel/cli": "7.2.3",
     "@babel/core": "7.2.2",
     "@babel/node": "^7.2.0",
-    "jest": "^23.6.0",
+    "jest": "^24.0.0",
     "typescript": "^3.2.2"
   }
 }

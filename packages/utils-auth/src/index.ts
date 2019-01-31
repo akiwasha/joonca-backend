@@ -32,6 +32,8 @@ export const requireUser = memoize(filter => (req: Request, res: Response, next:
   next();
 });
 
+export const requireAdminUser = requireUser({role: 'admin', isVerified: true, isBlocked: false});
+
 export const populateUserWorker = memoize(
   projection => async (req: Request, res: Response, next: NextFunction): void => {
     const {mongo: db} = req.app.locals;

@@ -5,7 +5,7 @@ export const mission = {
   positionDetails: '',
   // - Experience
   experienceLevel: 'B1',
-  educationDegree: 'BTS',
+  educationLevel: 'L5',
   languageLevels: {fr: 'B1'},
   // - Salary
   salary: 9.9,

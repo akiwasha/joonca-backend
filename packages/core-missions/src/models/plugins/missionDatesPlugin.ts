@@ -1,4 +1,5 @@
 import {Model} from '@mgcrea/mongozest';
+import assert from 'assert';
 
 const moveISODate = (isoDate: string, days: number) =>
   new Date(new Date(isoDate).getTime() + days * 864e5).toISOString();
@@ -10,6 +11,7 @@ export const reduceDateSlotsDetails = (dateSlots: Array<any>) => {
   return dateSlots.reduce(
     (soFar, dateSlot) => {
       const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
+      assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
 
       const endsNextDay = new Date(endTime) <= new Date(startTime);
       // startsAt, endsAt extremums
