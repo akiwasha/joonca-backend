@@ -57,7 +57,7 @@ export default class LocalStrategy extends Strategy {
     if (user.passwordExpiresAt > 0 && user.passwordExpiresAt < Date.now()) {
       throw createError(403, 'Password expired');
     }
-    const deserializedUser = await User.deserializeFromSession(user._id.toString());
+    const deserializedUser = await User.deserializeFromSession(user._id.toString(), req.session);
     return deserializedUser;
   }
 }

@@ -1,7 +1,6 @@
 import createError from 'http-errors';
-import {ObjectId, Int} from 'mongodb';
-import {randomBytes} from 'crypto';
-import {promisify, isString} from 'util';
+import {Request} from 'express';
+// import {Session} from 'express-session';
 // import {Long, Decimal128 as Decimal} from 'mongodb';
 
 // const randomBytesAsync = promisify(randomBytes);
@@ -22,11 +21,14 @@ export default function userLogInBehavior(model) {
   const User = model;
   model.addStatics({
     serializeIntoSession: (user: object) => user._id.toString(),
-    deserializeFromSession: async (serializedUser: string) => {
+    deserializeFromSession: async (serializedUser: string, session?: Request.Session) => {
       const user = await User.findById(serializedUser, {
         projection: AUTH_USER_PROJECTION
       });
       if (!user) {
+        if (session) {
+          session.destroy();
+        }
         throw createError(500, `Failed to deserialize user ${serializedUser} from session`);
       }
       return user;

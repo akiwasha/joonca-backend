@@ -1,7 +1,7 @@
 import createError from 'http-errors';
-import {Strategy} from 'passport';
+import {Strategy, AuthenticateOptions} from 'passport';
 import {Request} from 'express';
-import {mapValues, pickBy, toString} from 'lodash';
+// import {mapValues, pickBy, toString} from 'lodash';
 
 // class AsyncStrategy extends Strategy {
 //   constructor() {
@@ -32,12 +32,13 @@ export default class ApiKeyStrategy extends Strategy {
     super();
     this.mongo = mongo;
   }
-  authenticate(req: Request, options) {
+  authenticate(req: Request, options: AuthenticateOptions) {
     this.authenticateAsync(req, options)
       .then(this.success)
       .catch(this.error);
   }
-  async authenticateAsync(req: Request, options) {
+  async authenticateAsync(req: Request, options: AuthenticateOptions) {
+    // d({options});
     const User = this.mongo.model('User');
     const {authorization = ''} = req.headers;
     const apiKeyMatches = authorization.match(API_KEY_REGEXP);
@@ -49,7 +50,7 @@ export default class ApiKeyStrategy extends Strategy {
       throw createError(401, 'Invalid Api-Key');
     }
     const userId = MASTER_KEYS_MAP[apiKey];
-    const deserializedUser = await User.deserializeFromSession(userId);
+    const deserializedUser = await User.deserializeFromSession(userId, req.session);
     return deserializedUser;
   }
 }
