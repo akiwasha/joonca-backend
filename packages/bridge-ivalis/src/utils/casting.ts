@@ -42,7 +42,7 @@ export const castOrderAsMission = async order => {
     // Position
     headCount: numberPersons * 1,
     position: IVALIS_POSITION_ID, // "role": "Le rôle"
-    positionDetails: description.publicDetails,
+    positionDetails: longDescription || shortDescription,
     // - experience
     experienceLevel: 'A1', // "level": "Le niveau",
     educationLevel: 'L6', // "profile": "Le profile",
