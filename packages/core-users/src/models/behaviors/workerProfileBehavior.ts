@@ -5,6 +5,19 @@ import {pick} from 'lodash';
 
 export default function workerProfileBehavior(model: Model) {
   const Worker = model;
+
+  // Hook to unbind worker from user on deletion
+  model.pre('deleteOne', async (filter, options, operation) => {
+    // @TODO handle both _sid/_id
+    const {_sid} = filter;
+    if (_sid) {
+      const worker = await model.findOne({_sid}, {projection: {_id: 1, user: 1}});
+      if (worker && worker.user) {
+        await model.otherModel('User').updateOne({_id: worker.user}, {$unset: {worker: ''}});
+      }
+    }
+  });
+
   model.addStatics({
     createProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
