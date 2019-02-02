@@ -63,7 +63,8 @@ export default (app: Application) => {
       const deserializedUser = await User.deserializeFromSession(serializedUser);
       done(null, deserializedUser);
     } catch (err) {
-      done(err);
+      // @NOTE required to clear session on error
+      done(null, false);
     }
   });
   // Stateless auth

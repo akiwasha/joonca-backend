@@ -29,7 +29,7 @@ export default function userLogInBehavior(model) {
         if (session) {
           session.destroy();
         }
-        throw createError(500, `Failed to deserialize user ${serializedUser} from session`);
+        throw createError(440, `Failed to deserialize user ${serializedUser} from session`);
       }
       return user;
     }
