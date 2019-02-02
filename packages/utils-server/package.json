@@ -16,6 +16,7 @@
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
     "@mgcrea/mongozest": "1.0.0",
+    "@sentry/node": "^4.5.3",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.5.3",
     "chalk": "^2.4.2",

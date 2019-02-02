@@ -58,12 +58,14 @@ export default class App {
 
   private bootstrap() {
     const {app, cfg} = this;
-    const {routers, stages} = cfg;
+    const {routers, stages = {}} = cfg;
     // Startup middlewares
     applyStartupMiddlewares(app, cfg);
     // External startup middlewares
     if (stages.startup) {
-      Object.keys(stages.startup).forEach(key => stages.startup[key](app, cfg));
+      Object.keys(stages.startup).forEach(key => {
+        stages.startup[key](app, cfg);
+      });
     }
     // App routers
     app.use(this.router);
