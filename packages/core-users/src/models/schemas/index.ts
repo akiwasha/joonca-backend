@@ -77,8 +77,8 @@ export const certificateSchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
-    degree: {bsonType: 'string', required: true},
-    field: {bsonType: 'string', required: true},
+    degree: {bsonType: 'string', required: false},
+    field: {bsonType: 'string', required: false},
     organization: {bsonType: 'string', required: true},
     title: {bsonType: 'string', required: true},
     location: {bsonType: 'string', required: true},
