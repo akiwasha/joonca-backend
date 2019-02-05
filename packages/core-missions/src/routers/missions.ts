@@ -25,7 +25,7 @@ export default router;
 
 export const PUBLIC_MISSIONS_PROJECTION = {};
 export const PUBLIC_MISSIONS_POPULATION = {
-  position: {_id: 1, _sid: 1, name: 1, picture: 1},
+  position: {_id: 1, _sid: 1, name: 1, skills: 1, picture: 1},
   organization: {_id: 1, _sid: 1, name: 1}
 };
 
