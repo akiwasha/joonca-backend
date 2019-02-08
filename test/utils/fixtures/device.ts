@@ -9,3 +9,26 @@ export const device_olouvignes = {
   system: {name: 'iOS', version: '12.1', locale: 'en', timezone: 'Europe/Paris'},
   application: {name: 'Joonca', bundleId: 'io.mgcrea.JooncaMobile', version: '1.0.5', buildNumber: '1.0.5.41'}
 };
+
+export const device_android_oneplus = {
+  udid: 'c9718edc943d6315',
+  brand: 'OnePlus',
+  model: 'ONEPLUS A6003',
+  manufacturer: 'OnePlus',
+  isTablet: false,
+  hasNotch: true,
+  userAgent:
+    'Mozilla/5.0 (Linux; Android 9; ONEPLUS A6003 Build/PKQ1.180716.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/71.0.3578.99 Mobile Safari/537.36',
+  system: {
+    name: 'Android',
+    version: '9',
+    locale: 'en-US',
+    timezone: 'Europe/Paris'
+  },
+  application: {
+    name: 'JooncaMobile',
+    bundleId: 'com.jooncamobile',
+    version: '1.0',
+    buildNumber: 1
+  }
+};

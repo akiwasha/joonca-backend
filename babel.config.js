@@ -16,7 +16,7 @@ module.exports = {
       'babel-plugin-module-name-mapper',
       {
         moduleNameMapper: {
-          '^src/(.*)': '<rootDir>/src/$1'
+          '^src/(.*)': '<pkgDir>/src/$1'
         }
       }
     ],
