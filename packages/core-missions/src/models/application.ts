@@ -9,6 +9,7 @@ export default class Application extends Model {
     position: {bsonType: 'objectId', ref: 'Position', required: true},
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
     worker: {bsonType: 'objectId', ref: 'Worker', required: true},
+    user: {bsonType: 'objectId', ref: 'User', required: true},
     workerStatus: {bsonType: 'string', enum: ['applying', 'cancelled', 'rejected', 'confirmed'], default: 'applying'},
     workerStatusDate: {bsonType: 'date', default: Date.now},
     clientStatus: {

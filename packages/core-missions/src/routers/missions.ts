@@ -95,7 +95,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
-    const application = await Mission.createApplication(req.params._sid, req.user.worker._id);
+    const application = await Mission.createApplication(req.params._sid, req.user);
     res.json(application);
   })
 );
