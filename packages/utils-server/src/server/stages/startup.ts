@@ -1,7 +1,7 @@
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as Sentry from '@sentry/node';
-import {NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from '../../config/env';
+import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from '../../config/env';
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';
@@ -9,12 +9,14 @@ import {AppConfig} from '..';
 export default (app: Application, cfg: AppConfig) => {
   // Enable sentry error reporting
   // @docs https://docs.sentry.io/platforms/node/express/
-  Sentry.init({
-    release: RELEASE_NAME,
-    environment: NODE_ENV,
-    dsn: 'https://ae6b5e6ac10d4d99bdea5d2e99a51ded@sentry.io/1385333'
-  });
-  app.use(Sentry.Handlers.requestHandler());
+  if (!IS_TEST) {
+    Sentry.init({
+      release: RELEASE_NAME,
+      environment: NODE_ENV,
+      dsn: 'https://ae6b5e6ac10d4d99bdea5d2e99a51ded@sentry.io/1385333'
+    });
+    app.use(Sentry.Handlers.requestHandler());
+  }
   // Populate `req.body` with the parsed querystring with qs
   app.use(bodyParser.urlencoded({extended: true}));
   // Populate `req.body` with the parsed body, or an empty object ({}) if there was no body to parse

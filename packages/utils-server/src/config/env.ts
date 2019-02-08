@@ -14,6 +14,8 @@ export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 
 export const IS_PROD: boolean = NODE_ENV === 'production';
 
+export const IS_TEST: boolean = NODE_ENV === 'test';
+
 // Databases
 
 export const DB_NAME = process.env.DB_NAME || 'joonca';
