@@ -45,6 +45,7 @@ describe('/applications', () => {
       });
       const {_id: applicationId} = await insertFixture('Application', {
         worker: workerId,
+        user: userId,
         mission: missionId,
         position: positionId,
         organization: organizationId
@@ -75,6 +76,7 @@ describe('/applications', () => {
       });
       const {_sid: applicationSid} = await insertFixture('Application', {
         worker: workerId,
+        user: userId,
         mission: missionId,
         position: positionId,
         organization: organizationId
