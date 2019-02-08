@@ -23,3 +23,5 @@ export const EXPRESS_TRUST_PROXY = ['loopback', '172.32.0.0/12'];
 export const EXPRESS_CORS_ORIGIN = [/localhost/, /127\.0\.0\.1/, /\.joonca\.com$/, /\.mgcrea\.io$/ /*, /^file:/*/];
 
 export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';
+
+export const START_QUEUES: boolean = process.env.JOONCA_START_QUEUES === '1';

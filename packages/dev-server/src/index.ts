@@ -6,7 +6,7 @@ import storageServer from '@joonca/storage-server/src';
 import queueServer, {startQueues} from '@joonca/queue-server/src';
 // @locals
 import log from './utils/logger';
-import {NODE_HOST, NODE_PORT, NODE_ENV} from './config/env';
+import {NODE_HOST, NODE_PORT, NODE_ENV, START_QUEUES} from './config/env';
 // import {name} from './../package.json';
 // @types
 import {AddressInfo} from 'net';
@@ -32,11 +32,13 @@ if (process.argv.includes('start')) {
         log.info(`🚀 Express dev server successfully started, listening on "${address}:${port}"`);
       });
     })
-    .then(() =>
-      startQueues().then(() => {
-        log.info(`🚀 Queues started!`);
-      })
-    )
+    .then(() => {
+      if (START_QUEUES) {
+        return startQueues().then(() => {
+          log.info(`🚀 Queues started!`);
+        });
+      }
+    })
     .catch((err: Error) => {
       log.error(`💥 Express dev server failed to start with, error "${err.message}"`, err.stack);
       process.exit(1);
