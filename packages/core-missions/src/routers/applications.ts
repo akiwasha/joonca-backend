@@ -1,8 +1,8 @@
 import {Router as createRouter} from 'express';
-import {Decimal128} from 'mongodb';
+import {Decimal128, Db} from 'mongodb';
 import assert from 'assert';
 import asyncHandler from 'express-async-handler';
-// import createError from 'http-errors';
+import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
 import {requireUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
@@ -181,8 +181,19 @@ router.post(
   })
 );
 
+// @TODO add plugin for sid param handling
 createResource('Application', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),
-  plugins: defaultPlugins
+  plugins: defaultPlugins,
+  paths: ['/applications', '/missions/:mission/applications'],
+  params: {
+    mission: async (_sid: string, model) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    }
+  }
 }).build();
