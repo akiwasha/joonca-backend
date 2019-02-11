@@ -93,4 +93,68 @@ describe('/applications', () => {
       expect(resBody).toMatchSnapshot();
     });
   });
+
+  describe('POST /missions/:mission/applications/:_sid/accept', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.admin');
+      const {_id: workerUserId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application', {
+        worker: workerId,
+        user: workerUserId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId,
+        workerStatus: 'applying'
+      });
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/applications/${applicationSid}/accept?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(isPlainObject(resBody)).toBeTruthy();
+      expect(resBody).toMatchSnapshot();
+    });
+  });
+
+  describe('POST /missions/:mission/applications/:_sid/reject', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.admin');
+      const {_id: workerUserId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application', {
+        worker: workerId,
+        user: workerUserId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId,
+        workerStatus: 'applying'
+      });
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/applications/${applicationSid}/reject?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(isPlainObject(resBody)).toBeTruthy();
+      expect(resBody).toMatchSnapshot();
+    });
+  });
 });

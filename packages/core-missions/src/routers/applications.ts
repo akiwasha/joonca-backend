@@ -177,7 +177,10 @@ router.post(
       {$set: {workerStatus: 'cancelled', workerStatusDate: new Date()}},
       {returnOriginal: false}
     );
-    res.json({ok: 1, n: application ? 1 : 0});
+    if (!application) {
+      throw createError(404);
+    }
+    res.json({ok: 1, n: 1});
   })
 );
 
@@ -197,3 +200,42 @@ createResource('Application', {
     }
   }
 }).build();
+
+// @TODO {$or: [{role: 'client'}]}
+router.post(
+  '/missions/:mission/applications/:_sid/accept',
+  requireUser({role: 'admin', isBlocked: false}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const application = await Application.findOneAndUpdate(
+      {_sid},
+      {$set: {clientStatus: 'accepted', clientStatusDate: new Date()}},
+      {returnOriginal: false}
+    );
+    if (!application) {
+      throw createError(404);
+    }
+    res.json({ok: 1, n: 1});
+  })
+);
+
+router.post(
+  '/missions/:mission/applications/:_sid/reject',
+  requireUser({role: 'admin', isBlocked: false}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const application = await Application.findOneAndUpdate(
+      {_sid},
+      {$set: {clientStatus: 'rejected', clientStatusDate: new Date()}},
+      {returnOriginal: false}
+    );
+    if (!application) {
+      throw createError(404);
+    }
+    res.json({ok: 1, n: 1});
+  })
+);
