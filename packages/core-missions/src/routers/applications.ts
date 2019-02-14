@@ -1,15 +1,11 @@
 import {Router as createRouter} from 'express';
-import {Decimal128, Db} from 'mongodb';
-import assert from 'assert';
+import {Decimal128} from 'mongodb';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
 import {requireUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 import {WORKER_MISSIONS_PROJECTION, WORKER_POSITIONS_PROJECTION} from './missions';
-
-// @types
-import {Request, Response, NextFunction} from 'express';
 
 export const WORKER_APPLICATIONS_PROJECTION = {
   _sid: 1,
@@ -156,31 +152,10 @@ router.get(
     applications.forEach(application => {
       const {salary} = application.mission;
       if (salary instanceof Decimal128) {
-        application.mission.salary = salary.toString() * 1;
+        application.mission.salary = parseInt(salary.toString(), 10);
       }
     });
     res.json(applications);
-  })
-);
-
-router.post(
-  '/worker/applications/:_sid/cancel',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_id: workerId} = req.user.worker;
-    const {_sid} = req.params;
-    const application = await Application.findOneAndUpdate(
-      {_sid},
-      {$set: {workerStatus: 'cancelled', workerStatusDate: new Date()}},
-      {returnOriginal: false}
-    );
-    if (!application) {
-      throw createError(404);
-    }
-    res.json({ok: 1, n: 1});
   })
 );
 
@@ -201,7 +176,21 @@ createResource('Application', {
   }
 }).build();
 
-// @TODO {$or: [{role: 'client'}]}
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/applications/:_sid/cancel',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.workerCancel(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   '/missions/:mission/applications/:_sid/accept',
   requireUser({role: 'admin', isBlocked: false}),
@@ -209,18 +198,12 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {_sid} = req.params;
-    const application = await Application.findOneAndUpdate(
-      {_sid},
-      {$set: {clientStatus: 'accepted', clientStatusDate: new Date()}},
-      {returnOriginal: false}
-    );
-    if (!application) {
-      throw createError(404);
-    }
-    res.json({ok: 1, n: 1});
+    const result = await Application.clientAccept(_sid, req.user);
+    res.json(result);
   })
 );
 
+// @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   '/missions/:mission/applications/:_sid/reject',
   requireUser({role: 'admin', isBlocked: false}),
@@ -228,14 +211,7 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {_sid} = req.params;
-    const application = await Application.findOneAndUpdate(
-      {_sid},
-      {$set: {clientStatus: 'rejected', clientStatusDate: new Date()}},
-      {returnOriginal: false}
-    );
-    if (!application) {
-      throw createError(404);
-    }
-    res.json({ok: 1, n: 1});
+    const result = await Application.clientReject(_sid, req.user);
+    res.json(result);
   })
 );

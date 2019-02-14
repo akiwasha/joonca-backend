@@ -1,0 +1,188 @@
+import log, {chalkString} from '@joonca/utils-logger';
+import createError from 'http-errors';
+// import {ObjectId} from 'mongodb';
+import assert from 'assert';
+
+export default function applicationLifecycleBehavior(model: Model) {
+  const Application = model;
+
+  const checkApplication = async (applicationSid: string) => {
+    const application = await Application.findOne(
+      {_sid: applicationSid},
+      {population: {mission: {_id: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1}}}
+    );
+    // Missing?
+    if (!application) {
+      throw createError(404, 'Application not found');
+    }
+    // Terminated?
+    const {isTerminated} = application;
+    if (isTerminated) {
+      throw createError(400, 'Application is terminated');
+    }
+    const {mission} = application;
+    if (!mission) {
+      throw createError(500, 'Mission not found');
+    }
+    // Closed?
+    const {isClosed} = mission;
+    if (isClosed) {
+      throw createError(400, 'Mission is closed');
+    }
+    // Deadline?
+    const {enrollmentDeadline} = mission;
+    if (enrollmentDeadline) {
+      d({enrollmentDeadline});
+    }
+    return application;
+  };
+
+  const setWorkerStatus = async (query: object, status: string) => {
+    const date = new Date();
+    assert(query && query._id, 'Required identifying query');
+    return await Application.updateOne(
+      query,
+      {
+        $set: {workerStatus: status, workerStatusDate: date},
+        $push: {
+          statusHistory: {
+            status,
+            role: 'worker',
+            date
+          }
+        }
+      },
+      {returnOriginal: false}
+    );
+  };
+
+  const setClientStatus = async (query: object, status: string) => {
+    const date = new Date();
+    assert(query && query._id, 'Required identifying query');
+    return await Application.updateOne(
+      query,
+      {
+        $set: {clientStatus: status, clientStatusDate: date},
+        $push: {
+          statusHistory: {
+            status,
+            role: 'client',
+            date
+          }
+        }
+      },
+      {returnOriginal: false}
+    );
+  };
+
+  const getWorkerCancelStatus = (clientStatus: string, startDate: Date) => {
+    const date = new Date();
+    switch (clientStatus) {
+      case 'pending':
+      case 'reviewing':
+        return 'aborted';
+      case 'accepted': {
+        const hoursLeft = (startDate.getTime() - date.getTime()) / 36e5;
+        return hoursLeft < 24 ? 'deserted' : 'withdrawn';
+      }
+      default:
+        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+    }
+  };
+
+  model.addStatics({
+    workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is cancelling application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await checkApplication(applicationSid);
+      const {_id: applicationId, clientStatus, workerStatus} = application;
+      // Check required statuses
+      if (!['applying', 'confirmed'].includes(workerStatus)) {
+        throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
+      }
+      const {startDate} = application.mission;
+      const nextStatus = getWorkerCancelStatus(clientStatus, startDate);
+      // Perform operation
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has cancelled its application=${chalkString(applicationSid)} to=${chalkString(nextStatus)}`
+      );
+      return {ok: 1, n: 1};
+    },
+    clientAccept: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is accepting application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await checkApplication(applicationSid);
+      const {_id: applicationId, clientStatus, workerStatus} = application;
+      // Check required statuses
+      if (workerStatus !== 'applying') {
+        throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
+      }
+      if (!['pending', 'reviewing'].includes(clientStatus)) {
+        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+      }
+      const nextStatus = 'accepted';
+      // Perform operation
+      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) has accepted application=${chalkString(applicationSid)}`
+      );
+      return {ok: 1, n: 1};
+    },
+    clientReject: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is rejecting application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await checkApplication(applicationSid);
+      const {_id: applicationId, clientStatus, workerStatus} = application;
+      // Check statuts
+      if (workerStatus !== 'applying') {
+        throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
+      }
+      if (!['pending', 'reviewing'].includes(clientStatus)) {
+        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+      }
+      const nextStatus = 'rejected';
+      // Perform operation
+      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) has rejected application=${chalkString(applicationSid)}`
+      );
+      return {ok: 1, n: 1};
+    }
+  });
+}

@@ -81,7 +81,6 @@ describe('/applications', () => {
         position: positionId,
         organization: organizationId
       });
-      const body = {};
       const res = await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
         method: 'post',
         headers: {'Content-Type': 'application/json'}
@@ -91,6 +90,34 @@ describe('/applications', () => {
       const resBody = await res.json();
       expect(isPlainObject(resBody)).toBeTruthy();
       expect(resBody).toMatchSnapshot();
+      // Check database application
+      const application = await mongo.model('Application').findOne({_sid: applicationSid});
+      const {workerStatus, statusHistory} = application;
+      expect(workerStatus).toEqual('aborted');
+      expect(statusHistory[statusHistory.length - 1].status).toEqual('aborted');
+    });
+    it('should return 412 if already aborted', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application.aborted', {
+        worker: workerId,
+        user: userId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(412)
+        .expect('content-type', /^application\/json/);
     });
   });
 
@@ -110,8 +137,7 @@ describe('/applications', () => {
         user: workerUserId,
         mission: missionId,
         position: positionId,
-        organization: organizationId,
-        workerStatus: 'applying'
+        organization: organizationId
       });
       const body = {};
       const res = await fetch(`/missions/${missionSid}/applications/${applicationSid}/accept?$user=${userId}`, {
@@ -123,6 +149,35 @@ describe('/applications', () => {
       const resBody = await res.json();
       expect(isPlainObject(resBody)).toBeTruthy();
       expect(resBody).toMatchSnapshot();
+      // Check database application
+      const application = await mongo.model('Application').findOne({_sid: applicationSid});
+      const {clientStatus, statusHistory} = application;
+      expect(clientStatus).toEqual('accepted');
+      expect(statusHistory[statusHistory.length - 1].status).toEqual('accepted');
+    });
+    it('should return 412 if already accepted', async () => {
+      const {_id: userId} = await insertFixture('User.admin');
+      const {_id: workerUserId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application.accepted', {
+        worker: workerId,
+        user: workerUserId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      await fetch(`/missions/${missionSid}/applications/${applicationSid}/accept?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(412)
+        .expect('content-type', /^application\/json/);
     });
   });
 
@@ -155,6 +210,30 @@ describe('/applications', () => {
       const resBody = await res.json();
       expect(isPlainObject(resBody)).toBeTruthy();
       expect(resBody).toMatchSnapshot();
+    });
+    it('should return 412 if already rejected', async () => {
+      const {_id: userId} = await insertFixture('User.admin');
+      const {_id: workerUserId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_sid: applicationSid} = await insertFixture('Application.rejected', {
+        worker: workerId,
+        user: workerUserId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      await fetch(`/missions/${missionSid}/applications/${applicationSid}/reject?$user=${userId}`, {
+        method: 'post',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(412)
+        .expect('content-type', /^application\/json/);
     });
   });
 });
