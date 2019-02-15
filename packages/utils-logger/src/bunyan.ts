@@ -28,7 +28,7 @@ export const setLoggerPrefix = (prefix: string) => {
   modulePrefix = prefix;
 };
 
-export const createLogger = ({name = 'logger'}) => {
+export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
   mkdirp.sync(LOGS_PATH);
   return createBunyanLogger({
