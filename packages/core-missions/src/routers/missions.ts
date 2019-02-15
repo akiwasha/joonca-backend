@@ -94,8 +94,9 @@ router.post(
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Mission = db.model('Mission');
-    const application = await Mission.createApplication(req.params._sid, req.user);
+    const Application = db.model('Application');
+    const {_sid: missionSid} = req.params;
+    const application = await Application.workerApply(missionSid, req.user);
     res.json(application);
   })
 );

@@ -5,6 +5,7 @@ import {models as userModels} from '@joonca/core-users';
 import models from './../../src/models';
 import router from './../../src/routers/missions';
 import {createTestApp, getDbName} from './../utils';
+import {queue as notificationsQueue} from './../../src/queues/notifications';
 
 const DB_NAME = getDbName(__filename);
 
@@ -16,10 +17,12 @@ beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
   await mongo.loadModels({...models, ...authModels, ...userModels});
+  await Promise.all([notificationsQueue.clean(0)]);
 });
 
 afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
+  await Promise.all([notificationsQueue.close()]);
 });
 
 describe('/missions', () => {
@@ -80,7 +83,7 @@ describe('/missions', () => {
     // });
   });
 
-  describe('POST /worker/missions/:_sid/apply', () => {
+  describe.only('POST /worker/missions/:_sid/apply', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});

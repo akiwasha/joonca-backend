@@ -1,28 +1,18 @@
 import log, {chalkString} from '@joonca/utils-logger';
 import createError from 'http-errors';
+import notificationsQueue from 'src/queues/notifications';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
+
+const MISSION_QUERY_PROJECTION = {_id: 1, _sid: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1};
 
 export default function applicationLifecycleBehavior(model: Model) {
   const Application = model;
 
-  const checkApplication = async (applicationSid: string) => {
-    const application = await Application.findOne(
-      {_sid: applicationSid},
-      {population: {mission: {_id: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1}}}
-    );
+  const validateMission = (mission: object): void => {
     // Missing?
-    if (!application) {
-      throw createError(404, 'Application not found');
-    }
-    // Terminated?
-    const {isTerminated} = application;
-    if (isTerminated) {
-      throw createError(400, 'Application is terminated');
-    }
-    const {mission} = application;
     if (!mission) {
-      throw createError(500, 'Mission not found');
+      throw createError(404, 'Mission not found');
     }
     // Closed?
     const {isClosed} = mission;
@@ -34,6 +24,34 @@ export default function applicationLifecycleBehavior(model: Model) {
     if (enrollmentDeadline) {
       d({enrollmentDeadline});
     }
+  };
+
+  const validateApplication = (application: object): void => {
+    // Missing?
+    if (!application) {
+      throw createError(404, 'Application not found');
+    }
+    // Terminated?
+    const {isTerminated} = application;
+    if (isTerminated) {
+      throw createError(400, 'Application is terminated');
+    }
+  };
+
+  const checkMissionBySid = async (missionSid: string) => {
+    const Mission = Application.otherModel('Mission');
+    const mission = await Mission.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
+    validateMission(mission);
+    return mission;
+  };
+
+  const checkApplicationBySid = async (applicationSid: string) => {
+    const application = await Application.findOne(
+      {_sid: applicationSid},
+      {population: {mission: MISSION_QUERY_PROJECTION}}
+    );
+    validateApplication(application);
+    validateMission(application.mission);
     return application;
   };
 
@@ -91,6 +109,34 @@ export default function applicationLifecycleBehavior(model: Model) {
   };
 
   model.addStatics({
+    workerApply: async (missionSid: string, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is applying to mission=${chalkString(missionSid)}`
+      );
+      const {_id: missionId, position, organization} = await checkMissionBySid(missionSid);
+      const date = new Date();
+      const {ops} = await Application.insertOne({
+        mission: missionId,
+        position,
+        organization,
+        worker: workerId,
+        statusHistory: [{status: 'applying', role: 'worker', date}],
+        workerStatusDate: date,
+        workerStatus: 'applying',
+        clientStatusDate: date,
+        clientStatus: 'pending',
+        user: userId
+      });
+      const application = ops[0];
+      await notificationsQueue.add('notifyApplicationCreate', {applicationSid: application._sid});
+      return {ok: 1, application: application._sid};
+    },
     workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
@@ -102,7 +148,7 @@ export default function applicationLifecycleBehavior(model: Model) {
         )}) is cancelling application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
-      const application = await checkApplication(applicationSid);
+      const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
       // Check required statuses
       if (!['applying', 'confirmed'].includes(workerStatus)) {
@@ -131,7 +177,7 @@ export default function applicationLifecycleBehavior(model: Model) {
         )}) is accepting application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
-      const application = await checkApplication(applicationSid);
+      const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
       // Check required statuses
       if (workerStatus !== 'applying') {
@@ -162,7 +208,7 @@ export default function applicationLifecycleBehavior(model: Model) {
         )}) is rejecting application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
-      const application = await checkApplication(applicationSid);
+      const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
       // Check statuts
       if (workerStatus !== 'applying') {

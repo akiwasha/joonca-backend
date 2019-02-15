@@ -4,7 +4,7 @@ import {inspect, promisify} from 'util';
 import express from 'express';
 import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
-import createMongo, {ObjectId} from '@mgcrea/mongozest';
+import createMongo, {ObjectId, Model} from '@mgcrea/mongozest';
 import {Application, Request, Response, NextFunction} from 'express';
 import {upperFirst, camelCase, cloneDeep} from 'lodash';
 import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
@@ -14,6 +14,10 @@ import * as fixtures from './fixtures';
 interface TestAppOptions {
   config?: (app: Application) => void;
   routers: express.Router[];
+}
+
+interface ConnectedExpress extends express.Express {
+  close: () => void;
 }
 
 export const breakdownMiddleware = (err: any, req: Request, res: Response, next: NextFunction) => {
@@ -34,7 +38,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // database setup and injection
   const mongo = createMongo(process.env.MONGODB_URI || 'mongodb://mongo:27017');
   app.locals.mongo = mongo;
-  const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379/2');
+  const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379/11');
   const quit = redis.quit;
   redis.quit = promisify(quit).bind(redis);
   app.locals.redis = redis;
@@ -45,7 +49,8 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // Mock auth middleware
   app.use(async (req, res, next) => {
     if (!req.user && req.query.$user) {
-      req.user = await mongo.model('User').findById(req.query.$user, {projection: AUTH_USER_PROJECTION});
+      const User = mongo.model('User') as Model;
+      req.user = await User.findById(req.query.$user, {projection: AUTH_USER_PROJECTION});
       if (!req.user) {
         next(createError(403));
       }
@@ -56,7 +61,6 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // Test breakdown middleware
   app.use(breakdownMiddleware);
 
-  app.locals.mongo = mongo;
   app.locals.fixtures = fixtures;
   app.locals.getFixture = (name: string, payload = {}) => {
     const {fixtures} = app.locals;
@@ -70,8 +74,14 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');
     const modelName = upperFirst(camelCase(model));
-    const operation = await mongo.model(modelName).insertOne({...app.locals.getFixture(name), ...payload});
+    const Model = mongo.model(modelName) as Model;
+    const operation = await Model.insertOne({...app.locals.getFixture(name), ...payload});
     return operation.ops[0];
   };
-  return app;
+
+  (app as ConnectedExpress).close = async () => {
+    await Promise.all([redis.quit(), mongo.disconnect()]);
+  };
+
+  return app as ConnectedExpress;
 };

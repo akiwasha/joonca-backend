@@ -24,7 +24,7 @@ afterAll(async () => {
 });
 
 describe('/applications', () => {
-  afterEach(async () => {
+  beforeEach(async () => {
     await Promise.all([
       mongo.model('User').deleteMany({}),
       mongo.model('Worker').deleteMany({}),
