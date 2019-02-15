@@ -1,24 +1,60 @@
 // @docs https://github.com/OptimalBits/bull/blob/develop/REFERENCE.md
 
-import Queue, {QueueOptions} from 'bull';
+import Queue from 'bull';
 import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
 import exitHook from 'async-exit-hook';
 import log from '@joonca/utils-logger';
 import chalk from 'chalk';
 import {parse} from 'url';
+import createMongo, {ObjectId} from '@mgcrea/mongozest';
 
-export const createQueue = (queueName: string, redisUri: string, queueOptions: QueueOptions = {}) => {
-  const {hostname: host = '127.0.0.1', port = '6379', pathname = '/0'} = parse(redisUri);
+import {IS_PROD, REDIS_URI, REDIS_PASSWORD, MONGODB_URI, MONGODB_ROOT_PASSWORD} from 'src/config/env';
+
+type ExtendedQueueOptions = Queue.QueueOptions & {
+  withMongo?: boolean;
+};
+
+type ExtendedQueue = Queue.Queue & {
+  locals?: {[s: string]: any};
+};
+
+export const createQueue = (queueName: string, queueOptions: ExtendedQueueOptions = {}) => {
+  const {redis: redisOptions, withMongo, ...otherQueueOptions} = queueOptions;
+  const {hostname: host, port, pathname} = parse(REDIS_URI);
+
   // Add support for a separate password input
-  const redisOptions: RedisOptions = {
-    ...(queueOptions.redis || {}),
-    host,
-    port: parseInt(port, 10),
-    db: parseInt(pathname.slice(1), 10)
+  const finalRedisOptions: RedisOptions = {
+    host: host || '127.0.0.1',
+    port: parseInt(port || '6379', 10),
+    db: parseInt((pathname || '/0').slice(1), 10),
+    password: REDIS_PASSWORD,
+    ...redisOptions
   };
 
-  const queue = new Queue(queueName, {...queueOptions, redis: redisOptions});
+  const queue: ExtendedQueue = new Queue(queueName, {...otherQueueOptions, redis: finalRedisOptions});
+  queue.locals = {};
+  const {locals} = queue;
+
+  if (withMongo) {
+    // Use locals to store database refs
+    const mongoOptions = MONGODB_ROOT_PASSWORD
+      ? {
+          auth: {user: 'root', password: MONGODB_ROOT_PASSWORD}
+        }
+      : {};
+    locals.mongo = createMongo(MONGODB_URI, mongoOptions);
+  }
+
+  const close = queue.close.bind(queue);
+  queue.close = async (...args) => {
+    if (locals.mongo) {
+      try {
+        await locals.mongo.disconnect();
+      } catch (err) {}
+    }
+    return close(...args);
+  };
 
   queue.on('error', (err: Error) => {
     const {name: errorName = 'UnknownError', message = err} = err;
@@ -27,7 +63,9 @@ export const createQueue = (queueName: string, redisUri: string, queueOptions: Q
       log.trace(`💥 ${queueName} ${err.stack}`);
     }
     // Die on error
-    process.exit(1);
+    if (IS_PROD) {
+      process.exit(1);
+    }
   });
 
   queue.on('waiting', function(id) {
@@ -37,7 +75,7 @@ export const createQueue = (queueName: string, redisUri: string, queueOptions: Q
 
   queue.on('active', function(job) {
     const {id, name: jobName} = job;
-    log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`, +new Date());
+    log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`);
   });
 
   queue.on('resumed', function() {
@@ -73,7 +111,7 @@ export const createQueue = (queueName: string, redisUri: string, queueOptions: Q
 
   exitHook((done: () => void) => {
     log.info(`${queueName} exit hook called, closing the queue…`);
-    Bluebird.cast(queue.close()).finally(done);
+    Bluebird.cast(Promise.all([queue.close(), locals.mongo ? locals.mongo.disconnect() : null])).finally(done);
   });
 
   return queue;
