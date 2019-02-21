@@ -19,4 +19,4 @@ export const IVALIS_API_ENDPOINT: string = 'https://esb.test.ivalisgroup.com/ser
 export const IVALIS_API_KEY: string = '501a8bcc-a5cc-4fae-a0fe-8571901e6535';
 
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
-export const JOONCA_API_KEY: string = process.env.JOONCA_API_KEY || '';
+export const JOONCA_IVALIS_API_KEY: string = process.env.JOONCA_IVALIS_API_KEY || '';

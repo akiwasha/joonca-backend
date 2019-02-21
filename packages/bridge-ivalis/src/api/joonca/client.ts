@@ -1,6 +1,6 @@
 import {RequestOptions} from 'https';
 import got, {Response, RetryFunction} from 'got';
-import {USER_AGENT, JOONCA_API_ENDPOINT, JOONCA_API_KEY} from 'src/config/env';
+import {USER_AGENT, JOONCA_API_ENDPOINT, JOONCA_IVALIS_API_KEY} from 'src/config/env';
 import log, {chalk} from '@joonca/utils-logger';
 
 const name = 'Joonca';
@@ -9,7 +9,7 @@ const client = got.extend({
   // responseType: 'json',
   json: true,
   headers: {
-    Authorization: `ApiKey ${JOONCA_API_KEY}`,
+    Authorization: `ApiKey ${JOONCA_IVALIS_API_KEY}`,
     'User-Agent': USER_AGENT
   },
   hooks: {
