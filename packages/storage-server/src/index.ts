@@ -1,17 +1,26 @@
-import log from '@joonca/utils-logger';
 import {resolve} from 'path';
-import {createServer} from 'http';
-// @local
-import {NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_START} from './config/env';
-import AppServer from './server';
-// @types
+import {createServer as createHttpServer} from 'http';
+import {createServer} from '@joonca/utils-server';
+import {PACKAGE_NAME, PACKAGE_VERSION, NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_START} from './config/env';
+import log from './utils/logger';
 import {AddressInfo} from 'net';
 
-const appConfig = {rootDir: resolve(`${__dirname}/..`)};
-const appServer = AppServer.create(appConfig);
+import models from './models';
+import routers from './routers';
+import stages from './stages';
+
+const appConfig = {
+  name: PACKAGE_NAME,
+  version: PACKAGE_VERSION,
+  rootDir: resolve(`${__dirname}/..`),
+  routers,
+  models,
+  stages
+};
+const appServer = createServer(appConfig);
 let app = appServer.app;
 
-export const server = createServer(app);
+const httpServer = createHttpServer(app);
 
 export default app;
 
@@ -20,8 +29,8 @@ if (SHOULD_START) {
   app.locals
     .start()
     .then(() => {
-      server.listen(NODE_PORT, NODE_HOST, () => {
-        const {address, port} = <AddressInfo>server.address();
+      httpServer.listen(NODE_PORT, NODE_HOST, () => {
+        const {address, port} = <AddressInfo>httpServer.address();
         log.info(`🚀 Express server successfully started, listening on "${address}:${port}"`);
       });
     })
@@ -31,11 +40,11 @@ if (SHOULD_START) {
     });
 }
 
-if (module.hot) {
-  module.hot.accept('./server', () => {
-    server.removeListener('request', app);
-    const newServer = AppServer.create(appConfig);
-    server.on('request', newServer.app);
-    app = newServer.app;
-  });
-}
+// if (module.hot) {
+//   module.hot.accept('./server', () => {
+//     httpServer.removeListener('request', app);
+//     const newServer = createServer(appConfig);
+//     httpServer.on('request', newServer.app);
+//     app = newServer.app;
+//   });
+// }

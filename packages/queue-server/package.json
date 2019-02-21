@@ -21,6 +21,7 @@
     "@joonca/core-users": "1.0.0",
     "@joonca/core-missions": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
+    "@joonca/utils-server": "1.0.0",
     "body-parser": "^1.18.3",
     "bull-arena": "^2.5.3",
     "cors": "^2.8.5",

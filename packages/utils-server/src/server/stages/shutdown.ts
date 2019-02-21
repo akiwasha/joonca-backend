@@ -5,7 +5,7 @@ import {MongoError} from 'mongodb';
 import log from '@joonca/utils-logger';
 import * as Sentry from '@sentry/node';
 
-import {SLACK_WEBHOOK_URL} from './../../config/env';
+import {IS_TEST, SLACK_WEBHOOK_URL} from '../../config/env';
 
 import {Application, Request, Response, NextFunction, ErrorRequestHandler} from 'express';
 import {AppConfig} from '..';
@@ -19,8 +19,10 @@ export default (app: Application, {rootDir}: AppConfig) => {
   app.use((req, res, next) => {
     next(createError(404, `Cannot ${req.method} ${req.url}`));
   });
-  // Enable sentry error reporting
-  app.use(Sentry.Handlers.errorHandler());
+  if (!IS_TEST) {
+    // Enable sentry error reporting
+    app.use(Sentry.Handlers.errorHandler());
+  }
   // Enable slack error reporting
   if (SLACK_WEBHOOK_URL) {
     app.use(

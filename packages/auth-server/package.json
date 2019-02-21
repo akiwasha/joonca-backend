@@ -17,11 +17,7 @@
     "@joonca/core-auth": "1.0.0",
     "@joonca/core-users": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
-    "body-parser": "^1.18.3",
-    "cors": "^2.8.5",
-    "express": "^4.16.4",
-    "express-error-slack": "^1.1.1",
-    "redis": "^2.8.0"
+    "@joonca/utils-server": "1.0.0"
   },
   "devDependencies": {
     "@babel/cli": "7.2.3",

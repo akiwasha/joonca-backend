@@ -1,3 +1,8 @@
+import {name, version} from '../../package.json';
+
+export const PACKAGE_NAME: string = name || process.env.npm_package_name || '';
+export const PACKAGE_VERSION: string = version || process.env.npm_package_version || '';
+
 export const NODE_DEBUG: boolean = process.env.NODE_DEBUG
   ? process.env.NODE_DEBUG !== 'disabled'
   : process.env.NODE_ENV === 'development';
@@ -7,6 +12,8 @@ export const NODE_HOST: string = process.env.NODE_HOST || '0.0.0.0';
 export const NODE_PORT: number = Number(process.env.NODE_PORT) || 3000;
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
+
+export const IS_PROD: boolean = NODE_ENV === 'production';
 
 export const SHOULD_START: boolean = process.argv.includes('start') && !process.argv.includes('--dev');
 

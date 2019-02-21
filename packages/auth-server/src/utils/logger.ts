@@ -1,5 +1,5 @@
 import logger, {setLoggerPrefix} from '@joonca/utils-logger';
-import {name} from './../../package.json';
+import {PACKAGE_NAME} from 'src/config/env';
 
-setLoggerPrefix(`🚓 ${name.split('/')[1]} - `);
+setLoggerPrefix(`🚓 ${PACKAGE_NAME.split('/')[1]} - `);
 export default logger;
