@@ -3,11 +3,11 @@
 
 import assert from 'assert';
 import {queues as ivalisQueues} from '@joonca/bridge-ivalis';
-import {queues as notificationQueues} from '@joonca/bridge-notifications';
+import {emailsQueue} from '@joonca/bridge-notifications';
 
 // core-missions
-const {missions: missionNotifications} = notificationQueues;
-const {queue: missionNotificationsQueue, worker: missionNotificationsWorker} = missionNotifications;
+// const {missions: missionNotifications} = notificationQueues;
+// const {queue: missionNotificationsQueue, worker: missionNotificationsWorker} = missionNotifications;
 // bridge-ivalis
 const {notifications: ivalisNotifications, orders} = ivalisQueues;
 const {queue: ivalisNotificationsQueue, worker: ivalisNotificationsWorker} = ivalisNotifications;
@@ -17,7 +17,7 @@ import {IVALIS_BRIDGE_CRON} from 'src/config/env';
 
 export const start = async () => {
   // core-missions
-  missionNotificationsQueue.process('*', 1, missionNotificationsWorker);
+  emailsQueue.defaultProcess('*', 1);
   // bridge-ivalis
   ivalisNotificationsQueue.process('*', 1, ivalisNotificationsWorker);
   ordersQueue.process('*', 1, ordersWorker);

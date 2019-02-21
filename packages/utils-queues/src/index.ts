@@ -1,6 +1,6 @@
 // @docs https://github.com/OptimalBits/bull/blob/develop/REFERENCE.md
 
-import Queue from 'bull';
+import Queue, {Job, DoneCallback} from 'bull';
 import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
 import * as Sentry from '@sentry/node';
@@ -29,16 +29,20 @@ if (!IS_TEST) {
   });
 }
 
+type Worker = (job: Job) => Promise<void>;
+
 type ExtendedQueueOptions = Queue.QueueOptions & {
   withMongo?: boolean;
+  worker?: Worker;
 };
 
 type ExtendedQueue = Queue.Queue & {
   locals?: {[s: string]: any};
+  defaultProcess?: (name: string, concurrency: number) => void;
 };
 
 export const createQueue = (queueName: string, queueOptions: ExtendedQueueOptions = {}) => {
-  const {redis: redisOptions, withMongo, ...otherQueueOptions} = queueOptions;
+  const {redis: redisOptions, withMongo, worker, ...otherQueueOptions} = queueOptions;
   const {hostname: host, port, pathname} = parse(REDIS_URI);
 
   // Add support for a separate password input
@@ -69,6 +73,14 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
   const queue: ExtendedQueue = new Queue(queueName, {...otherQueueOptions, redis: finalRedisOptions});
   queue.locals = {};
   const {locals} = queue;
+
+  if (worker) {
+    locals.worker = worker;
+    const process = queue.process.bind(queue);
+    queue.defaultProcess = (name: string, concurrency: number): void => {
+      process(name, concurrency, worker);
+    };
+  }
 
   if (withMongo) {
     // Use locals to store database refs
