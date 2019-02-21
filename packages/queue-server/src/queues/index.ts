@@ -2,10 +2,16 @@
 // @docs https://github.com/OptimalBits/bull/blob/master/REFERENCE.md
 
 import assert from 'assert';
-import {notificationsQueue as ivalisNotificationsQueue, ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
+import {
+  queues,
+  notificationsQueue as ivalisNotificationsQueue,
+  ordersQueue as ivalisOrdersQueue
+} from '@joonca/bridge-ivalis';
 import {emailsQueue} from '@joonca/bridge-notifications';
 
 import {IVALIS_BRIDGE_CRON} from 'src/config/env';
+
+d({queues});
 
 export const start = async () => {
   // core-missions
