@@ -6,9 +6,19 @@ import {MAPBOX_API_TOKEN} from './../config/env';
 export const client: MapboxClient = new MapboxClient({accessToken: MAPBOX_API_TOKEN});
 export const geocodingService = geocodingServiceFactory(client);
 
+interface Place {
+  name: string;
+  streetNumber: string | number;
+  route: string;
+  postalCode: string;
+  locality: string;
+  country: string;
+  location: any;
+}
+
 export const getDerivedPlaceFromFeature = feature => {
   const {address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
-  const place = {
+  const place: Place = {
     name,
     streetNumber,
     route,
@@ -17,7 +27,7 @@ export const getDerivedPlaceFromFeature = feature => {
     country: '',
     location
   };
-  return context.reduce((soFar, value) => {
+  return context.reduce((soFar: Place, value) => {
     const {id, text} = value;
     if (id.startsWith('country.')) {
       soFar.country = text; // eslint-disable-line no-param-reassign
@@ -30,7 +40,7 @@ export const getDerivedPlaceFromFeature = feature => {
   }, place);
 };
 
-export const forwardGeocode = async (query, options = {}) => {
+export const forwardGeocode = async (query: string, options = {}) => {
   const proximity = [2.349014, 48.864716]; // Paris
   const request = geocodingService.forwardGeocode({
     query,
@@ -48,7 +58,7 @@ export const forwardGeocode = async (query, options = {}) => {
   return body;
 };
 
-export const forwardGeocodePlace = async (query, options) => {
+export const forwardGeocodePlace = async (query: string, options = {}) => {
   const {features = []} = await forwardGeocode(query, options);
   if (!features.length) {
     return null;

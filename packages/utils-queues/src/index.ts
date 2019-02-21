@@ -29,11 +29,11 @@ if (!IS_TEST) {
   });
 }
 
-type Worker = (job: Job) => Promise<void>;
+// type Worker = (job: Job, done?: DoneCallback) => Promise<void>;
 
 type ExtendedQueueOptions = Queue.QueueOptions & {
   withMongo?: boolean;
-  worker?: Worker;
+  worker?: (job: Job, done: DoneCallback) => Promise<void>;
 };
 
 type ExtendedQueue = Queue.Queue & {

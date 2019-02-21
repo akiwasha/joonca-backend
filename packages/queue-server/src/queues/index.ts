@@ -2,16 +2,8 @@
 // @docs https://github.com/OptimalBits/bull/blob/master/REFERENCE.md
 
 import assert from 'assert';
-import {queues as ivalisQueues} from '@joonca/bridge-ivalis';
+import {notificationsQueue as ivalisNotificationsQueue, ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {emailsQueue} from '@joonca/bridge-notifications';
-
-// core-missions
-// const {missions: missionNotifications} = notificationQueues;
-// const {queue: missionNotificationsQueue, worker: missionNotificationsWorker} = missionNotifications;
-// bridge-ivalis
-const {notifications: ivalisNotifications, orders} = ivalisQueues;
-const {queue: ivalisNotificationsQueue, worker: ivalisNotificationsWorker} = ivalisNotifications;
-const {queue: ordersQueue, worker: ordersWorker} = orders;
 
 import {IVALIS_BRIDGE_CRON} from 'src/config/env';
 
@@ -19,8 +11,8 @@ export const start = async () => {
   // core-missions
   emailsQueue.defaultProcess('*', 1);
   // bridge-ivalis
-  ivalisNotificationsQueue.process('*', 1, ivalisNotificationsWorker);
-  ordersQueue.process('*', 1, ordersWorker);
+  ivalisNotificationsQueue.defaultProcess('*', 1);
+  ivalisOrdersQueue.defaultProcess('*', 1);
 
   // Hacky way to cleanup the previous repeatable jobs
   const repeatableJobs = await ivalisNotificationsQueue.getRepeatableJobs();
@@ -40,5 +32,5 @@ export const start = async () => {
 
 export const stop = async () => {
   // d('STOP_QUEUES');
-  await Promise.all([notificationsQueue.close(), ordersQueue.close()]);
+  await Promise.all([emailsQueue.close(), ivalisNotificationsQueue.close(), ivalisOrdersQueue.close()]);
 };
