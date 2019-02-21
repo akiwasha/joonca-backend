@@ -19,6 +19,7 @@
     "@joonca/bridge-ivalis": "1.0.0",
     "@joonca/core-files": "1.0.0",
     "@joonca/core-users": "1.0.0",
+    "@joonca/core-missions": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
     "body-parser": "^1.18.3",
     "bull-arena": "^2.5.3",
