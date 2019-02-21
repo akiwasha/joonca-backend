@@ -15,4 +15,7 @@ module.exports = {
     '^@mongozest/(.*)': '<rootDir>/../mongozest-$1/src',
     '^@mgcrea/(.*)': '<rootDir>/../$1/src'
   }
+  // transform: {
+  //   '\\.(mjml)$': '<rootDir>/test/mjmlTransformer.js'
+  // }
 };

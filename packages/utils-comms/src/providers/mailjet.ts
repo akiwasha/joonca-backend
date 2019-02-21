@@ -47,6 +47,7 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
   const To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
+  d(`${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`);
   try {
     const {body} = await got.post('https://api.mailjet.com/v3.1/send', {
       json: true,
@@ -63,10 +64,10 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
           statusMessage
         )}`
       );
-      d(Object.keys(err));
-      return {ok: 0};
+      return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
     }
     log.warn(`Failed to send email with unknown error`, err);
+    return {ok: 0};
   }
 };
 

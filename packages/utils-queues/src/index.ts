@@ -31,6 +31,22 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
     password: REDIS_PASSWORD,
     ...redisOptions
   };
+  /*
+  var redisOpts = {
+    createClient: function(type){
+      switch(type){
+        case 'client':
+          return client;
+        case 'subscriber':
+          return subscriber;
+        default:
+          return new Redis({ port:redisPort, host: redisHost,
+                  password: redisPass, keyPrefix: "Worker"
+          });
+      }
+    }
+  }
+  */
 
   const queue: ExtendedQueue = new Queue(queueName, {...otherQueueOptions, redis: finalRedisOptions});
   queue.locals = {};

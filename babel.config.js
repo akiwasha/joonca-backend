@@ -20,6 +20,7 @@ module.exports = {
         }
       }
     ],
+    'transform-mjml-import-to-string',
     ['@babel/plugin-proposal-class-properties', {loose: true}],
     '@babel/plugin-proposal-optional-chaining',
     '@babel/plugin-proposal-object-rest-spread',

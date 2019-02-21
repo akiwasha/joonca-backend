@@ -64,11 +64,12 @@ module.exports = {
   },
   plugins: [
     new webpack.BannerPlugin({
-      banner: ['require("source-map-support").install();', 'require("debug-utils").default();'].join(''),
+      banner: ['require("source-map-support").install();'].join(''),
       raw: true,
       entryOnly: false
     }),
     new CopyWebpackPlugin([
+      {from: 'packages/utils-comms/src/templates/*', to: '.'},
       {from: 'packages/*-server/public/*', to: '.'},
       {from: 'packages/*-server/tmp/.gitkeep', to: '.'}
     ])

@@ -17,7 +17,8 @@
     "@joonca/utils-logger": "1.0.0",
     "got": "^9.6.0",
     "http-errors": "^1.7.1",
-    "lodash": "^4.17.11"
+    "lodash": "^4.17.11",
+    "mjml": "^4.4.0-beta.1"
   },
   "devDependencies": {
     "@babel/cli": "7.2.3",
