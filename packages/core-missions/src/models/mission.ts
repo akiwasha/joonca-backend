@@ -3,11 +3,13 @@ import {Model} from '@mgcrea/mongozest';
 import {phoneNumberSchema, dateSlotSchema, placeSchema} from './schemas';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';
+import defaultPlugins from './plugins/defaultPlugins';
 import {schemas as userSchemas} from '@joonca/core-users';
 
 const {languagesSchema} = userSchemas;
 
-import defaultPlugins from './plugins/defaultPlugins';
+const MISSION_STATUS_ENUM = ['draft', 'open', 'cancelled', 'aborted', 'deserted', 'scheduled', 'ended'];
+const MISSION_CLOSED_STATUS_ENUM = ['cancelled', 'aborted', 'deserted', 'ended'];
 
 // @TODO move-me to standalone package
 export default class Mission extends Model {
@@ -55,8 +57,8 @@ export default class Mission extends Model {
     // picture: {bsonType: 'string', file: true},
 
     // Status
-    status: {bsonType: 'string', required: true, enum: ['draft', 'open', 'closed'], default: 'draft'},
-    // Virtuals
+    status: {bsonType: 'string', required: true, enum: ['draft', 'open', 'closed', 'cancelled'], default: 'draft'},
+    // Virtuals @TODO
     isDraft: {bsonType: 'bool', default: false},
     isOpen: {bsonType: 'bool', default: true},
     isClosed: {bsonType: 'bool', default: false},

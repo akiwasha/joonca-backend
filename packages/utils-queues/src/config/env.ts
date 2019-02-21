@@ -1,3 +1,9 @@
+import {name, version} from '../../package.json';
+
+export const PACKAGE_NAME: string = name || process.env.npm_package_name || '';
+export const PACKAGE_VERSION: string = version || process.env.npm_package_version || '';
+export const RELEASE_NAME: string = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
+
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 export const IS_TEST: boolean = NODE_ENV === 'test';
 export const IS_PROD: boolean = NODE_ENV === 'production';

@@ -2,8 +2,8 @@ import {Model} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
 
-const APPLICATION_WORKER_STATUS_ENUM = ['applying', 'aborted', 'confirmed', 'withdrawn', 'deserted', 'vanished'];
-const APPLICATION_CLIENT_STATUS_ENUM = ['pending', 'reviewing', 'rejected', 'accepted', 'cancelled'];
+const APPLICATION_WORKER_STATUS_ENUM = ['applying', 'withdrawn', 'confirmed', 'aborted', 'deserted', 'vanished'];
+const APPLICATION_CLIENT_STATUS_ENUM = ['pending', 'reviewing', 'rejected', 'accepted', 'cancelled', 'scheduled'];
 const APPLICATION_STATUS_ENUM = APPLICATION_WORKER_STATUS_ENUM.concat(APPLICATION_CLIENT_STATUS_ENUM);
 
 const applicationStatusSchema = {

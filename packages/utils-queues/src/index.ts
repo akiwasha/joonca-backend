@@ -3,13 +3,31 @@
 import Queue from 'bull';
 import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
+import * as Sentry from '@sentry/node';
 import exitHook from 'async-exit-hook';
 import log from '@joonca/utils-logger';
 import chalk from 'chalk';
 import {parse} from 'url';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
 
-import {IS_PROD, REDIS_URI, REDIS_PASSWORD, MONGODB_URI, MONGODB_ROOT_PASSWORD} from 'src/config/env';
+import {
+  RELEASE_NAME,
+  NODE_ENV,
+  IS_PROD,
+  IS_TEST,
+  REDIS_URI,
+  REDIS_PASSWORD,
+  MONGODB_URI,
+  MONGODB_ROOT_PASSWORD
+} from 'src/config/env';
+
+if (!IS_TEST) {
+  Sentry.init({
+    release: RELEASE_NAME,
+    environment: NODE_ENV,
+    dsn: 'https://ae6b5e6ac10d4d99bdea5d2e99a51ded@sentry.io/1385333'
+  });
+}
 
 type ExtendedQueueOptions = Queue.QueueOptions & {
   withMongo?: boolean;
@@ -101,6 +119,9 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
   queue.on('failed', (job, err: Error) => {
     const {id, name: jobName} = job;
     const {name: errorName = 'UnknownError', message = err} = err;
+    if (!IS_TEST) {
+      Sentry.captureException(err);
+    }
     log.warn(
       `💥 ${queueName} job=${chalk.green(`"${jobName}/${id}"`)} failed with error=${chalk.green(
         `"${errorName}: ${message}"`
