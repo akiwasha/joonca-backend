@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Nouvelle candidature!</mj-title>
-    <!-- <mj-preview>Pre-header Text</mj-preview> -->
+    <mj-preview>Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality}, ${postalCode} à partir du ${startDate}!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -74,9 +74,8 @@
       </mj-section>
       <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
         <mj-column width="50%">
-          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">address</mj-text>
-          <mj-text color="#637381" font-size="14px" padding-top="0">Joonca
-            <br /> 60 Avenue du Centre <br /> 78180 Montigny le Bretonneux</mj-text>
+          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Addresse<e/mj-text> <mj-text color="#637381" font-size="14px" padding-top="0">Joonca
+              <br /> 60 Avenue du Centre <br /> 78180 Montigny le Bretonneux</mj-text>
         </mj-column>
         <mj-column width="50%">
           <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Heures d'ouvertures</mj-text>
