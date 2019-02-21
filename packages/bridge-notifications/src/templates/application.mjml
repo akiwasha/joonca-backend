@@ -45,7 +45,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Nouvelle candidature!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour Ivalis,</mj-text>
-          <mj-text color="#637381" font-size="16px">Une nouvelle candidature a été postée sur votre mission se déroulant à Paris, 75015 à partir du 12/03/2019!</mj-text>
+          <mj-text color="#637381" font-size="16px">Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality}, ${postalCode} à partir du ${startDate}!</mj-text>
           <mj-text color="#637381" font-size="16px">Nous vous invitons à consulter cette dernière au plus vite, trois options s'offrent ensuite à vous:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>

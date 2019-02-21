@@ -1,6 +1,5 @@
 import mjml from 'mjml';
 import {sendSms, sendEmail} from './providers/mailjet';
-import templates from './templates';
 
 // import {promisify} from 'util';
 // import {memoize} from 'lodash';
@@ -11,17 +10,17 @@ import templates from './templates';
 //   return fileContents.toString('utf8');
 // });
 
-const loadEmailTemplate = async (name: string) => {
-  // const template = await lazyReadTemplateFile(templateName);
-  const template = templates[name];
-  if (!template) {
-    throw new Error(`Missing template with name="${name}"`);
-  }
-  const {html, err} = mjml(template);
-  if (err) {
-    throw new Error(err);
-  }
-  return html;
-};
+// const loadEmailTemplate = async (name: string) => {
+//   // const template = await lazyReadTemplateFile(templateName);
+//   const template = templates[name];
+//   if (!template) {
+//     throw new Error(`Missing template with name="${name}"`);
+//   }
+//   const {html, err} = mjml(template);
+//   if (err) {
+//     throw new Error(err);
+//   }
+//   return html;
+// };
 
-export {sendSms, sendEmail, loadEmailTemplate, mjml};
+export {sendSms, sendEmail, mjml};

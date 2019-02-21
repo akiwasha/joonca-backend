@@ -1,29 +1,41 @@
+import dayjs from 'dayjs';
 import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
 import log from '@joonca/utils-logger';
-import {loadEmailTemplate, sendEmail} from '@joonca/utils-comms';
+import {mjml, sendEmail} from '@joonca/utils-comms';
+import templates from 'src/templates';
 
-// @ts-ignore
-// import applicationTemplate from 'src/templates/application.mjml';
+import {getApplication} from 'src/api/joonca';
+
 // // const applicaitonTempalte = fs.readFileSync()
 // const applicationTemplateHtml = mjml(applicationTemplate).html;
 // d({applicationTemplate, applicationTemplateHtml});
 
-export const notifyApplicationCreate = async (job: Job) => {
+export const notifyApplicationCreate = async (job: rJob) => {
   const {id, name, data, queue} = job;
   // d('notifyApplicationCreate', {id, name, data});
   const {applicationSid} = data;
   assert(applicationSid, 'Missing `applicationSid` in job data');
-  // @TODO via HTTP API calls?
-  const {mongo} = queue.locals;
-  const Application = mongo.model('Application');
-  const application = await Application.findOne(
-    {_sid: applicationSid},
-    {population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}}
-  );
+  // const {mongo} = queue.locals;
+  // const Application = mongo.model('Application');
+  // const application = await Application.findOne(
+  //   {_sid: applicationSid},
+  //   {population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}}
+  // );
 
-  const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à Paris, 75015 à partir du 12/03/2019!`;
-  const html = await loadEmailTemplate('application');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {mission} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+
+  const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate}!`;
+
+  const templateOutput = templates.application({locality, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
   const body = await sendEmail({
     from: {name: 'Joonca', email: 'hey@joonca.com'},
     to: [{name: 'Olivier Louvignes', email: 'olivier@mgcrea.io'}],

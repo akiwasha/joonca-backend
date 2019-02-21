@@ -1,7 +1,0 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
-
-exports[`notificationsQueue should handle a "notifyApplicationCreate" job 1`] = `
-Array [
-  "ok",
-]
-`;

@@ -17,6 +17,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/bridge-ivalis": "1.0.0",
+    "@joonca/bridge-notifications": "1.0.0",
     "@joonca/core-files": "1.0.0",
     "@joonca/core-users": "1.0.0",
     "@joonca/core-missions": "1.0.0",

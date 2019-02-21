@@ -3,10 +3,10 @@
 
 import assert from 'assert';
 import {queues as ivalisQueues} from '@joonca/bridge-ivalis';
-import {queues as missionQueues} from '@joonca/core-missions';
+import {queues as notificationQueues} from '@joonca/bridge-notifications';
 
 // core-missions
-const {notifications: missionNotifications} = missionQueues;
+const {missions: missionNotifications} = notificationQueues;
 const {queue: missionNotificationsQueue, worker: missionNotificationsWorker} = missionNotifications;
 // bridge-ivalis
 const {notifications: ivalisNotifications, orders} = ivalisQueues;

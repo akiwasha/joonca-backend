@@ -1,11 +1,11 @@
 import {makeFetch} from 'supertest-fetch';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
+import {emailsQueue} from '@joonca/bridge-notifications';
 
 import models from './../../src/models';
 import router from './../../src/routers/missions';
 import {createTestApp, getDbName} from './../utils';
-import {queue as notificationsQueue} from './../../src/queues/notifications';
 
 const DB_NAME = getDbName(__filename);
 
@@ -17,12 +17,11 @@ beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
   await mongo.loadModels({...models, ...authModels, ...userModels});
-  await Promise.all([notificationsQueue.clean(0)]);
 });
 
 afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
-  await Promise.all([notificationsQueue.close()]);
+  await Promise.all([emailsQueue.close()]);
 });
 
 describe('/missions', () => {
@@ -61,29 +60,9 @@ describe('/missions', () => {
         headers: {'Content-Type': 'application/json'}
       }).expect(422);
     });
-
-    // it('should return 403 when `user` is invalid', async () => {
-    //   const invalidId = new ObjectId();
-    //   const reqBody = {user: invalidId, firstName: 'Olivier', lastName: 'Louvignes'};
-    //   const res = await fetch(`/missions/createProfile?$user=${invalidId}`, {
-    //     method: 'post',
-    //     body: JSON.stringify(reqBody),
-    //     headers: {'Content-Type': 'application/json'}
-    //   }).expect(403);
-    // });
-
-    // it.only('should return 422 when `user` is valid but payload is invalid', async () => {
-    //   const {insertedId} = await insertFixture('User');
-    //   const reqBody = {firstName: 'Olivier'};
-    //   const res = await fetch(`/missions/createProfile?$user=${insertedId}`, {
-    //     method: 'post',
-    //     body: JSON.stringify(reqBody),
-    //     headers: {'Content-Type': 'application/json'}
-    //   }).expect(422);
-    // });
   });
 
-  describe.only('POST /worker/missions/:_sid/apply', () => {
+  describe('POST /worker/missions/:_sid/apply', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});

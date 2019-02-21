@@ -16,6 +16,7 @@
   "dependencies": {
     "@mgcrea/mongozest": "1.0.0",
     "@mongozest/express-resource": "1.0.0",
+    "@joonca/bridge-notifications": "1.0.0",
     "@joonca/utils-auth": "1.0.0",
     "@joonca/utils-comms": "1.0.0",
     "@joonca/core-auth": "1.0.0",

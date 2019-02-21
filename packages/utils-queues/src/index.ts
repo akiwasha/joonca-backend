@@ -78,6 +78,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
         }
       : {};
     locals.mongo = createMongo(MONGODB_URI, mongoOptions);
+    // @TODO open async
   }
 
   const close = queue.close.bind(queue);

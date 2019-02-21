@@ -5,7 +5,7 @@ import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-log
 import {get, map} from 'lodash';
 import got, {HTTPError} from 'got';
 
-import {MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE} from 'src/config/env';
+import {IS_TEST, MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE} from 'src/config/env';
 
 type SmsRequest = {
   from: string;
@@ -47,14 +47,15 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
   const To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
-  d(`${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`);
+  if (IS_TEST) {
+    return {ok: 1};
+  }
   try {
     const {body} = await got.post('https://api.mailjet.com/v3.1/send', {
       json: true,
       body: {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]},
       auth: `${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`
     });
-    d({body});
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {

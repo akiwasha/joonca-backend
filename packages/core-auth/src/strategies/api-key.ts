@@ -19,6 +19,7 @@ import {Request} from 'express';
 
 const API_KEY_REGEXP = /^ApiKey (.+)$/;
 const MASTER_KEYS_MAP: {[s: string]: string} = {
+  'iHLHSin04VrMhu7pj1F6O2Xz6qdCkmglLkuFArEP+3E=': '5c6ee2069e30849e2332c70e', // joonca
   '4fo0364IgcAvLx2cIaix8+ZXVowI3i7HlC4VyH8o8HE=': '5c4aef9c75c66311f02ea992' // ivalis
 };
 const MASTER_KEYS = Object.keys(MASTER_KEYS_MAP);

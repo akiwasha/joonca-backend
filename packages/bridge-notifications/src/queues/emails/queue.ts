@@ -2,7 +2,7 @@
 import createQueue from '@joonca/utils-queues';
 import {PACKAGE_NAME} from 'src/config/env';
 
-const QUEUE_NAME = `${PACKAGE_NAME}/notifications`;
-const queue = createQueue(QUEUE_NAME, {withMongo: true});
+const QUEUE_NAME = `${PACKAGE_NAME}/emails`;
+const queue = createQueue(QUEUE_NAME);
 
 export default queue;

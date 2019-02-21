@@ -1,6 +1,6 @@
 import log, {chalkString} from '@joonca/utils-logger';
 import createError from 'http-errors';
-import notificationsQueue from 'src/queues/notifications';
+import {emailsQueue} from '@joonca/bridge-notifications';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 
@@ -134,7 +134,7 @@ export default function applicationLifecycleBehavior(model: Model) {
         user: userId
       });
       const application = ops[0];
-      await notificationsQueue.add('notifyApplicationCreate', {applicationSid: application._sid});
+      await emailsQueue.add('notifyApplicationCreate', {applicationSid: application._sid});
       return {ok: 1, application: application._sid};
     },
     workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {
