@@ -64,7 +64,7 @@ module.exports = {
   },
   plugins: [
     new webpack.BannerPlugin({
-      banner: ['require("source-map-support").install();'].join(''),
+      banner: ['require("source-map-support").install();', 'require("debug-utils").install();'].join(''),
       raw: true,
       entryOnly: false
     }),
