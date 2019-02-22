@@ -2,9 +2,23 @@ import {Model} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
 
-const APPLICATION_WORKER_STATUS_ENUM = ['applying', 'withdrawn', 'confirmed', 'aborted', 'deserted', 'vanished'];
-const APPLICATION_CLIENT_STATUS_ENUM = ['pending', 'reviewing', 'rejected', 'accepted', 'cancelled', 'scheduled'];
-const APPLICATION_STATUS_ENUM = APPLICATION_WORKER_STATUS_ENUM.concat(APPLICATION_CLIENT_STATUS_ENUM);
+const APPLICATION_WORKER_STATUS_ENUM = [
+  'applying', // candidature
+  'withdrawn', // annulation avant confirmation de présence
+  'confirmed', // confirmation de présence
+  'aborted', // annulation après confirmation de présence
+  'deserted', // annulation moins de 24h avant l'évènement
+  'vanished' // non présentation le jour J
+];
+const APPLICATION_CLIENT_STATUS_ENUM = [
+  'pending', // en attente
+  'reviewing', // pris connaissance
+  'rejected', // rejet
+  'accepted', // acceptation
+  'cancelled', // annulation (mission/candidature)
+  'scheduled' // confirmation/programmation
+];
+const APPLICATION_STATUS_ENUM = [...APPLICATION_WORKER_STATUS_ENUM, ...APPLICATION_CLIENT_STATUS_ENUM];
 
 const applicationStatusSchema = {
   bsonType: 'object',
@@ -12,7 +26,8 @@ const applicationStatusSchema = {
   properties: {
     status: {bsonType: 'string', enum: APPLICATION_STATUS_ENUM},
     role: {bsonType: 'string', enum: ['worker', 'client']},
-    date: {bsonType: 'date', default: Date.now}
+    date: {bsonType: 'date', default: Date.now},
+    user: {bsonType: 'objectId', ref: 'User'}
   }
 };
 
@@ -35,7 +50,7 @@ export default class Application extends Model {
     },
     clientStatusDate: {bsonType: 'date', default: Date.now},
     clientHasArchived: {bsonType: 'bool', default: false}, // hidden in front for client
-    isTerminated: {bsonType: 'bool', default: false} // no more status changes allowed
+    isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
   };
   static plugins = [...defaultPlugins, applicationLifecycleBehavior];
   static indexes = [[{mission: 1, position: 1, worker: 1}, {unique: true}]];

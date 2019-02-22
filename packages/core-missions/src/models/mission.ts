@@ -8,8 +8,29 @@ import {schemas as userSchemas} from '@joonca/core-users';
 
 const {languagesSchema} = userSchemas;
 
-const MISSION_STATUS_ENUM = ['draft', 'open', 'cancelled', 'aborted', 'deserted', 'scheduled', 'ended'];
-const MISSION_CLOSED_STATUS_ENUM = ['cancelled', 'aborted', 'deserted', 'ended'];
+const MISSION_OPEN_STATUS_ENUM = [
+  'draft', // brouillon
+  'published', // publiée
+  'scheduled', // programmée
+  'started' // démarrée
+];
+const MISSION_CLOSED_STATUS_ENUM = [
+  'withdrawn', // annulation avant schedule
+  'terminated', // annulation automatique
+  'aborted', // annulation après schedule
+  'ended' // mission terminée
+];
+const MISSION_STATUS_ENUM = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
+
+const missionStatusSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    status: {bsonType: 'string', enum: MISSION_STATUS_ENUM},
+    date: {bsonType: 'date', default: Date.now},
+    user: {bsonType: 'objectId', ref: 'User'}
+  }
+};
 
 // @TODO move-me to standalone package
 export default class Mission extends Model {
@@ -57,11 +78,12 @@ export default class Mission extends Model {
     // picture: {bsonType: 'string', file: true},
 
     // Status
-    status: {bsonType: 'string', required: true, enum: ['draft', 'open', 'closed', 'cancelled'], default: 'draft'},
+    status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
+    statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema},
     // Virtuals @TODO
     isDraft: {bsonType: 'bool', default: false},
     isOpen: {bsonType: 'bool', default: true},
-    isClosed: {bsonType: 'bool', default: false},
+    isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
 
     // Source
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},

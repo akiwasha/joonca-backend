@@ -69,8 +69,8 @@ export const castOrderAsMission = async order => {
     contactNumber: IVALIS_CONTACT_NUMBER,
 
     // Status
-    status: 'draft',
-    isDraft: true,
+    status: 'published',
+    isDraft: false,
     isClosed: false,
 
     // positionDetails,
