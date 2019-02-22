@@ -16,7 +16,7 @@ export const application = {
   clientStatusDate: '2019-01-04T15:28:28.930Z'
 };
 
-export const application_aborted = {
+export const application_withdrawn = {
   mission: null,
   position: null,
   organization: null,
@@ -28,12 +28,12 @@ export const application_aborted = {
       date: '2019-01-04T15:28:28.930Z'
     },
     {
-      status: 'aborted',
+      status: 'withdrawn',
       role: 'worker',
       date: '2019-01-05T15:28:28.930Z'
     }
   ],
-  workerStatus: 'aborted',
+  workerStatus: 'withdrawn',
   workerStatusDate: '2019-01-05T15:28:28.930Z',
   clientStatus: 'pending',
   clientStatusDate: '2019-01-04T15:28:28.930Z'

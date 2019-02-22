@@ -93,8 +93,8 @@ describe('/applications', () => {
       // Check database application
       const application = await mongo.model('Application').findOne({_sid: applicationSid});
       const {workerStatus, statusHistory} = application;
-      expect(workerStatus).toEqual('aborted');
-      expect(statusHistory[statusHistory.length - 1].status).toEqual('aborted');
+      expect(workerStatus).toEqual('withdrawn');
+      expect(statusHistory[statusHistory.length - 1].status).toEqual('withdrawn');
     });
     it('should return 412 if already aborted', async () => {
       const {_id: userId} = await insertFixture('User.worker');
@@ -105,7 +105,7 @@ describe('/applications', () => {
         position: positionId,
         organization: organizationId
       });
-      const {_sid: applicationSid} = await insertFixture('Application.aborted', {
+      const {_sid: applicationSid} = await insertFixture('Application.withdrawn', {
         worker: workerId,
         user: userId,
         mission: missionId,
