@@ -98,10 +98,10 @@ export default function applicationLifecycleBehavior(model: Model) {
     switch (clientStatus) {
       case 'pending':
       case 'reviewing':
-        return 'aborted';
+        return 'withdrawn';
       case 'accepted': {
         const hoursLeft = (startDate.getTime() - date.getTime()) / 36e5;
-        return hoursLeft < 24 ? 'deserted' : 'withdrawn';
+        return hoursLeft < 24 ? 'deserted' : 'aborted';
       }
       default:
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);

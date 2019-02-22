@@ -27,14 +27,15 @@ export default class Application extends Model {
     statusHistory: {bsonType: 'array', required: true, items: applicationStatusSchema},
     workerStatus: {bsonType: 'string', enum: APPLICATION_WORKER_STATUS_ENUM, default: 'applying'},
     workerStatusDate: {bsonType: 'date', default: Date.now},
+    workerHasArchived: {bsonType: 'bool', default: false}, // hidden in front for client
     clientStatus: {
       bsonType: 'string',
       enum: APPLICATION_CLIENT_STATUS_ENUM,
       default: 'pending'
     },
     clientStatusDate: {bsonType: 'date', default: Date.now},
-    isTerminated: {bsonType: 'bool', default: false}, // no more status changes allowed
-    isArchived: {bsonType: 'bool', default: false} // hidden in front for worker
+    clientHasArchived: {bsonType: 'bool', default: false}, // hidden in front for client
+    isTerminated: {bsonType: 'bool', default: false} // no more status changes allowed
   };
   static plugins = [...defaultPlugins, applicationLifecycleBehavior];
   static indexes = [[{mission: 1, position: 1, worker: 1}, {unique: true}]];
