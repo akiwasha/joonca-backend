@@ -28,6 +28,17 @@ const applicationSchema = {
   }
 };
 
+const notificationsSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    hasPrompted: {bsonType: 'bool'},
+    isEnabled: {bsonType: 'bool'},
+    pushToken: {bsonType: 'string'},
+    userId: {bsonType: 'string'}
+  }
+};
+
 export default class Device extends Model {
   static modelName = 'Device';
   static schema = {
@@ -40,6 +51,7 @@ export default class Device extends Model {
     lastSeenAt: {bsonType: 'date', default: Date.now},
     system: systemSchema,
     application: applicationSchema,
+    notifications: notificationsSchema,
     isBlocked: {bsonType: 'bool', default: false}
   };
   static plugins = [userAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
