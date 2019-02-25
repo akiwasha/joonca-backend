@@ -21,7 +21,7 @@ export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
     headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
     body: {From: from, To: to, Text: text}
   });
-  d({res});
+  // d(Object.keys(res));
   return res;
 };
 
