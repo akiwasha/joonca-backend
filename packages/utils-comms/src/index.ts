@@ -1,5 +1,6 @@
 import mjml from 'mjml';
 import {sendSms, sendEmail} from './providers/mailjet';
+import {sendNotification} from './providers/onesignal';
 
 // import {promisify} from 'util';
 // import {memoize} from 'lodash';
@@ -23,4 +24,4 @@ import {sendSms, sendEmail} from './providers/mailjet';
 //   return html;
 // };
 
-export {sendSms, sendEmail, mjml};
+export {sendSms, sendEmail, sendNotification, mjml};

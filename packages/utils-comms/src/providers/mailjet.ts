@@ -16,13 +16,32 @@ type SmsRequest = {
 // @docs https://dev.mailjet.com/guides-sms/#send-transactional-sms
 export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
   log.info(`Sending a new SMS to=${chalkString(to)}" from=${chalkString(from)}`);
-  const res = await got.post('https://api.mailjet.com/v4/sms-send', {
-    json: true,
-    headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
-    body: {From: from, To: to, Text: text}
-  });
-  // d(Object.keys(res));
-  return res;
+  // @TODO mock?
+  if (IS_TEST) {
+    return {ok: 1};
+  }
+  const reqBody = {From: from, To: to, Text: text};
+  try {
+    const {body: resBody} = await got.post('https://api.mailjet.com/v4/sms-send', {
+      json: true,
+      headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
+      body: reqBody
+    });
+    d('sendSms', Object.keys({resBody}));
+    return {ok: 1};
+  } catch (err) {
+    if (err instanceof HTTPError) {
+      const {statusCode, statusMessage} = err;
+      log.warn(
+        `Failed to send SMS, HTTPError statusCode=${chalkNumber(statusCode)}, statusMessage=${chalkString(
+          statusMessage
+        )}`
+      );
+      return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
+    }
+    log.warn(`Failed to send SMS with unknown error`, err);
+    return {ok: 0};
+  }
 };
 
 type EmailRecipient = {
@@ -42,20 +61,23 @@ type EmailRequest = {
 
 // @docs https://dev.mailjet.com/guides/index.html#send-api-v3-1
 export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, html}: EmailRequest) => {
-  log.info(`Sending a new Email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(get(from, 'email'))}`);
+  log.info(`Sending a new email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(get(from, 'email'))}`);
   const From = {Email: from.email, Name: from.name};
   const To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
+  // @TODO mock?
   if (IS_TEST) {
     return {ok: 1};
   }
+  const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]};
   try {
-    const {body} = await got.post('https://api.mailjet.com/v3.1/send', {
+    const {body: resBody} = await got.post('https://api.mailjet.com/v3.1/send', {
       json: true,
-      body: {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]},
+      body: reqBody,
       auth: `${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`
     });
+    d('sendEmail', Object.keys({resBody}));
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {
@@ -71,6 +93,9 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
     return {ok: 0};
   }
 };
+
+/*
+
 
 /*
 {
