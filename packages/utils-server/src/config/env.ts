@@ -32,6 +32,13 @@ export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
 
 export const EXPRESS_TRUST_PROXY = ['loopback', 'linklocal', 'uniquelocal'];
 
-export const EXPRESS_CORS_ORIGIN = [/localhost/, /127\.0\.0\.1/, /\.joonca\.com$/, /\.mgcrea\.io$/ /*, /^file:/*/];
+export const EXPRESS_CORS_ORIGIN = [
+  /localhost/,
+  /192\.168\./,
+  /127\.0\.0\.1/,
+  /\.joonca\.com$/,
+  /\.mgcrea\.io$/
+  /*, /^file:/*/
+];
 
 export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';
