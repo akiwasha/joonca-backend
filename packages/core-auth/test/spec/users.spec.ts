@@ -9,6 +9,8 @@ import router from '../../src/routers/users';
 import {models as fileModels} from '@joonca/core-files';
 import {createTestApp, getDbName} from '../../test/utils';
 
+jest.mock('@joonca/bridge-notifications/src/queues/notifications');
+
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({config, routers: [router]});
 const {mongo, redis, insertFixture, getFixture} = app.locals;

@@ -14,6 +14,16 @@ import {Request, Response, NextFunction} from 'express';
 const router = createRouter();
 export default router;
 
+router.post(
+  '/devices/checkin',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Device = db.model('Device');
+    const result = await Device.checkIn(req.body, req.user);
+    res.json(result);
+  })
+);
+
 createResource('Device', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),

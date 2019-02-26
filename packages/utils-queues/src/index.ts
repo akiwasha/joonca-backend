@@ -1,6 +1,7 @@
 // @docs https://github.com/OptimalBits/bull/blob/develop/REFERENCE.md
 
 import Queue, {Job, DoneCallback} from 'bull';
+import assert from 'assert';
 import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
 import * as Sentry from '@sentry/node';
@@ -39,6 +40,7 @@ type ExtendedQueueOptions = Queue.QueueOptions & {
 type ExtendedQueue = Queue.Queue & {
   locals?: {[s: string]: any};
   defaultProcess?: (name: string, concurrency: number) => void;
+  cleanRepeatableJobs?: () => Promise<void>;
 };
 
 export const createQueue = (queueName: string, queueOptions: ExtendedQueueOptions = {}) => {
@@ -81,6 +83,19 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
       process(name, concurrency, worker);
     };
   }
+
+  // Hacky way to cleanup the previous repeatable jobs
+  queue.cleanRepeatableJobs = async () => {
+    const repeatableJobs = await queue.getRepeatableJobs();
+    await repeatableJobs.reduce(async (promiseSoFar, job) => {
+      const soFar = await promiseSoFar;
+      const {name, id: jobId, tz, cron, ...jobOptions} = job;
+      const removeOpts = cron ? {jobId, cron} : {jobId, every: tz * 1};
+      return queue.removeRepeatable(name, removeOpts);
+    }, Promise.resolve());
+    const repeatableJobsAfterClean = await queue.getRepeatableJobs();
+    assert(!repeatableJobsAfterClean.length);
+  };
 
   if (withMongo) {
     // Use locals to store database refs
