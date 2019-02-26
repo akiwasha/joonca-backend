@@ -1,11 +1,14 @@
 import Queue from 'bull';
-import queue from 'src/queues/notifications';
+// import queue from 'src/queues/notifications';
 import {testQueueJob} from '../utils';
 import {__overrideMockedApplication} from 'src/api/joonca';
 
 jest.mock('src/api/joonca');
 jest.mock('@joonca/utils-comms/src/providers/mailjet');
 jest.mock('@joonca/utils-comms/src/providers/onesignal');
+
+// Bypass global mock
+const {default: queue} = jest.requireActual('./../../src/queues/notifications');
 
 beforeAll(() => Promise.all([queue.clean(0)]));
 afterAll(() => Promise.all([queue.close()]));

@@ -28,6 +28,7 @@ Array [
   "_sid",
   "placePrivacy",
   "status",
+  "statusHistory",
   "isDraft",
   "isOpen",
   "isClosed",

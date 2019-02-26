@@ -1,7 +1,6 @@
 import {makeFetch} from 'supertest-fetch';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
-import {emailsQueue} from '@joonca/bridge-notifications';
 
 import models from './../../src/models';
 import router from './../../src/routers/missions';
@@ -21,7 +20,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
-  await Promise.all([emailsQueue.close()]);
 });
 
 describe('/missions', () => {
