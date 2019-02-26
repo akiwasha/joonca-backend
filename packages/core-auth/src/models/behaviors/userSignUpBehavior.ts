@@ -1,6 +1,6 @@
 import createError from 'http-errors';
-import {IS_TEST, IS_PROD, MJ_SMS_TOKEN} from '../../config/env';
-import {sendSms} from '@joonca/utils-comms';
+import {IS_TEST, IS_PROD} from 'src/config/env';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 
 // @types
 import {Model, ObjectId} from '@mgcrea/mongozest';
@@ -92,12 +92,15 @@ export default function signUpBehavior(model: Model) {
         throw err;
       }
       // Mailjet send SMS
-      if (!IS_TEST) {
-        log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-        await sendSms({from: 'Joonca', to: userPhoneNumber, text: `Votre code est ${verificationCode}`});
-      }
-      // const {insertedCount, insertedId, ops} = response;
-      // const document = await User.findOne(insertedId, {projection: {_id: 1, username: 1}});
+      await notificationsQueue.add(
+        'notifyUserAboutVerificationCode',
+        {phoneNumber: userPhoneNumber, verificationCode},
+        {lifo: true} // or {priority: 1}
+      );
+      // if (!IS_TEST) {
+      //   log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
+      //   await sendSms({from: 'Joonca', to: userPhoneNumber, text: `Votre code est ${verificationCode}`});
+      // }
       return result;
     }
   });

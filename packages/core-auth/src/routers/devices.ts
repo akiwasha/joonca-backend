@@ -14,18 +14,19 @@ import {Request, Response, NextFunction} from 'express';
 const router = createRouter();
 export default router;
 
-router.post(
-  '/devices/checkin',
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Device = db.model('Device');
-    const result = await Device.checkIn(req.body, req.user);
-    res.json(result);
-  })
-);
-
 createResource('Device', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),
-  plugins: defaultPlugins
+  plugins: defaultPlugins,
+  paths: ['/devices', '/users/:user/devices'],
+  params: {
+    user: async (_sid: string, model) => {
+      d('user');
+      const userId = await model.otherModel('User').lazyIdFromSid(_sid);
+      if (!userId) {
+        throw createError(404);
+      }
+      return {ownedBy: userId};
+    }
+  }
 }).build();

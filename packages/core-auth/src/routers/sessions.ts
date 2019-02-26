@@ -41,6 +41,16 @@ const handleLogInError = async (err: Error, req: Request, res: Response) => {
 // @TODO https://github.com/AdamPflug/express-brute
 
 router.post(
+  '/devices/checkin',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Device = db.model('Device');
+    const result = await Device.checkIn(req.body, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
   '/login/device',
   asyncHandler(async (req, res) => {
     try {
