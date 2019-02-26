@@ -1,3 +1,4 @@
 export default {
-  add: async () => {}
+  add: async () => {},
+  close: async () => {}
 };

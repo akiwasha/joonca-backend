@@ -1,12 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`@joonca/bridge-ivalis ~ api fetchApiAccount should return 200 1`] = `
+exports[`api fetchApiAccount should return 200 1`] = `
 Array [
   "apiAccount",
 ]
 `;
 
-exports[`@joonca/bridge-ivalis ~ api fetchNotifications should return 200 1`] = `
+exports[`api fetchNotifications should return 200 1`] = `
 Array [
   "0",
   "1",
