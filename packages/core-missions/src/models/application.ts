@@ -15,7 +15,8 @@ const APPLICATION_CLIENT_STATUS_ENUM = [
   'reviewing', // pris connaissance
   'rejected', // rejet
   'accepted', // acceptation
-  'cancelled', // annulation (mission/candidature)
+  'cancelled', // annulation manuelle
+  'terminated', // annulation automatique
   'scheduled' // confirmation/programmation
 ];
 const APPLICATION_STATUS_ENUM = [...APPLICATION_WORKER_STATUS_ENUM, ...APPLICATION_CLIENT_STATUS_ENUM];

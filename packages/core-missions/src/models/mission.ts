@@ -2,6 +2,7 @@
 import {Model} from '@mgcrea/mongozest';
 import {phoneNumberSchema, dateSlotSchema, placeSchema} from './schemas';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
+import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
 import {schemas as userSchemas} from '@joonca/core-users';
@@ -89,7 +90,7 @@ export default class Mission extends Model {
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
     providerId: {bsonType: 'string', required: false, default: '${_sid}'}
   };
-  static plugins = [missionDatesPlugin, missionApplicationBehavior, ...defaultPlugins];
+  static plugins = [missionDatesPlugin, missionApplicationBehavior, missionLifecycleBehavior, ...defaultPlugins];
   static indexes = [[{provider: 1, providerId: 1}, {unique: true}]];
 }
 

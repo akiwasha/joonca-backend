@@ -1,67 +1,58 @@
-import {Model} from '@mgcrea/mongozest';
+import log, {chalkString} from '@joonca/utils-logger';
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import createError from 'http-errors';
 import assert from 'assert';
 
-const moveISODate = (isoDate: string, days: number) =>
-  new Date(new Date(isoDate).getTime() + days * 864e5).toISOString();
-
-const getHours = (isoTime: string) => new Date(isoTime).getTime() / 36e5;
-
-export const reduceDateSlotsDetails = (dateSlots: Array<any>) => {
-  // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
-  return dateSlots.reduce(
-    (soFar, dateSlot) => {
-      const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
-      assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
-
-      const endsNextDay = new Date(endTime) <= new Date(startTime);
-      // startsAt, endsAt extremums
-      const startsAt = `${startDate.slice(0, 10)}T${startTime.slice(11, 23)}`;
-      const endsAt = !endsNextDay
-        ? `${endDate.slice(0, 10)}T${endTime.slice(11, 23)}Z`
-        : `${moveISODate(endDate, 1).slice(0, 10)}T${endTime.slice(11, 23)}`;
-      if (!soFar.startsAt || soFar.startsAt > startsAt) {
-        soFar.startsAt = startsAt;
-      }
-      if (!soFar.endsAt || soFar.endsAt < endsAt) {
-        soFar.endsAt = endsAt;
-      }
-      // counts
-      for (let t = new Date(startDate).getTime(); t <= new Date(endDate).getTime(); t += 864e5) {
-        const date = new Date(t);
-        if (weekDays.includes(date.getDay())) {
-          soFar.dayCount += 1;
-        }
-      }
-      soFar.hourCount += Math.ceil(
-        endsNextDay ? 24 - getHours(startTime) + getHours(endTime) : getHours(endTime) - getHours(startTime)
+export default function missionApplicationBehavior(model: Model) {
+  const Mission = model;
+  model.addStatics({
+    terminate: async (missionSid: string, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is terminating to mission=${chalkString(missionSid)}`
       );
-      return soFar;
-    },
-    {startsAt: null, endsAt: null, dayCount: 0, hourCount: 0}
-  );
-};
+      const mission = await Mission.findOne({_sid: missionSid}, {projection: {_id: 1, status: 1, isClosed: 1}});
+      if (!mission) {
+        throw createError(404);
+      }
+      const {isClosed} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is already closed');
+      }
 
-export default function missionDatesPlugin(model: Model) {
-  model.addSchemaProperties({
-    startsAt: {bsonType: 'date'},
-    endsAt: {bsonType: 'date'},
-    dayCount: {bsonType: 'int'},
-    hourCount: {bsonType: 'int'}
-  });
+      const {value: updatedValue} = await Mission.findOneAndUpdate(
+        {_sid: missionSid, isClosed: false},
+        {$set: {status: 'terminated', updatedBy: user._id}},
+        {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+      );
+      if (!updatedValue) {
+        throw createError(422);
+      }
 
-  model.pre('insert', async (insert: T) => {
-    const {dateSlots} = insert;
-    if (dateSlots) {
-      const details = reduceDateSlotsDetails(dateSlots);
-      Object.assign(insert, details);
+      await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
+
+      return {ok: 1, n: 1};
     }
   });
 
   model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
-    if (update.$set && update.$set.dateSlots) {
-      const {dateSlots} = update.$set;
-      const details = reduceDateSlotsDetails(dateSlots);
-      Object.assign(update.$set, details);
+    if (update.$set && update.$set.status) {
+      const {status, updatedBy} = update.$set;
+      switch (status) {
+        case 'terminated':
+          Object.assign(update.$set, {isClosed: true, isOpen: false, isDraft: false});
+          if (!update.$push) {
+            update.$push = {};
+          }
+          update.$push.statusHistory = {status: 'terminated', date: new Date(), user: updatedBy};
+          return;
+        default:
+          break;
+      }
     }
   });
 }

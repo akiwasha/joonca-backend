@@ -38,6 +38,13 @@ Array [
 ]
 `;
 
+exports[`/missions POST /missions/:_sid/terminate should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`/missions POST /worker/missions/:_sid/apply should return 200 when payload is valid 1`] = `
 Array [
   "ok",
