@@ -2,10 +2,9 @@
 
 // import createError from 'http-errors';
 import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
-import {get, map} from 'lodash';
 import got, {HTTPError} from 'got';
 
-import {IS_TEST, ONESIGNAL_API_KEY, ONESIGNAL_APP_ID} from 'src/config/env';
+import {ONESIGNAL_API_KEY, ONESIGNAL_APP_ID} from 'src/config/env';
 
 const SECONDS_PER_DAY = 864e2;
 
@@ -14,7 +13,7 @@ type i18nField = {
 };
 
 type NotificationParams = {
-  to: Array<string>;
+  to: string | Array<string>;
   headings: i18nField;
   subtitle?: i18nField;
   contents: i18nField;
@@ -32,17 +31,20 @@ interface NotificationRequestBody {
   delayed_option: 'immediate' | 'timezone' | 'last-active';
 }
 
-export const sendNotification = async ({to, headings, subtitle, contents, data}: NotificationParams) => {
-  log.info(`Sending a new notification via onesignal to=${chalkStringArray(to)}`);
+interface NotificationResponseBody {
+  id: string;
+  recipients: number;
+  external_id: string | null;
+}
 
-  // @TODO mock?
-  if (IS_TEST) {
-    return {ok: 1};
-  }
+export const sendNotification = async ({to, headings, subtitle, contents, data}: NotificationParams) => {
+  const toAsArray = Array.isArray(to) ? to : [to];
+  log.info(`Sending a new notification via onesignal to=${chalkStringArray(toAsArray)}`);
+
   // @docs https://documentation.onesignal.com/reference#section-delivery
   const reqBody: NotificationRequestBody = {
     app_id: ONESIGNAL_APP_ID,
-    include_player_ids: to,
+    include_player_ids: toAsArray,
     headings,
     contents,
     delayed_option: 'immediate',
@@ -56,12 +58,14 @@ export const sendNotification = async ({to, headings, subtitle, contents, data}:
     reqBody.data = JSON.stringify(data);
   }
   try {
-    const {body: resBody} = await got.post('https://onesignal.com/api/v1/notifications', {
-      json: true,
-      body: reqBody,
-      headers: {Authorization: `Basic ${ONESIGNAL_API_KEY}`}
-    });
-    d('sendNotification', Object.keys({resBody}));
+    const {body: resBody}: {body: NotificationResponseBody} = await got.post(
+      'https://onesignal.com/api/v1/notifications',
+      {
+        json: true,
+        body: reqBody,
+        headers: {Authorization: `Basic ${ONESIGNAL_API_KEY}`}
+      }
+    );
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {
@@ -79,6 +83,8 @@ export const sendNotification = async ({to, headings, subtitle, contents, data}:
 };
 
 /*
+
+- Request
 
 ```json
 {
@@ -163,5 +169,16 @@ export const sendNotification = async ({to, headings, subtitle, contents, data}:
     "include_player_ids": ["d819a89b-5c41-43af-af1d-b6f6ab792061"]
   }
 }
+
+- Response
+
+```json
+{
+  id: 'c7cdc5a9-251d-4ff3-a9a7-5600e1c7ad7d',
+  recipients: 1,
+  external_id: null
+}
+```
+
 ```
 */

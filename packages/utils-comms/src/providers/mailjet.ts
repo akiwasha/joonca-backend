@@ -16,10 +16,6 @@ type SmsRequest = {
 // @docs https://dev.mailjet.com/guides-sms/#send-transactional-sms
 export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
   log.info(`Sending a new SMS to=${chalkString(to)}" from=${chalkString(from)}`);
-  // @TODO mock?
-  if (IS_TEST) {
-    return {ok: 1};
-  }
   const reqBody = {From: from, To: to, Text: text};
   try {
     const {body: resBody} = await got.post('https://api.mailjet.com/v4/sms-send', {
@@ -27,8 +23,9 @@ export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
       headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
       body: reqBody
     });
-    d('sendSms', Object.keys({resBody}));
-    return {ok: 1};
+    const {Status: status} = resBody;
+    const isOk = status && [1].includes(status.code);
+    return {ok: isOk};
   } catch (err) {
     if (err instanceof HTTPError) {
       const {statusCode, statusMessage} = err;
@@ -66,10 +63,6 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
   const To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
-  // @TODO mock?
-  if (IS_TEST) {
-    return {ok: 1};
-  }
   const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]};
   try {
     const {body: resBody} = await got.post('https://api.mailjet.com/v3.1/send', {
@@ -77,8 +70,9 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
       body: reqBody,
       auth: `${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`
     });
-    d('sendEmail', Object.keys({resBody}));
-    return {ok: 1};
+    const {Messages: messages} = resBody;
+    const isOk = Array.isArray(messages) && messages.length > 0 && messages[0].Status === 'success';
+    return {ok: isOk ? 1 : 0};
   } catch (err) {
     if (err instanceof HTTPError) {
       const {statusCode, statusMessage} = err;
@@ -93,46 +87,3 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
     return {ok: 0};
   }
 };
-
-/*
-
-
-/*
-{
-  "Messages": [
-    {
-    "Status": "success",
-    "To": [
-        {
-        "Email": "passenger1@mailjet.com",
-        "MessageUUID": "123",
-        "MessageID": 456,
-        "MessageHref": "https://api.mailjet.com/v3/message/456"
-        },
-        {
-        "Email": "passenger2@mailjet.com",
-        "MessageUUID": "124",
-        "MessageID": 457,
-        "MessageHref": "https://api.mailjet.com/v3/message/457"
-        }
-      ],
-    "Cc": [
-        {
-        "Email": "copilot@mailjet.com",
-        "MessageUUID": "125",
-        "MessageID": 458,
-        "MessageHref": "https://api.mailjet.com/v3/message/458"
-        }
-      ],
-    "Bcc": [
-        {
-        "Email": "air-traffic-control@mailjet.com",
-        "MessageUUID": "126",
-        "MessageID": 459,
-        "MessageHref": "https://api.mailjet.com/v3/message/459"
-        }
-      ]
-    }
-  ]
-}
-*/
