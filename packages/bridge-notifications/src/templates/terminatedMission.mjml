@@ -1,0 +1,113 @@
+<mjml>
+  <mj-head>
+    <mj-title>Mission cloturée</mj-title>
+    <mj-preview>Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
+      <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
+    </mj-attributes>
+    <mj-style inline="inline">
+      .body-section {
+        -webkit-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+        -moz-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+        box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+      }
+    </mj-style>
+    <mj-style inline="inline">
+      .text-link {
+        color: #5e6ebf
+      }
+    </mj-style>
+    <mj-style inline="inline">
+      .footer-link {
+        color: #888888
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#E7E7E7" width="600px">
+    <mj-section full-width="full-width" background-color="#040B4F" padding-bottom="0px">
+      <mj-column width="100%">
+        <mj-image src="https://beta.joonca.com/static/media/logo.a3b507ef.svg" alt="" align="center" width="150px"></mj-image>
+        <mj-text color="#17CBC4" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
+          <br />
+          POUR ${organizationName}
+        </mj-text>
+        <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-top.png" width="600px" alt="" padding="0px" href="https://google.com"></mj-image>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#1f2e78">
+      <mj-column width="100%">
+        <!-- <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-bottom.png" width="600px" alt="" padding="0px" href="https://google.com"></mj-image> -->
+      </mj-column>
+    </mj-section>
+    <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
+      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
+        <mj-column width="100%">
+          <mj-text color="#212b35" font-weight="bold" font-size="20px">Mission cloturée</mj-text>
+          <mj-text color="#637381" font-size="16px">Bonjour ${organizationName},</mj-text>
+          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée</mj-text>
+          <mj-text color="#637381" font-size="16px">Nous vous invitons à consulter cette dernière au plus vite, trois options s'offrent ensuite à vous:</mj-text>
+          <mj-text color="#637381" font-size="16px">
+            <ul>
+              <li style="padding-bottom: 20px"><strong>Accepter la candidature:</strong> Le candidat prévenu a alors accès à l'ensemble des détails de la mission. Il doit alors vous confirmer sa présence sous 48h.</li>
+              <li style="padding-bottom: 20px"><strong>Refuser la candidature:</strong> Le candidat est prévenu et ne pourra plus postuler à cette mission.</li>
+              <li><strong>Mettre en liste d'attente:</strong> Le candidat est placé en liste d'attente et n'a pas obligation de confirmer sa présence.</li>
+            </ul>
+          </mj-text>
+          <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://beta.joonca.com" width="300px">Voir la candidature</mj-button>
+          <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Vous avez 30 jours pour donner une réponse favorable ou défavorable à cette candidature, passé ce délai, celle-ci sera automatiquement cloturée.</mj-text>
+          <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide permet au candidat de mieux s'organiser et permet de donner un bon tempo à votre future collaboration.</mj-text>
+        </mj-column>
+      </mj-section>
+
+      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px" padding-top="0">
+        <mj-column width="100%">
+          <mj-divider border-color="#DFE3E8" border-width="1px"></mj-divider>
+        </mj-column>
+      </mj-section>
+
+      <mj-section background-color="#ffffff" padding="0 15px 0 15px">
+        <mj-column width="100%">
+          <mj-text color="#212b35" font-weight="bold" font-size="20px" padding-bottom="0px">Venez nous voir!</mj-text>
+          <mj-text color="#637381" font-size="16px">Nos équipes se feront un plaisir de vous rencontrer.</mj-text>
+        </mj-column>
+      </mj-section>
+      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
+        <mj-column width="50%">
+          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Addresse<e/mj-text> <mj-text color="#637381" font-size="14px" padding-top="0">Joonca
+              <br /> 60 Avenue du Centre <br /> 78180 Montigny le Bretonneux</mj-text>
+        </mj-column>
+        <mj-column width="50%">
+          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Heures d'ouvertures</mj-text>
+          <mj-text color="#637381" font-size="14px" padding-top="0">Mardi: de 10h à 12h et 14h à 16h
+            <br /> Jeudi: de 14h à 16h</mj-text>
+        </mj-column>
+      </mj-section>
+      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
+        <mj-column width="100%">
+          <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544153579/Email/Images/AnnouncementOffset/map.jpg" alt=""></mj-image>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-wrapper full-width="full-width">
+      <mj-section>
+        <mj-column width="100%" padding="0px">
+          <mj-social font-size="15px" icon-size="30px" mode="horizontal" padding="0px" align="center">
+            <mj-social-element name="facebook"></mj-social-element>
+            <mj-social-element name="twitter"></mj-social-element>
+            <mj-social-element name="google"></mj-social-element>
+          </mj-social>
+          <mj-text color="#445566" font-size="11px" font-weight="bold" align="center">View this email in your browser</mj-text>
+          <mj-text color="#445566" font-size="11px" align="center" line-height="16px">Vous recevez cet email suite à votre inscription à Joonca et votre accord de recevoir des mises-à-jour concernant vos mission.</mj-text>
+        </mj-column>
+      </mj-section>
+      <mj-section padding-top="0">
+        <mj-group>
+          <mj-column width="100%" padding-right="0px">
+            <mj-text color="#445566" font-size="11px" align="center" line-height="16px" font-weight="bold"><a class="footer-link" href="https://www.google.com">Privacy</a>&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;<a class="footer-link" href="https://www.google.com">Unsubscribe</a></mj-text>
+          </mj-column>
+        </mj-group>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>

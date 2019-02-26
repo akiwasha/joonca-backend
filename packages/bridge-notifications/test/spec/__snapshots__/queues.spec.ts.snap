@@ -6,6 +6,12 @@ Array [
 ]
 `;
 
+exports[`notificationsQueue should handle a "notifyClientAboutTerminatedMission" job 1`] = `
+Array [
+  "ok",
+]
+`;
+
 exports[`notificationsQueue should handle a "notifyUserAboutVerificationCode" job 1`] = `
 Array [
   "ok",

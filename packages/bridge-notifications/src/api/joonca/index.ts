@@ -8,6 +8,14 @@ const parseQueryParams = (queryParams: {[s: string]: any}) =>
     return [key, isString(value) ? value : JSON.stringify(value)];
   });
 
+export const getMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/missions/${sid}`, {query, json: true});
+  return body;
+};
+
 export const getApplication = async (sid: string, queryParams: {[s: string]: any} = {}) => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);

@@ -13,7 +13,18 @@ const readFile = promisify(fs.readFile);
 // };
 
 const overrides = {
-  application: {}
+  application: {},
+  mission: {}
+};
+
+export const getMission = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/mission.json`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return {...payload, ...overrides.mission};
+};
+
+export const __overrideMockedMission = payload => {
+  Object.assign(overrides.mission, payload);
 };
 
 export const getApplication = async () => {

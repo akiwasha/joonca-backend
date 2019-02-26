@@ -5,7 +5,7 @@ import log, {chalkString} from '@joonca/utils-logger';
 import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
 
 import templates from 'src/templates';
-import {getApplication, getUserDevices} from 'src/api/joonca';
+import {getMission, getApplication, getUserDevices} from 'src/api/joonca';
 
 export const notifyUserAboutVerificationCode = async (job: Job) => {
   const {id, name: jobName, data} = job;
@@ -25,6 +25,11 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
   const application = await getApplication(applicationSid, {
     population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
   });
+
+  if (!application) {
+    log.warn(`Application=${chalkString(applicationSid)} not found`);
+    return {ok: 0};
+  }
 
   const {mission, organization} = application;
   const {startsAt, place} = mission;
@@ -61,6 +66,49 @@ export const notifyClientAboutCancelledApplication = async (job: Job) => {
   });
 
   return {ok: 1};
+};
+
+export const notifyClientAboutTerminatedMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {missionSid} = data;
+  assert(missionSid, 'Missing `missionSid` in job data');
+  const mission = await getMission(missionSid, {
+    population: {organization: 1, position: 1}
+  });
+
+  const {status} = mission;
+  if (status !== 'terminated') {
+    log.warn(
+      `Mission status for mission=${chalkString(missionSid)} is not terminated anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {organization} = mission;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  // const {firstName, lastName} = user; applicant
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {name: organizationName, contactEmail} = organization;
+  const email = 'olivier@mgcrea.io';
+  // d({organizationName, contactEmail});
+
+  const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée`;
+
+  const templateOutput = templates.terminatedMission({locality, organizationName, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: organizationName, email}],
+    subject: 'Mission cloturée',
+    text,
+    html
+  });
+
+  return res;
 };
 
 export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
@@ -198,6 +246,11 @@ export default async (job: Job, done: DoneCallback) => {
       }
       case 'notifyClientAboutCancelledApplication': {
         const res = await notifyClientAboutCancelledApplication(job);
+        done(null, res);
+        break;
+      }
+      case 'notifyClientAboutTerminatedMission': {
+        const res = await notifyClientAboutTerminatedMission(job);
         done(null, res);
         break;
       }

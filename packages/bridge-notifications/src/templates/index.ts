@@ -5,9 +5,12 @@ import newApplication from './newApplication.mjml';
 import acceptedApplication from './acceptedApplication.mjml';
 // @ts-ignore
 import rejectedApplication from './rejectedApplication.mjml';
+// @ts-ignore
+import terminatedMission from './terminatedMission.mjml';
 
 export default {
   newApplication: template(newApplication),
   acceptedApplication: template(acceptedApplication),
-  rejectedApplication: template(rejectedApplication)
+  rejectedApplication: template(rejectedApplication),
+  terminatedMission: template(terminatedMission)
 };

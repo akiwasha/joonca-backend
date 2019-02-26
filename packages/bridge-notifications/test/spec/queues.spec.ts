@@ -1,10 +1,10 @@
 import Queue from 'bull';
 // import queue from 'src/queues/notifications';
 import {testQueueJob} from '../utils';
-import {__overrideMockedApplication} from 'src/api/joonca';
+import {__overrideMockedApplication, __overrideMockedMission} from 'src/api/joonca';
 
 jest.mock('src/api/joonca');
-jest.mock('@joonca/utils-comms/src/providers/mailjet');
+// jest.mock('@joonca/utils-comms/src/providers/mailjet');
 jest.mock('@joonca/utils-comms/src/providers/onesignal');
 
 // Bypass global mock
@@ -41,9 +41,14 @@ describe('notificationsQueue', () => {
     const data = await testQueueJob(queue, 'notifyWorkerAboutAcceptedApplication', {applicationSid: 'FLpMP05wo'});
     expect(Object.keys(data)).toMatchSnapshot();
   });
-  it.only('should handle a "notifyWorkerAboutRejectedApplication" job', async () => {
+  it('should handle a "notifyWorkerAboutRejectedApplication" job', async () => {
     __overrideMockedApplication({clientStatus: 'rejected'});
     const data = await testQueueJob(queue, 'notifyWorkerAboutRejectedApplication', {applicationSid: 'FLpMP05wo'});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it.only('should handle a "notifyClientAboutTerminatedMission" job', async () => {
+    __overrideMockedMission({status: 'terminated'});
+    const data = await testQueueJob(queue, 'notifyClientAboutTerminatedMission', {missionSid: 'I3IhuUnkb'});
     expect(Object.keys(data)).toMatchSnapshot();
   });
 });
