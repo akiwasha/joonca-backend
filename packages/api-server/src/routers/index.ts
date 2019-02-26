@@ -5,5 +5,6 @@ import {routers as missionsRouters} from '@joonca/core-missions';
 export default {
   ...usersRouters,
   ...missionsRouters,
-  users: authRouters.users
+  users: authRouters.users,
+  devices: authRouters.devices
 };
