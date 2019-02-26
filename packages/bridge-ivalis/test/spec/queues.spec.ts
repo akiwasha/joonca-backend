@@ -1,10 +1,7 @@
 import Queue from 'bull';
-import Bluebird from 'bluebird';
-import {omit, mapValues} from 'lodash';
-import {queue as notificationsQueue, worker as notificationsWorker} from './../../src/queues/notifications';
-import {queue as ordersQueue, worker as ordersWorker} from './../../src/queues/orders';
-
-// d(notificationsQueue.clients[0]);
+import {testQueueJob} from '../utils';
+import {queue as notificationsQueue} from './../../src/queues/notifications';
+import {queue as ordersQueue} from './../../src/queues/orders';
 
 jest.mock('src/api/ivalis');
 jest.mock('src/api/joonca');
@@ -20,39 +17,10 @@ describe('notificationsQueue', () => {
     expect(typeof notificationsQueue).toEqual('object');
     expect(notificationsQueue instanceof Queue).toBeTruthy();
   });
-  it('should handle a pull job', () => {
-    expect.assertions(3);
-    return new Promise((resolve, reject) => {
-      notificationsQueue.process('*', 1, notificationsWorker);
-      notificationsQueue.on('completed', (job, data) => {
-        expect(Object.keys(data)).toMatchSnapshot();
-        expect(Object.keys(data.order)).toMatchSnapshot();
-        expect(mapValues(data.order, order => omit(order, 'id', 'job.id'))).toMatchSnapshot();
-        resolve();
-      });
-      notificationsQueue.on('failed', (job, err) => {
-        reject(err);
-      });
-      notificationsQueue.add('fetch', {});
-    });
+  it('should handle a "fetch" job', async () => {
+    const data = await testQueueJob(notificationsQueue, 'fetch', {});
+    expect(Object.keys(data)).toMatchSnapshot();
   });
-  // @TODO move to utils-queue
-  // it('should handle a process failure', () => {
-  //   expect.assertions(1);
-  //   return new Promise((resolve, reject) => {
-  //     notificationsQueue.process('*', 1, (job, done) => {
-  //       done(new Error('SomeErrorMessage'));
-  //     });
-  //     notificationsQueue.on('completed', (job, data) => {
-  //       reject();
-  //     });
-  //     notificationsQueue.on('failed', (job, err) => {
-  //       expect(err.message).toEqual('SomeErrorMessage');
-  //       resolve();
-  //     });
-  //     notificationsQueue.add('fetch', {});
-  //   });
-  // });
 });
 
 describe('ordersQueue', () => {
@@ -60,43 +28,10 @@ describe('ordersQueue', () => {
     expect(typeof ordersQueue).toEqual('object');
     expect(ordersQueue instanceof Queue).toBeTruthy();
   });
-  it('should handle a pull job', () => {
-    expect.assertions(1);
-    return new Promise((resolve, reject) => {
-      ordersQueue.process('*', 1, ordersWorker);
-      ordersQueue.on('completed', (job, data) => {
-        expect(Object.keys(data)).toMatchSnapshot();
-        resolve();
-      });
-      ordersQueue.on('failed', (job, err) => {
-        reject(err);
-      });
-      ordersQueue.add('create', {
-        recordId: 'a0K1X0000000pgZUAQ'
-      });
+  it('should handle a "create" job', async () => {
+    const data = await testQueueJob(ordersQueue, 'create', {
+      recordId: 'a0K1X0000000pgZUAQ'
     });
+    expect(Object.keys(data)).toMatchSnapshot();
   });
 });
-
-// describe.only('cli', () => {
-//   it('should handle a pull job', () => {
-//     // expect.assertions(3);
-//     return new Promise((resolve, reject) => {
-//       ordersQueue.process('*', 1, ordersWorker);
-//       notificationsQueue.process('*', 1, notificationsWorker);
-//       notificationsQueue.on('completed', (job, data) => {
-//         const {name, id} = job;
-//         d('notificationsQueue', {job: {name, id}, data});
-//       });
-//       ordersQueue.on('completed', (job, data) => {
-//         const {name, id} = job;
-//         d('ordersQueue', {job: {name, id}, data});
-//         // resolve();
-//       });
-//       notificationsQueue.on('failed', (job, err) => {
-//         reject(err);
-//       });
-//       notificationsQueue.add('fetch', {});
-//     });
-//   });
-// });

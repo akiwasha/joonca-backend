@@ -2,7 +2,7 @@ import {fetchApiAccount, fetchNotifications} from './../../src/api/ivalis';
 
 jest.mock('src/api/ivalis');
 
-describe('@joonca/bridge-ivalis ~ api', () => {
+describe('api', () => {
   it('should export functions', async () => {
     expect(typeof fetchApiAccount).toEqual('function');
   });

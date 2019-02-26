@@ -1,54 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`notificationsQueue should handle a pull job 1`] = `
+exports[`@joonca/bridge-ivalis ~ notificationsQueue should handle a "fetch" job 1`] = `
 Array [
   "order",
 ]
 `;
 
-exports[`notificationsQueue should handle a pull job 2`] = `
-Array [
-  "a0K1X0000000pgZUAQ",
-  "a0K1X0000000pgjUAA",
-  "a0K1X0000001B22UAE",
-  "a0K1X0000001B27UAE",
-]
-`;
-
-exports[`notificationsQueue should handle a pull job 3`] = `
-Object {
-  "a0K1X0000000pgZUAQ": Object {
-    "job": Object {
-      "name": "create",
-    },
-    "n": 1,
-    "ok": 1,
-  },
-  "a0K1X0000000pgjUAA": Object {
-    "job": Object {
-      "name": "create",
-    },
-    "n": 1,
-    "ok": 1,
-  },
-  "a0K1X0000001B22UAE": Object {
-    "job": Object {
-      "name": "create",
-    },
-    "n": 1,
-    "ok": 1,
-  },
-  "a0K1X0000001B27UAE": Object {
-    "job": Object {
-      "name": "create",
-    },
-    "n": 1,
-    "ok": 1,
-  },
-}
-`;
-
-exports[`ordersQueue should handle a pull job 1`] = `
+exports[`@joonca/bridge-ivalis ~ ordersQueue should handle a "create" job 1`] = `
 Array [
   "ok",
   "n",
