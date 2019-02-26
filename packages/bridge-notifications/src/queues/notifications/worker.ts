@@ -1,0 +1,230 @@
+import dayjs from 'dayjs';
+import assert from 'assert';
+import {Job, DoneCallback} from 'bull';
+import log, {chalkString} from '@joonca/utils-logger';
+import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
+
+import templates from 'src/templates';
+import {getApplication, getUserDevices} from 'src/api/joonca';
+
+export const notifyUserAboutVerificationCode = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyUserAboutVerificationCode', {id, name, data});
+  const {phoneNumber, verificationCode} = data;
+  assert(phoneNumber, 'Missing `phoneNumber` in job data');
+  assert(verificationCode, 'Missing `verificationCode` in job data');
+  log.info(`Sending a new verificationCode via SMS to phoneNumber=${chalkString(phoneNumber)}`);
+  const res = await sendSms({from: 'Joonca', to: phoneNumber, text: `Votre code est ${verificationCode}`});
+  return res;
+};
+
+export const notifyClientAboutNewApplication = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {applicationSid} = data;
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {mission, organization} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  // const {firstName, lastName} = user; applicant
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {name: organizationName, contactEmail} = organization;
+  const email = 'olivier@mgcrea.io';
+  // d({organizationName, contactEmail});
+
+  const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate}!`;
+
+  const templateOutput = templates.newApplication({locality, organizationName, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending a newApplication notification to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: organizationName, email}],
+    subject: '🎉 Nouvelle candidature!',
+    text,
+    html
+  });
+
+  return res;
+};
+
+export const notifyClientAboutCancelledApplication = async (job: Job) => {
+  const {id, name, data} = job;
+  d('notifyClientAboutCancelledApplication', {id, name, data});
+  const {applicationSid} = data;
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  return {ok: 1};
+};
+
+export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutAcceptedApplication', {id, jobName, data});
+  const {applicationSid} = data;
+
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {clientStatus} = application;
+  if (clientStatus !== 'accepted') {
+    log.warn(
+      `Client status for application=${chalkString(applicationSid)} is not accepted anymore, clientStatus=${chalkString(
+        clientStatus
+      )} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
+  const email = 'olivier@mgcrea.io';
+
+  const subject = '🎉 Candidature acceptée!';
+  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!`;
+
+  const templateOutput = templates.acceptedApplication({firstName, lastName, locality, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an acceptedApplication notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map(device => device.notifications.userId);
+    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
+    log.info(`Sending an acceptedApplication notification to userId=${chalkString(deviceId)}`);
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text}
+    });
+  }
+
+  return {ok: 1};
+};
+
+export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {applicationSid} = data;
+
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {clientStatus} = application;
+  if (clientStatus !== 'rejected') {
+    log.warn(
+      `Client status for application=${chalkString(applicationSid)} is not rejected anymore, clientStatus=${chalkString(
+        clientStatus
+      )} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
+  const email = 'olivier@mgcrea.io';
+
+  const subject = '😭 Candidature non retenue.';
+  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
+
+  const templateOutput = templates.rejectedApplication({firstName, lastName, locality, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an rejectedApplication notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map(device => device.notifications.userId);
+    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
+    log.info(`Sending an rejectedApplication notification to userId=${chalkString(deviceId)}`);
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text}
+    });
+  }
+
+  return {ok: 1};
+};
+
+export default async (job: Job, done: DoneCallback) => {
+  const {id, name, data} = job;
+  log.info(`Processing job with id="${id}" and name="${name}"...`);
+  try {
+    switch (name) {
+      case 'notifyUserAboutVerificationCode': {
+        const res = await notifyUserAboutVerificationCode(job);
+        done(null, res);
+        break;
+      }
+      case 'notifyClientAboutNewApplication': {
+        const res = await notifyClientAboutNewApplication(job);
+        done(null, res);
+        break;
+      }
+      case 'notifyClientAboutCancelledApplication': {
+        const res = await notifyClientAboutCancelledApplication(job);
+        done(null, res);
+        break;
+      }
+      case 'notifyWorkerAboutAcceptedApplication': {
+        const res = await notifyWorkerAboutAcceptedApplication(job);
+        done(null, res);
+        break;
+      }
+      case 'notifyWorkerAboutRejectedApplication': {
+        const res = await notifyWorkerAboutRejectedApplication(job);
+        done(null, res);
+        break;
+      }
+      default:
+        throw new Error(`Unhandled jobName="${name}"`);
+    }
+  } catch (err) {
+    done(err);
+    return;
+  }
+};
+
+/*
+  // const {mongo} = queue.locals;
+  // const Application = mongo.model('Application');
+  // const application = await Application.findOne(
+  //   {_sid: applicationSid},
+  //   {population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}}
+  // );
+*/

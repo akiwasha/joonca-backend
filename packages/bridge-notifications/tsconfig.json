@@ -6,6 +6,6 @@
       "src/*": ["*"]
     }
   },
-  "include": ["package.json", "src/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "**/*.spec.ts", "**/*.mjml"]
 }

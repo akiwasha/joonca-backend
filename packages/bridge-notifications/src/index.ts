@@ -1,3 +1,3 @@
-import emailsQueue from './queues/emails';
+import notificationsQueue from './queues/notifications';
 
-export {emailsQueue};
+export {notificationsQueue};

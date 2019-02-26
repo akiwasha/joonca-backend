@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
-    <mj-title>Nouvelle candidature!</mj-title>
-    <mj-preview>Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality}, ${postalCode} à partir du ${startDate}!</mj-preview>
+    <mj-title>Candidature acceptée!</mj-title>
+    <mj-preview>Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -30,7 +30,7 @@
         <mj-image src="https://beta.joonca.com/static/media/logo.a3b507ef.svg" alt="" align="center" width="150px"></mj-image>
         <mj-text color="#17CBC4" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
           <br />
-          POUR IVALIS
+          POUR ${firstName} ${lastName}
         </mj-text>
         <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-top.png" width="600px" alt="" padding="0px" href="https://google.com"></mj-image>
       </mj-column>
@@ -43,9 +43,9 @@
     <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
       <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
         <mj-column width="100%">
-          <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Nouvelle candidature!</mj-text>
-          <mj-text color="#637381" font-size="16px">Bonjour Ivalis,</mj-text>
-          <mj-text color="#637381" font-size="16px">Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality}, ${postalCode} à partir du ${startDate}!</mj-text>
+          <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Candidature acceptée!</mj-text>
+          <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
+          <mj-text color="#637381" font-size="16px">Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
           <mj-text color="#637381" font-size="16px">Nous vous invitons à consulter cette dernière au plus vite, trois options s'offrent ensuite à vous:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>

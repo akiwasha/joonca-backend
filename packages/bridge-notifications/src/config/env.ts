@@ -11,5 +11,6 @@ export const REDIS_URI = process.env.REDIS_URI || 'redis://redis:6379';
 export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
 // Others
 export const USER_AGENT: string = `${name}@${version}`;
+
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';

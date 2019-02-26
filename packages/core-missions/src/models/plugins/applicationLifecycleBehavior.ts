@@ -1,6 +1,6 @@
 import log, {chalkString} from '@joonca/utils-logger';
 import createError from 'http-errors';
-import {emailsQueue} from '@joonca/bridge-notifications';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 
@@ -109,6 +109,7 @@ export default function applicationLifecycleBehavior(model: Model) {
   };
 
   model.addStatics({
+    // @NOTE A worker is posting a new application for a mission
     workerApply: async (missionSid: string, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       const {_id: userId, username} = user;
@@ -134,9 +135,10 @@ export default function applicationLifecycleBehavior(model: Model) {
         user: userId
       });
       const application = ops[0];
-      await emailsQueue.add('notifyApplicationCreate', {applicationSid: application._sid});
+      await notificationsQueue.add('notifyClientAboutNewApplication', {applicationSid: application._sid});
       return {ok: 1, application: application._sid};
     },
+    // @NOTE A worker is cancelling an existing application for a mission
     workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
@@ -166,8 +168,10 @@ export default function applicationLifecycleBehavior(model: Model) {
           username
         )}) has cancelled its application=${chalkString(applicationSid)} to=${chalkString(nextStatus)}`
       );
+      await notificationsQueue.add('notifyClientAboutCancelledApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
     },
+    // @NOTE A client is accepting an existing application from a worker
     clientAccept: async (applicationSid: string, user: {[s: string]: any}) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
@@ -197,8 +201,10 @@ export default function applicationLifecycleBehavior(model: Model) {
           username
         )}) has accepted application=${chalkString(applicationSid)}`
       );
+      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
     },
+    // @NOTE A client is rejecting an existing application from a worker
     clientReject: async (applicationSid: string, user: {[s: string]: any}) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
@@ -228,6 +234,7 @@ export default function applicationLifecycleBehavior(model: Model) {
           username
         )}) has rejected application=${chalkString(applicationSid)}`
       );
+      await notificationsQueue.add('notifyWorkerAboutRejectedApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
     }
   });

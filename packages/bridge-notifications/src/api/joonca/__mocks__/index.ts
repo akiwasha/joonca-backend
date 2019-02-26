@@ -12,9 +12,22 @@ const readFile = promisify(fs.readFile);
 //   return body;
 // };
 
-export const getApplication = async (sid: string, query = {}) => {
-  assert(sid);
+const overrides = {
+  application: {}
+};
+
+export const getApplication = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/joonca/application.json`);
   const payload = JSON.parse(buffer.toString('utf8'));
-  return {...payload, _sid: sid};
+  return {...payload, ...overrides.application};
+};
+
+export const __overrideMockedApplication = payload => {
+  Object.assign(overrides.application, payload);
+};
+
+export const getUserDevices = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/userDevices.json`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return payload;
 };

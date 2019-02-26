@@ -11,7 +11,15 @@ const parseQueryParams = (queryParams: {[s: string]: any}) =>
 export const getApplication = async (sid: string, queryParams: {[s: string]: any} = {}) => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = new URLSearchParams(searchParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
   const {body} = await client.get(`/applications/${sid}`, {query, json: true});
+  return body;
+};
+
+export const getUserDevices = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/users/${sid}/devices`, {query, json: true});
   return body;
 };
