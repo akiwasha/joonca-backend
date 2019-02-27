@@ -5,7 +5,7 @@ import {ordersQueue as ivalisOrdersQueues, notificationsQueue as ivalisNotificat
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 
-import {IVALIS_BRIDGE_CRON} from 'src/config/env';
+import {IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
   // d('START!');
