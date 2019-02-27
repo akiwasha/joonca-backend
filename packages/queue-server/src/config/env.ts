@@ -38,4 +38,4 @@ export const EXPRESS_CORS_ORIGIN = [/localhost/, /127\.0\.0\.1/, /\.joonca\.com$
 export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';
 
 export const IVALIS_BRIDGE_CRON = process.env.IVALIS_BRIDGE_CRON || '*/5 * * * *';
-export const HOUSEKEEPER_SERVICE_CRON = process.env.HOUSEKEEPER_SERVICE_CRON || '*/5 * * * *';
+export const WARDEN_SERVICE_CRON = process.env.WARDEN_SERVICE_CRON || '*/5 * * * *';
