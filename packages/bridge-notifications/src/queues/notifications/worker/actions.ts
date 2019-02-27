@@ -229,55 +229,69 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   return {ok: 1};
 };
 
-export default async (job: Job, done: DoneCallback) => {
-  const {id, name, data} = job;
-  log.info(`Processing job with id="${id}" and name="${name}"...`);
-  try {
-    switch (name) {
-      case 'notifyUserAboutVerificationCode': {
-        const res = await notifyUserAboutVerificationCode(job);
-        done(null, res);
-        break;
-      }
-      case 'notifyClientAboutNewApplication': {
-        const res = await notifyClientAboutNewApplication(job);
-        done(null, res);
-        break;
-      }
-      case 'notifyClientAboutCancelledApplication': {
-        const res = await notifyClientAboutCancelledApplication(job);
-        done(null, res);
-        break;
-      }
-      case 'notifyClientAboutTerminatedMission': {
-        const res = await notifyClientAboutTerminatedMission(job);
-        done(null, res);
-        break;
-      }
-      case 'notifyWorkerAboutAcceptedApplication': {
-        const res = await notifyWorkerAboutAcceptedApplication(job);
-        done(null, res);
-        break;
-      }
-      case 'notifyWorkerAboutRejectedApplication': {
-        const res = await notifyWorkerAboutRejectedApplication(job);
-        done(null, res);
-        break;
-      }
-      default:
-        throw new Error(`Unhandled jobName="${name}"`);
-    }
-  } catch (err) {
-    done(err);
-    return;
-  }
-};
+export const notifyWorkerAboutScheduledMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {applicationSid} = data;
 
-/*
-  // const {mongo} = queue.locals;
-  // const Application = mongo.model('Application');
-  // const application = await Application.findOne(
-  //   {_sid: applicationSid},
-  //   {population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}}
-  // );
-*/
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {clientStatus} = application;
+  if (clientStatus !== 'scheduled') {
+    log.warn(
+      `Client status for application=${chalkString(
+        applicationSid
+      )} is not scheduled anymore, clientStatus=${chalkString(clientStatus)} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
+  const email = 'olivier@mgcrea.io';
+
+  const subject = '⏰ Mission programmée!';
+  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} est programmée!`;
+
+  const templateOutput = templates.scheduledMission({
+    subject,
+    text,
+    firstName,
+    lastName,
+    locality,
+    postalCode,
+    startDate
+  });
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an scheduledMission notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map(device => device.notifications.userId);
+    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
+    log.info(`Sending an scheduledMission notification to userId=${chalkString(deviceId)}`);
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text}
+    });
+  }
+
+  return {ok: 1};
+};

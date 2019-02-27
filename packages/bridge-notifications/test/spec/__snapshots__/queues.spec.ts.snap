@@ -29,3 +29,9 @@ Array [
   "ok",
 ]
 `;
+
+exports[`notificationsQueue should handle a "notifyWorkerAboutScheduledMission" job 1`] = `
+Array [
+  "ok",
+]
+`;
