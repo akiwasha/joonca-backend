@@ -127,7 +127,8 @@ describe('/missions', () => {
         user: userId,
         mission: missionId,
         position: positionId,
-        organization: organizationId
+        organization: organizationId,
+        clientStatus: 'accepted'
       });
       const body = {};
       const res = await fetch(`/missions/${missionSid}/schedule?$user=${adminUserId}`, {

@@ -1,4 +1,4 @@
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import createError from 'http-errors';
 import assert from 'assert';
@@ -57,6 +57,8 @@ export default function missionApplicationBehavior(model: Model) {
 
       // @TODO check for fullfillment
 
+      // First let's schedule the mission.
+      // @TODO Use session?
       const {value: updatedValue} = await Mission.findOneAndUpdate(
         {_sid: missionSid, isClosed: false},
         {$set: {status: 'scheduled', updatedBy: user._id}},
@@ -66,12 +68,38 @@ export default function missionApplicationBehavior(model: Model) {
         throw createError(422);
       }
 
-      await notificationsQueue.add('notifyWorkersAboutScheduledMission', {missionSid});
+      const Application = Mission.otherModel('Application');
+      const {_id: missionId} = mission;
+      // First list missions
+      const appplications = await Application.find(
+        {mission: missionId, clientStatus: 'accepted'},
+        {projection: {_id: 1, _sid: 1}}
+      );
+      const applicationIds = appplications.map(application => application._id);
+      const applicationSids = appplications.map(application => application._sid);
+      // Then update them
+      const {result: updateResult} = await Application.updateMany(
+        {_id: {$in: applicationIds}},
+        {$set: {clientStatus: 'scheduled', updatedBy: user._id}}
+      );
+      log.info(
+        `${chalkNumber(updateResult.nModified)} applications have been scheduled along mission=${chalkString(
+          missionSid
+        )}`
+      );
+
+      // Notify workers
+      await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
+        const soFar = await promiseSoFar;
+        soFar[sid] = await notificationsQueue.add('notifyWorkerAboutScheduledMission', {applicationSid: sid});
+        return soFar;
+      }, Promise.resolve({}));
 
       return {ok: 1, n: 1};
     }
   });
 
+  // React to status updates
   model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
     if (update.$set && update.$set.status) {
       const {status, updatedBy} = update.$set;
