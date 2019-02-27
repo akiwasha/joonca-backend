@@ -3,6 +3,7 @@ import createError from 'http-errors';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
+import {ObjectId} from 'mongodb';
 
 const MISSION_QUERY_PROJECTION = {_id: 1, _sid: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1};
 
@@ -55,39 +56,25 @@ export default function applicationLifecycleBehavior(model: Model) {
     return application;
   };
 
-  const setWorkerStatus = async (query: object, status: string) => {
+  const setWorkerStatus = async (query: object, status: string, userId: ObjectId) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
     return await Application.updateOne(
       query,
       {
-        $set: {workerStatus: status, workerStatusDate: date},
-        $push: {
-          statusHistory: {
-            status,
-            role: 'worker',
-            date
-          }
-        }
+        $set: {workerStatus: status, workerStatusDate: date, updatedBy: userId}
       },
       {returnOriginal: false}
     );
   };
 
-  const setClientStatus = async (query: object, status: string) => {
+  const setClientStatus = async (query: object, status: string, userId: ObjectId) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
     return await Application.updateOne(
       query,
       {
-        $set: {clientStatus: status, clientStatusDate: date},
-        $push: {
-          statusHistory: {
-            status,
-            role: 'client',
-            date
-          }
-        }
+        $set: {clientStatus: status, clientStatusDate: date, updatedBy: userId}
       },
       {returnOriginal: false}
     );
@@ -159,7 +146,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       const {startDate} = application.mission;
       const nextStatus = getWorkerCancelStatus(clientStatus, startDate);
       // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
         throw createError(412);
       }
@@ -192,7 +179,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       }
       const nextStatus = 'accepted';
       // Perform operation
-      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
         throw createError(412);
       }
@@ -225,7 +212,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       }
       const nextStatus = 'rejected';
       // Perform operation
-      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus);
+      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
         throw createError(412);
       }
@@ -248,18 +235,6 @@ export default function applicationLifecycleBehavior(model: Model) {
         update.$push = {};
       }
       update.$push.statusHistory = {status: clientStatus, role: 'client', date: new Date(), user: updatedBy};
-      //   switch (clientStatus) {
-      //     case 'terminated': {
-      //       Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: true, isScheduled: false});
-      //       return;
-      //     }
-      //     case 'scheduled': {
-      //       Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: false, isScheduled: true});
-      //       return;
-      //     }
-      //     default:
-      //       break;
-      //   }
     }
     // workerStatus
     if (update.$set && update.$set.workerStatus) {
@@ -268,18 +243,6 @@ export default function applicationLifecycleBehavior(model: Model) {
         update.$push = {};
       }
       update.$push.statusHistory = {status: workerStatus, role: 'worker', date: new Date(), user: updatedBy};
-      //   switch (clientStatus) {
-      //     case 'terminated': {
-      //       Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: true, isScheduled: false});
-      //       return;
-      //     }
-      //     case 'scheduled': {
-      //       Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: false, isScheduled: true});
-      //       return;
-      //     }
-      //     default:
-      //       break;
-      //   }
     }
   });
 }
