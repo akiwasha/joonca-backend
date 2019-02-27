@@ -1,0 +1,31 @@
+{
+  "name": "@joonca/service-warden",
+  "private": true,
+  "version": "1.0.0",
+  "description": "",
+  "main": "lib/index.js",
+  "module": "src/index.ts",
+  "typings": "src/index",
+  "scripts": {
+    "start": "babel-node src/bin/index.ts",
+    "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
+    "typecheck": "tsc --pretty --noEmit",
+    "test": "CI=true jest --runInBand --colors --no-cache"
+  },
+  "author": "Olivier Louvignes <olivier@mgcrea.io>",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@joonca/utils-logger": "1.0.0",
+    "@joonca/utils-queues": "1.0.0",
+    "got": "^9.6.0"
+  },
+  "devDependencies": {
+    "@babel/cli": "7.2.3",
+    "@babel/core": "7.2.2",
+    "@types/got": "^9.4.0",
+    "@types/lodash": "^4.14.120",
+    "bluebird": "^3.5.3",
+    "jest": "^24.1.0",
+    "typescript": "^3.3.3"
+  }
+}

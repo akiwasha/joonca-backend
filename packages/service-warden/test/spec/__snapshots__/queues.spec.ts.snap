@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`wardenQueue should handle a "guardMissionDeadlines" job 1`] = `
+Array [
+  "ok",
+  "n",
+  "result",
+]
+`;
