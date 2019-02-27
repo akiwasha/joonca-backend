@@ -13,7 +13,7 @@ IS_PROD && assert(MJ_API_KEY_PUBLIC, 'Missing required `MJ_API_KEY_PUBLIC` env v
 export const MJ_API_KEY_PRIVATE: string = process.env.MJ_API_KEY_PRIVATE || '';
 IS_PROD && assert(MJ_API_KEY_PRIVATE, 'Missing required `MJ_API_KEY_PRIVATE` env var');
 // Push notifications via Onesignal (https://onesignal.com)
-export const ONESIGNAL_API_KEY: string = process.env.ONESIGNAL_ADMIN_API_KEY || '';
+export const ONESIGNAL_API_KEY: string = process.env.ONESIGNAL_API_KEY || '';
 IS_PROD && assert(ONESIGNAL_API_KEY, 'Missing required `ONESIGNAL_API_KEY` env var');
 export const ONESIGNAL_APP_ID: string = process.env.ONESIGNAL_APP_ID || '';
 IS_PROD && assert(ONESIGNAL_APP_ID, 'Missing required `ONESIGNAL_APP_ID` env var');
