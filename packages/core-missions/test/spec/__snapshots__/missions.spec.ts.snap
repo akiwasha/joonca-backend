@@ -30,11 +30,19 @@ Array [
   "status",
   "statusHistory",
   "isDraft",
-  "isOpen",
+  "isPublished",
+  "isScheduled",
   "isClosed",
   "provider",
   "providerId",
   "_id",
+]
+`;
+
+exports[`/missions POST /missions/:_sid/schedule should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
 ]
 `;
 

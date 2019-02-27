@@ -12,6 +12,7 @@ const {languagesSchema} = userSchemas;
 const MISSION_OPEN_STATUS_ENUM = [
   'draft', // brouillon
   'published', // publiée
+  // 'fullfilled', // complète
   'scheduled', // programmée
   'started' // démarrée
 ];
@@ -23,6 +24,10 @@ const MISSION_CLOSED_STATUS_ENUM = [
 ];
 const MISSION_STATUS_ENUM = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
 
+// draft / not-draft
+// published / not-published
+// fullfilled / not-fullfilled
+
 const missionStatusSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -32,6 +37,9 @@ const missionStatusSchema = {
     user: {bsonType: 'objectId', ref: 'User'}
   }
 };
+
+// createModel(schema, {plugins, indexes, virtuals})
+// new Schema() en back avec le traversing and co
 
 // @TODO move-me to standalone package
 export default class Mission extends Model {
@@ -82,8 +90,10 @@ export default class Mission extends Model {
     status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
     statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema},
     // Virtuals @TODO
-    isDraft: {bsonType: 'bool', default: false},
-    isOpen: {bsonType: 'bool', default: true},
+    isDraft: {bsonType: 'bool', default: true},
+    isPublished: {bsonType: 'bool', default: false}, // visible on the main website
+    // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
+    isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
     isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
 
     // Source
@@ -93,6 +103,15 @@ export default class Mission extends Model {
   static plugins = [missionDatesPlugin, missionApplicationBehavior, missionLifecycleBehavior, ...defaultPlugins];
   static indexes = [[{provider: 1, providerId: 1}, {unique: true}]];
 }
+
+/*
+personSchema.virtual('fullName').
+  get(function() { return this.name.first + ' ' + this.name.last; }).
+  set(function(v) {
+    this.name.first = v.substr(0, v.indexOf(' '));
+    this.name.last = v.substr(v.indexOf(' ') + 1);
+  });
+*/
 
 /*
 data: "/9j/4AAQSkZJRgABAQAASABIAAD/4QBMRXhpZgAATU0AKgAAAA"
