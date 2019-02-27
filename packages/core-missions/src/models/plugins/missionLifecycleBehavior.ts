@@ -15,25 +15,54 @@ export default function missionApplicationBehavior(model: Model) {
           username
         )}) is terminating mission=${chalkString(missionSid)}`
       );
-      const mission = await Mission.findOne({_sid: missionSid}, {projection: {_id: 1, status: 1, isClosed: 1}});
+      // @TODO Use session?
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
+      );
       if (!mission) {
         throw createError(404);
       }
-      const {isClosed} = mission;
+      const {isClosed, isDraft} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
-
+      if (isDraft) {
+        throw createError(400, 'Mission is still a draft');
+      }
+      // First let's terminate the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
-        {_sid: missionSid, isClosed: false},
+        {_sid: missionSid, isDraft: false, isClosed: false},
         {$set: {status: 'terminated', updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );
       if (!updatedValue) {
         throw createError(422);
       }
-
+      log.info(`mission=${chalkString(missionSid)} has been terminated`);
+      // Notify client
       await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
+
+      // Then terminate related applications
+      const Application = Mission.otherModel('Application');
+      const {_id: missionId} = mission;
+      // List applications still active // @NOTE boolean flag?
+      const appplications = await Application.find(
+        {mission: missionId, clientStatus: {$in: ['pending', 'reviewing', 'accepted']}},
+        {projection: {_id: 1, _sid: 1}}
+      );
+      const applicationIds = appplications.map(application => application._id);
+      const applicationSids = appplications.map(application => application._sid);
+      // Then update them
+      const {result: updateResult} = await Application.updateMany(
+        {_id: {$in: applicationIds}},
+        {$set: {clientStatus: 'terminated', updatedBy: user._id}}
+      );
+      log.info(
+        `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+          missionSid
+        )}`
+      );
 
       return {ok: 1, n: 1};
     },
@@ -46,6 +75,7 @@ export default function missionApplicationBehavior(model: Model) {
           username
         )}) is scheduling mission=${chalkString(missionSid)}`
       );
+      // @TODO Use session?
       const mission = await Mission.findOne({_sid: missionSid}, {projection: {_id: 1, status: 1, isClosed: 1}});
       if (!mission) {
         throw createError(404);
@@ -55,10 +85,7 @@ export default function missionApplicationBehavior(model: Model) {
         throw createError(400, 'Mission is closed');
       }
 
-      // @TODO check for fullfillment
-
       // First let's schedule the mission.
-      // @TODO Use session?
       const {value: updatedValue} = await Mission.findOneAndUpdate(
         {_sid: missionSid, isClosed: false},
         {$set: {status: 'scheduled', updatedBy: user._id}},
@@ -67,10 +94,12 @@ export default function missionApplicationBehavior(model: Model) {
       if (!updatedValue) {
         throw createError(422);
       }
+      log.info(`mission=${chalkString(missionSid)} has been scheduled`);
 
+      // Then schedule related applications
       const Application = Mission.otherModel('Application');
       const {_id: missionId} = mission;
-      // First list missions
+      // First list them
       const appplications = await Application.find(
         {mission: missionId, clientStatus: 'accepted'},
         {projection: {_id: 1, _sid: 1}}

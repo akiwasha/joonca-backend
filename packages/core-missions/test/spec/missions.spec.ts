@@ -89,7 +89,9 @@ describe('/missions', () => {
       const {_id: organizationId} = await insertFixture('Organization.magenta');
       const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
         position: positionId,
-        organization: organizationId
+        organization: organizationId,
+        status: 'published',
+        isDraft: false
       });
       const {_id: applicationId} = await insertFixture('Application', {
         worker: workerId,
