@@ -23,6 +23,7 @@ Array [
   "designation",
   "skills",
   "createdBy",
+  "updatedBy",
   "createdAt",
   "updatedAt",
   "_sid",
