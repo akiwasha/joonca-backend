@@ -142,8 +142,11 @@ export default function missionApplicationBehavior(model: Model) {
       case 'scheduled': {
         return {isDraft: false, isPublished: false, isClosed: false, isScheduled: true};
       }
+      case 'started': {
+        return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
+      }
       default:
-        return {};
+        throw createError(501);
     }
   };
 
