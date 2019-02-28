@@ -128,6 +128,31 @@ export default function missionApplicationBehavior(model: Model) {
     }
   });
 
+  const getVirtualsForStatus = (status: string) => {
+    switch (status) {
+      case 'draft': {
+        return {isDraft: true, isPublished: false, isClosed: false, isScheduled: false};
+      }
+      case 'published': {
+        return {isDraft: false, isPublished: true, isClosed: false, isScheduled: false};
+      }
+      case 'terminated': {
+        return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
+      }
+      case 'scheduled': {
+        return {isDraft: false, isPublished: false, isClosed: false, isScheduled: true};
+      }
+      default:
+        return {};
+    }
+  };
+
+  // React to status
+  model.pre('insert', async <T>(doc: T) => {
+    const {status = 'draft'} = doc;
+    Object.assign(doc, getVirtualsForStatus(status));
+  });
+
   // React to status updates
   model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
     if (update.$set && update.$set.status) {
@@ -136,18 +161,7 @@ export default function missionApplicationBehavior(model: Model) {
         update.$push = {};
       }
       update.$push.statusHistory = {status, date: new Date(), user: updatedBy};
-      switch (status) {
-        case 'terminated': {
-          Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: true, isScheduled: false});
-          return;
-        }
-        case 'scheduled': {
-          Object.assign(update.$set, {isDraft: false, isPublished: false, isClosed: false, isScheduled: true});
-          return;
-        }
-        default:
-          break;
-      }
+      Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });
 }

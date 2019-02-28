@@ -70,9 +70,6 @@ export const castOrderAsMission = async order => {
 
     // Status
     status: 'published',
-    isDraft: false,
-    isClosed: false,
-
     // positionDetails,
     provider: 'ivalis',
     providerId: `${id}`

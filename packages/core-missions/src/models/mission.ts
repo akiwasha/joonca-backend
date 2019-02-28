@@ -88,13 +88,14 @@ export default class Mission extends Model {
 
     // Status
     status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
-    statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema},
+    statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema, default: []},
     // Virtuals @TODO
     isDraft: {bsonType: 'bool', default: true},
     isPublished: {bsonType: 'bool', default: false}, // visible on the main website
     // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
     isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
     isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
+    // isOpen: {bsonType: 'bool'},
 
     // Source
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
