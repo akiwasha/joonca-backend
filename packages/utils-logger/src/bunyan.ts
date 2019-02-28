@@ -1,25 +1,65 @@
 import Logger, {createLogger as createBunyanLogger, LogLevel} from 'bunyan';
 import through2 from 'through2';
-import chalk from 'chalk';
+import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
+import {USE_FILE_LOGS, FILE_LOGS_PATH} from 'src/config/env';
 
-export const LOGS_PATH = `${process.cwd()}/tmp`;
+const noop = (s: string) => s;
 
-export const colorizeLevel = (level: LogLevel) => {
+export const colorizeForLevel = (level: LogLevel): Chalk => {
   switch (level) {
     case Logger.TRACE:
-      return chalk.gray('trace');
+      return chalk.gray;
     case Logger.DEBUG:
-      return chalk.cyan('debug');
+      return chalk.cyan;
     case Logger.INFO:
-      return chalk.green(' info');
+      return chalk.green;
     case Logger.WARN:
-      return chalk.yellow(' warn');
+      return chalk.yellow;
     case Logger.ERROR:
-      return chalk.bold.red('error');
+      return chalk.bold.red;
     case Logger.FATAL:
-      return chalk.white.bgRed.bold('fatal');
+      return chalk.white.bgRed.bold;
     default:
+      return chalk.white;
+  }
+};
+
+export const getColorizedMessageForLevel = (msg: string, level: LogLevel): string => {
+  switch (level) {
+    case Logger.TRACE:
+      return chalk.gray(msg);
+    // case Logger.DEBUG:
+    //   return chalk.cyan;
+    // case Logger.INFO:
+    //   return chalk.green;
+    // case Logger.WARN:
+    //   return chalk.yellow;
+    // case Logger.ERROR:
+    //   return chalk.bold.red;
+    // case Logger.FATAL:
+    //   return chalk.white.bgRed.bold;
+    default:
+      return msg;
+  }
+};
+
+export const getColorizedLevelLabel = (level: LogLevel): string => {
+  switch (level) {
+    case Logger.TRACE:
+      return colorizeForLevel(level)('trace');
+    case Logger.DEBUG:
+      return colorizeForLevel(level)('debug');
+    case Logger.INFO:
+      return colorizeForLevel(level)(' info');
+    case Logger.WARN:
+      return colorizeForLevel(level)(' warn');
+    case Logger.ERROR:
+      return colorizeForLevel(level)('error');
+    case Logger.FATAL:
+      return colorizeForLevel(level)('fatal');
+    default:
+      return '';
   }
 };
 
@@ -30,7 +70,9 @@ export const setLoggerPrefix = (prefix: string) => {
 
 export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
-  mkdirp.sync(LOGS_PATH);
+  if (USE_FILE_LOGS) {
+    mkdirp.sync(FILE_LOGS_PATH);
+  }
   return createBunyanLogger({
     name,
     streams: [
@@ -39,9 +81,9 @@ export const createLogger = ({name = 'logger'}): Logger => {
         type: 'raw',
         stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
           const {time, level, name, pid, msg} = chunkObj;
-          let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${colorizeLevel(level)}: ${chalk.underline(
-            name
-          )} [${pid}] - ${msg}`;
+          let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${getColorizedLevelLabel(
+            level
+          )}: ${chalk.underline(name)} [${pid}] - ${getColorizedMessageForLevel(msg, level)}`;
           if (isPristine) {
             message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
           }
@@ -50,22 +92,26 @@ export const createLogger = ({name = 'logger'}): Logger => {
           callback();
         })
       },
-      {
-        level: 'info',
-        type: 'file',
-        // serializers: bunyan.stdSerializers,
-        path: `${LOGS_PATH}/info.log`
-        // period: '1d',
-        // count: 30 // keep 30 back copies
-      },
-      {
-        level: 'error',
-        type: 'file',
-        // serializers: bunyan.stdSerializers,
-        path: `${LOGS_PATH}/error.log`
-        // period: '1d',
-        // count: 30 // keep 30 back copies
-      }
+      ...(USE_FILE_LOGS
+        ? [
+            {
+              level: 'info',
+              type: 'file',
+              // serializers: bunyan.stdSerializers,
+              path: `${FILE_LOGS_PATH}/info.log`
+              // period: '1d',
+              // count: 30 // keep 30 back copies
+            },
+            {
+              level: 'error',
+              type: 'file',
+              // serializers: bunyan.stdSerializers,
+              path: `${FILE_LOGS_PATH}/error.log`
+              // period: '1d',
+              // count: 30 // keep 30 back copies
+            }
+          ]
+        : [])
     ]
   });
 };
