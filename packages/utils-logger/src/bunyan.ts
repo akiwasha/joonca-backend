@@ -1,10 +1,16 @@
-import Logger, {createLogger as createBunyanLogger, LogLevel} from 'bunyan';
+import Logger, {createLogger as createBunyanLogger, LogLevel, Stream} from 'bunyan';
 import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
 import {USE_FILE_LOGS, FILE_LOGS_PATH} from 'src/config/env';
 
-const noop = (s: string) => s;
+interface LogObject {
+  level: LogLevel;
+  msg: string;
+  name: string;
+  pid: string;
+  time: Date;
+}
 
 export const colorizeForLevel = (level: LogLevel): Chalk => {
   switch (level) {
@@ -70,48 +76,50 @@ export const setLoggerPrefix = (prefix: string) => {
 
 export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
+
   if (USE_FILE_LOGS) {
     mkdirp.sync(FILE_LOGS_PATH);
   }
-  return createBunyanLogger({
-    name,
-    streams: [
-      {
-        level: 'trace',
-        type: 'raw',
-        stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
-          const {time, level, name, pid, msg} = chunkObj;
-          let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${getColorizedLevelLabel(
-            level
-          )}: ${chalk.underline(name)} [${pid}] - ${getColorizedMessageForLevel(msg, level)}`;
-          if (isPristine) {
-            message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
-          }
-          isPristine = false;
-          console.log(message);
-          callback();
-        })
-      },
-      ...(USE_FILE_LOGS
-        ? [
-            {
-              level: 'info',
-              type: 'file',
-              // serializers: bunyan.stdSerializers,
-              path: `${FILE_LOGS_PATH}/info.log`
-              // period: '1d',
-              // count: 30 // keep 30 back copies
-            },
-            {
-              level: 'error',
-              type: 'file',
-              // serializers: bunyan.stdSerializers,
-              path: `${FILE_LOGS_PATH}/error.log`
-              // period: '1d',
-              // count: 30 // keep 30 back copies
-            }
-          ]
-        : [])
-    ]
-  });
+
+  const defaultStreams: Array<Stream> = [
+    {
+      level: 'trace',
+      type: 'raw',
+      stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
+        const {time, level, name, pid, msg} = chunkObj;
+        let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${getColorizedLevelLabel(
+          level as LogLevel
+        )}: ${chalk.underline(name as string)} [${pid}] - ${getColorizedMessageForLevel(msg, level as LogLevel)}`;
+        if (isPristine) {
+          message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
+        }
+        isPristine = false;
+        console.log(message);
+        callback();
+      })
+    }
+  ];
+
+  const fileStreams: Array<Stream> = [
+    {
+      level: 'info',
+      type: 'file',
+      // serializers: bunyan.stdSerializers,
+      path: `${FILE_LOGS_PATH}/info.log`
+      // period: '1d',
+      // count: 30 // keep 30 back copies
+    },
+    {
+      level: 'error',
+      type: 'file',
+      // serializers: bunyan.stdSerializers,
+      path: `${FILE_LOGS_PATH}/error.log`
+      // period: '1d',
+      // count: 30 // keep 30 back copies
+    }
+  ];
+
+  const streams = USE_FILE_LOGS ? defaultStreams.concat(fileStreams) : defaultStreams;
+
+  return createBunyanLogger({name, streams});
 };
