@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
 import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
 
 import templates from 'src/templates';
@@ -36,9 +36,11 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
   const {locality, postalCode} = place;
   // const {firstName, lastName} = user; applicant
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
-  const {name: organizationName, contactEmail} = organization;
-  const email = 'olivier@mgcrea.io';
-  // d({organizationName, contactEmail});
+  const {name: organizationName, contactEmail: email} = organization;
+  if (!email) {
+    log.warn(`Missing organisation=${chalkString(organizationName)} email!`);
+    return;
+  }
 
   const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate}!`;
 
@@ -91,9 +93,11 @@ export const notifyClientAboutTerminatedMission = async (job: Job) => {
   const {locality, postalCode} = place;
   // const {firstName, lastName} = user; applicant
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
-  const {name: organizationName, contactEmail} = organization;
-  const email = 'olivier@mgcrea.io';
-  // d({organizationName, contactEmail});
+  const {name: organizationName, contactEmail: email} = organization;
+  if (!email) {
+    log.warn(`Missing organisation=${chalkString(organizationName)} email!`);
+    return;
+  }
 
   const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée`;
 
@@ -135,8 +139,7 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   const {startsAt, place} = mission;
   const {locality, postalCode} = place;
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
-  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
-  const email = 'olivier@mgcrea.io';
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '🎉 Candidature acceptée!';
   const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!`;
@@ -158,12 +161,14 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map(device => device.notifications.userId);
-    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
-    log.info(`Sending an acceptedApplication notification to userId=${chalkString(deviceId)}`);
+    const route = `/applications/${applicationSid}`;
+    log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
-      contents: {en: text}
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
     });
   }
 
@@ -194,8 +199,7 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   const {startsAt, place} = mission;
   const {locality, postalCode} = place;
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
-  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
-  const email = 'olivier@mgcrea.io';
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature non retenue.';
   const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
@@ -217,12 +221,14 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map(device => device.notifications.userId);
-    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
-    log.info(`Sending an rejectedApplication notification to userId=${chalkString(deviceId)}`);
+    const route = `/applications/${applicationSid}`;
+    log.info(`Sending an rejectedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
-      contents: {en: text}
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
     });
   }
 
@@ -253,8 +259,7 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   const {startsAt, place} = mission;
   const {locality, postalCode} = place;
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
-  const {_sid: userSid, firstName, lastName, email: userEmail} = user; // applicant
-  const email = 'olivier@mgcrea.io';
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Mission programmée!';
   const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} est programmée!`;
@@ -284,12 +289,14 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map(device => device.notifications.userId);
-    const deviceId = 'd819a89b-5c41-43af-af1d-b6f6ab792061';
-    log.info(`Sending an scheduledMission notification to userId=${chalkString(deviceId)}`);
+    log.info(`Sending an scheduledMission notification to userIds=${chalkStringArray(to)}`);
+    const route = `/applications/${applicationSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
-      contents: {en: text}
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
     });
   }
 

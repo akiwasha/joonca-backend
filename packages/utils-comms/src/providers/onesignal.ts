@@ -18,6 +18,7 @@ type NotificationParams = {
   subtitle?: i18nField;
   contents: i18nField;
   data?: {[s: string]: string};
+  collapse_id?: string;
 };
 
 interface NotificationRequestBody {
@@ -29,6 +30,7 @@ interface NotificationRequestBody {
   data?: string;
   ttl: number;
   delayed_option: 'immediate' | 'timezone' | 'last-active';
+  collapse_id?: string;
 }
 
 interface NotificationResponseBody {
@@ -37,7 +39,14 @@ interface NotificationResponseBody {
   external_id: string | null;
 }
 
-export const sendNotification = async ({to, headings, subtitle, contents, data}: NotificationParams) => {
+export const sendNotification = async ({
+  to,
+  headings,
+  subtitle,
+  contents,
+  data,
+  ...otherOptions
+}: NotificationParams) => {
   const toAsArray = Array.isArray(to) ? to : [to];
   log.info(`Sending a new notification via onesignal to=${chalkStringArray(toAsArray)}`);
 
@@ -49,13 +58,14 @@ export const sendNotification = async ({to, headings, subtitle, contents, data}:
     contents,
     delayed_option: 'immediate',
     // delivery_time_of_day: '9:00AM',
-    ttl: 5 * SECONDS_PER_DAY // 5 days
+    ttl: 5 * SECONDS_PER_DAY, // 5 days
+    ...otherOptions
   };
   if (subtitle) {
     reqBody.subtitle = subtitle;
   }
   if (data) {
-    reqBody.data = JSON.stringify(data);
+    reqBody.data = data;
   }
   try {
     const {body: resBody}: {body: NotificationResponseBody} = await got.post(
@@ -69,11 +79,11 @@ export const sendNotification = async ({to, headings, subtitle, contents, data}:
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode, statusMessage} = err;
+      const {statusCode, statusMessage, body} = err;
       log.warn(
         `Failed to send notification via onesignal, HTTPError statusCode=${chalkNumber(
           statusCode
-        )}, statusMessage=${chalkString(statusMessage)}`
+        )}, statusMessage=${chalkString(statusMessage)}, body=${JSON.stringify(body)}`
       );
       return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
     }

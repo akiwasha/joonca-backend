@@ -174,7 +174,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      if (!['pending', 'reviewing'].includes(clientStatus)) {
+      if (!['pending', 'reviewing', 'rejected'].includes(clientStatus)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       const nextStatus = 'accepted';
@@ -207,7 +207,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      if (!['pending', 'reviewing'].includes(clientStatus)) {
+      if (!['pending', 'reviewing', 'accepted'].includes(clientStatus)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       const nextStatus = 'rejected';
