@@ -8,6 +8,7 @@ Array [
   "address",
   "ownedBy",
   "createdBy",
+  "updatedBy",
   "createdAt",
   "updatedAt",
   "_sid",

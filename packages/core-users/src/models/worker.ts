@@ -12,7 +12,8 @@ import {
   placeSchema
 } from './schemas';
 import defaultPlugins from './plugins/defaultPlugins';
-import workerProfileBehavior from './behaviors/workerProfileBehavior';
+import workerProfileBehavior from './plugins/workerProfileBehavior';
+import workerLifecycleBehavior from './plugins/workerLifecycleBehavior';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
@@ -40,7 +41,7 @@ export default class Worker extends Model {
     homePlace: placeSchema,
     siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}
   };
-  static plugins = [workerProfileBehavior, ...defaultPlugins];
+  static plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
 }
 
 /*

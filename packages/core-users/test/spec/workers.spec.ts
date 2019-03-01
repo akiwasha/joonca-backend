@@ -2,6 +2,7 @@ import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
 import {models as authModels} from '@joonca/core-auth';
 import {models as fileModels} from '@joonca/core-files';
+import {models as missionsModels} from '@joonca/core-missions';
 
 import models from './../../src/models';
 import router from './../../src/routers/workers';
@@ -15,7 +16,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...authModels, ...fileModels, ...models});
+  await mongo.loadModels({...authModels, ...fileModels, ...missionsModels, ...models});
 });
 
 afterAll(async () => {
@@ -96,6 +97,40 @@ describe('/workers', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
+  describe('DELETE /workers/:_sid', () => {
+    it('should return 200', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('user.worker');
+      const {_id: workerId, _sid: workerSid} = await insertFixture('worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        worker: workerId,
+        user: userId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId,
+        clientStatus: 'accepted'
+      });
+      const res = await fetch(`/workers/${workerSid}?$user=${adminUserId}`, {
+        method: 'delete',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      const worker = await mongo.model('Worker').findById(workerId);
+      expect(worker).toEqual(null);
+      const applications = await mongo.model('Application').find({worker: workerId});
+      expect(applications).toEqual([]);
     });
   });
 });

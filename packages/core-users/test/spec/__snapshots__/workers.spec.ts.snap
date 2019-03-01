@@ -1,5 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/workers DELETE /workers/:_sid should return 200 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`/workers POST /workers should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
   "user",
@@ -13,6 +20,7 @@ Array [
   "siren",
   "bankAccount",
   "createdBy",
+  "updatedBy",
   "createdAt",
   "updatedAt",
   "_sid",
