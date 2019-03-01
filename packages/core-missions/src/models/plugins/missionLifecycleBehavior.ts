@@ -2,8 +2,10 @@ import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import createError from 'http-errors';
 import assert from 'assert';
+import {Model, OperationMap} from '@mgcrea/mongozest';
+import {FilterQuery, CommonOptions} from 'mongodb';
 
-export default function missionApplicationBehavior(model: Model) {
+export default function missionApplicationBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
   const Mission = model;
   model.addStatics({
     terminate: async (missionSid: string, user: {[s: string]: any}) => {
@@ -126,5 +128,17 @@ export default function missionApplicationBehavior(model: Model) {
 
       return {ok: 1, n: 1};
     }
+  });
+
+  // Cascade deletion to applications
+  model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
+    const docs = await model.find(filter, {projection: {_id: 1}});
+    const ids: Array<string> = docs.map(doc => doc._id);
+    await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
+      const soFar = await promiseSoFar;
+      const {result} = await model.otherModel('Application').deleteMany({mission: id});
+      soFar[id] = result;
+      return soFar;
+    }, Promise.resolve({}));
   });
 }

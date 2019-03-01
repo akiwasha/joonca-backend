@@ -1,5 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/missions DELETE /missions/:_sid should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
 Array [
   "headCount",
@@ -32,10 +39,10 @@ Array [
   "updatedAt",
   "_sid",
   "placePrivacy",
-  "status",
-  "statusHistory",
   "provider",
   "providerId",
+  "status",
+  "statusHistory",
   "_id",
 ]
 `;
