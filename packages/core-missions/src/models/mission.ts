@@ -4,39 +4,11 @@ import {phoneNumberSchema, dateSlotSchema, placeSchema} from './schemas';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';
+import missionStatusPlugin from './plugins/missionStatusPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
 import {schemas as userSchemas} from '@joonca/core-users';
 
 const {languagesSchema} = userSchemas;
-
-const MISSION_OPEN_STATUS_ENUM = [
-  'draft', // brouillon
-  'published', // publiée
-  // 'fullfilled', // complète
-  'scheduled', // programmée
-  'started' // démarrée
-];
-const MISSION_CLOSED_STATUS_ENUM = [
-  'withdrawn', // annulation avant schedule
-  'terminated', // annulation automatique
-  'aborted', // annulation après schedule
-  'ended' // mission terminée
-];
-const MISSION_STATUS_ENUM = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
-
-// draft / not-draft
-// published / not-published
-// fullfilled / not-fullfilled
-
-const missionStatusSchema = {
-  bsonType: 'object',
-  additionalProperties: false,
-  properties: {
-    status: {bsonType: 'string', enum: MISSION_STATUS_ENUM},
-    date: {bsonType: 'date', default: Date.now},
-    user: {bsonType: 'objectId', ref: 'User'}
-  }
-};
 
 // createModel(schema, {plugins, indexes, virtuals})
 // new Schema() en back avec le traversing and co
@@ -86,22 +58,17 @@ export default class Mission extends Model {
     contactNumber: phoneNumberSchema,
     // picture: {bsonType: 'string', file: true},
 
-    // Status
-    status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
-    statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema, default: []},
-    // Virtuals @TODO
-    isDraft: {bsonType: 'bool', default: true},
-    isPublished: {bsonType: 'bool', default: false}, // visible on the main website
-    // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
-    isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
-    isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
-    // isOpen: {bsonType: 'bool'},
-
     // Source
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
     providerId: {bsonType: 'string', required: false, default: '${_sid}'}
   };
-  static plugins = [missionDatesPlugin, missionApplicationBehavior, missionLifecycleBehavior, ...defaultPlugins];
+  static plugins = [
+    missionDatesPlugin,
+    missionStatusPlugin,
+    missionApplicationBehavior,
+    missionLifecycleBehavior,
+    ...defaultPlugins
+  ];
   static indexes = [[{provider: 1, providerId: 1}, {unique: true}]];
 }
 
