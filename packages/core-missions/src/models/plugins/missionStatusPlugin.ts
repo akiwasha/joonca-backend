@@ -10,8 +10,8 @@ const MISSION_OPEN_STATUS_ENUM = [
   'started' // démarrée
 ];
 const MISSION_CLOSED_STATUS_ENUM = [
-  'withdrawn', // annulation avant schedule
-  'terminated', // annulation automatique
+  'cancelled', //  annulation manuelle avant schedule
+  'terminated', // annulation automatique avant schedule
   'aborted', // annulation après schedule
   'ended' // mission terminée
 ];

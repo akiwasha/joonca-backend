@@ -225,24 +225,4 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     }
   });
-
-  // React to status updates
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
-    // clientStatus
-    if (update.$set && update.$set.clientStatus) {
-      const {clientStatus, updatedBy} = update.$set;
-      if (!update.$push) {
-        update.$push = {};
-      }
-      update.$push.statusHistory = {status: clientStatus, role: 'client', date: new Date(), user: updatedBy};
-    }
-    // workerStatus
-    if (update.$set && update.$set.workerStatus) {
-      const {workerStatus, updatedBy} = update.$set;
-      if (!update.$push) {
-        update.$push = {};
-      }
-      update.$push.statusHistory = {status: workerStatus, role: 'worker', date: new Date(), user: updatedBy};
-    }
-  });
 }
