@@ -11,6 +11,7 @@ Array [
   "role",
   "isVerified",
   "createdBy",
+  "updatedBy",
   "createdAt",
   "updatedAt",
   "_sid",
