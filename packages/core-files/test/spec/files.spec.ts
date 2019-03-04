@@ -3,6 +3,7 @@ import {makeFetch} from 'supertest-fetch';
 import FormData from 'form-data';
 import {ObjectId} from '@mgcrea/mongozest';
 import {models as authModels} from '@joonca/core-auth';
+import {models as usersModels} from '@joonca/core-users';
 
 import {models} from './../../src';
 import router from './../../src/routers/files';
@@ -16,7 +17,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...authModels, ...models});
+  await mongo.loadModels({...authModels, ...usersModels, ...models});
 });
 
 afterAll(async () => {
