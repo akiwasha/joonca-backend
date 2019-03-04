@@ -18,7 +18,7 @@ export const start = async () => {
   wardenQueue.defaultProcess('*', 1);
 
   await ivalisNotificationsQueue.cleanRepeatableJobs();
-  ivalisNotificationsQueue.add('fetch', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
+  ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
 
   await wardenQueue.cleanRepeatableJobs();
   wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});

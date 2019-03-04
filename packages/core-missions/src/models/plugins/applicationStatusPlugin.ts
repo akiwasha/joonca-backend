@@ -4,6 +4,7 @@ import {Model} from '@mgcrea/mongozest';
 
 const APPLICATION_WORKER_STATUS_ENUM = [
   'applying', // candidature
+  'acknowledged', // prise en compte de la réponse du client
   'withdrawn', // annulation avant confirmation de présence
   'confirmed', // confirmation de présence
   'aborted', // annulation après confirmation de présence
