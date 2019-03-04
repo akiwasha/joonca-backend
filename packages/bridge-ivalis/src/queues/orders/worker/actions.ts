@@ -15,6 +15,7 @@ import {HTTPError} from 'got';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
+  statusCode?: number;
 }
 
 export const createMissionFromIvalisOrder = async (job: Job) => {
@@ -25,10 +26,25 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   job.progress(25);
   const mission = await castIvalisOrderAsMission(order);
   job.progress(50);
-  const {_id, _sid} = await createMission(mission);
+  let result;
+  try {
+    result = await createMission(mission);
+  } catch (err) {
+    if (err instanceof HTTPError) {
+      const {statusCode} = err as HTTPErrorWithBody;
+      // Order already exists
+      if (statusCode === 409) {
+        job.progress(100);
+        return {ok: 1, n: 0};
+      }
+      return;
+    }
+    throw err;
+  }
+  const {_id, _sid} = result;
   if (status === 'pending') {
     job.progress(75);
-    await replyIvalisOrder(recordId, true, {idExternal: _sid, reply: {comment: USER_AGENT}});
+    await replyIvalisOrder(recordId, true, {idExternal: _sid, reply: {comment: JSON.stringify({})}});
   }
   job.progress(100);
   return {ok: 1, n: 1, _id, _sid};
@@ -133,4 +149,29 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
 
   job.progress(100);
   return {ok: 1, workerIvalisIdMap, workerIvalisEnrollmentMap};
+};
+
+export const unscheduleMissionFromIvalisOrder = async (job: Job) => {
+  const {id, name, data} = job;
+  const {missionSid} = data;
+  assert(missionSid, 'Missing "missionSid" in job data');
+  const mission = await getMission(missionSid, {
+    population: {organization: 1, position: 1}
+  });
+
+  const {status, provider, providerId} = mission;
+  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched mission with sid=${missionSid}`);
+  if (status !== 'scheduled') {
+    log.warn(
+      `Mission status for mission=${chalkString(missionSid)} is not scheduled anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0, n: 0}; // ok: 1?
+  }
+
+  // d('@TODO');
+
+  job.progress(100);
+  return {ok: 1};
 };
