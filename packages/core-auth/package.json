@@ -30,6 +30,8 @@
     "validator": "^10.11.0"
   },
   "devDependencies": {
+    "@joonca/core-users": "1.0.0",
+    "@joonca/core-missions": "1.0.0",
     "@babel/cli": "7.2.3",
     "@babel/core": "7.2.2",
     "@types/bcrypt": "^3.0.0",

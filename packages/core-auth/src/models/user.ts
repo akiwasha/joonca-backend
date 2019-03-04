@@ -3,6 +3,7 @@ import {Model} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
 import defaultPlugins from './plugins/defaultPlugins';
+import userLifecyclePlugin from './plugins/userLifecycleBehavior';
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import userSignUpBehavior from './behaviors/userSignUpBehavior';
 import userLogInBehavior from './behaviors/userLogInBehavior';
@@ -53,7 +54,7 @@ export default class User extends Model {
       ref: 'Worker'
     }
   };
-  static plugins = [hashPasswordPlugin, userSignUpBehavior, userLogInBehavior, ...defaultPlugins];
+  static plugins = [hashPasswordPlugin, userSignUpBehavior, userLogInBehavior, userLifecyclePlugin, ...defaultPlugins];
   static defaults = [
     {
       username: 'olivier@mgcrea.io',

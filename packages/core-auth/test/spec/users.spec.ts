@@ -7,6 +7,8 @@ import config from './../../src/config/app';
 import models from '../../src/models';
 import router from '../../src/routers/users';
 import {models as fileModels} from '@joonca/core-files';
+import {models as userModels} from '@joonca/core-users';
+import {models as missionModels} from '@joonca/core-missions';
 import {createTestApp, getDbName} from '../../test/utils';
 
 const DB_NAME = getDbName(__filename);
@@ -17,7 +19,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(values({...models, ...fileModels}));
+  await mongo.loadModels(values({...models, ...userModels, ...missionModels, ...fileModels}));
 });
 
 afterAll(async () => {
@@ -69,6 +71,26 @@ describe('/users', () => {
       expect(resBody.avatar).toEqual(
         `protected/${userId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       );
+    });
+  });
+
+  describe('DELETE /users/:_sid', () => {
+    it('should return 200', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId, _sid: userSid} = await insertFixture('user.worker');
+      const {_id: workerId, _sid: workerSid} = await insertFixture('worker.olouvignes', {user: userId});
+      const res = await fetch(`/users/${userSid}?$user=${adminUserId}`, {
+        method: 'delete',
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      const user = await mongo.model('User').findById(userId);
+      expect(user).toEqual(null);
+      const worker = await mongo.model('Worker').findById(workerId);
+      expect(worker).toEqual(null);
     });
   });
 });
