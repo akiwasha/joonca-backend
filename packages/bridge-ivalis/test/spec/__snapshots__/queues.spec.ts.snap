@@ -1,16 +1,24 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`notificationsQueue should handle a "fetch" job 1`] = `
+exports[`notificationsQueue should handle a "fetchIvalisNotifications" job 1`] = `
 Array [
   "order",
 ]
 `;
 
-exports[`ordersQueue should handle a "create" job 1`] = `
+exports[`ordersQueue should handle a "createMissionFromIvalisOrder" job 1`] = `
 Array [
   "ok",
   "n",
   "_id",
   "_sid",
+]
+`;
+
+exports[`ordersQueue should handle a "scheduleMissionFromIvalisOrder" job 1`] = `
+Array [
+  "ok",
+  "workerIvalisIdMap",
+  "workerIvalisEnrollmentMap",
 ]
 `;

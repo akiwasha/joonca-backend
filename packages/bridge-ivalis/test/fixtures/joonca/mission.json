@@ -1,0 +1,91 @@
+{
+  "_id": "5c537239d5015405e2743e2e",
+  "headCount": 10,
+  "position": {
+    "_id": "5c4212a9ddbc28dd66289f3b",
+    "category": "N11",
+    "name": "Inventoriste",
+    "isDraft": true,
+    "description": "Exécute des opérations de réception, de stockage, de tenue des stocks, de préparation de commandes et d'expédition de marchandises, produits, matières premières, ... selon les procédures qualité, les règles d'hygiène et de sécurité et les impératifs de délais.",
+    "designation": "16066",
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-18T17:53:45.792Z",
+    "updatedAt": "2019-01-25T14:45:57.562Z",
+    "_sid": "-CXmq09Dy",
+    "picture": "public/positions/-CXmq09Dy/picture.jpg?t=1547918009460",
+    "skills": ["119391"]
+  },
+  "positionDetails": "Bla bla bla pour tout le monde",
+  "experienceLevel": "A1",
+  "educationLevel": "L6",
+  "languageLevels": {
+    "fr": "A1"
+  },
+  "salary": 10.03,
+  "salaryType": "hourly",
+  "dateSlots": [
+    {
+      "startDate": "2019-02-17T23:00:00.000Z",
+      "endDate": "2019-02-17T23:00:00.000Z",
+      "startTime": "1970-01-01T07:15:00.000Z",
+      "endTime": "1970-01-01T17:15:00.000Z",
+      "weekDays": [0, 1, 2, 3, 4, 5, 6],
+      "meetingDeltaTime": "1970-01-01T00:15:00.000Z",
+      "expectedDuration": "1970-01-01T10:00:00.000Z"
+    }
+  ],
+  "scheduleDetails": "",
+  "enrollmentDeadline": "2019-02-18T05:15:00.000Z",
+  "place": {
+    "name": "CENTRE COMMERCIAL Forum des Halles",
+    "route": "Forum Des Halles",
+    "postalCode": "75001",
+    "locality": "Paris",
+    "country": "France",
+    "location": {
+      "type": "Point",
+      "coordinates": [2.347158, 48.862144]
+    }
+  },
+  "placeDetails": "ATTENTION VESTIAIRE OBLIGATOIRE\ntous les objets électroniques (mp3,ipod etc) sont interdit sur la surface de vente \nCARTE D'IDENTITE OBLIGATOIRE",
+  "placePrivacy": "private",
+  "organization": {
+    "_id": "5c4ac9bc0405f793cf059a65",
+    "name": "IVALIS",
+    "contactEmail": "contact@joonca.com",
+    "legal": {
+      "name": "IVALIS",
+      "form": "SA",
+      "number": "38150353100190",
+      "sector": "6420Z"
+    },
+    "address": {
+      "firstLine": "60 Avenue du Centre",
+      "postalCode": "78180",
+      "locality": "Montigny-le-Bretonneux",
+      "country": "FRA"
+    },
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-25T08:33:00.464Z",
+    "updatedAt": "2019-01-25T08:33:00.464Z",
+    "_sid": "MbcZGcj1o"
+  },
+  "internalReference": "1414827",
+  "privateDetails": "Bla bla bla pour les inscrits",
+  "publicDetails": "Bla bla bla pour tout le monde",
+  "contactNumber": "+33181881280",
+  "status": "draft",
+  "isDraft": false,
+  "isClosed": false,
+  "provider": "ivalis",
+  "providerId": "a0K1X0000004AAPUA2",
+  "createdBy": "5c4aef9c75c66311f02ea992",
+  "startsAt": "2019-02-17T06:15:00.000Z",
+  "endsAt": "2019-02-17T17:15:00.000Z",
+  "dayCount": 1,
+  "hourCount": 10,
+  "createdAt": "2019-01-31T22:10:01.765Z",
+  "updatedAt": "2019-01-31T22:49:20.549Z",
+  "_sid": "I3IhuUnkb",
+  "isOpen": true
+}

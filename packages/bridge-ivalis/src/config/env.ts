@@ -15,8 +15,10 @@ export const IVALIS_ACKNOWLEDGE: boolean = false;
 export const IVALIS_ORGANIZATION_ID: string = '5c4ac9bc0405f793cf059a65';
 export const IVALIS_POSITION_ID: string = '5c4212a9ddbc28dd66289f3b';
 export const IVALIS_CONTACT_NUMBER: string = '+33181881280';
-export const IVALIS_API_ENDPOINT: string = 'https://esb.test.ivalisgroup.com/services/hrprovider/v0.2';
+
+export const IVALIS_API_ENDPOINT: string = 'https://esb.test.ivalisgroup.com/services/hrprovider/v0.3';
 export const IVALIS_API_KEY: string = '501a8bcc-a5cc-4fae-a0fe-8571901e6535';
+export const MINIMUM_SALARY: number = 10.03;
 
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
 export const JOONCA_IVALIS_API_KEY: string = process.env.JOONCA_IVALIS_API_KEY || '';

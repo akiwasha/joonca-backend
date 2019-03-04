@@ -9,7 +9,7 @@ import ordersQueue from 'src/queues/orders';
 const sortByLocale = (array: Array<{[s: string]: any}>, key: string) =>
   array.sort((a, b) => a[key].localeCompare(b[key]));
 
-export const processOrderNotifications = async (notifications: Array<any>) => {
+export const processIvalisOrderNotifications = async (notifications: Array<any>) => {
   // const byObjectTypes = groupBy(notifications, 'object');
   const byRecordId = groupBy(notifications, 'recordId');
   return Bluebird.props(
@@ -27,11 +27,11 @@ export const processOrderNotifications = async (notifications: Array<any>) => {
         if (isDelete) {
           return Promise.resolve({ok: 1, n: 0});
         }
-        job = await ordersQueue.add('create', {recordId});
+        job = await ordersQueue.add('createMissionFromIvalisOrder', {recordId});
       } else if (isDelete) {
-        job = await ordersQueue.add('delete', {recordId});
+        job = await ordersQueue.add('deleteMissionFromIvalisOrder', {recordId});
       } else if (isUpdate) {
-        job = await ordersQueue.add('update', {recordId});
+        job = await ordersQueue.add('updateMissionFromIvalisOrder', {recordId});
       } else {
         throw new Error(`Unhandled records`);
       }
@@ -49,7 +49,7 @@ export const processOrderNotifications = async (notifications: Array<any>) => {
 };
 
 // @TODO allow partial failures
-export const processFetchJob = async (job: Job) => {
+export const fetchIvalisNotifications = async (job: Job) => {
   const notifications = await fetchNotifications();
   const byObjectTypes = groupBy(notifications, 'object');
   const objectTypes = Object.keys(byObjectTypes);
@@ -57,7 +57,7 @@ export const processFetchJob = async (job: Job) => {
     const soFar: {[s: string]: any} = await promiseSoFar;
     switch (objectType) {
       case 'order':
-        soFar[objectType] = await processOrderNotifications(byObjectTypes[objectType]);
+        soFar[objectType] = await processIvalisOrderNotifications(byObjectTypes[objectType]);
         break;
       default:
         throw new Error(`Unhandled objectType="${objectType}"`);
@@ -72,8 +72,8 @@ export default async (job: Job, done: DoneCallback) => {
   // d('PROCESS_START', {id, name, data});
   try {
     switch (name) {
-      case 'fetch':
-        const res = await processFetchJob(job);
+      case 'fetchIvalisNotifications':
+        const res = await fetchIvalisNotifications(job);
         done(null, res);
         break;
       default:

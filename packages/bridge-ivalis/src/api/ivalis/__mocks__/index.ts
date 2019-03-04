@@ -43,3 +43,14 @@ export const replyOrder = async (id: string, answer: boolean, reply = {}) => {
   // assert(isPlainObject(reply));
   return '';
 };
+
+export const createPerson = async () => {
+  return {
+    person: {
+      id: '0031X000005hwwtQAA'
+    }
+  };
+};
+export const createEnrollment = async () => {
+  return {enrollment: {id: 'a0R1X0000005ymAUAQ'}};
+};

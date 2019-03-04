@@ -3,6 +3,8 @@ import got, {Response, RetryFunction} from 'got';
 import {USER_AGENT, IVALIS_API_ENDPOINT, IVALIS_API_KEY} from 'src/config/env';
 import log, {chalk} from '@joonca/utils-logger';
 
+const SUCCESS_HTTP_STATUS_CODE_REGEX = /^2[0-9]{2}$/;
+
 const name = 'Ivalis';
 const client = got.extend({
   baseUrl: IVALIS_API_ENDPOINT,
@@ -16,9 +18,9 @@ const client = got.extend({
     afterResponse: [
       (response: Response<string>, retryWithMergedOptions: RetryFunction) => {
         const {body, statusCode} = response;
-        if (statusCode !== 200) {
+        if (!SUCCESS_HTTP_STATUS_CODE_REGEX.test(`${statusCode}`)) {
           log.warn(
-            `${name} API returned a non 200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
+            `${name} API returned a non-200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
           );
         }
         // No changes otherwise

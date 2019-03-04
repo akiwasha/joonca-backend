@@ -1,8 +1,8 @@
 import assert from 'assert';
+import dayjs from 'dayjs';
 import {forwardGeocodePlace} from '@joonca/utils-maps';
-import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER} from 'src/config/env';
-
-const MINIMUM_SALARY = 10.03;
+import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER, MINIMUM_SALARY} from 'src/config/env';
+import {PersonInput} from 'src/api/ivalis';
 
 const asUTCDate = (date: Date) => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes(), 0));
@@ -31,7 +31,7 @@ const castSchedule = schedule => {
   return [dateSlot];
 };
 
-export const castOrderAsMission = async order => {
+export const castIvalisOrderAsMission = async order => {
   const {id, idValis, mission, request} = order;
   const {location = {}, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
@@ -74,4 +74,36 @@ export const castOrderAsMission = async order => {
     provider: 'ivalis',
     providerId: `${id}`
   };
+};
+
+type WorkerDocument = {[s: string]: any};
+
+export const castWorkerAsIvalisPerson: (worker: WorkerDocument) => PersonInput = worker => {
+  const {_sid: workerSid, birthDate, user, homePlace} = worker;
+  const {firstName, lastName, phoneNumber, email} = user;
+  const shortBirthdate = dayjs(birthDate).format('YYYY-MM-DD');
+
+  const {streetNumber, route, locality, country, postalCode} = homePlace;
+  const address = {
+    street: `${streetNumber} ${route}`,
+    postalCode,
+    city: locality,
+    // state: '',
+    country
+  };
+
+  const person: PersonInput = {
+    idExternal: workerSid,
+    firstName,
+    lastName,
+    birthdate: shortBirthdate,
+    phone: phoneNumber,
+    email,
+    address
+    // "nationalPersonId": "string",
+    // "nationalRegistryId": "string",
+    // "bic": "string",
+    // "iban": "string"
+  };
+  return person;
 };

@@ -1,0 +1,116 @@
+[
+  {
+    "_id": "5c7963a1f795aee71049f295",
+    "mission": "5c65432b2be2fe383bf4f979",
+    "position": "5c4212a9ddbc28dd66289f3b",
+    "organization": "5c4ac9bc0405f793cf059a65",
+    "worker": {
+      "_id": "5c796377f795aee71049f294",
+      "gender": "male",
+      "nationality": "fr",
+      "birthDate": "1986-02-22T00:00:00.000Z",
+      "user": "5c549186a827ac9c25bd2506",
+      "createdAt": "2019-03-01T16:53:11.913Z",
+      "updatedAt": "2019-03-01T16:53:20.620Z",
+      "_sid": "H0VMBZ45f",
+      "experiences": [],
+      "certificates": [],
+      "licenses": {
+        "auto": 2019
+      },
+      "homePlace": {
+        "name": "159 Boulevard Haussmann, 75008 Paris, France",
+        "location": {
+          "type": "Point",
+          "coordinates": [2.3089949, 48.8748105]
+        },
+        "streetNumber": "159",
+        "route": "Boulevard Haussmann",
+        "locality": "Paris",
+        "country": "France",
+        "postalCode": "75008"
+      },
+      "availableSlots": {
+        "mondayMorning": true,
+        "mondayAfternoon": true,
+        "mondayEvening": true,
+        "mondayNight": false,
+        "tuesdayMorning": true,
+        "tuesdayAfternoon": true,
+        "tuesdayEvening": true,
+        "tuesdayNight": false,
+        "wednesdayMorning": true,
+        "wednesdayAfternoon": true,
+        "wednesdayEvening": true,
+        "wednesdayNight": false,
+        "thursdayMorning": true,
+        "thursdayAfternoon": true,
+        "thursdayEvening": true,
+        "thursdayNight": false,
+        "fridayMorning": true,
+        "fridayAfternoon": true,
+        "fridayEvening": true,
+        "fridayNight": false,
+        "saturdayMorning": true,
+        "saturdayAfternoon": true,
+        "saturdayEvening": true,
+        "saturdayNight": false,
+        "sundayMorning": true,
+        "sundayAfternoon": true,
+        "sundayEvening": true,
+        "sundayNight": false
+      }
+    },
+    "statusHistory": [
+      {
+        "status": "applying",
+        "role": "worker",
+        "date": "2019-03-01T16:53:53.633Z"
+      },
+      {
+        "status": "accepted",
+        "role": "client",
+        "date": "2019-03-01T17:06:01.391Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      }
+    ],
+    "workerStatusDate": "2019-03-01T16:53:53.633Z",
+    "workerStatus": "applying",
+    "clientStatusDate": "2019-03-01T18:27:33.426Z",
+    "clientStatus": "accepted",
+    "user": {
+      "_id": "5c549186a827ac9c25bd2506",
+      "username": "+33605226225",
+      "phoneNumber": "+33605226225",
+      "role": "worker",
+      "groups": ["5c41cbaaddbc28171a289f38"],
+      "isVerified": true,
+      "createdAt": "2019-02-01T18:35:50.610Z",
+      "updatedAt": "2019-03-01T16:53:11.923Z",
+      "_sid": "H94eSSOU2",
+      "isBlocked": false,
+      "verificationAttempts": 4,
+      "devices": [
+        "5c545f02f2b183a66f2c96dd",
+        "5c547de62b39ec867d3fde86",
+        "5c59d34013c1f11088733228",
+        "5c71ebd632c0d90c4c2024bf"
+      ],
+      "verificationCodeDate": "2019-02-24T00:56:59.924Z",
+      "verificationAttemptDate": "2019-02-24T01:01:52.487Z",
+      "verifiedAt": "2019-02-24T01:01:52.496Z",
+      "avatar": "protected/5c549186a827ac9c25bd2506/users/H94eSSOU2/avatar.jpg?t=1549046199456",
+      "email": "olouvignes@gmail.com",
+      "firstName": "Olivier",
+      "lastName": "Louvignes",
+      "worker": "5c796377f795aee71049f294"
+    },
+    "createdAt": "2019-03-01T16:53:53.634Z",
+    "updatedAt": "2019-03-01T18:27:33.426Z",
+    "_sid": "i0-ENNcNy",
+    "workerHasArchived": false,
+    "clientHasArchived": false,
+    "isClosed": false,
+    "updatedBy": "5c41cbaaddbc28b60e289f37"
+  }
+]
