@@ -1,5 +1,6 @@
 import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import {notificationsQueue} from '@joonca/bridge-notifications';
+import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import createError from 'http-errors';
 import assert from 'assert';
 import {Model, OperationMap} from '@mgcrea/mongozest';
@@ -78,7 +79,10 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
         )}) is scheduling mission=${chalkString(missionSid)}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne({_sid: missionSid}, {projection: {_id: 1, status: 1, isClosed: 1}});
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1}}
+      );
       if (!mission) {
         throw createError(404);
       }
@@ -119,6 +123,11 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
         )}`
       );
 
+      // Notify providers
+      if (mission.provider === 'ivalis') {
+        await ivalisOrdersQueue.add('scheduleMissionFromIvalisOrder', {missionSid});
+      }
+
       // Notify workers
       await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
         const soFar = await promiseSoFar;
@@ -130,14 +139,26 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
     }
   });
 
-  // Cascade deletion to applications
+  // Cascade deletion to applications & providers
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
-    const docs = await model.find(filter, {projection: {_id: 1}});
+    const docs = await model.find(filter, {projection: {_id: 1, status: 1, provider: 1}});
     const ids: Array<string> = docs.map(doc => doc._id);
+    // Cascade deletion to applications
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
       const soFar = await promiseSoFar;
       const {result} = await model.otherModel('Application').deleteMany({mission: id});
       soFar[id] = result;
+      return soFar;
+    }, Promise.resolve({}));
+    // Cascade deletion to providers
+    await docs.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, doc: TSchema) => {
+      const soFar = await promiseSoFar;
+      if (doc.provider === 'ivalis') {
+        if (doc.status === 'scheduled') {
+          // isScheduled?
+          await ivalisOrdersQueue.add('unscheduleMissionFromIvalisOrder', {missionSid});
+        }
+      }
       return soFar;
     }, Promise.resolve({}));
   });
