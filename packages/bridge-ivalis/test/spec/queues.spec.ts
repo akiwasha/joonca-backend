@@ -1,11 +1,13 @@
 import Queue from 'bull';
 import {testQueueJob} from '../utils';
-import {queue as notificationsQueue} from './../../src/queues/notifications';
-import {queue as ordersQueue} from './../../src/queues/orders';
 import {__overrideMockedMission} from 'src/api/joonca';
 
 jest.mock('src/api/ivalis');
 jest.mock('src/api/joonca');
+
+// Bypass global mock
+const {default: notificationsQueue} = jest.requireActual('./../../src/queues/notifications');
+const {default: ordersQueue} = jest.requireActual('./../../src/queues/orders');
 
 beforeAll(() => Promise.all([notificationsQueue.clean(0), ordersQueue.clean(0)]));
 
