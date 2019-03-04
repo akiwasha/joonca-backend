@@ -5,6 +5,7 @@ import {values, without} from 'lodash';
 import config from './../../src/config/app';
 import models from '../../src/models';
 import router from './../../src/routers/sessions';
+import {models as userModels} from '@joonca/core-users';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
@@ -16,7 +17,7 @@ beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
   await redis.flushdb();
-  await mongo.loadModels(models);
+  await mongo.loadModels({...models, ...userModels});
 });
 
 afterAll(async () => {

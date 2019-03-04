@@ -3,3 +3,5 @@ require('debug-utils').install();
 require('dotenv').config();
 
 jest.mock('@joonca/bridge-notifications/src/queues/notifications');
+jest.mock('@joonca/bridge-ivalis/src/queues/notifications');
+jest.mock('@joonca/bridge-ivalis/src/queues/orders');
