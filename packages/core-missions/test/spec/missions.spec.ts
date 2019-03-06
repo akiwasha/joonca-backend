@@ -1,3 +1,4 @@
+import moment from 'moment';
 import {makeFetch} from 'supertest-fetch';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
@@ -11,6 +12,24 @@ const DB_NAME = getDbName(__filename);
 const app = createTestApp({routers: [router]});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
+
+const todayDate = moment()
+  .utc()
+  .startOf('day')
+  .toDate();
+const validDateSlots = [
+  {
+    startDate: moment(todayDate)
+      .add(1, 'day')
+      .toDate(),
+    endDate: moment(todayDate)
+      .add(8, 'day')
+      .toDate(),
+    weekDays: [1, 2, 3, 4, 5, 6, 0],
+    startTime: '1970-01-01T10:00:00.000Z',
+    endTime: '1970-01-01T18:00:00.000Z'
+  }
+];
 
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
@@ -58,6 +77,43 @@ describe('/missions', () => {
         headers: {'Content-Type': 'application/json'}
       }).expect(422);
     });
+  });
+
+  describe('PATCH /missions/:_sid', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_sid: missionSid} = await insertFixture('Mission', {position: positionId, organization: organizationId});
+      const body = {headCount: 10};
+      const res = await fetch(`/missions/${missionSid}?$user=${userId}`, {
+        method: 'patch',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+    // it('should return 400 when payload is invalid', async () => {
+    //   const {_id: userId} = await insertFixture('User.worker');
+    //   const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+    //   const {_id: positionId} = await insertFixture('Position');
+    //   const {_id: organizationId} = await insertFixture('Organization.magenta');
+    //   const {_sid: missionSid} = await insertFixture('Mission', {position: positionId, organization: organizationId});
+    //   const body = {status: 'published'};
+    //   const res = await fetch(`/missions/${missionSid}?$user=${userId}`, {
+    //     method: 'patch',
+    //     body: JSON.stringify(body),
+    //     headers: {'Content-Type': 'application/json'}
+    //   })
+    //     .expect(200)
+    //     .expect('content-type', /^application\/json/);
+    //   const resBody = await res.json();
+    //   expect(Object.keys(resBody)).toMatchSnapshot();
+    // });
   });
 
   describe('POST /worker/missions/:_sid/apply', () => {
@@ -110,6 +166,66 @@ describe('/missions', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
+  describe('POST /missions/:_sid/publish', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId,
+        dateSlots: validDateSlots,
+        status: 'draft'
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        worker: workerId,
+        user: userId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/publish?$user=${adminUserId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+    it('should return 400 when payload is invalid', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId,
+        status: 'draft'
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        worker: workerId,
+        user: userId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/publish?$user=${adminUserId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(400)
+        .expect('content-type', /^application\/json/);
     });
   });
 

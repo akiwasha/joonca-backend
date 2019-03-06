@@ -7,6 +7,45 @@ Array [
 ]
 `;
 
+exports[`/missions PATCH /missions/:_sid should return 200 when payload is valid 1`] = `
+Array [
+  "_id",
+  "headCount",
+  "position",
+  "positionDetails",
+  "experienceLevel",
+  "educationLevel",
+  "languageLevels",
+  "salary",
+  "salaryType",
+  "dateSlots",
+  "scheduleDetails",
+  "place",
+  "placeDetails",
+  "organization",
+  "internalReference",
+  "publicDetails",
+  "contactNumber",
+  "startsAt",
+  "endsAt",
+  "dayCount",
+  "hourCount",
+  "isDraft",
+  "isPublished",
+  "isClosed",
+  "isScheduled",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "placePrivacy",
+  "provider",
+  "providerId",
+  "status",
+  "statusHistory",
+  "updatedBy",
+]
+`;
+
 exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
 Array [
   "headCount",
@@ -48,6 +87,13 @@ Array [
 `;
 
 exports[`/missions POST /missions/:_sid/cancel should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`/missions POST /missions/:_sid/publish should return 200 when payload is valid 1`] = `
 Array [
   "ok",
   "n",

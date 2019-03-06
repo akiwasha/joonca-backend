@@ -113,6 +113,18 @@ router.post(
   })
 );
 
+router.post(
+  '/missions/:_sid/publish',
+  requireAdminUser, // @NOTE client API
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.publish(missionSid, req.user);
+    res.json(result);
+  })
+);
+
 // Admin API
 
 router.post(

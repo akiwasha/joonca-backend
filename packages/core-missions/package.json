@@ -14,15 +14,15 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@mgcrea/mongozest": "1.0.0",
-    "@mongozest/express-resource": "1.0.0",
-    "@joonca/bridge-notifications": "1.0.0",
     "@joonca/bridge-ivalis": "1.0.0",
-    "@joonca/utils-auth": "1.0.0",
-    "@joonca/utils-comms": "1.0.0",
+    "@joonca/bridge-notifications": "1.0.0",
     "@joonca/core-auth": "1.0.0",
     "@joonca/core-files": "1.0.0",
     "@joonca/core-users": "1.0.0",
+    "@joonca/utils-auth": "1.0.0",
+    "@joonca/utils-comms": "1.0.0",
+    "@mgcrea/mongozest": "1.0.0",
+    "@mongozest/express-resource": "1.0.0",
     "bcrypt": "^3.0.4",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.1",
@@ -39,6 +39,7 @@
     "babel-jest": "^24.1.0",
     "jest": "^24.1.0",
     "supertest-fetch": "^1.2.2",
-    "typescript": "^3.3.3"
+    "typescript": "^3.3.3",
+    "moment": "^2.24.0"
   }
 }

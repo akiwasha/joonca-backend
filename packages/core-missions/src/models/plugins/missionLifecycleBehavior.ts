@@ -134,6 +134,56 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
 
       return {ok: 1, n: 1};
     },
+    publish: async (missionSid: string, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is publishing mission=${chalkString(missionSid)}`
+      );
+      // @TODO Use session?
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+      const {isClosed, isPublished} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is closed');
+      }
+      if (isPublished) {
+        throw createError(400, 'Mission is already published');
+      }
+      const {startsAt} = mission;
+      if (startsAt < new Date()) {
+        throw createError(400, 'Mission startDate is in the past');
+      }
+
+      // First let's schedule the mission.
+      const {value: updatedValue} = await Mission.findOneAndUpdate(
+        {_sid: missionSid, isClosed: false},
+        {$set: {status: 'published', updatedBy: user._id}},
+        {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+      );
+      if (!updatedValue) {
+        throw createError(422);
+      }
+      log.info(`mission=${chalkString(missionSid)} has been published`);
+
+      // Notify client
+      await notificationsQueue.add('notifyClientAboutPublishedMission', {missionSid});
+
+      // Notify providers (if ! auto-accept)
+      // if (mission.provider === 'ivalis') {
+      //   await ivalisOrdersQueue.add('publishMissionFromIvalisOrder', {missionSid});
+      // }
+
+      return {ok: 1, n: 1};
+    },
     schedule: async (missionSid: string, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');

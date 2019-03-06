@@ -47,6 +47,18 @@ export const placeSchema = {
   }
 };
 
+type DateLike = Date | string;
+
+export interface DateSlot {
+  startDate: DateLike;
+  endDate: DateLike;
+  startTime: DateLike;
+  endTime: DateLike;
+  weekDays: Array<number>;
+  expectedDuration: DateLike;
+  meetingDeltaTime: DateLike;
+}
+
 export const dateSlotSchema = {
   bsonType: 'object',
   additionalProperties: false,

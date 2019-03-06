@@ -3,17 +3,17 @@
 exports[`missionDatesPlugin reduceDateSlots should properly handle a basic single dateSlot 1`] = `
 Object {
   "dayCount": 7,
-  "endsAt": "2018-11-14T18:00:00.000Z",
+  "endsAt": 2018-11-14T18:00:00.000Z,
   "hourCount": 8,
-  "startsAt": "2018-11-08T10:00:00.000",
+  "startsAt": 2018-11-08T10:00:00.000Z,
 }
 `;
 
 exports[`missionDatesPlugin reduceDateSlots should properly handle a nextDay single dateSlot 1`] = `
 Object {
   "dayCount": 1,
-  "endsAt": "2018-11-09T02:00:00.000",
+  "endsAt": 2018-11-09T02:00:00.000Z,
   "hourCount": 8,
-  "startsAt": "2018-11-08T18:00:00.000",
+  "startsAt": 2018-11-08T18:00:00.000Z,
 }
 `;

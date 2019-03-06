@@ -1,32 +1,46 @@
 import {Model} from '@mgcrea/mongozest';
 import assert from 'assert';
+import {DateSlot} from 'src/models/schemas';
+import {FilterQuery, UpdateQuery} from 'mongodb';
 
-const moveISODate = (isoDate: string, days: number) =>
-  new Date(new Date(isoDate).getTime() + days * 864e5).toISOString();
+type DateLike = Date | string;
 
-const getHours = (isoTime: string) => new Date(isoTime).getTime() / 36e5;
+const isValidDate = (date: Date): boolean => date instanceof Date && !isNaN(date.getTime());
+const asDate = (maybeDate: DateLike): Date => (maybeDate instanceof Date ? maybeDate : new Date(maybeDate));
+const asDateISOString = (maybeDate: DateLike): string => asDate(maybeDate).toISOString();
+const getTime = (maybeDate: DateLike): number => asDate(maybeDate).getTime();
+const getHours = (maybeDate: DateLike): number => getTime(maybeDate) / 36e5;
+const moveDate = (maybeDate: DateLike, days: number): Date => new Date(getTime(maybeDate) + days * 864e5);
+const combineDateTime = (maybeDate: DateLike, maybeTime: DateLike): Date =>
+  new Date(`${asDateISOString(maybeDate).slice(0, 10)}T${asDateISOString(maybeTime).slice(11, 23)}Z`);
 
-export const reduceDateSlotsDetails = (dateSlots: Array<any>) => {
+interface DateSlotDetails {
+  startsAt?: Date;
+  endsAt?: Date;
+  dayCount: number;
+  hourCount: number;
+}
+export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
-  return dateSlots.reduce(
-    (soFar, dateSlot) => {
+  const dateSlotsDetails = dateSlots.reduce(
+    (soFar: DateSlotDetails, dateSlot: DateSlot) => {
       const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
       assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
 
       const endsNextDay = new Date(endTime) <= new Date(startTime);
       // startsAt, endsAt extremums
-      const startsAt = `${startDate.slice(0, 10)}T${startTime.slice(11, 23)}`;
-      const endsAt = !endsNextDay
-        ? `${endDate.slice(0, 10)}T${endTime.slice(11, 23)}Z`
-        : `${moveISODate(endDate, 1).slice(0, 10)}T${endTime.slice(11, 23)}`;
-      if (!soFar.startsAt || soFar.startsAt > startsAt) {
-        soFar.startsAt = startsAt;
+      const startsAt = combineDateTime(startDate, startTime);
+      const endsAt = combineDateTime(!endsNextDay ? endDate : moveDate(endDate, 1), endTime);
+
+      if (!soFar.startsAt || getTime(startsAt) < getTime(soFar.startsAt)) {
+        soFar.startsAt = asDate(startsAt);
       }
-      if (!soFar.endsAt || soFar.endsAt < endsAt) {
-        soFar.endsAt = endsAt;
+      if (!soFar.endsAt || getTime(endsAt) > getTime(soFar.endsAt)) {
+        soFar.endsAt = asDate(endsAt);
       }
       // counts
-      for (let t = new Date(startDate).getTime(); t <= new Date(endDate).getTime(); t += 864e5) {
+      // @TODO test Z
+      for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
         const date = new Date(t);
         if (weekDays.includes(date.getDay())) {
           soFar.dayCount += 1;
@@ -37,11 +51,15 @@ export const reduceDateSlotsDetails = (dateSlots: Array<any>) => {
       );
       return soFar;
     },
-    {startsAt: null, endsAt: null, dayCount: 0, hourCount: 0}
+    {startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0}
   );
+  // Checks
+  assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt));
+  assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt));
+  return dateSlotsDetails;
 };
 
-export default function missionDatesPlugin(model: Model) {
+export default function missionDatesPlugin<TSchema>(model: Model<TSchema>) {
   model.addSchemaProperties({
     startsAt: {bsonType: 'date'},
     endsAt: {bsonType: 'date'},
@@ -57,7 +75,7 @@ export default function missionDatesPlugin(model: Model) {
     }
   });
 
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
+  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.dateSlots) {
       const {dateSlots} = update.$set;
       const details = reduceDateSlotsDetails(dateSlots);
