@@ -11,7 +11,7 @@ const sortByLocale = (array: Array<{[s: string]: any}>, key: string) =>
 
 export const processIvalisOrderNotifications = async (notifications: Array<any>) => {
   // const byObjectTypes = groupBy(notifications, 'object');
-  const byRecordId = groupBy(notifications.slice(1), 'recordId');
+  const byRecordId = groupBy(notifications, 'recordId');
   return Bluebird.props(
     mapValues(byRecordId, async (records, recordId) => {
       // First sort by timestamp
@@ -52,9 +52,10 @@ export const fetchIvalisNotifications = async (job: Job) => {
   return await objectTypes.reduce(async (promiseSoFar, objectType) => {
     const soFar: {[s: string]: any} = await promiseSoFar;
     switch (objectType) {
-      case 'order':
+      case 'order': {
         soFar[objectType] = await processIvalisOrderNotifications(byObjectTypes[objectType]);
         break;
+      }
       default:
         throw new Error(`Unhandled objectType="${objectType}"`);
     }

@@ -5,7 +5,7 @@ import {ordersQueue as ivalisOrdersQueues, notificationsQueue as ivalisNotificat
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 
-import {IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
+import {IS_DEV, IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
   // d('START!');
@@ -19,6 +19,9 @@ export const start = async () => {
 
   await ivalisNotificationsQueue.cleanRepeatableJobs();
   ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
+  if (IS_DEV) {
+    ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
+  }
 
   await wardenQueue.cleanRepeatableJobs();
   wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
