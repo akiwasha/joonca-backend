@@ -1,5 +1,6 @@
 import {makeFetch} from 'supertest-fetch';
 import {ObjectId} from '@mgcrea/mongozest';
+import tmp from 'tmp';
 import {models as authModels} from '@joonca/core-auth';
 import {models as fileModels} from '@joonca/core-files';
 import {models as missionsModels} from '@joonca/core-missions';
@@ -47,17 +48,30 @@ describe('/workers', () => {
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: userId} = await insertFixture('user.worker');
-      // const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
-      // const {uri, createdAt} = await insertFixture('File', {
-      //   owner: userId,
-      //   uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
-      //   path: tmpFileName.replace(/^\/tmp/, '')
-      // });
-      // const reqBody = {
-      //   ...getFixture('Worker'),
-      //   avatar: `${uri}?t=${createdAt.getTime()}`
-      // };
       const reqBody = getFixture('worker.createProfile');
+      const res = await fetch(`/workers/createProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+
+    it.only('should return 200 with a profile picture', async () => {
+      const {_id: userId} = await insertFixture('user.worker');
+      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const {uri, createdAt} = await insertFixture('File', {
+        owner: userId,
+        uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+        path: tmpFileName.replace(/^\/tmp/, '')
+      });
+      const reqBody = {
+        ...getFixture('worker.createProfile'),
+        avatar: `${uri}?t=${createdAt.getTime()}`
+      };
       const res = await fetch(`/workers/createProfile?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),

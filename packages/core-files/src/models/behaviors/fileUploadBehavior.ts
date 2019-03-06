@@ -1,7 +1,7 @@
 // @docs https://github.com/expressjs/multer
 // @docs https://github.com/broofa/node-mime
 
-import path from 'path';
+import {basename} from 'path';
 import createError from 'http-errors';
 import {omit} from 'lodash';
 import log, {chalkString} from '@joonca/utils-logger';
@@ -24,17 +24,20 @@ export default function fileUploadBehavior(model: Model) {
     getPath: ({uri}) => `/files/${uri}`,
     activate: async (query: FilterQuery<any>, params: {[s: string]: string}) => {
       log.info(`Activating files with query=${chalkString(JSON.stringify(query))}`);
-      const actualQuery = {...query, status: 'pending'};
-      const pendingFile = await File.findOne(actualQuery, {
-        projection: {_id: 1, _sid: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
+      const pendingFile = await File.findOne(query, {
+        projection: {_id: 1, _sid: 1, uri: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
       });
       if (!pendingFile) {
         throw createError(404);
       }
-      const {key, level, owner, createdAt} = pendingFile;
-      const status = 'active';
-      const finalKey = key.replace(/:_?s?id/, params.id);
-      const nextUri = File.getUri({key: finalKey, level, owner, status});
+      const {uri, path, status, key, level, owner, createdAt} = pendingFile;
+      if (status === 'active') {
+        // Already active
+        return {uri, path, key, createdAt};
+      }
+      const nextStatus = 'active';
+      const nextKey = key.replace(/:_?s?id/, params.id);
+      const nextUri = File.getUri({key: nextKey, level, owner, status: nextStatus});
 
       // Look for duplicates
       const existingFile = await File.findOne(
@@ -49,8 +52,10 @@ export default function fileUploadBehavior(model: Model) {
 
       const nextPath = File.getPath({uri: nextUri});
       await safelyMove(`${STORAGE_ROOT_PATH}${pendingFile.path}`, `${STORAGE_ROOT_PATH}${nextPath}`);
-      const {result} = await File.updateOne(actualQuery, {$set: {key: finalKey, uri: nextUri, path: nextPath, status}});
-      return {uri: nextUri, path: nextPath, key: finalKey, createdAt};
+      const {result} = await File.updateOne(query, {
+        $set: {key: nextKey, uri: nextUri, path: nextPath, status: nextStatus}
+      });
+      return {uri: nextUri, path: nextPath, key: nextKey, createdAt};
     },
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
       if (!file) {
@@ -61,7 +66,7 @@ export default function fileUploadBehavior(model: Model) {
         const {key = originalFileName, level = 'private', owner, status = 'pending', replace = true} = options; // {key, level, owner} in aws
         // @NOTE cleanup ext?
         // mime.getExtension('application/json');
-        const fileName = path.basename(key);
+        const fileName = basename(key);
         const finalKey = key.replace(/:_?s?id/, uploadId);
         const uri = File.getUri({key: finalKey, level, owner, status, id: uploadId});
         const nextPath = File.getPath({uri}); // relative to STORAGE_ROOT_PATH
