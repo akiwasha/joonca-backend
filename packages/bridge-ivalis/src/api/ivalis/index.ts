@@ -12,6 +12,7 @@ export const fetchApiAccount = async () => {
 
 export const fetchNotifications = async () => {
   const {body} = await client.get('/notification');
+  d('fetchNotifications');
   // const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
   // const {body} = JSON.parse(buffer.toString('utf8'));
   // Checks
@@ -22,6 +23,7 @@ export const fetchNotifications = async () => {
 };
 
 export const acknowledgeNotifications = async (list: Array<string> = []) => {
+  d('acknowledgeNotifications');
   assert(Array.isArray(list) && list.length > 0);
   const reqBody = {notifications: {list: list.map(id => ({id}))}};
   // Never acknowledge notifications when not in production

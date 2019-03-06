@@ -31,6 +31,7 @@ export const missionStatusSchema = {
 export default function missionApplicationBehavior<TSchema>(model: Model<TSchema>) {
   model.addSchemaProperties({
     status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
+    statusDate: {bsonType: 'date', required: true, default: Date.now},
     statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema, default: []},
     // Pseudo-Virtuals
     isDraft: {bsonType: 'bool', default: true},
@@ -82,6 +83,7 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
         update.$push = {};
       }
       update.$push.statusHistory = {status, date: new Date(), user: updatedBy};
+      Object.assign(update.$set, {statusDate: Date.now()});
       Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });
