@@ -2,35 +2,16 @@
 // @docs https://github.com/broofa/node-mime
 
 import path from 'path';
-import mkdirp from 'mkdirp';
-// import mime from 'mime/lite';
 import createError from 'http-errors';
-import {promisify} from 'util';
 import {omit} from 'lodash';
-import log from '@joonca/utils-logger';
+import log, {chalkString} from '@joonca/utils-logger';
 
-import {unlink, rename} from 'fs';
-
-import {STORAGE_ROOT_PATH} from './../../config/env';
+import {safelyMove, unlinkAsync} from 'src/utils/file';
+import {STORAGE_ROOT_PATH} from 'src/config/env';
 
 // @types
 import {Model} from '@mgcrea/mongozest';
 import {FilterQuery} from 'mongodb';
-
-const unlinkAsync = promisify(unlink);
-const renameAsync = promisify(rename);
-const mkdirpAsync = promisify(mkdirp);
-
-const safelyMove = async (orig: string, dest: string) => {
-  const destDirname = path.dirname(dest);
-  try {
-    await mkdirpAsync(destDirname);
-  } catch (err) {
-  } finally {
-    log.debug(`fs.renameAsync("${orig}", "${dest}")`);
-    await renameAsync(orig, dest);
-  }
-};
 
 export default function fileUploadBehavior(model: Model) {
   const File = model;
@@ -42,21 +23,34 @@ export default function fileUploadBehavior(model: Model) {
     },
     getPath: ({uri}) => `/files/${uri}`,
     activate: async (query: FilterQuery<any>, params: {[s: string]: string}) => {
+      log.info(`Activating files with query=${chalkString(JSON.stringify(query))}`);
       const actualQuery = {...query, status: 'pending'};
-      const file = await File.findOne(actualQuery, {
+      const pendingFile = await File.findOne(actualQuery, {
         projection: {_id: 1, _sid: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
       });
-      if (!file) {
-        return;
+      if (!pendingFile) {
+        throw createError(404);
       }
-      const {key, level, owner, createdAt} = file;
+      const {key, level, owner, createdAt} = pendingFile;
       const status = 'active';
       const finalKey = key.replace(/:_?s?id/, params.id);
       const nextUri = File.getUri({key: finalKey, level, owner, status});
+
+      // Look for duplicates
+      const existingFile = await File.findOne(
+        {uri: nextUri},
+        {
+          projection: {_id: 1}
+        }
+      );
+      if (existingFile) {
+        await File.deleteById(existingFile._id);
+      }
+
       const nextPath = File.getPath({uri: nextUri});
-      await safelyMove(`${STORAGE_ROOT_PATH}${file.path}`, `${STORAGE_ROOT_PATH}${nextPath}`);
+      await safelyMove(`${STORAGE_ROOT_PATH}${pendingFile.path}`, `${STORAGE_ROOT_PATH}${nextPath}`);
       const {result} = await File.updateOne(actualQuery, {$set: {key: finalKey, uri: nextUri, path: nextPath, status}});
-      return {uri: nextUri, path: nextPath, createdAt};
+      return {uri: nextUri, path: nextPath, key: finalKey, createdAt};
     },
     uploadSingle: async (file: MulterFile, options: UploadOptions) => {
       if (!file) {

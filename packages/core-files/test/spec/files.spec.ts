@@ -9,6 +9,8 @@ import {models} from './../../src';
 import router from './../../src/routers/files';
 import {createTestApp, getDbName, path as FIXTURES_PATH} from './../utils';
 
+jest.mock('src/utils/file');
+
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({routers: [router]});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
@@ -83,6 +85,50 @@ describe('/files', () => {
       const resBody = await res.blob();
       expect(resBody.size).toEqual(86240);
       expect(resBody.type).toEqual('image/jpeg');
+    });
+
+    it('should return 404 when `fileId` is invalid', async () => {
+      const invalidId = new ObjectId();
+      const res = await fetch(`/files/${invalidId}/contents`, {
+        method: 'get'
+      }).expect(404);
+    });
+  });
+
+  describe('POST /files/:fileId/activate', () => {
+    it('should return 200 when `fileId` is valid', async () => {
+      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
+      const {_id: insertedFileId} = await insertFixture('file.userPicture', {
+        owner: insertedUserId,
+        uri: '.tmp/foo.jpg'
+      });
+      const res = await fetch(`/files/${insertedFileId}/activate?id=FXINIGO1p2`, {
+        method: 'post'
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+
+    it('should return 200 when even if `key` is already used', async () => {
+      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
+      const {_id: existingFileId} = await insertFixture('file.existingFile', {
+        owner: insertedUserId,
+        uri: `protected/${insertedUserId}/users/FXINIGO1p2/picture.jpg`,
+        key: 'users/FXINIGO1p2/picture.jpg'
+      });
+      const {_id: insertedFileId} = await insertFixture('file.userPicture', {
+        owner: insertedUserId,
+        uri: '.tmp/foo.jpg'
+      });
+      const res = await fetch(`/files/${insertedFileId}/activate?id=FXINIGO1p2`, {
+        method: 'post'
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
     });
 
     it('should return 404 when `fileId` is invalid', async () => {

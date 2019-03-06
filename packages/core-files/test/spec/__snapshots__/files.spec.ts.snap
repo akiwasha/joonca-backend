@@ -1,5 +1,23 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/files POST /files/:fileId/activate should return 200 when \`fileId\` is valid 1`] = `
+Array [
+  "uri",
+  "path",
+  "key",
+  "createdAt",
+]
+`;
+
+exports[`/files POST /files/:fileId/activate should return 200 when even if \`key\` is already used 1`] = `
+Array [
+  "uri",
+  "path",
+  "key",
+  "createdAt",
+]
+`;
+
 exports[`/files POST /files/upload should return 200 when \`reqBody\` is valid 1`] = `
 Array [
   "fileName",

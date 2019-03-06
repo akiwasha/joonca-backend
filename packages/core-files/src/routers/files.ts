@@ -6,7 +6,7 @@ import multer from 'multer';
 import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
-import {requireUser} from '@joonca/utils-auth';
+import {requireUser, requireAdminUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/express-resource';
 import defaultPlugins from './plugins/defaultPlugins';
 
@@ -93,8 +93,20 @@ router.get(
   })
 );
 
+router.post(
+  '/files/:fileId/activate',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const File = db.model('File');
+    const {fileId} = req.params;
+    const result = await File.activate({_id: fileId}, req.query);
+    res.json(result);
+  })
+);
+
 createResource('File', {
   router,
-  middleware: requireUser({role: 'admin', isVerified: true, isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins
 }).build();
