@@ -5,6 +5,8 @@
 import {Model, OperationMap} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 import {unlinkAsync} from 'src/utils/file';
+import {STORAGE_ROOT_PATH} from 'src/config/env';
+import log, {chalkString} from '@joonca/utils-logger';
 
 export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
   // Cascade deletion to applications
@@ -13,7 +15,9 @@ export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(mode
     await docs.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, doc: TSchema) => {
       const soFar = await promiseSoFar;
       const {_id: fileId, path} = doc;
-      soFar[fileId] = await unlinkAsync(path);
+      const filePath = `${STORAGE_ROOT_PATH}${path}`;
+      log.info(`About to unlink file with =${chalkString(fileId)}`);
+      soFar[fileId] = await unlinkAsync(filePath);
       return soFar;
     }, Promise.resolve({}));
   });
