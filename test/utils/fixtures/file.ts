@@ -1,16 +1,20 @@
 export const path = __dirname;
 
-export const file = {
+export const file_userPicture = {
+  key: 'users/:_sid/picture.jpg',
   fileName: 'picture.jpg',
-  key: 'workers/:_sid/picture.jpg',
-  level: 'protected',
   mimeType: 'image/jpeg',
   originalFileName: 'portrait.jpg',
   size: 21590,
+  path: `${path}/files/image.jpg`,
+  originalPath: `${path}/files/image.jpg`,
+  level: 'protected',
   status: 'pending'
+  // uri: `private/${objectId}/foo.jpg`,
 };
 
 export const file_existingFile = {
+  key: 'foo.jpg',
   fileName: 'foo.jpg',
   originalFileName: 'bar.jpg',
   mimeType: 'image/jpeg',
@@ -18,8 +22,9 @@ export const file_existingFile = {
   path: `${path}/files/image.jpg`,
   originalPath: `${path}/files/image.jpg`,
   level: 'private',
-  status: 'active',
+  status: 'active'
   // uri: `private/${objectId}/foo.jpg`,
   // owner: objectId,
-  key: 'foo.jpg'
 };
+
+export const file = file_userPicture;

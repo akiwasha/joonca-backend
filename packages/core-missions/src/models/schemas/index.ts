@@ -14,6 +14,12 @@ export const mobilePhoneNumberSchema = {
   validate: [isValidMobilePhone, 'invalid phone number']
 };
 
+export interface GeoPoint {
+  type: 'Point';
+  coordinates: [number, number];
+  interpolated?: boolean;
+}
+
 export const geoPointSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -32,6 +38,16 @@ export const geoPointSchema = {
     interpolated: {bsonType: 'bool', required: 'false'}
   }
 };
+
+export interface Place {
+  name: string;
+  streetNumber?: string;
+  route?: string;
+  postalCode: string;
+  locality: string;
+  country: string;
+  location: GeoPoint;
+}
 
 export const placeSchema = {
   bsonType: 'object',
