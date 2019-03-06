@@ -9,6 +9,10 @@ const readFile = promisify(fs.readFile);
 const writeFile = promisify(fs.writeFile);
 // got.get(url, [options])
 
+const overrides = {
+  order: {}
+};
+
 export const fetchApiAccount = async () => {
   const {body} = await client.get('/apiaccount');
   // await writeFile(`${__dirname}/out.json`, JSON.stringify({body}, null, 2));
@@ -30,13 +34,14 @@ export const acknowledgeNotifications = async (list = []) => {
   return {ok: 1};
 };
 
-export const getOrder = async (id: string) => {
+export const getOrder = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/ivalis/order.json`);
   const {body} = JSON.parse(buffer.toString('utf8'));
-  body.order.id = id; // override id
-  // Checks
-  assert(body && body.order);
-  return body.order;
+  return {...body.order, ...overrides.order};
+};
+
+export const __overrideMockedOrder = (payload = {}) => {
+  Object.assign(overrides.order, payload);
 };
 
 export const replyOrder = async (id: string, answer: boolean, reply = {}) => {

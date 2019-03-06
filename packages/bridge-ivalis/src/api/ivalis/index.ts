@@ -1,17 +1,9 @@
 // @docs https://app.swaggerhub.com/apis/ivalisgroup/hrprovider/0.3
 
-import fs from 'fs';
-import {promisify} from 'util';
 import assert from 'assert';
 import client from './client';
 import {isPlainObject} from 'lodash';
-import {FIXTURES_PATH, IVALIS_ACKNOWLEDGE} from 'src/config/env';
-
-const readFile = promisify(fs.readFile);
-
-interface HTTPResponseBody {
-  [s: string]: any;
-}
+import {IS_PROD} from 'src/config/env';
 
 export const fetchApiAccount = async () => {
   const {body} = await client.get('/apiaccount');
@@ -32,7 +24,8 @@ export const fetchNotifications = async () => {
 export const acknowledgeNotifications = async (list: Array<string> = []) => {
   assert(Array.isArray(list) && list.length > 0);
   const reqBody = {notifications: {list: list.map(id => ({id}))}};
-  if (!IVALIS_ACKNOWLEDGE) {
+  // Never acknowledge notifications when not in production
+  if (!IS_PROD) {
     return {ok: 1};
   }
   const {body: resBody} = await client.post('/notification/acknowledge', {body: reqBody, json: true});

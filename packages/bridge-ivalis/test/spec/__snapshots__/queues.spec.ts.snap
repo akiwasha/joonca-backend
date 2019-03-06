@@ -22,3 +22,19 @@ Array [
   "workerIvalisEnrollmentMap",
 ]
 `;
+
+exports[`ordersQueue should handle a "updateMissionFromIvalisOrder" job with a "cancelled" status 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`ordersQueue should handle a "updateMissionFromIvalisOrder" job with an "accepted" status 1`] = `
+Array [
+  "ok",
+  "n",
+  "_id",
+  "_sid",
+]
+`;

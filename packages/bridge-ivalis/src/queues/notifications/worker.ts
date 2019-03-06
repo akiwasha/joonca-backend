@@ -11,7 +11,7 @@ const sortByLocale = (array: Array<{[s: string]: any}>, key: string) =>
 
 export const processIvalisOrderNotifications = async (notifications: Array<any>) => {
   // const byObjectTypes = groupBy(notifications, 'object');
-  const byRecordId = groupBy(notifications, 'recordId');
+  const byRecordId = groupBy(notifications.slice(1), 'recordId');
   return Bluebird.props(
     mapValues(byRecordId, async (records, recordId) => {
       // First sort by timestamp
@@ -20,6 +20,8 @@ export const processIvalisOrderNotifications = async (notifications: Array<any>)
       const isCreate = records[0].operation === 'create';
       const isUpdate = records[0].operation === 'update';
       const isDelete = records[records.length - 1].operation === 'delete';
+      // Acknowledge notifications byRecordId
+      const notificationIds: Array<string> = map(records, 'id');
       // New object
       let job;
       if (isCreate) {
@@ -27,20 +29,14 @@ export const processIvalisOrderNotifications = async (notifications: Array<any>)
         if (isDelete) {
           return Promise.resolve({ok: 1, n: 0});
         }
-        job = await ordersQueue.add('createMissionFromIvalisOrder', {recordId});
+        job = await ordersQueue.add('createMissionFromIvalisOrder', {recordId, notificationIds});
       } else if (isDelete) {
-        job = await ordersQueue.add('deleteMissionFromIvalisOrder', {recordId});
+        // @NOTE may never happen for orders
+        job = await ordersQueue.add('deleteMissionFromIvalisOrder', {recordId, notificationIds});
       } else if (isUpdate) {
-        job = await ordersQueue.add('updateMissionFromIvalisOrder', {recordId});
+        job = await ordersQueue.add('updateMissionFromIvalisOrder', {recordId, notificationIds});
       } else {
         throw new Error(`Unhandled records`);
-      }
-      // Acknowledge notifications byRecordId
-      const notificationIds: Array<string> = map(records, 'id');
-      try {
-        await acknowledgeNotifications(notificationIds);
-      } catch (err) {
-        log.warn('Failed to acknowledge notifications!');
       }
       const {name, id} = job;
       return {ok: 1, n: 1, job: {name, id}};

@@ -1,15 +1,17 @@
 import {Job} from 'bull';
 import assert from 'assert';
+import createError from 'http-errors';
 import {
   getOrder as getIvalisOrder,
   replyOrder as replyIvalisOrder,
   createPerson as createIvalisPerson,
-  createEnrollment as createIvalisEnrollment
+  createEnrollment as createIvalisEnrollment,
+  acknowledgeNotifications as acknowledgeIvalisNotifications
 } from 'src/api/ivalis';
-import {createMission} from 'src/api/joonca';
+import {findMission, createMission, cancelMission} from 'src/api/joonca';
 import {USER_AGENT, MINIMUM_SALARY} from 'src/config/env';
 import {castIvalisOrderAsMission, castWorkerAsIvalisPerson} from 'src/utils/casting';
-import {getMission, fetchMissionApplications} from 'src/api/joonca';
+import {getMission, updateMission, fetchMissionApplications} from 'src/api/joonca';
 import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
 import {HTTPError} from 'got';
 
@@ -18,13 +20,33 @@ interface HTTPErrorWithBody extends HTTPError {
   statusCode?: number;
 }
 
+const safeAcknowledgeIvalisNotifications = async (notificationsIds: {[s: string]: string}) => {
+  try {
+    await acknowledgeIvalisNotifications(notificationIds);
+  } catch (err) {
+    log.warn(`Failed to acknowledge notifications! with err=${err.message}`);
+  }
+};
+
 export const createMissionFromIvalisOrder = async (job: Job) => {
   const {id, name, data} = job;
-  const {recordId} = data;
+  const {recordId, notificationIds} = data;
   const order = await getIvalisOrder(recordId);
   const {status} = order;
   job.progress(25);
-  const mission = await castIvalisOrderAsMission(order);
+  if (status === 'cancelled') {
+    // Nothing to do as it has been cancelled by ivalis
+    job.progress(100);
+    return {ok: 1, n: 0};
+  }
+  let mission;
+  try {
+    mission = await castIvalisOrderAsMission(order);
+  } catch (err) {
+    log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
+    job.progress(100);
+    return {ok: 0, n: 0};
+  }
   job.progress(50);
   let result;
   try {
@@ -41,13 +63,65 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
     }
     throw err;
   }
-  const {_id, _sid} = result;
+  const {_id: missionId, _sid: missionSid} = result;
   if (status === 'pending') {
     job.progress(75);
-    await replyIvalisOrder(recordId, true, {idExternal: _sid, reply: {comment: JSON.stringify({})}});
+    await replyIvalisOrder(recordId, true, {idExternal: missionSid, reply: {comment: JSON.stringify({})}});
   }
+  // Acknowledge source notification
+  await safeAcknowledgeIvalisNotifications(notificationIds);
+  // Return final result
   job.progress(100);
-  return {ok: 1, n: 1, _id, _sid};
+  return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
+};
+
+export const updateMissionFromIvalisOrder = async (job: Job) => {
+  const {id, name, data} = job;
+  const {recordId, notificationIds} = data;
+  const order = await getIvalisOrder(recordId);
+  const {status} = order;
+  // Nothing to do as it was rejected by us
+  if (status === 'rejected') {
+    await safeAcknowledgeIvalisNotifications(notificationIds);
+    job.progress(100);
+    return {ok: 1, n: 0};
+  }
+  const missions = await findMission({
+    filter: {provider: 'ivalis', providerId: recordId},
+    projection: {_id: 1, _sid: 1}
+  });
+  if (!missions.length) {
+    log.warn(`Failed to find order=${chalkString(recordId)} as a an existing mission in Joonca`);
+    await safeAcknowledgeIvalisNotifications(notificationIds);
+    job.progress(100);
+    return {ok: 0, n: 0};
+  }
+  const {_id: missionId, _sid: missionSid} = missions[0];
+  // Propagate cancellation to joonca
+  if (status === 'cancelled') {
+    await cancelMission(missionSid);
+    await safeAcknowledgeIvalisNotifications(notificationIds);
+    job.progress(100);
+    return {ok: 1, n: 1};
+  }
+  // Propagate update to joonca
+  if (status === 'accepted') {
+    let mission;
+    try {
+      mission = await castIvalisOrderAsMission(order);
+    } catch (err) {
+      log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
+      await safeAcknowledgeIvalisNotifications(notificationIds);
+      job.progress(100);
+      return {ok: 0, n: 0};
+    }
+    job.progress(50);
+    await updateMission(missionSid, mission);
+    // Return final result
+    job.progress(100);
+    return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
+  }
+  throw createError(400, `Updated order status="${status}" unhandled`);
 };
 
 export const scheduleMissionFromIvalisOrder = async (job: Job) => {
@@ -125,6 +199,7 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
       };
       try {
         const ivalisRes = await createIvalisEnrollment(enrollment);
+        // @NOTE persist in application.providerId
         soFar[workerSid] = ivalisRes.enrollment.id;
         return soFar;
       } catch (err) {

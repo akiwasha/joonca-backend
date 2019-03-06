@@ -1,6 +1,7 @@
 import Queue from 'bull';
 import {testQueueJob} from '../utils';
 import {__overrideMockedMission} from 'src/api/joonca';
+import {__overrideMockedOrder} from 'src/api/ivalis';
 
 jest.mock('src/api/ivalis');
 jest.mock('src/api/joonca');
@@ -33,7 +34,24 @@ describe('ordersQueue', () => {
   });
   it('should handle a "createMissionFromIvalisOrder" job', async () => {
     const data = await testQueueJob(ordersQueue, 'createMissionFromIvalisOrder', {
-      recordId: 'a0K1X000000t1eMUAQ'
+      recordId: 'a0K1X000000t1eMUAQ',
+      notificationsIds: ['a0F1X0000005FS1UAM']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "updateMissionFromIvalisOrder" job with an "accepted" status', async () => {
+    __overrideMockedOrder({status: 'accepted'});
+    const data = await testQueueJob(ordersQueue, 'updateMissionFromIvalisOrder', {
+      recordId: 'a0K1X000000t1eMUAQ',
+      notificationsIds: ['a0F1X0000005FS1UAM']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "updateMissionFromIvalisOrder" job with a "cancelled" status', async () => {
+    __overrideMockedOrder({status: 'cancelled'});
+    const data = await testQueueJob(ordersQueue, 'updateMissionFromIvalisOrder', {
+      recordId: 'a0K1X000000t1eMUAQ',
+      notificationsIds: ['a0F1X0000005FS1UAM']
     });
     expect(Object.keys(data)).toMatchSnapshot();
   });

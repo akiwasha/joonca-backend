@@ -17,13 +17,25 @@ export const getMission = async () => {
   return {...payload, ...overrides.mission};
 };
 
+export const findMission = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/mission.json`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return [{...payload, ...overrides.mission}];
+};
+
 export const __overrideMockedMission = payload => {
   Object.assign(overrides.mission, payload);
 };
 
 export const createMission = async mission => {
-  assert(mission);
   return {...mission, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
+};
+export const updateMission = async mission => {
+  return {...mission};
+};
+
+export const cancelMission = async () => {
+  return {ok: 1, n: 1};
 };
 
 export const fetchMissionApplications = async () => {
