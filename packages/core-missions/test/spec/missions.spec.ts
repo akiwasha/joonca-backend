@@ -113,6 +113,39 @@ describe('/missions', () => {
     });
   });
 
+  describe('POST /missions/:_sid/cancel', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId,
+        status: 'published',
+        isDraft: false
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        worker: workerId,
+        user: userId,
+        mission: missionId,
+        position: positionId,
+        organization: organizationId
+      });
+      const body = {};
+      const res = await fetch(`/missions/${missionSid}/cancel?$user=${adminUserId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
   describe('POST /missions/:_sid/schedule', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: adminUserId} = await insertFixture('User.admin');

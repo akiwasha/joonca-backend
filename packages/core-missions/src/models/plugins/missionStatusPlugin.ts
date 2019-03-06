@@ -57,8 +57,14 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
       case 'started': {
         return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
       }
+      case 'cancelled': {
+        return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
+      }
+      case 'aborted': {
+        return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
+      }
       default:
-        throw createError(501);
+        throw createError(501, `Unhandled mission status="${status}"`);
     }
   };
 

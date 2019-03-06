@@ -9,6 +9,68 @@ import {FilterQuery, CommonOptions} from 'mongodb';
 export default function missionApplicationBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
   const Mission = model;
   model.addStatics({
+    cancel: async (missionSid: string, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is cancelling mission=${chalkString(missionSid)}`
+      );
+      // @TODO Use session?
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+      const {isClosed, isDraft, status} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is already closed');
+      }
+      if (isDraft) {
+        throw createError(400, 'Mission is still a draft');
+      }
+      const nextStatus = status === 'scheduled' ? 'aborted' : 'cancelled';
+
+      // First let's cancel the mission.
+      const {value: updatedValue} = await Mission.findOneAndUpdate(
+        {_sid: missionSid, isDraft: false, isClosed: false},
+        {$set: {status: nextStatus, updatedBy: user._id}},
+        {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+      );
+      if (!updatedValue) {
+        throw createError(422);
+      }
+      log.info(`mission=${chalkString(missionSid)} has been ${nextStatus}`);
+      // Notify client
+      await notificationsQueue.add('notifyClientAboutCancelledMission', {missionSid});
+
+      // Then cancel related applications
+      const Application = Mission.otherModel('Application');
+      const {_id: missionId} = mission;
+      // List applications still active // @NOTE boolean flag?
+      const appplications = await Application.find(
+        {mission: missionId, clientStatus: {$in: ['pending', 'reviewing', 'accepted']}},
+        {projection: {_id: 1, _sid: 1}}
+      );
+      const applicationIds = appplications.map(application => application._id);
+      const applicationSids = appplications.map(application => application._sid);
+      // Then update them
+      const {result: updateResult} = await Application.updateMany(
+        {_id: {$in: applicationIds}},
+        {$set: {clientStatus: nextStatus, updatedBy: user._id}}
+      );
+      log.info(
+        `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+          missionSid
+        )}`
+      );
+
+      return {ok: 1, n: 1};
+    },
     terminate: async (missionSid: string, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
@@ -33,10 +95,11 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
       if (isDraft) {
         throw createError(400, 'Mission is still a draft');
       }
+      const nextStatus = 'terminated';
       // First let's terminate the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
         {_sid: missionSid, isDraft: false, isClosed: false},
-        {$set: {status: 'terminated', updatedBy: user._id}},
+        {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );
       if (!updatedValue) {
@@ -59,7 +122,7 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
       // Then update them
       const {result: updateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
-        {$set: {clientStatus: 'terminated', updatedBy: user._id}}
+        {$set: {clientStatus: nextStatus, updatedBy: user._id}}
       );
       log.info(
         `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(

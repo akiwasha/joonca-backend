@@ -47,6 +47,13 @@ Array [
 ]
 `;
 
+exports[`/missions POST /missions/:_sid/cancel should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`/missions POST /missions/:_sid/schedule should return 200 when payload is valid 1`] = `
 Array [
   "ok",
