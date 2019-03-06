@@ -69,6 +69,8 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
         )}`
       );
 
+      // @TODO notify workers?
+
       return {ok: 1, n: 1};
     },
     terminate: async (missionSid: string, user: {[s: string]: any}) => {
