@@ -21,16 +21,16 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
       // @TODO Use session?
       const mission = await Mission.findOne(
         {_sid: missionSid},
-        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
+        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1}}
       );
       if (!mission) {
         throw createError(404);
       }
-      const {isClosed, isDraft, status} = mission;
+      const {isClosed, isDraft, status, provider} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
-      if (isDraft) {
+      if (isDraft && provider === 'joonca') {
         throw createError(400, 'Mission is still a draft');
       }
       const nextStatus = status === 'scheduled' ? 'aborted' : 'cancelled';
