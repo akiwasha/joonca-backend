@@ -160,6 +160,52 @@ export const notifyClientAboutCancelledMission = async (job: Job) => {
   return res;
 };
 
+export const notifyClientAboutPublishedMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {missionSid} = data;
+  assert(missionSid, 'Missing `missionSid` in job data');
+  const mission = await getMission(missionSid, {
+    population: {organization: 1, position: 1}
+  });
+
+  const {status} = mission;
+  if (!['published'].includes(status)) {
+    log.warn(
+      `Mission status for mission=${chalkString(missionSid)} is not published anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {organization} = mission;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  // const {firstName, lastName} = user; applicant
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {name: organizationName, contactEmail: email} = organization;
+  if (!email) {
+    log.warn(`Missing organisation=${chalkString(organizationName)} email!`);
+    return;
+  }
+
+  const subject = '🎉 Mission publiée!';
+  const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée!`;
+
+  const templateOutput = templates.terminatedMission({locality, organizationName, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: organizationName, email}],
+    subject,
+    text,
+    html
+  });
+
+  return res;
+};
+
 export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   const {id, name: jobName, data} = job;
   // d('notifyWorkerAboutAcceptedApplication', {id, jobName, data});
