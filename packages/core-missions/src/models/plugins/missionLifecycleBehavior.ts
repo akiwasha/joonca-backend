@@ -37,7 +37,7 @@ export default function missionApplicationBehavior<TSchema = {[s: string]: any}>
 
       // First let's cancel the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
-        {_sid: missionSid, isDraft: false, isClosed: false},
+        {_sid: missionSid},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );

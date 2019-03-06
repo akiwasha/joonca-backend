@@ -57,6 +57,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
       // Order already exists
       if (statusCode === 409) {
         job.progress(100);
+        await safeAcknowledgeIvalisNotifications(notificationIds);
         return {ok: 1, n: 0};
       }
       return;
