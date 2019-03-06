@@ -20,7 +20,7 @@ interface HTTPErrorWithBody extends HTTPError {
   statusCode?: number;
 }
 
-const safeAcknowledgeIvalisNotifications = async (notificationsIds: {[s: string]: string}) => {
+const safeAcknowledgeIvalisNotifications = async (notificationIds: {[s: string]: string}) => {
   try {
     await acknowledgeIvalisNotifications(notificationIds);
   } catch (err) {
