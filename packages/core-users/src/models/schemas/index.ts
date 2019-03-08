@@ -1,3 +1,5 @@
+import {JsonSchema} from '@mgcrea/mongozest';
+
 export const geoPointSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -109,9 +111,12 @@ export const bankAccountSchema = {
   }
 };
 
+export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type LanguageLevels = {[s: string]: LanguageLevel};
+
 export const languageLevelSchemaType = {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']};
 
-export const languagesSchema = {
+export const languagesSchema: JsonSchema<LanguageLevels> = {
   bsonType: 'object',
   additionalProperties: true,
   // patternProperties: '^[a-z]{2}$',
