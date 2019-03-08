@@ -5,8 +5,9 @@ import createError from 'http-errors';
 import assert from 'assert';
 import {Model, OperationMap} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions} from 'mongodb';
+import {MissionSchema} from '../mission';
 
-export default function missionApplicationBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
+export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
   const Mission = model;
   model.addStatics({
     cancel: async (missionSid: string, user: {[s: string]: any}) => {

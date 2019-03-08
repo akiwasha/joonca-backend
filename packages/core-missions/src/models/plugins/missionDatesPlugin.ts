@@ -2,10 +2,13 @@ import {Model} from '@mgcrea/mongozest';
 import assert from 'assert';
 import {DateSlot} from 'src/models/schemas';
 import {FilterQuery, UpdateQuery} from 'mongodb';
+import {MissionSchema} from '../mission';
+import dayjs from 'dayjs';
+// import createError from 'http-errors';
 
 type DateLike = Date | string;
 
-const isValidDate = (date: Date): boolean => date instanceof Date && !isNaN(date.getTime());
+const isValidDate = (date: Date): date is Date => date instanceof Date && !isNaN(date.getTime());
 const asDate = (maybeDate: DateLike): Date => (maybeDate instanceof Date ? maybeDate : new Date(maybeDate));
 const asDateISOString = (maybeDate: DateLike): string => asDate(maybeDate).toISOString();
 const getTime = (maybeDate: DateLike): number => asDate(maybeDate).getTime();
@@ -15,15 +18,27 @@ const combineDateTime = (maybeDate: DateLike, maybeTime: DateLike): Date =>
   new Date(`${asDateISOString(maybeDate).slice(0, 10)}T${asDateISOString(maybeTime).slice(11, 23)}Z`);
 
 interface DateSlotDetails {
-  startsAt?: Date;
-  endsAt?: Date;
+  startsAt: Date;
+  endsAt: Date;
   dayCount: number;
   hourCount: number;
+  enrollmentDeadline: Date;
+  meetingTime: Date;
 }
+
+export interface MissionSchema {
+  startsAt: Date;
+  endsAt: Date;
+  dayCount: number;
+  hourCount: number;
+  enrollmentDeadline: Date;
+  meetingTime: Date;
+}
+
 export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
   const dateSlotsDetails = dateSlots.reduce(
-    (soFar: DateSlotDetails, dateSlot: DateSlot) => {
+    (soFar: {[s: string]: any}, dateSlot: DateSlot) => {
       const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
       assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
 
@@ -56,30 +71,38 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
   // Checks
   assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt));
   assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt));
-  return dateSlotsDetails;
+  return dateSlotsDetails as DateSlotDetails;
 };
 
-export default function missionDatesPlugin<TSchema>(model: Model<TSchema>) {
+export default function missionDatesPlugin<TSchema extends MissionSchema>(model: Model<TSchema>) {
   model.addSchemaProperties({
-    startsAt: {bsonType: 'date'},
-    endsAt: {bsonType: 'date'},
-    dayCount: {bsonType: 'int'},
-    hourCount: {bsonType: 'int'}
+    startsAt: {bsonType: 'date', required: true},
+    endsAt: {bsonType: 'date', required: true},
+    dayCount: {bsonType: 'int', required: true},
+    hourCount: {bsonType: 'int', required: true},
+    enrollmentDeadline: {bsonType: 'date', required: true},
+    meetingTime: {bsonType: 'date', required: true}
   });
 
-  model.pre('insert', async (insert: T) => {
-    const {dateSlots} = insert;
-    if (dateSlots) {
-      const details = reduceDateSlotsDetails(dateSlots);
-      Object.assign(insert, details);
-    }
+  model.pre('insert', async (insert: TSchema) => {
+    const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = insert;
+    const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
+    const enrollmentDeadline = dayjs(startsAt)
+      .subtract(enrollmentDeadlineHours, 'hour')
+      .toDate();
+    const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes, 'minute');
+    Object.assign(insert, {startsAt, endsAt, dayCount, hourCount, enrollmentDeadline, meetingTime});
   });
 
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.dateSlots) {
-      const {dateSlots} = update.$set;
-      const details = reduceDateSlotsDetails(dateSlots);
-      Object.assign(update.$set, details);
+      const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = update.$set;
+      const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
+      const enrollmentDeadline = dayjs(startsAt)
+        .subtract(enrollmentDeadlineHours, 'hour')
+        .toDate();
+      const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes, 'minute');
+      Object.assign(update.$set, {startsAt, endsAt, dayCount, hourCount, enrollmentDeadline, meetingTime});
     }
   });
 }

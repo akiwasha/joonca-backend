@@ -1,8 +1,9 @@
+import {JsonSchema} from '@mgcrea/mongozest';
 import {isMobilePhone} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
 // https://github.com/catamphetamine/libphonenumber-js
-export const phoneNumberSchema = {
+export const phoneNumberSchema: JsonSchema<string> = {
   bsonType: 'string',
   pattern: '^(\\+?33|0)\\d{1}\\d{8}$'
   // validate: [isValidMobilePhone, 'invalid phone number']
@@ -20,7 +21,7 @@ export interface GeoPoint {
   interpolated?: boolean;
 }
 
-export const geoPointSchema = {
+export const geoPointSchema: JsonSchema<GeoPoint> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -49,7 +50,7 @@ export interface Place {
   location: GeoPoint;
 }
 
-export const placeSchema = {
+export const placeSchema: JsonSchema<Place> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -75,7 +76,7 @@ export interface DateSlot {
   meetingDeltaTime: DateLike;
 }
 
-export const dateSlotSchema = {
+export const dateSlotSchema: JsonSchema<DateSlot> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {

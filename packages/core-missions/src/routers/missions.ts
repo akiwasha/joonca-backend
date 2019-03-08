@@ -2,12 +2,15 @@ import {Router as createRouter} from 'express';
 import assert from 'assert';
 import asyncHandler from 'express-async-handler';
 // import createError from 'http-errors';
+import {Model} from '@mgcrea/mongozest';
 import createResource from '@mongozest/express-resource';
+
 import {requireUser, requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
-import {Request, Response, NextFunction} from 'express';
+import {Application, Request, Response, NextFunction} from 'express';
+import {MissionSchema} from 'src/models/mission';
 
 const router = createRouter();
 export default router;
@@ -46,7 +49,7 @@ router.get(
   '/public/missions',
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Mission = db.model('Mission');
+    const Mission = db.model('Mission') as Model<MissionSchema>;
     const missions = await Mission.find(PUBLIC_MISSIONS_FILTER, {
       projection: PUBLIC_MISSIONS_PROJECTION,
       population: PUBLIC_MISSIONS_POPULATION
