@@ -1,4 +1,3 @@
-import moment from 'moment';
 import {makeFetch} from 'supertest-fetch';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
@@ -12,24 +11,6 @@ const DB_NAME = getDbName(__filename);
 const app = createTestApp({routers: [router]});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
-
-const todayDate = moment()
-  .utc()
-  .startOf('day')
-  .toDate();
-const validDateSlots = [
-  {
-    startDate: moment(todayDate)
-      .add(1, 'day')
-      .toDate(),
-    endDate: moment(todayDate)
-      .add(8, 'day')
-      .toDate(),
-    weekDays: [1, 2, 3, 4, 5, 6, 0],
-    startTime: '1970-01-01T10:00:00.000Z',
-    endTime: '1970-01-01T18:00:00.000Z'
-  }
-];
 
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
@@ -134,6 +115,25 @@ describe('/missions', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
+    it('should return 400 if enrollmentDeadline is in the past', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId,
+        enrollmentDeadlineHours: 1e5
+      });
+      const body = {};
+      const res = await fetch(`/worker/missions/${missionSid}/apply?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(400)
+        .expect('content-type', /^application\/json/);
+    });
   });
 
   describe('POST /missions/:_sid/terminate', () => {
@@ -179,7 +179,6 @@ describe('/missions', () => {
       const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
         position: positionId,
         organization: organizationId,
-        dateSlots: validDateSlots,
         status: 'draft'
       });
       const {_id: applicationId} = await insertFixture('Application', {
@@ -200,7 +199,7 @@ describe('/missions', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
-    it('should return 400 when payload is invalid', async () => {
+    it('should return 400 when startsAt ends up in the past', async () => {
       const {_id: adminUserId} = await insertFixture('User.admin');
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
@@ -209,6 +208,15 @@ describe('/missions', () => {
       const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
         position: positionId,
         organization: organizationId,
+        dateSlots: [
+          {
+            startDate: '2018-11-08T00:00:00.000Z',
+            endDate: '2018-11-14T00:00:00.000Z',
+            weekDays: [1, 2, 3, 4, 5, 6, 0],
+            startTime: '1970-01-01T10:00:00.000Z',
+            endTime: '1970-01-01T18:00:00.000Z'
+          }
+        ],
         status: 'draft'
       });
       const {_id: applicationId} = await insertFixture('Application', {

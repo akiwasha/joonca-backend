@@ -4,8 +4,9 @@ import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import createError from 'http-errors';
 import assert from 'assert';
 import {Model, OperationMap} from '@mgcrea/mongozest';
-import {FilterQuery, CommonOptions} from 'mongodb';
+import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
 import {MissionSchema} from '../mission';
+import {ApplicationSchema} from '../application';
 
 export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
   const Mission = model;
@@ -50,7 +51,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       await notificationsQueue.add('notifyClientAboutCancelledMission', {missionSid});
 
       // Then cancel related applications
-      const Application = Mission.otherModel('Application');
+      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       const {_id: missionId} = mission;
       // List applications still active // @NOTE boolean flag?
       const appplications = await Application.find(
@@ -113,7 +114,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
 
       // Then terminate related applications
-      const Application = Mission.otherModel('Application');
+      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       const {_id: missionId} = mission;
       // List applications still active // @NOTE boolean flag?
       const appplications = await Application.find(
@@ -219,7 +220,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       log.info(`mission=${chalkString(missionSid)} has been scheduled`);
 
       // Then schedule related applications
-      const Application = Mission.otherModel('Application');
+      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       const {_id: missionId} = mission;
       // First list them
       const appplications = await Application.find(
@@ -257,12 +258,13 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
   // Cascade deletion to applications & providers
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
-    const docs = await model.find(filter, {projection: {_id: 1, status: 1, provider: 1}});
-    const ids: Array<string> = docs.map(doc => doc._id);
+    const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
+    const ids: Array<ObjectId> = docs.map(doc => doc._id);
+    const Application = model.otherModel('Application') as Model<ApplicationSchema>;
     // Cascade deletion to applications
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
       const soFar = await promiseSoFar;
-      const {result} = await model.otherModel('Application').deleteMany({mission: id});
+      const {result} = await Application.deleteMany({mission: id});
       soFar[id] = result;
       return soFar;
     }, Promise.resolve({}));
@@ -272,6 +274,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       if (doc.provider === 'ivalis') {
         if (doc.status === 'scheduled') {
           // isScheduled?
+          const {missionSid} = doc;
           await ivalisOrdersQueue.add('unscheduleMissionFromIvalisOrder', {missionSid});
         }
       }

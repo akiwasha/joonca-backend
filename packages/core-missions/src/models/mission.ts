@@ -3,8 +3,8 @@
 import {Model, Schema, ObjectId} from '@mgcrea/mongozest';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
-import missionDatesPlugin from './plugins/missionDatesPlugin';
-import missionStatusPlugin from './plugins/missionStatusPlugin';
+import missionDatesPlugin, {MissionSchemaDatesProps} from './plugins/missionDatesPlugin';
+import missionStatusPlugin, {MissionSchemaStatusProps} from './plugins/missionStatusPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
 import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place} from './schemas';
 import {languagesSchema, LanguageLevels} from '@joonca/core-users/src/models/schemas';
@@ -12,7 +12,8 @@ import {languagesSchema, LanguageLevels} from '@joonca/core-users/src/models/sch
 // createModel(schema, {plugins, indexes, virtuals})
 // new Schema() en back avec le traversing and co
 
-export interface MissionSchema {
+export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps {
+  _id?: ObjectId;
   // Position
   headCount: number;
   position: ObjectId;
@@ -47,6 +48,13 @@ export interface MissionSchema {
   providerId: string;
 }
 
+export const MISSION_DEFAULTS = {
+  experienceLevel: 'A1',
+  educationLevel: 'L6',
+  enrollmentDeadlineHours: 48,
+  meetingTimeMinutes: 15
+};
+
 const schema: Schema<MissionSchema> = {
   // Position
   headCount: {bsonType: 'int', required: true},
@@ -55,9 +63,19 @@ const schema: Schema<MissionSchema> = {
   // category: {bsonType: 'string', required: true},
   // designation: {bsonType: 'string', required: true},
   // - Experience
-  experienceLevel: {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'], required: true, default: 'A1'},
+  experienceLevel: {
+    bsonType: 'string',
+    enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'],
+    required: true,
+    default: MISSION_DEFAULTS.experienceLevel
+  },
   // educationDegree: {bsonType: 'string', enum: ['NXP', 'BEP', 'BAC', 'BTS', 'LCG', 'MSG'], default: 'NXP'},
-  educationLevel: {bsonType: 'string', enum: ['L6', 'L5', 'L4', 'L3', 'L2', 'L1'], required: true, default: 'L6'},
+  educationLevel: {
+    bsonType: 'string',
+    enum: ['L6', 'L5', 'L4', 'L3', 'L2', 'L1'],
+    required: true,
+    default: MISSION_DEFAULTS.educationLevel
+  },
   languageLevels: languagesSchema,
   // - Salary
   salary: {bsonType: 'decimal', required: true},
@@ -72,8 +90,8 @@ const schema: Schema<MissionSchema> = {
     items: dateSlotSchema
   },
   scheduleDetails: {bsonType: 'string'},
-  enrollmentDeadlineHours: {bsonType: 'int', required: true, default: 48},
-  meetingTimeMinutes: {bsonType: 'int', required: true, default: 15},
+  enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
+  meetingTimeMinutes: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.meetingTimeMinutes},
 
   // Place
   place: {...placeSchema, required: true},

@@ -1,11 +1,24 @@
-import {Model} from '@mgcrea/mongozest';
+import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
 import applicationStatusPlugin from './plugins/applicationStatusPlugin';
 
-export default class Application extends Model {
+export interface ApplicationSchema {
+  _id?: ObjectId;
+  mission: ObjectId;
+  position: ObjectId;
+  organization: ObjectId;
+  worker: ObjectId;
+  user: ObjectId;
+  workerHasArchived: boolean;
+  clientHasArchived: boolean;
+  provider: 'joonca' | 'ivalis';
+  providerId: string;
+}
+
+export default class Application extends Model<ApplicationSchema> {
   static modelName = 'Application';
-  static schema = {
+  static schema: SchemaProperties<ApplicationSchema> = {
     mission: {bsonType: 'objectId', ref: 'Mission', required: true},
     position: {bsonType: 'objectId', ref: 'Position', required: true},
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},

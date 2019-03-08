@@ -8,7 +8,7 @@ const APPLICATION_WORKER_STATUS_ENUM = [
   'withdrawn', // annulation avant confirmation de présence
   'confirmed', // confirmation de présence
   'aborted', // annulation après confirmation de présence
-  'deserted', // annulation moins de 24h avant l'évènement
+  'deserted', // annulation moins de 24h avant l'évènement (ou avant enrollmentDeadline?)
   'vanished' // non présentation le jour J
 ];
 const APPLICATION_CLIENT_STATUS_ENUM = [
@@ -52,23 +52,20 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
 
   // const getVirtualsForStatus = (status: string) => {
   //   switch (status) {
-  //     case 'draft': {
-  //       return {isDraft: true, isPublished: false, isClosed: false, isScheduled: false};
+  //     case 'applying':
+  //     case 'acknowledged':
+  //     case 'scheduled':
+  //     case 'confirmed': {
+  //       return {isClosed: false};
   //     }
-  //     case 'published': {
-  //       return {isDraft: false, isPublished: true, isClosed: false, isScheduled: false};
-  //     }
+  //     case 'withdrawn':
   //     case 'cancelled':
   //     case 'terminated':
   //     case 'aborted':
+  //     case 'deserted':
+  //     case 'vanished':
   //     case 'ended': {
-  //       return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
-  //     }
-  //     case 'scheduled': {
-  //       return {isDraft: false, isPublished: false, isClosed: false, isScheduled: true};
-  //     }
-  //     case 'started': {
-  //       return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
+  //       return {isClosed: true};
   //     }
   //     default:
   //       throw createError(501);

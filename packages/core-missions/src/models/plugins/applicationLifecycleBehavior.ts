@@ -4,13 +4,15 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import {ObjectId} from 'mongodb';
+import {MissionSchema} from '../mission';
+import {createUTCDate} from 'src/utils/date';
 
 const MISSION_QUERY_PROJECTION = {_id: 1, _sid: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1};
 
 export default function applicationLifecycleBehavior(model: Model) {
   const Application = model;
 
-  const validateMission = (mission: object): void => {
+  const validateMission = (mission: MissionSchema, {checkEnrollmentDate = false} = {}): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');
@@ -22,8 +24,9 @@ export default function applicationLifecycleBehavior(model: Model) {
     }
     // Deadline?
     const {enrollmentDeadline} = mission;
-    if (enrollmentDeadline) {
-      d({enrollmentDeadline});
+    const currentDate = createUTCDate();
+    if (currentDate.getTime() > enrollmentDeadline.getTime()) {
+      throw createError(400, 'Enrollment deadline passed');
     }
   };
 
@@ -32,17 +35,17 @@ export default function applicationLifecycleBehavior(model: Model) {
     if (!application) {
       throw createError(404, 'Application not found');
     }
-    // Terminated?
-    const {isTerminated} = application;
-    if (isTerminated) {
+    // Closed?
+    const {isClosed} = application;
+    if (isClosed) {
       throw createError(400, 'Application is terminated');
     }
   };
 
-  const checkMissionBySid = async (missionSid: string) => {
+  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDate = false} = {}) => {
     const Mission = Application.otherModel('Mission');
     const mission = await Mission.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
-    validateMission(mission);
+    validateMission(mission, {checkEnrollmentDate});
     return mission;
   };
 

@@ -1,24 +1,52 @@
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import createError from 'http-errors';
-import {Model} from '@mgcrea/mongozest';
+import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
+import {FilterQuery, UpdateQuery} from 'mongodb';
+import {MissionSchema} from '../mission';
 
-const MISSION_OPEN_STATUS_ENUM = [
+// Typings
+
+type MissionOpenStatus = 'draft' | 'published' | 'scheduled' | 'started';
+type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
+type MissionStatus = MissionOpenStatus | MissionClosedStatus;
+
+export interface MissionStatusHistoryItem {
+  status: MissionStatus;
+  date: Date;
+  user: ObjectId;
+}
+
+export interface MissionSchemaStatusProps {
+  status: MissionStatus;
+  statusDate: Date;
+  statusHistory: Array<MissionStatus>;
+  isDraft: boolean;
+  isPublished: boolean;
+  isScheduled: boolean;
+  isClosed: boolean;
+}
+
+//
+
+const MISSION_OPEN_STATUS_ENUM: Array<MissionOpenStatus> = [
   'draft', // brouillon
   'published', // publiée
   // 'fullfilled', // complète
   'scheduled', // programmée
   'started' // démarrée
 ];
-const MISSION_CLOSED_STATUS_ENUM = [
+const MISSION_CLOSED_STATUS_ENUM: Array<MissionClosedStatus> = [
   'cancelled', //  annulation manuelle avant schedule
   'terminated', // annulation automatique avant schedule
   'aborted', // annulation après schedule
   'ended' // mission terminée
 ];
 
+const DEFAULT_STATUS = 'draft';
+
 export const MISSION_STATUS_ENUM = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
 
-export const missionStatusSchema = {
+export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -28,20 +56,22 @@ export const missionStatusSchema = {
   }
 };
 
-export default function missionApplicationBehavior<TSchema>(model: Model<TSchema>) {
-  model.addSchemaProperties({
-    status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: 'draft'},
-    statusDate: {bsonType: 'date', required: true, default: Date.now},
-    statusHistory: {bsonType: 'array', required: true, items: missionStatusSchema, default: []},
-    // Pseudo-Virtuals
-    isDraft: {bsonType: 'bool', default: true},
-    isPublished: {bsonType: 'bool', default: false}, // visible on the main website
-    // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
-    isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
-    isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
-  });
+const schemaProperties: SchemaProperties<MissionSchemaStatusProps> = {
+  status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: DEFAULT_STATUS},
+  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusHistory: {bsonType: 'array', required: true, items: missionStatusHistoryItemSchema, default: []},
+  // Pseudo-Virtuals
+  isDraft: {bsonType: 'bool', default: true},
+  isPublished: {bsonType: 'bool', default: false}, // visible on the main website
+  // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
+  isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
+  isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
+};
 
-  const getVirtualsForStatus = (status: string) => {
+export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
+  model.addSchemaProperties(schemaProperties);
+
+  const getVirtualsForStatus = (status: MissionStatus) => {
     switch (status) {
       case 'draft': {
         return {isDraft: true, isPublished: false, isClosed: false, isScheduled: false};
@@ -70,13 +100,13 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
   };
 
   // React to status
-  model.pre('insert', async <T>(doc: T) => {
-    const {status = 'draft'} = doc;
+  model.pre('insert', async (doc: TSchema) => {
+    const {status = DEFAULT_STATUS} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
   });
 
   // React to status updates
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
+  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.status) {
       const {status, updatedBy} = update.$set;
       if (!update.$push) {
