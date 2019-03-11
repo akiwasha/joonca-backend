@@ -52,6 +52,8 @@ export default class ApiKeyStrategy extends Strategy {
     }
     const userId = MASTER_KEYS_MAP[apiKey];
     const deserializedUser = await User.deserializeFromSession(userId, req.session);
+    // @ts-ignore
+    req._passport._currentStrategy = this.name;
     return deserializedUser;
   }
 }

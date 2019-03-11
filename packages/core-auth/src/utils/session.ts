@@ -10,6 +10,10 @@ const getBrowserInfo = (userAgent: string) => {
 export const deviceTrackingMiddleware = (req: Request, res: Response, next: NextFunction): void => {
   const currentDate = new Date();
   const userAgent = req.get('user-agent');
+  const {_currentStrategy: currentStrategy} = req._passport;
+  if (currentStrategy === 'api-key') {
+    return;
+  }
   if (req.session) {
     if (userAgent) {
       const {devices = []} = req.session;
@@ -42,7 +46,7 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
     if (!req.session.firstIp) {
       req.session.firstIp = req.ip;
     }
-    req.session.save(err => {}); // force resave (as resave === false in createRedis options)
+    // req.session.save(err => {}); // force resave (as resave === false in createRedis options)
   }
   next();
 };

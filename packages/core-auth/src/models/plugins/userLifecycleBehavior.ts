@@ -5,7 +5,7 @@
 import {Model, OperationMap} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 
-export default function userLifecycleBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
+export default function userLifecycleBehavior<TSchema>(model: Model<TSchema>) {
   // Cascade deletion to applications
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
     const docs = await model.find(filter, {projection: {_id: 1}});

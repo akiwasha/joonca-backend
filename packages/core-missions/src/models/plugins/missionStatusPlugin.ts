@@ -56,7 +56,7 @@ export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem
   }
 };
 
-const schemaProperties: SchemaProperties<MissionSchemaStatusProps> = {
+const schemaProps: SchemaProperties<MissionSchemaStatusProps> = {
   status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusHistory: {bsonType: 'array', required: true, items: missionStatusHistoryItemSchema, default: []},
@@ -69,7 +69,7 @@ const schemaProperties: SchemaProperties<MissionSchemaStatusProps> = {
 };
 
 export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
-  model.addSchemaProperties(schemaProperties);
+  model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: MissionStatus) => {
     switch (status) {

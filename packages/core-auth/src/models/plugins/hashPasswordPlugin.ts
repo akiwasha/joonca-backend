@@ -1,9 +1,21 @@
-import {Model} from '@mgcrea/mongozest';
 import bcrypt from 'bcrypt';
+import {Model} from '@mgcrea/mongozest';
+import {FilterQuery, UpdateQuery} from 'mongodb';
 
 const DEFAULT_SALT_WORK_FACTOR = 10;
 
-export default function hashPasswordPlugin(model: Model, {rounds = DEFAULT_SALT_WORK_FACTOR} = {}) {
+export interface PasswordPluginProps {
+  password: string;
+}
+
+export interface PasswordPluginOptions {
+  rounds?: number;
+}
+
+export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
+  model: Model<TSchema>,
+  {rounds = DEFAULT_SALT_WORK_FACTOR}: PasswordPluginOptions = {}
+) {
   const pattern = `^\\$2[ayb]\\$${rounds < 10 ? `0${rounds}` : rounds}\\$.{53}$`;
 
   model.addSchemaProperties({
@@ -22,7 +34,7 @@ export default function hashPasswordPlugin(model: Model, {rounds = DEFAULT_SALT_
       insert.password = hashedPassword;
     }
   });
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
+  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.password) {
       const {password} = update.$set;
       const hashedPassword = await encryptPassword(password);
