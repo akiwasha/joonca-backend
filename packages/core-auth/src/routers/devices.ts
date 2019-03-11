@@ -10,6 +10,7 @@ import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
 import {Request, Response, NextFunction} from 'express';
+import {Model} from '@mgcrea/mongozest';
 
 const router = createRouter();
 export default router;
@@ -30,7 +31,7 @@ createResource('Device', {
   plugins: defaultPlugins,
   paths: ['/devices', '/users/:user/devices'],
   params: {
-    user: async (_sid: string, model) => {
+    user: async (_sid: string, model: Model<DeviceSchema>) => {
       d('user');
       const userId = await model.otherModel('User').lazyIdFromSid(_sid);
       if (!userId) {

@@ -34,3 +34,23 @@ export const createUTCDateOny = (maybeDate?: string | number): Date => {
   const date = maybeDate ? new Date(maybeDate) : new Date();
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 };
+
+/*
+const todayDate = moment()
+  .utc()
+  .startOf('day')
+  .toDate();
+const invalidDateSlots = [
+  {
+    startDate: moment(todayDate)
+      .add(1, 'day')
+      .toDate(),
+    endDate: moment(todayDate)
+      .add(8, 'day')
+      .toDate(),
+    weekDays: [1, 2, 3, 4, 5, 6, 0],
+    startTime: '1970-01-01T10:00:00.000Z',
+    endTime: '1970-01-01T18:00:00.000Z'
+  }
+];
+*/

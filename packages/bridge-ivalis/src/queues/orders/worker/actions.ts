@@ -37,6 +37,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   if (status === 'cancelled') {
     // Nothing to do as it has been cancelled by ivalis
     job.progress(100);
+    await safeAcknowledgeIvalisNotifications(notificationIds);
     return {ok: 1, n: 0};
   }
   let mission;
