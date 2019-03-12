@@ -13,7 +13,7 @@ export const fetchApiAccount = async () => {
 export const fetchNotifications = async () => {
   const {body} = await client.get('/notification');
   // Checks
-  assert(isPlainObject(body) && body.notifications, 'Unexpected Ivalis API response format');
+  assert(isPlainObject(body) && body.hasOwnProperty('notifications'), 'Unexpected Ivalis API response format');
   let {list = []} = body.notifications;
   // Fix bad API response
   if (isPlainObject(list)) {

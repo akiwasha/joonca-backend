@@ -12,6 +12,7 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
   const userAgent = req.get('user-agent');
   const {_currentStrategy: currentStrategy} = req._passport;
   if (currentStrategy === 'api-key') {
+    next();
     return;
   }
   if (req.session) {

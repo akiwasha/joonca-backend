@@ -19,12 +19,15 @@ export const start = async () => {
 
   await ivalisNotificationsQueue.cleanRepeatableJobs();
   ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
-  if (IS_DEV) {
-    ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
-  }
+  // if (IS_DEV) {
+  //   ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
+  // }
 
   await wardenQueue.cleanRepeatableJobs();
   wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
+  if (IS_DEV) {
+    wardenQueue.add('guardMissionDeadlines', {});
+  }
 };
 
 export const stop = async () => {
