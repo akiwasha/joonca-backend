@@ -8,7 +8,7 @@ import {
   createEnrollment as createIvalisEnrollment,
   acknowledgeNotifications as acknowledgeIvalisNotifications
 } from 'src/api/ivalis';
-import {findMission, createMission, cancelMission} from 'src/api/joonca';
+import {findMission, createMission, cancelMission, scheduleMission} from 'src/api/joonca';
 import {USER_AGENT, MINIMUM_SALARY} from 'src/config/env';
 import {castIvalisOrderAsMission, castWorkerAsIvalisPerson} from 'src/utils/casting';
 import {getMission, updateMission, fetchMissionApplications} from 'src/api/joonca';
@@ -90,7 +90,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
   const missions = await findMission({
     filter: {provider: 'ivalis', providerId: recordId},
-    projection: {_id: 1, _sid: 1}
+    projection: {_id: 1, _sid: 1, status: 1}
   });
   if (!missions.length) {
     log.warn(`Failed to find order=${chalkString(recordId)} as a an existing mission in Joonca`);
@@ -102,6 +102,12 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   // Propagate cancellation to joonca
   if (status === 'cancelled') {
     await cancelMission(missionSid);
+    await safeAcknowledgeIvalisNotifications(notificationIds);
+    job.progress(100);
+    return {ok: 1, n: 1};
+  }
+  if (status === 'locked') {
+    await scheduleMission(missionSid);
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1};
@@ -123,6 +129,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
   }
+
   throw createError(400, `Updated order status="${status}" unhandled`);
 };
 

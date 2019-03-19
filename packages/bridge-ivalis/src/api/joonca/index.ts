@@ -45,6 +45,14 @@ export const cancelMission = async (sid: string, queryParams: {[s: string]: any}
   return body;
 };
 
+export const scheduleMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.post(`/missions/${sid}/schedule`, {query, json: true});
+  return body;
+};
+
 export const fetchMissionApplications = async (sid: string, queryParams: {[s: string]: any} = {}) => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
