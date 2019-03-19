@@ -106,8 +106,18 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 1, n: 1};
   }
+  // Propagate schedule to joonca
   if (status === 'locked') {
-    await scheduleMission(missionSid);
+    try {
+      await scheduleMission(missionSid);
+    } catch (err) {
+      // Already closed?
+      log.warn(
+        `Failed to schedule order=${chalkString(recordId)} related mission=${chalkString(
+          missionSid
+        )} with err=${chalkString(err.message)}`
+      );
+    }
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1};
