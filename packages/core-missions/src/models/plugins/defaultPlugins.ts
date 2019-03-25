@@ -8,14 +8,15 @@ import {
   schemaIndexesPlugin,
   schemaProjectionPlugin,
   schemaValidationPlugin,
-  shortIdPlugin
+  shortIdPlugin,
+  trimPlugin
 } from '@mgcrea/mongozest';
 
 import {schemaFilePlugin} from '@joonca/core-files';
 
 export default [
-  lastModifiedPlugin,
   createdByPlugin,
+  lastModifiedPlugin,
   shortIdPlugin,
   schemaDefaultsPlugin,
   schemaProjectionPlugin,
@@ -24,5 +25,6 @@ export default [
   collectionDefaultsPlugin,
   schemaFilePlugin,
   populatePlugin,
-  [schemaCastingPlugin, {castDecimalsAsFloats: true}]
+  [schemaCastingPlugin, {castDecimalsAsFloats: true}],
+  trimPlugin
 ];
