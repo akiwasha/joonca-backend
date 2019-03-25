@@ -17,6 +17,7 @@ import {mapValues, pickBy, toString} from 'lodash';
 //   }
 // }
 
+const toStringWithoutSpaces = (value: any) => toString(value).replace(/\s/g, '');
 const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1};
 
 export default class LocalStrategy extends Strategy {
@@ -33,7 +34,7 @@ export default class LocalStrategy extends Strategy {
   }
   async authenticateAsync(req: Request, options) {
     const {username, email, password} = req.body;
-    const filter = pickBy(mapValues({username, email}, toString), Boolean);
+    const filter = pickBy(mapValues({username, email}, toStringWithoutSpaces), Boolean);
     if (!Object.keys(filter).length) {
       throw createError(400, 'Missing credentials');
     }
