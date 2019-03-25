@@ -33,6 +33,17 @@ router.patch('/workers/me', requireUser({role: 'worker', isBlocked: false}), (re
   next('route');
 });
 
+router.patch(
+  '/workers/me/user',
+  requireUser({role: 'worker', isBlocked: false}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const result = await Worker.updateUser(req.body, req.user._id);
+    res.json(result);
+  })
+);
+
 router.post(
   '/workers/createProfile',
   requireUser({role: 'worker', isBlocked: false}),

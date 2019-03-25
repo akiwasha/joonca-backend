@@ -37,6 +37,7 @@ export default class Worker extends Model {
     languages: languagesSchema,
     qualities: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
     availableSlots: weekdaySlotsSchema,
+    availableRegions: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
     bankAccount: bankAccountSchema,
     homePlace: placeSchema,
     siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}

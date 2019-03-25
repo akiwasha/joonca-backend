@@ -3,6 +3,12 @@ import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import {pick} from 'lodash';
 
+type UserInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
 export default function workerProfileBehavior(model: Model) {
   const Worker = model;
 
@@ -19,6 +25,19 @@ export default function workerProfileBehavior(model: Model) {
   });
 
   model.addStatics({
+    updateUser: async (updateInput: UserInput, userId: ObjectId) => {
+      const User = model.otherModel('User');
+      assert(userId, 'Missing required `userId`');
+      const user = await User.findOne({_id: userId}, {projection: {_id: 1}});
+      if (!user) {
+        throw createError(403);
+      }
+      const userInput = pick(updateInput, 'avatar', 'firstName', 'lastName', 'email');
+      if (Object.keys(userInput).length) {
+        await User.updateOne({_id: userId}, {$set: userInput});
+      }
+      return {_id: userId, ...userInput};
+    },
     createProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
@@ -42,12 +61,8 @@ export default function workerProfileBehavior(model: Model) {
       // const worker = insertOps[0]; // @TODO fix shitty API!
 
       // Then let's update the user
-      const {avatar, firstName, lastName, email} = profileInput;
-      const userInput = {firstName, lastName, email, worker: worker._id};
-      if (avatar) {
-        userInput.avatar = avatar;
-      }
-      const {result: updateResult} = await User.updateOne({_id: userId}, {$set: userInput});
+      const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
+      const {result: updateResult} = await User.updateOne({_id: userId}, {$set: {...userInput, worker: worker._id}});
       // Return populated-like result
       const profile = {...worker, user: userInput};
       return profile;
@@ -55,7 +70,7 @@ export default function workerProfileBehavior(model: Model) {
     updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
       const User = model.otherModel('User');
       // First update the worker
-      const workerInput = pick(profileInput, 'availableSlots', 'licenses', 'homePlace');
+      const workerInput = pick(profileInput, 'availableSlots', 'availableRegions', 'licenses', 'homePlace');
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
