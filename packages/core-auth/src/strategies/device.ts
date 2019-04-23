@@ -24,7 +24,7 @@ export default class DeviceStrategy extends Strategy {
     const User = this.mongo.model('User');
     const Device = this.mongo.model('Device');
     const device = await Device.findOne({udid}, {projection: DEVICE_PROJECTION});
-    if (!device) {
+    if (!device || !username) {
       throw createError(401, 'Invalid credentials');
     }
     const filter = {username};
