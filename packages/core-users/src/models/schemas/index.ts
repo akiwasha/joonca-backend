@@ -1,5 +1,10 @@
 import {JsonSchema} from '@mgcrea/mongozest';
 
+export type GeoPoint = {
+  type: 'Point';
+  coordinates: [number, number];
+};
+
 export const geoPointSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -16,6 +21,16 @@ export const geoPointSchema = {
       ]
     }
   }
+};
+
+export type Place = {
+  name: string;
+  streetNumber: string;
+  route: string;
+  postalCode: string;
+  locality: string;
+  country: string;
+  location: GeoPoint;
 };
 
 export const placeSchema = {
@@ -57,6 +72,18 @@ export const positionSchema = {
   }
 };
 
+export type WorkerExperience = {
+  organization: string;
+  category?: string;
+  designation?: string;
+  title: string;
+  location: string;
+  summary: string;
+  startDate: string | Date;
+  endDate: string | Date;
+  isUnderway: false;
+};
+
 export const experienceSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -72,6 +99,16 @@ export const experienceSchema = {
     endDate: {bsonType: 'date', required: true},
     isUnderway: {bsonType: 'bool', required: true, default: false}
   }
+};
+
+export type WorkerCertificate = {
+  degree?: string;
+  field?: string;
+  organization: string;
+  title: string;
+  location: string;
+  summary: string;
+  year: number;
 };
 
 // @TODO degree enum
@@ -99,15 +136,6 @@ export const licensesSchema = {
     auto: licenceYearSchemaType,
     truck: licenceYearSchemaType,
     bus: licenceYearSchemaType
-  }
-};
-
-export const bankAccountSchema = {
-  bsonType: 'object',
-  additionalProperties: false,
-  properties: {
-    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$'},
-    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z]{2})([A-Z]{3})?$'}
   }
 };
 
@@ -159,5 +187,32 @@ export const weekdaySlotsSchema = {
     sundayAfternoon: {bsonType: 'bool', required: true},
     sundayEvening: {bsonType: 'bool', required: true},
     sundayNight: {bsonType: 'bool', required: true}
+  }
+};
+
+export const legalEntitySchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    name: {bsonType: 'string'},
+    form: {bsonType: 'string', enum: ['CFE', 'AE', 'EI', 'EURL', 'SA', 'SARL', 'SAS']},
+    sector: {bsonType: 'string'},
+    // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
+    number: {bsonType: 'string', required: true, index: {unique: true}},
+    registrationDate: {bsonType: 'date'},
+    shareCapitalCents: {bsonType: 'long'},
+    isVerified: {bsonType: 'bool'}
+    // shareCapital: {bsonType: 'double'}, // @TODO virtual
+  }
+};
+
+export const bankAccountSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    holder: {bsonType: 'string', required: true},
+    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$', required: true},
+    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z]{2})([A-Z]{3})?$'}
+    // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   }
 };

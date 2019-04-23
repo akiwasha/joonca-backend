@@ -9,7 +9,8 @@ import {
   languagesSchema,
   bankAccountSchema,
   weekdaySlotsSchema,
-  placeSchema
+  placeSchema,
+  legalEntitySchema
 } from './schemas';
 import defaultPlugins from './plugins/defaultPlugins';
 import workerProfileBehavior from './plugins/workerProfileBehavior';
@@ -40,7 +41,8 @@ export default class Worker extends Model {
     availableRegions: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
     bankAccount: bankAccountSchema,
     homePlace: placeSchema,
-    siren: {bsonType: 'string', pattern: '^[0-9]{9}$'}
+    legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
+    legalEntity: legalEntitySchema
   };
   static plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
 }

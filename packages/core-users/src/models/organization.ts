@@ -1,7 +1,7 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model} from '@mgcrea/mongozest';
 import {isEmail, isISO31661Alpha3, isURL} from 'validator';
-import {addressSchema} from './schemas';
+import {addressSchema, legalEntitySchema} from './schemas';
 
 import defaultPlugins from './plugins/defaultPlugins';
 
@@ -19,20 +19,7 @@ export default class Organization extends Model {
     // legalShareCapitalCents: {bsonType: 'long'},
     // legalShareCapital: {bsonType: 'double'},
     contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
-    legal: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        name: {bsonType: 'string', required: true},
-        form: {bsonType: 'string', enum: ['EURL', 'SA', 'SARL', 'SAS']},
-        sector: {bsonType: 'string'},
-        // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
-        number: {bsonType: 'string', required: true, index: {unique: true}},
-        registrationDate: {bsonType: 'date'},
-        shareCapitalCents: {bsonType: 'long'}
-        // shareCapital: {bsonType: 'double'}, // @TODO virtual
-      }
-    },
+    legal: legalEntitySchema, // @TODO rename
     address: addressSchema
   };
   static plugins = [...defaultPlugins];

@@ -41,7 +41,7 @@ export default function workerProfileBehavior(model: Model) {
     createProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1, worker: 1}});
+      const user = await User.findOne({_id: userId}, {projection: {_id: 1, firstName: 1, lastName: 1, worker: 1}});
       if (!user) {
         throw createError(403);
       }
@@ -51,6 +51,8 @@ export default function workerProfileBehavior(model: Model) {
 
       // First create/update the worker
       const {gender, nationality, birthDate} = profileInput;
+      // const {firstName, lastName} = user;
+      // const legalEntity = {name: `${firstName} ${lastName}`};
       const workerInput = {gender, nationality, birthDate, user: userId};
       const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
       const operation = existingWorker // = user.worker // @NOTE ugly side-effect if 2nd request does fail!
@@ -60,17 +62,39 @@ export default function workerProfileBehavior(model: Model) {
       // const {ops: insertOps} = await Worker.insertOne(workerInput);
       // const worker = insertOps[0]; // @TODO fix shitty API!
 
-      // Then let's update the user
-      const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
+      // Then assign worker to user
+      if (!user.worker) {
+        await User.updateOne({_id: userId}, {$set: {worker: worker._id}});
+      }
+
+      return worker;
+
+      /*
+      const {avatar, firstName, lastName, email} = profileInput;
+      const userInput = {avatar, firstName, lastName, email};
       const {result: updateResult} = await User.updateOne({_id: userId}, {$set: {...userInput, worker: worker._id}});
       // Return populated-like result
       const profile = {...worker, user: userInput};
       return profile;
+      */
     },
     updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
       const User = model.otherModel('User');
       // First update the worker
-      const workerInput = pick(profileInput, 'availableSlots', 'availableRegions', 'licenses', 'homePlace');
+      const workerInput = pick(
+        profileInput,
+        'availableSlots',
+        'availableRegions',
+        'licenses',
+        'homePlace',
+        'gender',
+        'nationality',
+        'birthDate',
+        'legalStatus',
+        'legalEntity.form',
+        'legalEntity.number',
+        'bankAccount'
+      );
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
