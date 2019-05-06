@@ -198,7 +198,7 @@ export const legalEntitySchema = {
     form: {bsonType: 'string', enum: ['CFE', 'AE', 'EI', 'EURL', 'SA', 'SARL', 'SAS']},
     sector: {bsonType: 'string'},
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
-    number: {bsonType: 'string', required: true, index: {unique: true}},
+    number: {bsonType: 'string', required: true},
     registrationDate: {bsonType: 'date'},
     shareCapitalCents: {bsonType: 'long'},
     isVerified: {bsonType: 'bool'}
