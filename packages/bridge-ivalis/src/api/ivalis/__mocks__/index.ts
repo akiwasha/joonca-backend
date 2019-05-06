@@ -6,8 +6,7 @@ import {FIXTURES_PATH} from 'src/config/env';
 import client from './../client';
 
 const readFile = promisify(fs.readFile);
-const writeFile = promisify(fs.writeFile);
-// got.get(url, [options])
+// const writeFile = promisify(fs.writeFile);
 
 const overrides = {
   order: {}

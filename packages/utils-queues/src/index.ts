@@ -137,6 +137,13 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
 
   queue.on('active', function(job) {
     const {id, name: jobName} = job;
+    if (!IS_TEST) {
+      Sentry.configureScope(scope => {
+        scope.setExtra('queue_name', queue.name);
+        scope.setExtra('job_name', jobName);
+        scope.setExtra('job_id', id);
+      });
+    }
     log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`);
   });
 
@@ -162,6 +169,9 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
 
   queue.on('stalled', function(job) {
     const {id, name: jobName} = job;
+    if (!IS_TEST) {
+      Sentry.captureMessage(`${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
+    }
     log.warn(`🚧 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
   });
 
