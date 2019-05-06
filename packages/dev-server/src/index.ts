@@ -33,7 +33,7 @@ if (process.argv.includes('start')) {
       });
     })
     .then(() => {
-      if (true || START_QUEUES) {
+      if (false && START_QUEUES) {
         return startQueues().then(() => {
           log.info(`🚀 Queues started!`);
         });
