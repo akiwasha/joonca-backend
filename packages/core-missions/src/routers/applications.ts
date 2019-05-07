@@ -1,17 +1,20 @@
+import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import createResource from '@mongozest/express-resource';
 import {Router as createRouter} from 'express';
-import {Decimal128} from 'mongodb';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import createResource from '@mongozest/express-resource';
-import {requireUser, populateUserWorker} from '@joonca/utils-auth';
-import defaultPlugins from './plugins/defaultPlugins';
+import {Decimal128} from 'mongodb';
+
 import {WORKER_MISSIONS_PROJECTION, WORKER_POSITIONS_PROJECTION} from './missions';
+import defaultPlugins from './plugins/defaultPlugins';
 
 export const WORKER_APPLICATIONS_PROJECTION = {
   _sid: 1,
   mission: 1,
   workerStatus: 1,
   workerStatusDate: 1,
+  clientStatus: 1,
+  clientStatusDate: 1,
   createdAt: 1
 };
 export const WORKER_ORGANIZATIONS_PROJECTION = {

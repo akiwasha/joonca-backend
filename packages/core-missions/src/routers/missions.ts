@@ -103,6 +103,7 @@ router.post(
       const application = await Application.workerApply(missionSid, req.user);
       res.json(application);
     } catch (err) {
+      // @NOTE gracefully handle duplicate applications
       const {errmsg = ''} = err;
       if (errmsg.startsWith('E11000')) {
         next(createError(409, `An application already exists`));
