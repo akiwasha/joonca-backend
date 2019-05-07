@@ -1,10 +1,10 @@
+import {Model} from '@mgcrea/mongozest';
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import createError from 'http-errors';
-import {Model} from '@mgcrea/mongozest';
 
 const APPLICATION_WORKER_STATUS_ENUM = [
   'applying', // candidature
-  'acknowledged', // prise en compte de la réponse du client
+  // 'acknowledged', // prise en compte de la réponse du client
   'withdrawn', // annulation avant confirmation de présence
   'confirmed', // confirmation de présence
   'aborted', // annulation après confirmation de présence
@@ -13,7 +13,7 @@ const APPLICATION_WORKER_STATUS_ENUM = [
 ];
 const APPLICATION_CLIENT_STATUS_ENUM = [
   'pending', // en attente
-  'reviewing', // pris connaissance
+  // 'reviewing', // pris connaissance
   'rejected', // rejet
   'accepted', // acceptation
   'cancelled', // annulation manuelle
@@ -37,6 +37,7 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
   model.addSchemaProperties({
     // status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: 'draft'},
     statusHistory: {bsonType: 'array', required: true, items: applicationStatusSchema},
+    latestStatus: {bsonType: 'string', enum: APPLICATION_STATUS_ENUM, default: 'applying'},
     // worker
     workerStatus: {bsonType: 'string', enum: APPLICATION_WORKER_STATUS_ENUM, default: 'applying'},
     workerStatusDate: {bsonType: 'date', default: Date.now},
@@ -87,6 +88,7 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
         update.$push = {};
       }
       update.$push.statusHistory = {status: clientStatus, role: 'client', date: new Date(), user: updatedBy};
+      update.$set.latestStatus = clientStatus;
     }
     // workerStatus
     if (update.$set && update.$set.workerStatus) {
@@ -95,6 +97,7 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
         update.$push = {};
       }
       update.$push.statusHistory = {status: workerStatus, role: 'worker', date: new Date(), user: updatedBy};
+      update.$set.latestStatus = workerStatus;
     }
   });
 }
