@@ -113,25 +113,22 @@ export default function applicationLifecycleBehavior(model: Model) {
       const {_id: missionId, position, organization} = await checkMissionBySid(missionSid);
       const date = new Date();
       // @TODO handle errors gracefully
-      try {
-        const {ops} = await Application.insertOne({
-          mission: missionId,
-          position,
-          organization,
-          worker: workerId,
-          statusHistory: [{status: 'applying', role: 'worker', date}],
-          workerStatusDate: date,
-          workerStatus: 'applying',
-          clientStatusDate: date,
-          clientStatus: 'pending',
-          user: userId
-        });
-        const application = ops[0];
-        await notificationsQueue.add('notifyClientAboutNewApplication', {applicationSid: application._sid});
-        return {ok: 1, application: application._sid};
-      } catch (err) {
-        throw createError(409, `An application already exists`);
-      }
+
+      const {ops} = await Application.insertOne({
+        mission: missionId,
+        position,
+        organization,
+        worker: workerId,
+        statusHistory: [{status: 'applying', role: 'worker', date}],
+        workerStatusDate: date,
+        workerStatus: 'applying',
+        clientStatusDate: date,
+        clientStatus: 'pending',
+        user: userId
+      });
+      const application = ops[0];
+      await notificationsQueue.add('notifyClientAboutNewApplication', {applicationSid: application._sid});
+      return {ok: 1, application: application._sid};
     },
     // @NOTE A worker is cancelling an existing application for a mission
     workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {

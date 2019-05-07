@@ -1,7 +1,7 @@
 import {Router as createRouter} from 'express';
 import assert from 'assert';
 import asyncHandler from 'express-async-handler';
-// import createError from 'http-errors';
+import createError from 'http-errors';
 import {Model} from '@mgcrea/mongozest';
 import createResource from '@mongozest/express-resource';
 
@@ -95,12 +95,20 @@ router.post(
   '/worker/missions/:_sid/apply',
   requireWorkerUser,
   populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
+  asyncHandler(async (req, res, next) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {_sid: missionSid} = req.params;
-    const application = await Application.workerApply(missionSid, req.user);
-    res.json(application);
+    try {
+      const application = await Application.workerApply(missionSid, req.user);
+      res.json(application);
+    } catch (err) {
+      const {errmsg = ''} = err;
+      if (errmsg.startsWith('E11000')) {
+        next(createError(409, `An application already exists`));
+      }
+      throw err;
+    }
   })
 );
 
