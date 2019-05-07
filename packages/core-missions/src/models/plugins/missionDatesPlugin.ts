@@ -36,15 +36,21 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
       }
       // counts
       // @TODO test Z
+      let slotDayCount = 0;
       for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
         const date = new Date(t);
         if (weekDays.includes(date.getDay())) {
-          soFar.dayCount += 1;
+          slotDayCount += 1;
         }
       }
-      soFar.hourCount += Math.ceil(
+
+      const slotHourCount = Math.ceil(
         endsNextDay ? 24 - getHours(startTime) + getHours(endTime) : getHours(endTime) - getHours(startTime)
       );
+
+      soFar.dayCount += slotDayCount;
+      soFar.hourCount += slotDayCount * slotHourCount;
+
       return soFar;
     },
     {startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0}
