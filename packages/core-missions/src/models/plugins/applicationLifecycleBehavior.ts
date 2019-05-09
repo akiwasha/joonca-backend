@@ -1,11 +1,13 @@
-import log, {chalkString} from '@joonca/utils-logger';
-import createError from 'http-errors';
 import {notificationsQueue} from '@joonca/bridge-notifications';
+import log, {chalkString} from '@joonca/utils-logger';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
+import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
-import {MissionSchema} from '../mission';
+
 import {createUTCDate} from 'src/utils/date';
+
+import {MissionSchema} from '../mission';
 
 const MISSION_QUERY_PROJECTION = {_id: 1, _sid: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1};
 
