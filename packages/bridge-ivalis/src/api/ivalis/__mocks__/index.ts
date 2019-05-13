@@ -4,12 +4,28 @@ import assert from 'assert';
 import {promisify} from 'util';
 import {FIXTURES_PATH} from 'src/config/env';
 import client from './../client';
+import createError from 'http-errors';
 
 const readFile = promisify(fs.readFile);
 // const writeFile = promisify(fs.writeFile);
 
+const fixtures = {
+  notifications: 'notifications_1.json',
+  timesheet: 'timesheet_1.json',
+  person: 'person_1.json',
+  order: 'order.json'
+};
+
 const overrides = {
-  order: {}
+  order: {},
+  timesheet: {},
+  person: {}
+};
+export const __overrideNamedFixture = (payload = {}) => {
+  Object.assign(fixtures, payload);
+};
+export const __overrideMockedOrder = (payload = {}) => {
+  Object.assign(overrides.order, payload);
 };
 
 export const fetchApiAccount = async () => {
@@ -19,7 +35,7 @@ export const fetchApiAccount = async () => {
 };
 
 export const fetchNotifications = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/notifications.json`);
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.notifications}`);
   const {body} = JSON.parse(buffer.toString('utf8'));
   // Checks
   assert(body && body.notifications && body.notifications.list);
@@ -34,13 +50,27 @@ export const acknowledgeNotifications = async (list = []) => {
 };
 
 export const getOrder = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/order.json`);
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.order}`);
   const {body} = JSON.parse(buffer.toString('utf8'));
   return {...body.order, ...overrides.order};
 };
 
-export const __overrideMockedOrder = (payload = {}) => {
-  Object.assign(overrides.order, payload);
+export const getTimesheet = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.timesheet}`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
+  if (body.error && body.error.code === 'ERR-getTimesheet-0002') {
+    throw createError(404, body.error.message);
+  }
+  return {...body.timesheet, ...overrides.timesheet};
+};
+
+export const getPerson = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.person}`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
+  // if (body.error && body.error.code === 'ERR-getTimesheet-0002') {
+  //   throw createError(404, body.error.message);
+  // }
+  return {...body.person, ...overrides.person};
 };
 
 export const replyOrder = async (id: string, answer: boolean, reply = {}) => {

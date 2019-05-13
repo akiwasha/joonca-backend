@@ -1,7 +1,9 @@
 import Queue from 'bull';
+
+import {__overrideMockedOrder, __overrideNamedFixture} from 'src/api/ivalis';
+import {__overrideMockedMission, __overrideNamedFixture as __overrideJooncaFixture} from 'src/api/joonca';
+
 import {testQueueJob} from '../utils';
-import {__overrideMockedMission} from 'src/api/joonca';
-import {__overrideMockedOrder} from 'src/api/ivalis';
 
 jest.mock('src/api/ivalis');
 jest.mock('src/api/joonca');
@@ -9,19 +11,25 @@ jest.mock('src/api/joonca');
 // Bypass global mock
 const {default: notificationsQueue} = jest.requireActual('./../../src/queues/notifications');
 const {default: ordersQueue} = jest.requireActual('./../../src/queues/orders');
+const {default: workersQueue} = jest.requireActual('./../../src/queues/workers');
 
-beforeAll(() => Promise.all([notificationsQueue.clean(0), ordersQueue.clean(0)]));
+beforeAll(() => Promise.all([notificationsQueue.clean(0), ordersQueue.clean(0), workersQueue.clean(0)]));
 
-afterAll(() => Promise.all([notificationsQueue.close(), ordersQueue.close()]));
+afterAll(() => Promise.all([notificationsQueue.close(), ordersQueue.close(), workersQueue.close()]));
 
-afterEach(() => Promise.all([notificationsQueue.empty(), ordersQueue.empty()]));
+afterEach(() => Promise.all([notificationsQueue.empty(), ordersQueue.empty(), workersQueue.empty()]));
 
 describe('notificationsQueue', () => {
   it('should export functions', async () => {
     expect(typeof notificationsQueue).toEqual('object');
     expect(notificationsQueue instanceof Queue).toBeTruthy();
   });
-  it('should handle a "fetchIvalisNotifications" job', async () => {
+  it('should handle a "fetchIvalisNotifications" job with replied orders', async () => {
+    const data = await testQueueJob(notificationsQueue, 'fetchIvalisNotifications', {});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "fetchIvalisNotifications" job with replied worker related operations', async () => {
+    __overrideNamedFixture({notifications: 'notifications_2.json'});
     const data = await testQueueJob(notificationsQueue, 'fetchIvalisNotifications', {});
     expect(Object.keys(data)).toMatchSnapshot();
   });
@@ -58,6 +66,46 @@ describe('ordersQueue', () => {
   it('should handle a "scheduleMissionFromIvalisOrder" job', async () => {
     __overrideMockedMission({status: 'scheduled', provider: 'ivalis', providerId: 'a0K1X000000t1eMUAQ'});
     const data = await testQueueJob(ordersQueue, 'scheduleMissionFromIvalisOrder', {missionSid: 'I3IhuUnkb'});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+});
+
+describe('workersQueue', () => {
+  it('should export functions', async () => {
+    expect(typeof workersQueue).toEqual('object');
+    expect(workersQueue instanceof Queue).toBeTruthy();
+  });
+  it('should handle a "createTimesheetFromIvalis" job with a missing timesheet', async () => {
+    __overrideJooncaFixture({applications: 'application_2.json'});
+    const data = await testQueueJob(workersQueue, 'createTimesheetFromIvalis', {
+      recordId: 'a0U1l000000hjQ2EAI',
+      notificationsIds: ['a0F1l000001EYz6EAG']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "createTimesheetFromIvalis" job with a 404 ivalis side', async () => {
+    __overrideNamedFixture({timesheet: 'timesheet_2.json'});
+    __overrideJooncaFixture({applications: 'application_2.json'});
+    const data = await testQueueJob(workersQueue, 'createTimesheetFromIvalis', {
+      recordId: 'a0U1l000000hjPzEAI',
+      notificationsIds: ['a0F1l000001EYyhEAG']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "updateTimesheetFromIvalis" job', async () => {
+    __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
+    const data = await testQueueJob(workersQueue, 'updateTimesheetFromIvalis', {
+      recordId: 'a0U1l000000hjQ2EAI',
+      notificationsIds: ['a0F1l000001EYz1EAG']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it.only('should handle a "updatePersonFromIvalis" job', async () => {
+    // __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
+    const data = await testQueueJob(workersQueue, 'updatePersonFromIvalis', {
+      recordId: '0031l00000DFcetAAD',
+      notificationsIds: ['a0F1l000001EYymEAG']
+    });
     expect(Object.keys(data)).toMatchSnapshot();
   });
 });

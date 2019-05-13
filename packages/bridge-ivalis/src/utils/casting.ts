@@ -107,3 +107,36 @@ export const castWorkerAsIvalisPerson: (worker: WorkerDocument) => PersonInput =
   };
   return person;
 };
+
+type TimesheetInput = {[s: string]: any};
+export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherProps: {[s: string]: any} = {}) => {
+  const {
+    id: providerId,
+    validated: isValidated,
+    blacklisted: isBlacklisted,
+    earlyDeparture: wasEarlyDeparture,
+    workHours,
+    workPeriods
+  } = ivalisTimesheet;
+  const timesheet: TimesheetInput = {
+    ...otherProps,
+
+    isValidated,
+    validatedAt: isValidated ? new Date() : undefined,
+    isBlacklisted,
+
+    workHours,
+    workPeriods,
+    workBlames: {
+      wasLateArrival: false,
+      wasEarlyDeparture,
+      didMisconduct: false
+    },
+
+    // Source
+    provider: 'ivalis',
+    providerId
+  };
+  // d({ivalisTimesheet, timesheet});
+  return timesheet;
+};

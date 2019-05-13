@@ -23,6 +23,10 @@ const client = got.extend({
             `${name} API returned a non-200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
           );
         }
+        // if (body && body.error) {
+        //   const {code, message} = error;
+        //   throw new Error()
+        // }
         // No changes otherwise
         return response;
       }

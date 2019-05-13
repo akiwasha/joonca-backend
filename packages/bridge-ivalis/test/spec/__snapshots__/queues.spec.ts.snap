@@ -1,7 +1,10 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`notificationsQueue should handle a "fetchIvalisNotifications" job 1`] = `
+exports[`notificationsQueue should handle a "fetchIvalisNotifications" job with replied worker related operations 1`] = `
 Array [
+  "timesheet",
+  "enrollment",
+  "person",
   "order",
 ]
 `;
@@ -36,5 +39,28 @@ Array [
   "n",
   "_id",
   "_sid",
+]
+`;
+
+exports[`workersQueue should handle a "createTimesheetFromIvalis" job with a 404 ivalis side 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`workersQueue should handle a "createTimesheetFromIvalis" job with a missing timesheet 1`] = `
+Array [
+  "ok",
+  "n",
+  "_id",
+  "_sid",
+]
+`;
+
+exports[`workersQueue should handle a "updatePersonFromIvalis" job 1`] = `
+Array [
+  "ok",
+  "n",
 ]
 `;

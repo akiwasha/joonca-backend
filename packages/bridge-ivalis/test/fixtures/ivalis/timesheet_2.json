@@ -1,0 +1,8 @@
+{
+  "body": {
+    "error": {
+      "code": "ERR-getTimesheet-0002",
+      "message": "Cannot find timesheet with specified 'id': 'a0U1l000000hjPzEAI'"
+    }
+  }
+}

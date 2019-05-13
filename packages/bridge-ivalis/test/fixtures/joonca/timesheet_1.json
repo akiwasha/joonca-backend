@@ -1,0 +1,31 @@
+{
+  "worker": "5c54f4394157ff5e52667810",
+  "mission": "5c537239d5015405e2743e2e",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "isValidated": false,
+  "isBlacklisted": false,
+  "workHours": {
+    "day": 4.93,
+    "night": 5.5,
+    "total": 10.43
+  },
+  "workPeriods": [
+    {
+      "end": "2019-04-30T23:18:00.000",
+      "start": "2019-04-30T19:45:00.000"
+    },
+    {
+      "end": "2019-05-01T06:23:00.000",
+      "start": "2019-04-30T23:30:00.000"
+    }
+  ],
+  "workBlames": {
+    "wasLateArrival": false,
+    "wasEarlyDeparture": false,
+    "didMisconduct": false
+  },
+  "provider": "ivalis",
+  "providerId": "a0U1l000000hjQ2EAI",
+  "_id": "5c4b0a45c6f65037743f94f9",
+  "_sid": "5gl0ZzoFf"
+}

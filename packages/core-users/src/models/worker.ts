@@ -1,20 +1,21 @@
-// https://github.com/hapijs/joi/blob/v13.7.0/API.md
+w; // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, schemaFakerPlugin} from '@mgcrea/mongozest';
-import {isEmail, isMobilePhone, isISO31661Alpha2, isISO31661Alpha3, isURL} from 'validator';
+import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 'validator';
 
-import {
-  experienceSchema,
-  certificateSchema,
-  licensesSchema,
-  languagesSchema,
-  bankAccountSchema,
-  weekdaySlotsSchema,
-  placeSchema,
-  legalEntitySchema
-} from './schemas';
 import defaultPlugins from './plugins/defaultPlugins';
-import workerProfileBehavior from './plugins/workerProfileBehavior';
 import workerLifecycleBehavior from './plugins/workerLifecycleBehavior';
+import workerProfileBehavior from './plugins/workerProfileBehavior';
+import {
+  bankAccountSchema,
+  certificateSchema,
+  experienceSchema,
+  languagesSchema,
+  legalEntitySchema,
+  licensesSchema,
+  placeSchema,
+  weekdaySlotsSchema,
+  workerProviderSchema
+} from './schemas';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
@@ -42,7 +43,14 @@ export default class Worker extends Model {
     bankAccount: bankAccountSchema,
     homePlace: placeSchema,
     legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
-    legalEntity: legalEntitySchema
+    legalEntity: legalEntitySchema,
+    providers: {
+      bsonType: 'object',
+      additionalProperties: false,
+      properties: {
+        ivalis: workerProviderSchema
+      }
+    }
   };
   static plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
 }

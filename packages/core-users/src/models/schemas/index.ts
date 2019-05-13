@@ -216,3 +216,14 @@ export const bankAccountSchema = {
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   }
 };
+
+export const workerProviderSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    id: {bsonType: 'string'},
+    isBlacklisted: {bsonType: 'bool'},
+    updatedAt: {bsonType: 'date'},
+    createdAt: {bsonType: 'date'}
+  }
+};

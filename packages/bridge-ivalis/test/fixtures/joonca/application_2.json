@@ -1,0 +1,16 @@
+{
+  "_id": "5c5d640bc1ed77b293a960bb",
+  "mission": "5c537239d5015405e2743e2e",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "worker": "5c54f4394157ff5e52667810",
+  "user": "5c549186a827ac9c25bd2506",
+  "createdAt": "2019-02-08T11:12:11.993Z",
+  "updatedAt": "2019-02-08T11:12:11.993Z",
+  "_sid": "FLpMP05wo",
+  "workerStatus": "applying",
+  "workerStatusDate": "2019-02-08T11:12:11.994Z",
+  "clientStatus": "pending",
+  "clientStatusDate": "2019-02-08T11:12:11.994Z",
+  "isDraft": false
+}

@@ -1,19 +1,28 @@
-import {Job} from 'bull';
+import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
 import assert from 'assert';
+import {Job} from 'bull';
+import {HTTPError} from 'got';
 import createError from 'http-errors';
 import {
-  getOrder as getIvalisOrder,
-  replyOrder as replyIvalisOrder,
-  createPerson as createIvalisPerson,
+  acknowledgeNotifications as acknowledgeIvalisNotifications,
   createEnrollment as createIvalisEnrollment,
-  acknowledgeNotifications as acknowledgeIvalisNotifications
+  createPerson as createIvalisPerson,
+  getOrder as getIvalisOrder,
+  replyOrder as replyIvalisOrder
 } from 'src/api/ivalis';
-import {findMission, createMission, cancelMission, scheduleMission} from 'src/api/joonca';
-import {USER_AGENT, MINIMUM_SALARY} from 'src/config/env';
+import {
+  cancelMission,
+  createMission,
+  fetchMissionApplications,
+  findMission,
+  getMission,
+  scheduleMission,
+  updateMission,
+  updateWorker,
+  updateApplication
+} from 'src/api/joonca';
+import {MINIMUM_SALARY} from 'src/config/env';
 import {castIvalisOrderAsMission, castWorkerAsIvalisPerson} from 'src/utils/casting';
-import {getMission, updateMission, fetchMissionApplications} from 'src/api/joonca';
-import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
-import {HTTPError} from 'got';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -54,7 +63,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
     result = await createMission(mission);
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode} = err as HTTPErrorWithBody;
+      const {statusCode = 500} = err as HTTPErrorWithBody;
       // Order already exists
       if (statusCode === 409) {
         job.progress(100);
@@ -162,6 +171,7 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
     return {ok: 0, n: 0}; // ok: 1?
   }
 
+  // @NOTE create joonca enrollment?
   const applications = await fetchMissionApplications(missionSid, {
     filter: {clientStatus: 'accepted'},
     population: {user: 1, worker: 1}
@@ -180,10 +190,25 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
     );
     // @TODO drop-me when deep population is working
     worker.user = user;
+    // Check if we have an existing Ivalis person
+    if (worker.providers && worker.providers.ivalis) {
+      soFar[workerSid] = worker.providers.ivalis;
+      return soFar;
+    }
+    // If not create it!
     const ivalisPerson = castWorkerAsIvalisPerson(worker);
     try {
       const ivalisRes = await createIvalisPerson(ivalisPerson);
-      soFar[workerSid] = ivalisRes.person.id;
+      const {id: ivalisPersonId} = ivalisRes.person;
+      const createdAt = new Date();
+      log.info(
+        `Successfully created worker=${chalkString(workerSid)} in Ivalis with id=${chalkString(ivalisPersonId)}`
+      );
+      // Update joonca provider
+      await updateWorker(workerSid, {
+        $set: {'providers.ivalis': {id: ivalisPersonId, createdAt, updatedAt: createdAt}}
+      });
+      soFar[workerSid] = ivalisPersonId;
       return soFar;
     } catch (err) {
       if (err instanceof HTTPError) {
@@ -198,7 +223,6 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
       throw err;
     }
   }, Promise.resolve({}));
-  // d({workerIvalisIdMap});
   const workersCount = Object.keys(workerIvalisIdMap).length;
   log.info(`Successfully synced ${chalkNumber(workersCount)}-worker(s) with Ivalis`);
   job.progress(50);
@@ -218,7 +242,11 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
       };
       try {
         const ivalisRes = await createIvalisEnrollment(enrollment);
-        // @NOTE persist in application.providerId
+        const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
+        // Update joonca provider
+        await updateApplication(workerSid, {
+          $set: {providerId: ivalisEnrollmentId}
+        });
         soFar[workerSid] = ivalisRes.enrollment.id;
         return soFar;
       } catch (err) {

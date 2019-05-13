@@ -1,0 +1,29 @@
+{
+  "body": {
+    "person": {
+      "address": {
+        "city": "PARIS",
+        "country": "FRANCE",
+        "postalCode": 75001,
+        "state": "IDF",
+        "street": "1_rue_de_rome"
+      },
+      "bic": "BICBIC",
+      "birthdate": "2015-02-15",
+      "email": "caligula.minus@empire-romain.it",
+      "firstName": "Caligula",
+      "hrProviderId": "0011p000026ChpAAAS",
+      "iban": "IBANIBAN",
+      "id": "0031l00000DFcetAAD",
+      "idExternal": "gugus_001",
+      "idValis": 3398577,
+      "lastName": "MINUS",
+      "nationalPersonId": "pers_id_1",
+      "nationalRegistryId": "reg_id_1",
+      "phone": "0700000304",
+      "status": "blacklisted",
+      "subsidiary": "FRANCE",
+      "timestamp": "2019-05-10T13:34:20.000+0000"
+    }
+  }
+}

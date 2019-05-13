@@ -42,6 +42,20 @@ export const getOrder = async (id: string) => {
   return body.order;
 };
 
+export const getTimesheet = async (id: string) => {
+  const {body} = await client.get(`/timesheet/${id}`);
+  // Checks
+  assert(body && body.timesheet);
+  return body.timesheet;
+};
+
+export const getPerson = async (id: string) => {
+  const {body} = await client.get(`/person/${id}`);
+  // Checks
+  assert(body && body.person);
+  return body.person;
+};
+
 export const replyOrder = async (id: string, answer: boolean, reply = {}) => {
   const query = new URLSearchParams([['response', answer ? 'accept' : 'reject']]);
   const {body: resBody} = await client.post(`/order/${id}/reply`, {query, body: {order: reply}, json: true});
