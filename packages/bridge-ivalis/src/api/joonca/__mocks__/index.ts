@@ -11,38 +11,48 @@ import {ObjectId} from 'mongodb';
 
 // @TODO
 // import {resolve, basename} from 'path';
-// const {findTimesheet} = jest.requireActual(resolve(`${__dirname}/../${basename(__filename)}`));
+// const allMethods = jest.requireActual(resolve(`${__dirname}/../${basename(__filename)}`));
+
 // const SID_REGEX = /^[a-z0-9\-\_]{7,14}$/i;
 
-// nock(JOONCA_API_ENDPOINT, {encodedQueryParams: true})
-//   .get('/timesheets')
-//   .query(false)
-//   .reply(200, '{"foo": "bar"}');
+// nock(JOONCA_API_ENDPOINT)
+//   .get('/workers')
+//   .query(true)
+//   .reply(
+//     200,
+//     (uri, requestBody) => {
+//       const buffer = fs.readFileSync(`${FIXTURES_PATH}/joonca/${fixtures.worker}`);
+//       const payload = JSON.parse(buffer.toString('utf8'));
+//       return [{...payload, ...overrides.worker}];
+//     },
+//     {'Content-Type': 'application/json'}
+//   );
 
 // sinon
 //   .createFakeServer()
-//   .respondWith('GET', `${JOONCA_API_ENDPOINT}/timesheets`, [
+//   .respondWith('GET', `${JOONCA_API_ENDPOINT}/workers`, [
 //     200,
 //     {'Content-Type': 'application/json'},
 //     '[{ "id": 12, "comment": "Hey there" }]'
 //   ]);
 
-// export {findTimesheet};
+// export {findWorker};
 
+// Fixtures
+const fixtures = {
+  applications: 'application.json',
+  timesheet: 'timesheet.json',
+  worker: 'worker_1.json'
+};
 // Overrides
 const overrides = {
-  fixtures: {
-    applications: 'application.json',
-    timesheet: 'timesheet.json',
-    worker: 'worker_1.json'
-  },
   application: {},
   timesheet: {},
   mission: {},
   worker: {}
 };
 export const __overrideNamedFixture = (payload = {}) => {
-  Object.assign(overrides.fixtures, payload);
+  Object.assign(fixtures, payload);
 };
 export const __overrideMockedMission = (payload: {[s: string]: any}) => {
   Object.assign(overrides.mission, payload);
@@ -60,7 +70,7 @@ export const getMission = async () => {
   return {...payload, ...overrides.mission};
 };
 export const getTimesheet = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${overrides.fixtures.timesheet}`);
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.timesheet}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return {...payload, ...overrides.timesheet};
 };
@@ -71,17 +81,17 @@ export const findMission = async () => {
   return [{...payload, ...overrides.mission}];
 };
 export const findApplication = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${overrides.fixtures.applications}`);
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.applications}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return [{...payload, ...overrides.mission}];
 };
 export const findTimesheet = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${overrides.fixtures.timesheet}`);
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.timesheet}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return [{...payload, ...overrides.mission}];
 };
 export const findWorker = async () => {
-  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${overrides.fixtures.worker}`);
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.worker}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return [{...payload, ...overrides.worker}];
 };

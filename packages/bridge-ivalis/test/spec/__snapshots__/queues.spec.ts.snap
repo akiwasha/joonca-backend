@@ -1,5 +1,11 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`notificationsQueue should handle a "fetchIvalisNotifications" job with replied orders 1`] = `
+Array [
+  "order",
+]
+`;
+
 exports[`notificationsQueue should handle a "fetchIvalisNotifications" job with replied worker related operations 1`] = `
 Array [
   "timesheet",
@@ -59,6 +65,13 @@ Array [
 `;
 
 exports[`workersQueue should handle a "updatePersonFromIvalis" job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`workersQueue should handle a "updateTimesheetFromIvalis" job 1`] = `
 Array [
   "ok",
   "n",

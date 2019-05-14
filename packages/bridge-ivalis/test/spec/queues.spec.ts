@@ -1,7 +1,12 @@
+// @see https://sinonjs.org/releases/v7.3.2/fake-xhr-and-server/#fake-server
+
 import Queue from 'bull';
+import nock from 'nock';
+import sinon from 'sinon';
 
 import {__overrideMockedOrder, __overrideNamedFixture} from 'src/api/ivalis';
 import {__overrideMockedMission, __overrideNamedFixture as __overrideJooncaFixture} from 'src/api/joonca';
+import {JOONCA_API_ENDPOINT} from 'src/config/env';
 
 import {testQueueJob} from '../utils';
 
@@ -100,7 +105,7 @@ describe('workersQueue', () => {
     });
     expect(Object.keys(data)).toMatchSnapshot();
   });
-  it.only('should handle a "updatePersonFromIvalis" job', async () => {
+  it('should handle a "updatePersonFromIvalis" job', async () => {
     // __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
     const data = await testQueueJob(workersQueue, 'updatePersonFromIvalis', {
       recordId: '0031l00000DFcetAAD',
