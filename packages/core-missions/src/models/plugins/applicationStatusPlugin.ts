@@ -9,7 +9,7 @@ const APPLICATION_WORKER_STATUS_ENUM = [
   'confirmed', // confirmation de présence
   'aborted', // annulation après confirmation de présence
   'deserted', // annulation moins de 24h avant l'évènement (ou avant enrollmentDeadline?)
-  'vanished' // non présentation le jour J
+  'vanished' // non présentation le jour J // @TODO enrollment
 ];
 const APPLICATION_CLIENT_STATUS_ENUM = [
   'pending', // en attente
@@ -38,6 +38,7 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
     // status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: 'draft'},
     statusHistory: {bsonType: 'array', required: true, items: applicationStatusSchema},
     latestStatus: {bsonType: 'string', enum: APPLICATION_STATUS_ENUM, default: 'applying'},
+    latestStatusDate: {bsonType: 'date', default: Date.now},
     // worker
     workerStatus: {bsonType: 'string', enum: APPLICATION_WORKER_STATUS_ENUM, default: 'applying'},
     workerStatusDate: {bsonType: 'date', default: Date.now},
@@ -51,27 +52,33 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
     isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
   });
 
-  // const getVirtualsForStatus = (status: string) => {
-  //   switch (status) {
-  //     case 'applying':
-  //     case 'acknowledged':
-  //     case 'scheduled':
-  //     case 'confirmed': {
-  //       return {isClosed: false};
-  //     }
-  //     case 'withdrawn':
-  //     case 'cancelled':
-  //     case 'terminated':
-  //     case 'aborted':
-  //     case 'deserted':
-  //     case 'vanished':
-  //     case 'ended': {
-  //       return {isClosed: true};
-  //     }
-  //     default:
-  //       throw createError(501);
-  //   }
-  // };
+  const getVirtualsForClientStatus = (status: string) => {
+    switch (status) {
+      case 'rejected':
+      case 'cancelled':
+      case 'terminated': {
+        return {isClosed: true};
+      }
+      default: {
+        return {};
+      }
+    }
+  };
+
+  const getVirtualsForWorkerStatus = (status: string) => {
+    switch (status) {
+      case 'withdrawn':
+      case 'aborted':
+      case 'deserted':
+      case 'vanished':
+      case 'confirmed': {
+        return {isClosed: true};
+      }
+      default: {
+        return {};
+      }
+    }
+  };
 
   // React to status
   // model.pre('insert', async <T>(doc: T) => {
@@ -84,20 +91,26 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
     // clientStatus
     if (update.$set && update.$set.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
+      Object.assign(update.$set, getVirtualsForClientStatus(clientStatus));
       if (!update.$push) {
         update.$push = {};
       }
-      update.$push.statusHistory = {status: clientStatus, role: 'client', date: new Date(), user: updatedBy};
+      const date = new Date();
+      update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy};
       update.$set.latestStatus = clientStatus;
+      update.$set.latestStatusDate = date;
     }
     // workerStatus
     if (update.$set && update.$set.workerStatus) {
       const {workerStatus, updatedBy} = update.$set;
+      Object.assign(update.$set, getVirtualsForWorkerStatus(workerStatus));
       if (!update.$push) {
         update.$push = {};
       }
-      update.$push.statusHistory = {status: workerStatus, role: 'worker', date: new Date(), user: updatedBy};
+      const date = new Date();
+      update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy};
       update.$set.latestStatus = workerStatus;
+      update.$set.latestStatusDate = date;
     }
   });
 }

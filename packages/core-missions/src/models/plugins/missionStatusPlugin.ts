@@ -83,7 +83,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
       }
       case 'scheduled': {
-        return {isDraft: false, isPublished: false, isClosed: false, isScheduled: true};
+        return {isDraft: false, isPublished: true, isClosed: false, isScheduled: true};
       }
       case 'started': {
         return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};

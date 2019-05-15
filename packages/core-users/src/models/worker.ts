@@ -1,4 +1,4 @@
-w; // https://github.com/hapijs/joi/blob/v13.7.0/API.md
+// https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, schemaFakerPlugin} from '@mgcrea/mongozest';
 import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 'validator';
 

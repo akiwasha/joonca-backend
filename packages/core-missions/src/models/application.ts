@@ -10,8 +10,8 @@ export interface ApplicationSchema {
   organization: ObjectId;
   worker: ObjectId;
   user: ObjectId;
-  workerHasArchived: boolean;
-  clientHasArchived: boolean;
+  isArchivedByWorker: boolean;
+  isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
   providerId: string;
 }
@@ -24,8 +24,8 @@ export default class Application extends Model<ApplicationSchema> {
     organization: {bsonType: 'objectId', ref: 'Organization', required: true},
     worker: {bsonType: 'objectId', ref: 'Worker', required: true},
     user: {bsonType: 'objectId', ref: 'User', required: true},
-    workerHasArchived: {bsonType: 'bool', default: false}, // hidden in front for worker
-    clientHasArchived: {bsonType: 'bool', default: false}, // hidden in front for client
+    isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
+    isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
     // Source
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
     providerId: {bsonType: 'string', required: false, default: '${_sid}'}

@@ -15,6 +15,9 @@ export const WORKER_APPLICATIONS_PROJECTION = {
   workerStatusDate: 1,
   clientStatus: 1,
   clientStatusDate: 1,
+  latestStatus: 1,
+  latestStatusDate: 1,
+  isClosed: 1,
   createdAt: 1
 };
 export const WORKER_ORGANIZATIONS_PROJECTION = {
@@ -39,7 +42,7 @@ router.get(
     // );
     const applications = await Application.aggregate([
       {
-        $match: {worker: workerId}
+        $match: {worker: workerId, isArchivedByWorker: false}
       },
       {
         $lookup: {
@@ -189,6 +192,35 @@ router.post(
     const Application = db.model('Application');
     const {_sid} = req.params;
     const result = await Application.workerCancel(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/applications/:_sid/confirm',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.workerConfirm(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/applications/:_sid/archive',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    d(Application.statics);
+    const result = await Application.workerArchive(_sid, req.user);
     res.json(result);
   })
 );

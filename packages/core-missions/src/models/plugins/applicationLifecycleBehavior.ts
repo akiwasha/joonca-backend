@@ -9,7 +9,16 @@ import {createUTCDate} from 'src/utils/date';
 
 import {MissionSchema} from '../mission';
 
-const MISSION_QUERY_PROJECTION = {_id: 1, _sid: 1, position: 1, organization: 1, enrollmentDeadline: 1, isClosed: 1};
+const MISSION_QUERY_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  position: 1,
+  organization: 1,
+  enrollmentDeadline: 1,
+  startsAt: 1,
+  endsAt: 1,
+  isClosed: 1
+};
 
 export default function applicationLifecycleBehavior(model: Model) {
   const Application = model;
@@ -85,19 +94,14 @@ export default function applicationLifecycleBehavior(model: Model) {
     );
   };
 
-  const getWorkerCancelStatus = (clientStatus: string, startDate: Date) => {
+  const getWorkerCancelStatus = (workerStatus: string, startDate: Date) => {
     const date = new Date();
-    switch (clientStatus) {
-      case 'pending':
-      case 'reviewing':
-        return 'withdrawn';
-      case 'accepted': {
-        const hoursLeft = (startDate.getTime() - date.getTime()) / 36e5;
-        return hoursLeft < 24 ? 'deserted' : 'aborted';
-      }
-      default:
-        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+    // Was confirmed!
+    if (workerStatus === 'confirmed') {
+      const hoursLeft = (startDate.getTime() - date.getTime()) / 36e5;
+      return hoursLeft < 24 ? 'deserted' : 'aborted';
     }
+    return 'withdrawn';
   };
 
   model.addStatics({
@@ -150,8 +154,8 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (!['applying', 'confirmed'].includes(workerStatus)) {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      const {startDate} = application.mission;
-      const nextStatus = getWorkerCancelStatus(clientStatus, startDate);
+      const {startsAt: startDate} = application.mission;
+      const nextStatus = getWorkerCancelStatus(workerStatus, startDate);
       // Perform operation
       const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
@@ -160,9 +164,79 @@ export default function applicationLifecycleBehavior(model: Model) {
       log.info(
         `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
           username
-        )}) has cancelled its application=${chalkString(applicationSid)} to=${chalkString(nextStatus)}`
+        )}) has cancelled its application=${chalkString(applicationSid)} with status=${chalkString(nextStatus)}`
       );
       await notificationsQueue.add('notifyClientAboutCancelledApplication', {applicationSid: application._sid});
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A worker is confirming an accepted application for a mission
+    workerConfirm: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is cancelling application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await checkApplicationBySid(applicationSid);
+      const {_id: applicationId, clientStatus, workerStatus} = application;
+      // Check required statuses
+      if (!['scheduled'].includes(clientStatus)) {
+        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+      }
+      // Perform operation
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', userId);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has confirmed its application=${chalkString(applicationSid)}`
+      );
+      await notificationsQueue.add('notifyClientAboutConfirmedApplication', {applicationSid: application._sid});
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A worker is archiving a closed application for a mission
+    workerArchive: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is archiving application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await Application.findOne(
+        {_sid: applicationSid},
+        {population: {mission: MISSION_QUERY_PROJECTION}}
+      );
+      const {_id: applicationId, isClosed} = application;
+      // Check required statuses
+      if (!isClosed) {
+        throw createError(412, `Can't archive an open application`);
+      }
+      // Perform operation
+      const {result} = await Application.updateOne(
+        {_id: applicationId, isClosed: true},
+        {
+          $set: {isArchivedByWorker: true}
+        },
+        {returnOriginal: false}
+      );
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has archived its application=${chalkString(applicationSid)}`
+      );
       return {ok: 1, n: 1};
     },
     // @NOTE A client is accepting an existing application from a worker

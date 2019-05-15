@@ -216,7 +216,8 @@ export const scheduleMissionFromIvalisOrder = async (job: Job) => {
         assert(body && body.error && body.error.code, 'Unexpected HTTPError body format');
         if (body.error.code === 'ERR-createPerson-0005') {
           // @TODO fetch back the person id
-          soFar[workerSid] = '0031X000005hwwtQAA';
+          // soFar[workerSid] = '0031X000005hwwtQAA';
+          throw createError(501, body.error.code);
         }
         return soFar;
       }
