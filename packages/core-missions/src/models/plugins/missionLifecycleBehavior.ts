@@ -165,7 +165,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         throw createError(400, 'Mission startDate is in the past');
       }
 
-      // First let's schedule the mission.
+      // First let's publish the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
         {_sid: missionSid, isClosed: false},
         {$set: {status: 'published', updatedBy: user._id}},

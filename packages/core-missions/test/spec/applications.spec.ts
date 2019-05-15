@@ -33,91 +33,151 @@ describe('/applications', () => {
     ]);
   });
 
-  describe('GET /worker/applications', () => {
-    it('should return 200 when payload is valid', async () => {
-      const {_id: userId} = await insertFixture('User.worker');
-      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
-      const {_id: positionId} = await insertFixture('Position');
-      const {_id: organizationId} = await insertFixture('Organization.magenta');
-      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
-        position: positionId,
-        organization: organizationId
+  describe('/worker', () => {
+    describe('GET /worker/applications', () => {
+      it('should return 200 when payload is valid', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_id: applicationId} = await insertFixture('Application', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId
+        });
+        const body = {};
+        const res = await fetch(`/worker/applications?$user=${userId}`, {
+          method: 'get',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(200)
+          .expect('content-type', /^application\/json/);
+        const resBody = await res.json();
+        expect(Array.isArray(resBody)).toBeTruthy();
+        expect(resBody.length).toEqual(1);
+        // expect(omit(resBody[0], '_id', 'mission', 'position', 'organization')).toMatchSnapshot();
       });
-      const {_id: applicationId} = await insertFixture('Application', {
-        worker: workerId,
-        user: userId,
-        mission: missionId,
-        position: positionId,
-        organization: organizationId
-      });
-      const body = {};
-      const res = await fetch(`/worker/applications?$user=${userId}`, {
-        method: 'get',
-        headers: {'Content-Type': 'application/json'}
-      })
-        .expect(200)
-        .expect('content-type', /^application\/json/);
-      const resBody = await res.json();
-      expect(Array.isArray(resBody)).toBeTruthy();
-      expect(resBody.length).toEqual(1);
-      // expect(omit(resBody[0], '_id', 'mission', 'position', 'organization')).toMatchSnapshot();
     });
-  });
 
-  describe('POST /worker/applications/:_sid/cancel', () => {
-    it('should return 200 when payload is valid', async () => {
-      const {_id: userId} = await insertFixture('User.worker');
-      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
-      const {_id: positionId} = await insertFixture('Position');
-      const {_id: organizationId} = await insertFixture('Organization.magenta');
-      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
-        position: positionId,
-        organization: organizationId
+    describe('POST /worker/applications/:_sid/cancel', () => {
+      it('should return 200 when payload is valid', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_sid: applicationSid} = await insertFixture('Application', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId
+        });
+        const res = await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
+          method: 'post',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(200)
+          .expect('content-type', /^application\/json/);
+        const resBody = await res.json();
+        expect(isPlainObject(resBody)).toBeTruthy();
+        expect(resBody).toMatchSnapshot();
+        // Check database application
+        const application = await mongo.model('Application').findOne({_sid: applicationSid});
+        const {workerStatus, statusHistory} = application;
+        expect(workerStatus).toEqual('withdrawn');
+        expect(statusHistory[statusHistory.length - 1].status).toEqual('withdrawn');
       });
-      const {_sid: applicationSid} = await insertFixture('Application', {
-        worker: workerId,
-        user: userId,
-        mission: missionId,
-        position: positionId,
-        organization: organizationId
+      it('should return 412 if already aborted', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_sid: applicationSid} = await insertFixture('Application.withdrawn', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId
+        });
+        await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
+          method: 'post',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(412)
+          .expect('content-type', /^application\/json/);
       });
-      const res = await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
-        method: 'post',
-        headers: {'Content-Type': 'application/json'}
-      })
-        .expect(200)
-        .expect('content-type', /^application\/json/);
-      const resBody = await res.json();
-      expect(isPlainObject(resBody)).toBeTruthy();
-      expect(resBody).toMatchSnapshot();
-      // Check database application
-      const application = await mongo.model('Application').findOne({_sid: applicationSid});
-      const {workerStatus, statusHistory} = application;
-      expect(workerStatus).toEqual('withdrawn');
-      expect(statusHistory[statusHistory.length - 1].status).toEqual('withdrawn');
     });
-    it('should return 412 if already aborted', async () => {
-      const {_id: userId} = await insertFixture('User.worker');
-      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
-      const {_id: positionId} = await insertFixture('Position');
-      const {_id: organizationId} = await insertFixture('Organization.magenta');
-      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
-        position: positionId,
-        organization: organizationId
+
+    describe.only('POST /worker/applications/:_sid/confirm', () => {
+      it.only('should return 200 when payload is valid', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_sid: applicationSid} = await insertFixture('Application', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId,
+          clientStatus: 'scheduled'
+        });
+        const res = await fetch(`/worker/applications/${applicationSid}/confirm?$user=${userId}`, {
+          method: 'post',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(200)
+          .expect('content-type', /^application\/json/);
+        const resBody = await res.json();
+        expect(isPlainObject(resBody)).toBeTruthy();
+        expect(resBody).toMatchSnapshot();
+        // Check database application
+        const application = await mongo.model('Application').findOne({_sid: applicationSid});
+        const {workerStatus, statusHistory} = application;
+        expect(workerStatus).toEqual('confirmed');
+        expect(statusHistory[statusHistory.length - 1].status).toEqual('confirmed');
       });
-      const {_sid: applicationSid} = await insertFixture('Application.withdrawn', {
-        worker: workerId,
-        user: userId,
-        mission: missionId,
-        position: positionId,
-        organization: organizationId
+      it('should return 412 if already confirmed', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_sid: applicationSid} = await insertFixture('Application.confirmed', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId
+        });
+        await fetch(`/worker/applications/${applicationSid}/confirm?$user=${userId}`, {
+          method: 'post',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(412)
+          .expect('content-type', /^application\/json/);
       });
-      await fetch(`/worker/applications/${applicationSid}/cancel?$user=${userId}`, {
-        method: 'post',
-        headers: {'Content-Type': 'application/json'}
-      })
-        .expect(412)
-        .expect('content-type', /^application\/json/);
     });
   });
 

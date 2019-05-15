@@ -1,5 +1,6 @@
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import log, {chalkString} from '@joonca/utils-logger';
+import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -15,6 +16,7 @@ const MISSION_QUERY_PROJECTION = {
   position: 1,
   organization: 1,
   enrollmentDeadline: 1,
+  status: 1,
   startsAt: 1,
   endsAt: 1,
   isClosed: 1
@@ -178,7 +180,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       log.info(
         `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
           username
-        )}) is cancelling application=${chalkString(applicationSid)}`
+        )}) is confirming application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
       const application = await checkApplicationBySid(applicationSid);
@@ -186,6 +188,9 @@ export default function applicationLifecycleBehavior(model: Model) {
       // Check required statuses
       if (!['scheduled'].includes(clientStatus)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+      }
+      if (workerStatus === 'confirmed') {
+        throw createError(412, `Already workerStatus="${workerStatus}"`);
       }
       // Perform operation
       const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', userId);
@@ -197,6 +202,25 @@ export default function applicationLifecycleBehavior(model: Model) {
           username
         )}) has confirmed its application=${chalkString(applicationSid)}`
       );
+      // Create actual enrollment
+      const {mission, position, organization} = application;
+      const {_id: missionId, _sid: missionSid} = mission;
+      const Enrollment = Application.otherModel('Enrollment');
+      const {ops} = await Enrollment.insertOne({
+        application: applicationId,
+        mission: missionId,
+        position,
+        organization,
+        worker: workerId,
+        user: userId
+      });
+      const enrollment = ops[0];
+
+      // Notify providers
+      if (mission.provider === 'ivalis') {
+        await ivalisWorkersQueue.add('enrollWorkerFromIvalisOrder', {enrollmentSid: enrollment._sid});
+      }
+
       await notificationsQueue.add('notifyClientAboutConfirmedApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
     },
@@ -251,6 +275,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       // Fetch and check application
       const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
+      const {status: missionStatus} = application.mission;
       // Check required statuses
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
@@ -258,7 +283,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (!['pending', 'reviewing', 'rejected'].includes(clientStatus)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
-      const nextStatus = 'accepted';
+      const nextStatus = missionStatus === 'scheduled' ? 'scheduled' : 'accepted';
       // Perform operation
       const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
