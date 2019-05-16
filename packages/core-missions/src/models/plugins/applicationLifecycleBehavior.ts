@@ -218,7 +218,7 @@ export default function applicationLifecycleBehavior(model: Model) {
 
       // Notify providers
       if (mission.provider === 'ivalis') {
-        await ivalisWorkersQueue.add('enrollWorkerFromIvalisOrder', {enrollmentSid: enrollment._sid});
+        await ivalisWorkersQueue.add('enrollWorkerToIvalisOrder', {enrollmentSid: enrollment._sid});
       }
 
       await notificationsQueue.add('notifyClientAboutConfirmedApplication', {applicationSid: application._sid});

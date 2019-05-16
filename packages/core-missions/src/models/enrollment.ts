@@ -1,6 +1,6 @@
 import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
-// import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
+import enrollmentLifecycleBehavior from './plugins/enrollmentLifecycleBehavior';
 // import applicationStatusPlugin from './plugins/applicationStatusPlugin';
 
 export interface EnrollmentSchema {
@@ -32,6 +32,6 @@ export default class Application extends Model<EnrollmentSchema> {
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
     providerId: {bsonType: 'string', required: false, default: '${_sid}'}
   };
-  static plugins = [...defaultPlugins];
+  static plugins = [...defaultPlugins, enrollmentLifecycleBehavior];
   static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }

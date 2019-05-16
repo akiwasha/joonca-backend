@@ -109,72 +109,16 @@ createResource('Enrollment', {
   }
 }).build();
 
-/*
 // @TODO {$or: [{role: 'admin'}]}
 router.post(
-  '/worker/applications/:_sid/cancel',
+  '/worker/enrollments/:_sid/abort',
   requireUser({role: 'worker', isBlocked: false}),
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
+    const Enrollment = db.model('Enrollment');
     const {_sid} = req.params;
-    const result = await Application.workerCancel(_sid, req.user);
+    const result = await Enrollment.workerAbort(_sid, req.user);
     res.json(result);
   })
 );
-
-// @TODO {$or: [{role: 'admin'}]}
-router.post(
-  '/worker/applications/:_sid/confirm',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.workerConfirm(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'admin'}]}
-router.post(
-  '/worker/applications/:_sid/archive',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.workerArchive(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'client'}]} or as client
-router.post(
-  '/missions/:mission/applications/:_sid/accept',
-  requireUser({role: 'admin', isBlocked: false}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.clientAccept(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'client'}]} or as client
-router.post(
-  '/missions/:mission/applications/:_sid/reject',
-  requireUser({role: 'admin', isBlocked: false}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.clientReject(_sid, req.user);
-    res.json(result);
-  })
-);
-*/
