@@ -133,9 +133,8 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    // const result = await Mission.close(missionSid, req.user);
-    // res.json(result);
-    throw createError(501);
+    const result = await Mission.terminate(missionSid, req.user);
+    res.json(result);
   })
 );
 
