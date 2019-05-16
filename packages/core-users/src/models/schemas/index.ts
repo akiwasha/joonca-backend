@@ -139,6 +139,8 @@ export const licensesSchema = {
   }
 };
 
+export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+export type EducationLevel = 'L6' | 'L5' | 'L4' | 'L3' | 'L2' | 'L1';
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type LanguageLevels = {[s: string]: LanguageLevel};
 

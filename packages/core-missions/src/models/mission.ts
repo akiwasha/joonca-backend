@@ -7,7 +7,7 @@ import missionDatesPlugin, {MissionSchemaDatesProps} from './plugins/missionDate
 import missionStatusPlugin, {MissionSchemaStatusProps} from './plugins/missionStatusPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
 import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place} from './schemas';
-import {languagesSchema, LanguageLevels} from '@joonca/core-users/src/models/schemas';
+import {languagesSchema, LanguageLevels, ExperienceLevel, EducationLevel} from '@joonca/core-users/src/models/schemas';
 
 // createModel(schema, {plugins, indexes, virtuals})
 // new Schema() en back avec le traversing and co
@@ -19,8 +19,8 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
   position: ObjectId;
   positionDetails?: string;
   // - Experience
-  experienceLevel: 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-  educationLevel: 'L6' | 'L5' | 'L4' | 'L3' | 'L2' | 'L1';
+  experienceLevel: ExperienceLevel;
+  educationLevel: EducationLevel;
   languageLevels: LanguageLevels;
   // - Salary
   salary: number;
@@ -124,5 +124,5 @@ export default class Mission extends Model<MissionSchema> {
     missionLifecycleBehavior,
     ...defaultPlugins
   ];
-  static indexes = [[{provider: 1, providerId: 1}, {unique: true}]];
+  static indexes = [[{provider: 1, providerId: 1}, {unique: true}], [{isPublished: 1, enrollmentDeadline: 1}]];
 }

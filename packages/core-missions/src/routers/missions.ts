@@ -26,14 +26,14 @@ export default router;
 //   })
 // );
 
-export const PUBLIC_MISSIONS_FILTER = {isPublished: true};
+export const PUBLIC_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
 export const PUBLIC_MISSIONS_PROJECTION = {};
 export const PUBLIC_MISSIONS_POPULATION = {
   position: {_id: 1, _sid: 1, name: 1, skills: 1, picture: 1},
   organization: {_id: 1, _sid: 1, name: 1}
 };
 
-export const WORKER_MISSIONS_FILTER = {isPublished: true};
+export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
 export const WORKER_MISSIONS_PROJECTION = {};
 export const WORKER_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
 export const WORKER_ORGANIZATIONS_PROJECTION = {_id: 1, _sid: 1, name: 1};
@@ -50,7 +50,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission') as Model<MissionSchema>;
-    const missions = await Mission.find(PUBLIC_MISSIONS_FILTER, {
+    const missions = await Mission.find(PUBLIC_MISSIONS_FILTER(), {
       projection: PUBLIC_MISSIONS_PROJECTION,
       population: PUBLIC_MISSIONS_POPULATION
     });
@@ -83,7 +83,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
-    const missions = await Mission.find(WORKER_MISSIONS_FILTER, {
+    const missions = await Mission.find(WORKER_MISSIONS_FILTER(), {
       projection: WORKER_MISSIONS_PROJECTION,
       population: WORKER_MISSIONS_POPULATION
     });
