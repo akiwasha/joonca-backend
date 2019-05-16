@@ -1,7 +1,11 @@
 // @docs http://cronexpressiondescriptor.azurewebsites.net
 // @docs https://github.com/OptimalBits/bull/blob/master/REFERENCE.md
 
-import {ordersQueue as ivalisOrdersQueues, notificationsQueue as ivalisNotificationsQueue} from '@joonca/bridge-ivalis';
+import {
+  ordersQueue as ivalisOrdersQueues,
+  notificationsQueue as ivalisNotificationsQueue,
+  workersQueue as ivalisWorkersQueue
+} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 
@@ -14,6 +18,7 @@ export const start = async () => {
   // bridge-ivalis
   ivalisNotificationsQueue.defaultProcess('*', 1);
   ivalisOrdersQueues.defaultProcess('*', 1);
+  ivalisWorkersQueue.defaultProcess('*', 1);
   // warden
   wardenQueue.defaultProcess('*', 1);
 

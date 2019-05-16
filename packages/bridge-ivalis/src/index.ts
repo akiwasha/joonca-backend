@@ -1,6 +1,7 @@
 import notificationsQueue, * as notifications from './queues/notifications';
 import ordersQueue, * as orders from './queues/orders';
+import workersQueue, * as workers from './queues/orders';
 
-export {notificationsQueue, ordersQueue};
+export {notificationsQueue, ordersQueue, workersQueue};
 
-export const queues = {notifications, orders};
+export const queues = {notifications, orders, workers};
