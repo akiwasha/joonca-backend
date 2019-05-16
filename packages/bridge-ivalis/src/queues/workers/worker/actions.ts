@@ -201,6 +201,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     log.info(`Successfully created worker=${chalkString(workerSid)} in Ivalis with id=${chalkString(ivalisPersonId)}`);
     // Update joonca provider
     log.info(`About to update worker=${chalkString(workerSid)} in Joonca ...`);
+
     await updateWorker(workerSid, {
       $set: {'providers.ivalis': {id: ivalisPersonId, createdAt, updatedAt: createdAt}}
     });
@@ -222,7 +223,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   log.info(
     `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
-  const ivalisRes = await createIvalisEnrollment(enrollment);
+  const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
   const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
