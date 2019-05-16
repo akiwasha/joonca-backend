@@ -24,14 +24,6 @@ Array [
 ]
 `;
 
-exports[`ordersQueue should handle a "scheduleMissionFromIvalisOrder" job 1`] = `
-Array [
-  "ok",
-  "workerIvalisIdMap",
-  "workerIvalisEnrollmentMap",
-]
-`;
-
 exports[`ordersQueue should handle a "updateMissionFromIvalisOrder" job with a "cancelled" status 1`] = `
 Array [
   "ok",

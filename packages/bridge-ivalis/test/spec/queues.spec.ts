@@ -68,11 +68,12 @@ describe('ordersQueue', () => {
     });
     expect(Object.keys(data)).toMatchSnapshot();
   });
-  it('should handle a "scheduleMissionFromIvalisOrder" job', async () => {
-    __overrideMockedMission({status: 'scheduled', provider: 'ivalis', providerId: 'a0K1X000000t1eMUAQ'});
-    const data = await testQueueJob(ordersQueue, 'scheduleMissionFromIvalisOrder', {missionSid: 'I3IhuUnkb'});
-    expect(Object.keys(data)).toMatchSnapshot();
-  });
+  // @deprecated
+  // it('should handle a "scheduleMissionFromIvalisOrder" job', async () => {
+  //   __overrideMockedMission({status: 'scheduled', provider: 'ivalis', providerId: 'a0K1X000000t1eMUAQ'});
+  //   const data = await testQueueJob(ordersQueue, 'scheduleMissionFromIvalisOrder', {missionSid: 'I3IhuUnkb'});
+  //   expect(Object.keys(data)).toMatchSnapshot();
+  // });
 });
 
 describe('workersQueue', () => {

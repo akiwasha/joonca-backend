@@ -240,10 +240,10 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}`
       );
 
-      // Notify providers
-      if (mission.provider === 'ivalis') {
-        await ivalisOrdersQueue.add('scheduleMissionFromIvalisOrder', {missionSid});
-      }
+      // Notify providers (@deprecated)
+      // if (mission.provider === 'ivalis') {
+      //   await ivalisOrdersQueue.add('scheduleMissionFromIvalisOrder', {missionSid});
+      // }
 
       // Notify workers
       await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
