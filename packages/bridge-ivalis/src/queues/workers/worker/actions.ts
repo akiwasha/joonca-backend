@@ -7,6 +7,7 @@ import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
   getTimesheet as getIvalisTimesheet,
   getPerson as getIvalisPerson,
+  getEnrollment as getIvalisEnrollment,
   createEnrollment as createIvalisEnrollment,
   deleteEnrollment as deleteIvalisEnrollment,
   createPerson as createIvalisPerson
@@ -320,6 +321,54 @@ export const updatePersonFromIvalis = async (job: Job) => {
     log.warn(`Worker with sid=${chalkString(worker._sid)} got blacklisted by Joonca!`);
     await updateWorker(worker._sid, {$set: {'providers.ivalis.isBlacklisted': true}});
   }
+
+  // Return final result
+  job.progress(100);
+  return {ok: 1, n: 1};
+};
+
+export const updateEnrollmentFromIvalis = async (job: Job) => {
+  const {id, name, data} = job;
+  const {recordId, notificationIds} = data;
+  let ivalisEnrollment;
+  try {
+    ivalisEnrollment = await getIvalisEnrollment(recordId);
+  } catch (err) {
+    const {statusCode = 500} = err as HTTPErrorWithBody;
+    // Timesheet does not exist anymore
+    if (statusCode === 404) {
+      log.warn(`Failed to find enrollment=${chalkString(recordId)} on Ivalis API, discarding...`);
+      job.progress(100);
+      await safeAcknowledgeIvalisNotifications(notificationIds);
+      return {ok: 1, n: 0};
+    }
+    throw err;
+  }
+  job.progress(25);
+
+  // Grab related enrollment
+  const enrollments = await findWorker({
+    filter: {provider: 'ivalis', providerId: ivalisEnrollment.id},
+    projection: {_id: 1, _sid: 1}
+  });
+  if (!enrollments.length) {
+    log.warn(
+      `Failed to find enrollment=${chalkString(
+        ivalisEnrollment.id
+      )} as a an existing enrollement in Joonca, discarding...`
+    );
+    // @NOTE should report an error?
+    await safeAcknowledgeIvalisNotifications(notificationIds);
+    job.progress(100);
+    return {ok: 0, n: 0};
+  }
+  assert(enrollments.length === 1);
+  const worker = enrollments[0];
+
+  const {status} = ivalisEnrollment;
+  log.warn(
+    `Found out that enrollment=${chalkString(ivalisEnrollment.id)} has status=${status}, but not sure what to do...`
+  );
 
   // Return final result
   job.progress(100);

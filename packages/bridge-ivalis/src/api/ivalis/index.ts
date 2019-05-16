@@ -124,3 +124,10 @@ export const deleteEnrollment = async (enrollmentId: string) => {
   d({resBody});
   return resBody;
 };
+
+export const getEnrollment = async (id: string) => {
+  const {body} = await client.get(`/enrollment/${id}`);
+  // Checks
+  assert(body && body.enrollment);
+  return body.enrollment;
+};
