@@ -49,7 +49,8 @@ export default class Worker extends Model {
       additionalProperties: false,
       properties: {
         ivalis: workerProviderSchema
-      }
+      },
+      default: {}
     }
   };
   static plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
