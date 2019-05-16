@@ -5,6 +5,7 @@ export type GeoPoint = {
   coordinates: [number, number];
 };
 
+// @see https://docs.mapbox.com/api/search/#forward-geocoding
 export const geoPointSchema = {
   bsonType: 'object',
   additionalProperties: false,
@@ -20,7 +21,8 @@ export const geoPointSchema = {
         {bsonType: 'decimal', minimum: -90, maximum: 90} // latitude
       ]
     },
-    interpolated: {bsonType: 'bool', required: false}
+    interpolated: {bsonType: 'bool', required: false},
+    omitted: {bsonType: 'bool', required: false}
   }
 };
 
