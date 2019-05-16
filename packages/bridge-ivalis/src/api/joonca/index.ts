@@ -5,6 +5,9 @@ type MissionInput = {[s: string]: any};
 type TimesheetInput = {[s: string]: any};
 type WorkerInput = {[s: string]: any};
 type ApplicationInput = {[s: string]: any};
+type EnrollmentInput = {[s: string]: any};
+
+// @TODO build a queryParam plugin and use client directly?
 
 const isString = (maybeString: any) => typeof maybeString === 'string';
 const parseQueryParams = (queryParams: {[s: string]: any}) =>
@@ -48,6 +51,12 @@ export const updateApplication = async (sid: string, application: ApplicationInp
   return body;
 };
 
+export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput) => {
+  assert(sid && enrollment);
+  const {body} = await client.patch(`/enrollments/${sid}`, {body: enrollment, json: true});
+  return body;
+};
+
 export const findMission = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
@@ -81,6 +90,14 @@ export const getMission = async (sid: string, queryParams: {[s: string]: any} = 
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
   const {body} = await client.get(`/missions/${sid}`, {query, json: true});
+  return body;
+};
+
+export const getEnrollment = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/enrollments/${sid}`, {query, json: true});
   return body;
 };
 

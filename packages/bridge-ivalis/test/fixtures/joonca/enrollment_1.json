@@ -1,0 +1,248 @@
+{
+  "_id": "5cdc45314d089bdf74976cb6",
+  "application": "5cdc44385b5d82de4fa7e006",
+  "mission": {
+    "_id": "5cd159df28fcb7b6ba41ed15",
+    "positionDetails": "Consignes",
+    "headCount": 10,
+    "position": "5c4212a9ddbc28dd66289f3b",
+    "experienceLevel": "A2",
+    "educationLevel": "L5",
+    "languageLevels": {
+      "fr": "B1",
+      "en": "C1"
+    },
+    "salary": 10.08,
+    "salaryType": "hourly",
+    "dateSlots": [
+      {
+        "startDate": "2019-06-02T00:00:00.000Z",
+        "endDate": "2019-06-02T00:00:00.000Z",
+        "weekDays": [1, 2, 3, 4, 5, 6, 0],
+        "startTime": "1970-01-01T08:30:00.000Z",
+        "endTime": "1970-01-01T10:30:00.000Z"
+      },
+      {
+        "startDate": "2019-06-03T00:00:00.000Z",
+        "endDate": "2019-06-09T00:00:00.000Z",
+        "weekDays": [2, 4, 5, 1],
+        "startTime": "1970-01-01T03:30:00.000Z",
+        "endTime": "1970-01-01T08:30:00.000Z"
+      }
+    ],
+    "enrollmentDeadlineHours": 72,
+    "meetingTimeMinutes": 30,
+    "scheduleDetails": "20 minutes avant!",
+    "place": {
+      "name": "69 Rue Lecourbe, 75015 Paris, France",
+      "streetNumber": "69",
+      "route": "Rue Lecourbe",
+      "postalCode": "75015",
+      "locality": "Paris",
+      "country": "France",
+      "location": {
+        "type": "Point",
+        "coordinates": [2.305764, 48.843332]
+      }
+    },
+    "placePrivacy": "private",
+    "placePublicName": "75015 Paris, France",
+    "placeDetails": "Consignes lieu",
+    "organization": "5c4ac9f20405f77585059a66",
+    "publicDetails": "Consignes publiques",
+    "privateDetails": "Consignes privées",
+    "internalReference": "#123",
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "updatedBy": "5c41cbaaddbc28b60e289f37",
+    "startsAt": "2019-06-02T08:30:00.000Z",
+    "endsAt": "2019-06-09T08:30:00.000Z",
+    "dayCount": 5,
+    "hourCount": 22,
+    "enrollmentDeadline": "2019-05-30T08:30:00.000Z",
+    "meetingTime": "2019-06-02T08:00:00.000Z",
+    "isDraft": false,
+    "isPublished": true,
+    "isClosed": false,
+    "isScheduled": true,
+    "createdAt": "2019-05-07T10:11:43.667Z",
+    "updatedAt": "2019-05-14T17:28:32.338Z",
+    "_sid": "rEtLAyeCG",
+    "provider": "ivalis",
+    "providerId": "a0K1X0000004AAPUA2",
+    "status": "scheduled",
+    "statusDate": "2019-05-14T17:28:32.338Z",
+    "statusHistory": [
+      {
+        "status": "published",
+        "date": "2019-05-07T10:11:49.911Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      },
+      {
+        "status": "published",
+        "date": "2019-05-07T13:44:33.481Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      },
+      {
+        "status": "scheduled",
+        "date": "2019-05-14T13:51:16.695Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      },
+      {
+        "status": "published",
+        "date": "2019-05-14T14:54:42.848Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      },
+      {
+        "status": "scheduled",
+        "date": "2019-05-14T17:28:32.338Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      }
+    ]
+  },
+  "position": {
+    "_id": "5c4212a9ddbc28dd66289f3b",
+    "category": "N11",
+    "name": "Inventoriste",
+    "isDraft": true,
+    "description": "Exécute des opérations de réception, de stockage, de tenue des stocks, de préparation de commandes et d'expédition de marchandises, produits, matières premières, ... selon les procédures qualité, les règles d'hygiène et de sécurité et les impératifs de délais.",
+    "designation": "16066",
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-18T17:53:45.792Z",
+    "updatedAt": "2019-01-25T14:45:57.562Z",
+    "_sid": "-CXmq09Dy",
+    "picture": "public/positions/-CXmq09Dy/picture.jpg?t=1547918009460",
+    "skills": ["119391"]
+  },
+  "organization": {
+    "_id": "5c4ac9f20405f77585059a66",
+    "name": "MAGENTA CREATIONS",
+    "contactEmail": "contact@mgcrea.io",
+    "legal": {
+      "name": "MAGENTA CREATIONS",
+      "form": "SARL",
+      "number": "51255026000016",
+      "sector": "6201Z"
+    },
+    "address": {
+      "firstLine": "8 Rue des Anciennes Granges",
+      "postalCode": "78860",
+      "locality": "Saint Nom La Bretèche",
+      "country": "FRA"
+    },
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-25T08:33:54.533Z",
+    "updatedAt": "2019-01-25T08:33:54.533Z",
+    "_sid": "9pau8VGry"
+  },
+  "worker": {
+    "_id": "5cc6e4168fd87916547736bb",
+    "gender": "male",
+    "nationality": "fr",
+    "birthDate": "1986-02-22T00:00:00.000Z",
+    "user": "5cc6e3dbf8237bd6f82ddea2",
+    "createdAt": "2019-04-29T11:46:30.885Z",
+    "updatedAt": "2019-05-06T16:25:55.008Z",
+    "_sid": "INasDfJyL",
+    "experiences": [
+      {
+        "isUnderway": false,
+        "endDate": "2006-09-01T00:00:00.000Z",
+        "organization": "Carlipa",
+        "title": "Adjoint / Adjointe au directeur / à la directrice marketing",
+        "location": "Paris, France",
+        "summary": "Description de mon experience",
+        "startDate": "2006-06-01T00:00:00.000Z"
+      }
+    ],
+    "certificates": [
+      {
+        "organization": "EDHEC Business School",
+        "year": 2008,
+        "title": "Master in Management",
+        "location": "Lille, France",
+        "summary": "Durant cette formation j'ai pu me former au Management.\nJ'ai aussi découvert le processus d'élaboration d'une offre produit."
+      }
+    ],
+    "licenses": {
+      "auto": 2009
+    },
+    "homePlace": {
+      "name": "15 Rue Diderot, 78110 Le Vésinet, France",
+      "streetNumber": "15",
+      "route": "Rue Diderot",
+      "postalCode": "78110",
+      "locality": "Le Vésinet",
+      "country": "France",
+      "location": {
+        "type": "Point",
+        "coordinates": [2.125835, 48.897349]
+      }
+    },
+    "availableRegions": ["FR-78", "FR-75", "FR-93", "FR-92"],
+    "availableSlots": {
+      "mondayMorning": true,
+      "mondayAfternoon": true,
+      "mondayEvening": true,
+      "mondayNight": false,
+      "tuesdayMorning": true,
+      "tuesdayAfternoon": true,
+      "tuesdayEvening": true,
+      "tuesdayNight": false,
+      "wednesdayMorning": true,
+      "wednesdayAfternoon": true,
+      "wednesdayEvening": true,
+      "wednesdayNight": false,
+      "thursdayMorning": true,
+      "thursdayAfternoon": true,
+      "thursdayEvening": true,
+      "thursdayNight": false,
+      "fridayMorning": true,
+      "fridayAfternoon": true,
+      "fridayEvening": true,
+      "fridayNight": false,
+      "saturdayMorning": true,
+      "saturdayAfternoon": true,
+      "saturdayEvening": true,
+      "saturdayNight": false,
+      "sundayMorning": true,
+      "sundayAfternoon": true,
+      "sundayEvening": true,
+      "sundayNight": false
+    },
+    "updatedBy": "5cc6e3dbf8237bd6f82ddea2"
+  },
+  "user": {
+    "_id": "5cc6e3dbf8237bd6f82ddea2",
+    "username": "+33605226225",
+    "phoneNumber": "+33605226225",
+    "role": "worker",
+    "groups": ["5c41cbaaddbc28171a289f38"],
+    "isVerified": true,
+    "createdAt": "2019-04-29T11:45:31.201Z",
+    "updatedAt": "2019-05-06T15:07:06.090Z",
+    "_sid": "xSOxwDAJa",
+    "isBlocked": false,
+    "verificationAttempts": 4,
+    "devices": [
+      "5cc6e125deca45bcfd78ea77",
+      "5cc6c501b7e7f7e562921d59",
+      "5c71ebd632c0d90c4c2024bf",
+      "5cc77065f8237b1e282ddea3"
+    ],
+    "verificationCodeDate": "2019-05-06T15:06:54.985Z",
+    "verificationAttemptDate": "2019-05-06T15:07:06.086Z",
+    "verifiedAt": "2019-05-06T15:07:06.089Z",
+    "email": "olouvignes@gmail.com",
+    "firstName": "Olivier",
+    "lastName": "Louvignes",
+    "worker": "5cc6e4168fd87916547736bb",
+    "avatar": "protected/5cc6e3dbf8237bd6f82ddea2/users/xSOxwDAJa/avatar.jpg?t=1556538405116"
+  },
+  "createdAt": "2019-05-15T16:58:25.223Z",
+  "updatedAt": "2019-05-15T16:58:25.223Z",
+  "_sid": "bILnejkTp",
+  "isArchivedByWorker": false,
+  "isArchivedByClient": false,
+  "provider": "joonca",
+  "providerId": "bILnejkTp"
+}

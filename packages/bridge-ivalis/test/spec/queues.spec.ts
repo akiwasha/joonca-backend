@@ -80,6 +80,12 @@ describe('workersQueue', () => {
     expect(typeof workersQueue).toEqual('object');
     expect(workersQueue instanceof Queue).toBeTruthy();
   });
+  it.only('should handle a "enrollWorkerToIvalisOrder" job', async () => {
+    const data = await testQueueJob(workersQueue, 'enrollWorkerToIvalisOrder', {
+      enrollmentSid: 'bILnejkTp'
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
   it('should handle a "createTimesheetFromIvalis" job with a missing timesheet', async () => {
     __overrideJooncaFixture({applications: 'application_2.json'});
     const data = await testQueueJob(workersQueue, 'createTimesheetFromIvalis', {

@@ -6,19 +6,23 @@ import createError from 'http-errors';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
   getTimesheet as getIvalisTimesheet,
-  getPerson as getIvalisPerson
+  getPerson as getIvalisPerson,
+  createEnrollment as createIvalisEnrollment,
+  createPerson as createIvalisPerson
 } from 'src/api/ivalis';
 import {
   findApplication,
   createTimesheet,
   getTimesheet,
+  getEnrollment,
   findTimesheet,
   updateTimesheet,
   updateWorker,
-  findWorker
+  findWorker,
+  updateEnrollment
 } from 'src/api/joonca';
 import {MINIMUM_SALARY} from 'src/config/env';
-import {castIvalisTimesheet} from 'src/utils/casting';
+import {castIvalisTimesheet, castWorkerAsIvalisPerson} from 'src/utils/casting';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -146,6 +150,87 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
   // @TODO should check for updated fields? add history?
   const existingTimesheet = timesheets[0];
   await updateTimesheet(existingTimesheet._sid, updatedTimesheet);
+
+  // Return final result
+  job.progress(100);
+  return {ok: 1, n: 1};
+};
+
+export const enrollWorkerToIvalisOrder = async (job: Job) => {
+  const {id, name, data} = job;
+  const {enrollmentSid} = data;
+
+  assert(enrollmentSid, 'Missing "enrollmentSid" in job data');
+  const enrollment = await getEnrollment(enrollmentSid, {
+    population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
+  });
+  const {mission, worker, user} = enrollment;
+  const {_sid: workerSid} = worker;
+
+  // Check the mission
+  const {_sid: missionSid, status, provider, providerId} = mission;
+  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched mission with sid=${missionSid}`);
+  if (status !== 'scheduled') {
+    log.warn(
+      `Mission status for mission=${chalkString(missionSid)} is not scheduled anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0, n: 0}; // ok: 1?
+  }
+  job.progress(25);
+
+  // @TODO drop-me when deep population is working
+  worker.user = user;
+  // Get Ivalis person from worker
+  let personId;
+  // First, check if we have an existing Ivalis person
+  if (worker.providers && worker.providers.ivalis && worker.providers.ivalis.id) {
+    personId = worker.providers.ivalis.id;
+    log.info(`Found existing worker=${chalkString(workerSid)} in Ivalis with id=${chalkString(personId)}`);
+  } else {
+    // If not create it!
+    log.info(`About to create worker=${chalkString(workerSid)} in Ivalis ...`);
+    const ivalisPerson = castWorkerAsIvalisPerson(worker);
+    const ivalisRes = await createIvalisPerson(ivalisPerson);
+    const {id: ivalisPersonId} = ivalisRes.person;
+    const createdAt = new Date();
+    log.info(`Successfully created worker=${chalkString(workerSid)} in Ivalis with id=${chalkString(ivalisPersonId)}`);
+    // Update joonca provider
+    log.info(`About to update worker=${chalkString(workerSid)} in Joonca ...`);
+    await updateWorker(workerSid, {
+      $set: {'providers.ivalis': {id: ivalisPersonId, createdAt, updatedAt: createdAt}}
+    });
+    log.info(`Successfully updated worker=${chalkString(workerSid)} in Joonca`);
+    personId = ivalisPersonId;
+  }
+  job.progress(50);
+
+  // Create Ivalis enrollment
+  const {salary} = mission;
+  const ivalisEnrollment = {
+    personId,
+    orderId: providerId,
+    idExternal: enrollmentSid,
+    additionalPerson: false,
+    hourlyRate: salary,
+    comment: JSON.stringify({missionSid, workerSid, enrollmentSid})
+  };
+  log.info(
+    `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+  );
+  const ivalisRes = await createIvalisEnrollment(enrollment);
+  const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
+  log.info(
+    `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
+  );
+  // Update joonca provider
+  log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
+  await updateEnrollment(enrollmentSid, {
+    $set: {providerId: ivalisEnrollmentId}
+  });
+  log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
+  job.progress(75);
 
   // Return final result
   job.progress(100);

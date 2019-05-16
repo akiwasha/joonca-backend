@@ -42,14 +42,16 @@ import {ObjectId} from 'mongodb';
 const fixtures = {
   applications: 'application.json',
   timesheet: 'timesheet.json',
-  worker: 'worker_1.json'
+  worker: 'worker_1.json',
+  enrollment: 'enrollment_1.json'
 };
 // Overrides
 const overrides = {
   application: {},
   timesheet: {},
   mission: {},
-  worker: {}
+  worker: {},
+  enrollment: {}
 };
 export const __overrideNamedFixture = (payload = {}) => {
   Object.assign(fixtures, payload);
@@ -73,6 +75,11 @@ export const getTimesheet = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.timesheet}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return {...payload, ...overrides.timesheet};
+};
+export const getEnrollment = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.enrollment}`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return {...payload, ...overrides.enrollment};
 };
 
 export const findMission = async () => {
@@ -112,6 +119,9 @@ export const updateApplication = async (sid, worker) => {
   return {ok: 1, n: 1};
 };
 export const updateTimesheet = async (sid, worker) => {
+  return {ok: 1, n: 1};
+};
+export const updateEnrollment = async (sid, worker) => {
   return {ok: 1, n: 1};
 };
 export const cancelMission = async () => {

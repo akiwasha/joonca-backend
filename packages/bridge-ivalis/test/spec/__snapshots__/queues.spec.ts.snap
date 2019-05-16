@@ -64,6 +64,13 @@ Array [
 ]
 `;
 
+exports[`workersQueue should handle a "enrollWorkerToIvalisOrder" job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`workersQueue should handle a "updatePersonFromIvalis" job 1`] = `
 Array [
   "ok",
