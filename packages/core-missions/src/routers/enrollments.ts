@@ -11,6 +11,9 @@ import defaultPlugins from './plugins/defaultPlugins';
 export const WORKER_ENROLLMENTS_PROJECTION = {
   _sid: 1,
   mission: 1,
+  status: 1,
+  statusDate: 1,
+  isClosed: 1,
   createdAt: 1
 };
 export const WORKER_ORGANIZATIONS_PROJECTION = {

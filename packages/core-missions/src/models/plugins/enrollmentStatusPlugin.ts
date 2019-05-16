@@ -86,8 +86,9 @@ export default function enrollmentApplicationBehavior<TSchema extends Enrollment
       if (!update.$push) {
         update.$push = {};
       }
-      update.$push.statusHistory = {status, date: new Date(), user: updatedBy};
-      Object.assign(update.$set, {statusDate: Date.now()});
+      const updateDate = new Date();
+      update.$push.statusHistory = {status, date: updateDate, user: updatedBy};
+      Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });

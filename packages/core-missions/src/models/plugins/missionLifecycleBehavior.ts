@@ -7,6 +7,7 @@ import {Model, OperationMap} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
 import {MissionSchema} from '../mission';
 import {ApplicationSchema} from '../application';
+import {EnrollmentSchema} from '../enrollment';
 
 export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
   const Mission = model;
@@ -261,11 +262,13 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
     const ids: Array<ObjectId> = docs.map(doc => doc._id);
     const Application = model.otherModel('Application') as Model<ApplicationSchema>;
+    const Enrollment = model.otherModel('Enrollment') as Model<EnrollmentSchema>;
     // Cascade deletion to applications
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
       const soFar = await promiseSoFar;
-      const {result} = await Application.deleteMany({mission: id});
-      soFar[id] = result;
+      const {result: applications} = await Application.deleteMany({mission: id});
+      const {result: enrollments} = await Enrollment.deleteMany({mission: id});
+      soFar[id] = {applications, enrollments};
       return soFar;
     }, Promise.resolve({}));
     // Cascade deletion to providers

@@ -107,6 +107,7 @@ router.post(
       const {errmsg = ''} = err;
       if (errmsg.startsWith('E11000')) {
         next(createError(409, `An application already exists`));
+        return;
       }
       throw err;
     }

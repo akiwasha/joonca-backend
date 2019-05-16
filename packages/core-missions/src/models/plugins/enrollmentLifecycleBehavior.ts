@@ -95,9 +95,9 @@ export default function applicationLifecycleBehavior(model: Model) {
 
       // Perform operation
       const {result} = await Enrollment.updateOne(
-        {_id: enrollmentSid, status: 'confirmed'},
+        {_sid: enrollmentSid, status: 'confirmed'},
         {
-          $set: {status: 'aborted'}
+          $set: {status: 'aborted', updatedBy: userId}
         },
         {returnOriginal: false}
       );
