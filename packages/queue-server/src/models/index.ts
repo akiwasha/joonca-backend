@@ -1,3 +1,5 @@
-// import {models as authModels} from '@joonca/core-auth';
+import {models as authModels} from '@joonca/core-auth';
 
-export default {};
+export default {
+  ...authModels
+};

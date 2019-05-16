@@ -41,6 +41,7 @@ export const stop = async () => {
     notificationsQueue.close(),
     ivalisNotificationsQueue.close(),
     ivalisOrdersQueues.close(),
+    ivalisWorkersQueue.close(),
     wardenQueue.close()
   ]);
 };
