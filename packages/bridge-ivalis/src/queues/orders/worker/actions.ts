@@ -126,6 +126,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 1, n: 1};
   }
+
   // Propagate update to joonca
   if (status === 'accepted') {
     let mission;
@@ -133,13 +134,13 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
       mission = await castIvalisOrderAsMission(order);
     } catch (err) {
       log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
-      await safeAcknowledgeIvalisNotifications(notificationIds);
       job.progress(100);
       return {ok: 0, n: 0};
     }
     job.progress(50);
     await updateMission(missionSid, mission);
     // Return final result
+    await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
   }
@@ -149,11 +150,13 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(50);
     if (jooncaStatus === 'terminated') {
       // Already terminated, nothing to do
+      await safeAcknowledgeIvalisNotifications(notificationIds);
       job.progress(100);
       return {ok: 1, n: 0};
     }
     await closeMission(missionSid);
     // Return final result
+    await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
   }
