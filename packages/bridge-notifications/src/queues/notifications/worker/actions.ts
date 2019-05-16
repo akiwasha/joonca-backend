@@ -66,7 +66,18 @@ export const notifyClientAboutCancelledApplication = async (job: Job) => {
   const application = await getApplication(applicationSid, {
     population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
   });
-
+  // @TODO
+  return {ok: 1};
+};
+export const notifyClientAboutConfirmedApplication = async (job: Job) => {
+  const {id, name, data} = job;
+  d('notifyClientAboutConfirmedpplication', {id, name, data});
+  const {applicationSid} = data;
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+  // @TODO
   return {ok: 1};
 };
 
