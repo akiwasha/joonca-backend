@@ -1,0 +1,94 @@
+// import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
+import createError from 'http-errors';
+import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
+import {FilterQuery, UpdateQuery} from 'mongodb';
+import {EnrollmentSchema} from '../enrollment';
+
+// Typings
+
+type EnrollmentOpenStatus = 'confirmed';
+type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'completed';
+type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
+
+export interface EnrollmentStatusHistoryItem {
+  status: EnrollmentStatus;
+  date: Date;
+  user: ObjectId;
+}
+
+export interface EnrollmentSchemaStatusProps {
+  status: EnrollmentStatus;
+  statusDate: Date;
+  statusHistory: Array<EnrollmentStatus>;
+  isClosed: boolean;
+}
+
+const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
+  'confirmed' // confirmée
+];
+const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
+  'cancelled', //  annulation manuelle avant schedule
+  'aborted', // annulation après schedule
+  'completed' // enrollment terminée
+];
+
+const DEFAULT_STATUS = 'confirmed';
+
+export const ENROLLMENT_STATUS_ENUM = [...ENROLLMENT_OPEN_STATUS_ENUM, ...ENROLLMENT_CLOSED_STATUS_ENUM];
+
+export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHistoryItem> = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    status: {bsonType: 'string', enum: ENROLLMENT_STATUS_ENUM},
+    date: {bsonType: 'date', default: Date.now},
+    user: {bsonType: 'objectId', ref: 'User'}
+  }
+};
+
+const schemaProps: SchemaProperties<EnrollmentSchemaStatusProps> = {
+  status: {bsonType: 'string', required: true, enum: ENROLLMENT_STATUS_ENUM, default: DEFAULT_STATUS},
+  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusHistory: {bsonType: 'array', required: true, items: enrollmentStatusHistoryItemSchema, default: []},
+  // Pseudo-Virtuals
+  isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
+};
+
+export default function enrollmentApplicationBehavior<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
+  model.addSchemaProperties(schemaProps);
+
+  const getVirtualsForStatus = (status: EnrollmentStatus) => {
+    switch (status) {
+      case 'confirmed': {
+        return {isClosed: false};
+      }
+      case 'cancelled': {
+        return {isClosed: true};
+      }
+      case 'aborted': {
+        return {isClosed: true};
+      }
+      default:
+        throw createError(501, `Unhandled enrollment status="${status}"`);
+    }
+  };
+
+  // React to status
+  model.pre('insert', async (doc: TSchema) => {
+    const {status = DEFAULT_STATUS} = doc;
+    Object.assign(doc, getVirtualsForStatus(status));
+  });
+
+  // React to status updates
+  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+    if (update.$set && update.$set.status) {
+      const {status, updatedBy} = update.$set;
+      if (!update.$push) {
+        update.$push = {};
+      }
+      update.$push.statusHistory = {status, date: new Date(), user: updatedBy};
+      Object.assign(update.$set, {statusDate: Date.now()});
+      Object.assign(update.$set, getVirtualsForStatus(status));
+    }
+  });
+}

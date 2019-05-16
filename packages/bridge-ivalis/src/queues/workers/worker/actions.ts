@@ -8,6 +8,7 @@ import {
   getTimesheet as getIvalisTimesheet,
   getPerson as getIvalisPerson,
   createEnrollment as createIvalisEnrollment,
+  deleteEnrollment as deleteIvalisEnrollment,
   createPerson as createIvalisPerson
 } from 'src/api/ivalis';
 import {
@@ -176,6 +177,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
         status
       )} instead`
     );
+    job.progress(100);
     return {ok: 0, n: 0}; // ok: 1?
   }
   job.progress(25);
@@ -230,6 +232,46 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     $set: {providerId: ivalisEnrollmentId}
   });
   log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
+  job.progress(75);
+
+  // Return final result
+  job.progress(100);
+  return {ok: 1, n: 1};
+};
+
+export const expelWorkerToIvalisOrder = async (job: Job) => {
+  const {id, name, data} = job;
+  const {enrollmentSid} = data;
+
+  assert(enrollmentSid, 'Missing "enrollmentSid" in job data');
+  const enrollment = await getEnrollment(enrollmentSid, {
+    population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
+  });
+  const {mission, worker, user} = enrollment;
+  const {_sid: workerSid} = worker;
+
+  // Check the mission
+  const {_sid: missionSid, status, provider, providerId} = mission;
+  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched mission with sid=${missionSid}`);
+  job.progress(25);
+
+  const {providerId: ivalisEnrollmentId} = enrollment;
+  assert(ivalisEnrollmentId, `Missing providerId in fetched enrollment with sid=${enrollmentSid}`);
+
+  log.info(
+    `About to delete enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+  );
+  const ivalisRes = await deleteIvalisEnrollment(enrollment);
+  d({ivalisRes});
+  log.info(
+    `Successfully deleted enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
+  );
+  // Update joonca provider
+  log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
+  await updateEnrollment(enrollmentSid, {
+    $set: {providerId: ivalisEnrollmentId}
+  });
+  log.info(`Successfully deleted enrollment=${chalkString(enrollmentSid)} in Joonca`);
   job.progress(75);
 
   // Return final result

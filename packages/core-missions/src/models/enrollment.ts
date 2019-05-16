@@ -1,7 +1,7 @@
 import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import enrollmentLifecycleBehavior from './plugins/enrollmentLifecycleBehavior';
-// import applicationStatusPlugin from './plugins/applicationStatusPlugin';
+import enrollmentStatusPlugin from './plugins/enrollmentStatusPlugin';
 
 export interface EnrollmentSchema {
   _id?: ObjectId;
@@ -11,8 +11,6 @@ export interface EnrollmentSchema {
   organization: ObjectId;
   worker: ObjectId;
   user: ObjectId;
-  isArchivedByWorker: boolean;
-  isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
   providerId: string;
 }
@@ -32,6 +30,6 @@ export default class Application extends Model<EnrollmentSchema> {
     provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
     providerId: {bsonType: 'string', required: false, default: '${_sid}'}
   };
-  static plugins = [...defaultPlugins, enrollmentLifecycleBehavior];
+  static plugins = [...defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin];
   static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }

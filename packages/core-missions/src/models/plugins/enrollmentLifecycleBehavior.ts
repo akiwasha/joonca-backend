@@ -87,26 +87,77 @@ export default function applicationLifecycleBehavior(model: Model) {
       );
       // Fetch and check enrollment
       const enrollment = await checkEnrollmentBySid(enrollmentSid);
-      d({enrollment});
-      // const {_id: applicationId, clientStatus, workerStatus} = enrollment;
+      const {status} = enrollment;
       // Check required statuses
-      // if (!['applying', 'confirmed'].includes(workerStatus)) {
-      //   throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
-      // }
-      // const {startsAt: startDate} = application.mission;
-      // const nextStatus = getWorkerCancelStatus(workerStatus, startDate);
-      // // Perform operation
-      // const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
-      // if (!result.n) {
-      //   throw createError(412);
-      // }
-      // log.info(
-      //   `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
-      //     username
-      //   )}) has cancelled its application=${chalkString(enrollmentSid)} with status=${chalkString(nextStatus)}`
-      // );
-      // await notificationsQueue.add('notifyClientAboutCancelledApplication', {enrollmentSid: application._sid});
+      if (status !== 'confirmed') {
+        throw createError(412, `Unhandled status="${status}"`);
+      }
+
+      // Perform operation
+      const {result} = await Enrollment.updateOne(
+        {_id: enrollmentSid, status: 'confirmed'},
+        {
+          $set: {status: 'aborted'}
+        },
+        {returnOriginal: false}
+      );
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has aborted its enrollment=${chalkString(enrollmentSid)}`
+      );
+
+      // Notify providers
+      const {provider} = enrollment;
+      if (provider === 'ivalis') {
+        await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid: enrollment._sid});
+      }
+
       return {ok: 1, n: 1};
     }
+    /*
+    // @NOTE A worker is archiving a closed application for a mission
+    workerArchive: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is archiving application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await Application.findOne(
+        {_sid: applicationSid},
+        {population: {mission: MISSION_QUERY_PROJECTION}}
+      );
+      const {_id: applicationId, isClosed} = application;
+      // Check required statuses
+      if (!isClosed) {
+        throw createError(412, `Can't archive an open application`);
+      }
+      // Perform operation
+      const {result} = await Application.updateOne(
+        {_id: applicationId, isClosed: true},
+        {
+          $set: {isArchivedByWorker: true}
+        },
+        {returnOriginal: false}
+      );
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has archived its application=${chalkString(applicationSid)}`
+      );
+      return {ok: 1, n: 1};
+    },
+    */
   });
 }
