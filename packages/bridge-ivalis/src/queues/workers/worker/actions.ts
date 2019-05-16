@@ -231,7 +231,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   // Update joonca provider
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
   await updateEnrollment(enrollmentSid, {
-    $set: {providerId: ivalisEnrollmentId}
+    $set: {provider: 'ivalis', providerId: ivalisEnrollmentId}
   });
   log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
   job.progress(75);

@@ -19,7 +19,9 @@ const MISSION_QUERY_PROJECTION = {
   status: 1,
   startsAt: 1,
   endsAt: 1,
-  isClosed: 1
+  isClosed: 1,
+  provider: 1,
+  providerId: 1
 };
 
 export default function applicationLifecycleBehavior(model: Model) {
