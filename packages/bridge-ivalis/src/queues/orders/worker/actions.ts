@@ -5,24 +5,19 @@ import {HTTPError} from 'got';
 import createError from 'http-errors';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
-  createEnrollment as createIvalisEnrollment,
-  createPerson as createIvalisPerson,
   getOrder as getIvalisOrder,
   replyOrder as replyIvalisOrder
 } from 'src/api/ivalis';
 import {
   cancelMission,
   createMission,
-  fetchMissionApplications,
   findMission,
   getMission,
   scheduleMission,
   updateMission,
-  updateWorker,
-  updateApplication
+  closeMission
 } from 'src/api/joonca';
-import {MINIMUM_SALARY} from 'src/config/env';
-import {castIvalisOrderAsMission, castWorkerAsIvalisPerson} from 'src/utils/casting';
+import {castIvalisOrderAsMission} from 'src/utils/casting';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -107,7 +102,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 0, n: 0};
   }
-  const {_id: missionId, _sid: missionSid} = missions[0];
+  const {_id: missionId, _sid: missionSid, status: jooncaStatus} = missions[0];
   // Propagate cancellation to joonca
   if (status === 'cancelled') {
     await cancelMission(missionSid);
@@ -144,6 +139,20 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     }
     job.progress(50);
     await updateMission(missionSid, mission);
+    // Return final result
+    job.progress(100);
+    return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
+  }
+
+  // Propagate update to joonca
+  if (status === 'closed') {
+    job.progress(50);
+    if (jooncaStatus === 'terminated') {
+      // Already terminated, nothing to do
+      job.progress(100);
+      return {ok: 1, n: 0};
+    }
+    await closeMission(missionSid);
     // Return final result
     job.progress(100);
     return {ok: 1, n: 1, _id: missionId, _sid: missionSid};

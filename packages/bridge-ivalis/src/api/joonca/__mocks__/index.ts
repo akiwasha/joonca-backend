@@ -127,6 +127,9 @@ export const updateEnrollment = async (sid, worker) => {
 export const cancelMission = async () => {
   return {ok: 1, n: 1};
 };
+export const closeMission = async () => {
+  return {ok: 1, n: 1};
+};
 
 export const fetchMissionApplications = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/joonca/missionApplications.json`);
