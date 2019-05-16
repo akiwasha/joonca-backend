@@ -102,7 +102,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 0, n: 0};
   }
-  const {_id: missionId, _sid: missionSid, status: jooncaStatus} = missions[0];
+  const {_id: missionId, _sid: missionSid, isClosed} = missions[0];
   // Propagate cancellation to joonca
   if (status === 'cancelled') {
     await cancelMission(missionSid);
@@ -148,8 +148,8 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   // Propagate update to joonca
   if (status === 'closed') {
     job.progress(50);
-    if (jooncaStatus === 'terminated') {
-      // Already terminated, nothing to do
+    if (isClosed) {
+      // Already closed, nothing to do
       await safeAcknowledgeIvalisNotifications(notificationIds);
       job.progress(100);
       return {ok: 1, n: 0};
