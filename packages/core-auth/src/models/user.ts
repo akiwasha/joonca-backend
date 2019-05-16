@@ -8,7 +8,9 @@ import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import userSignUpBehavior from './behaviors/userSignUpBehavior';
 import userLogInBehavior from './behaviors/userLogInBehavior';
 
-const isValidMobilePhone = (value: any) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
+export const isTestMobilePhone = (value: any) => /^(\+?33|0)93462\d{4}$/.test(value);
+
+const isValidMobilePhone = (value: any) => isTestMobilePhone(value) || isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
 const {JOONCA_ROOT_PASSWORD = 'pocus'} = process.env;
 
@@ -37,7 +39,7 @@ export default class User extends Model {
     phoneNumber: {
       bsonType: 'string',
       required: false,
-      pattern: '^(\\+?33|0)[1234567]\\d{8}$',
+      pattern: '^(\\+?33|0)[1234567]\\d{8}|(\\+?33|0)93462\\d{4}$', // 093462 is the testing prefix
       validate: [isValidMobilePhone, 'invalid phone number']
     },
     role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},

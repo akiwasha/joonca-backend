@@ -5,6 +5,7 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 // @types
 import {Model, ObjectId} from '@mgcrea/mongozest';
 import log from '@joonca/utils-logger';
+import {isTestMobilePhone} from '../user';
 
 const getRandomInt = (length: number): string =>
   String(Math.floor(Math.random() * Math.floor(Math.pow(10, length) - 1))).padStart(length, '0');
@@ -70,7 +71,8 @@ export default function signUpBehavior(model: Model) {
       const User = model;
       const Device = model.otherModel('Device');
       const {phoneNumber: userPhoneNumber} = await User.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}});
-      const verificationCode = getRandomInt(4);
+      const isTestPhoneNumber = isTestMobilePhone(userPhoneNumber);
+      const verificationCode = isTestPhoneNumber ? userPhoneNumber.slice(-4) : getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
       // Transaction
       let result;
@@ -91,12 +93,14 @@ export default function signUpBehavior(model: Model) {
         session.endSession();
         throw err;
       }
-      // Mailjet send SMS
-      await notificationsQueue.add(
-        'notifyUserAboutVerificationCode',
-        {phoneNumber: userPhoneNumber, verificationCode},
-        {lifo: true} // or {priority: 1}
-      );
+      // Mailjet send SMS if it is not a test phoneNumber (093462XXXX)
+      if (!isTestPhoneNumber) {
+        await notificationsQueue.add(
+          'notifyUserAboutVerificationCode',
+          {phoneNumber: userPhoneNumber, verificationCode},
+          {lifo: true} // or {priority: 1}
+        );
+      }
       // if (!IS_TEST) {
       //   log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
       //   await sendSms({from: 'Joonca', to: userPhoneNumber, text: `Votre code est ${verificationCode}`});

@@ -19,7 +19,8 @@ export const geoPointSchema = {
         {bsonType: 'decimal', minimum: -180, maximum: 180}, // longitude
         {bsonType: 'decimal', minimum: -90, maximum: 90} // latitude
       ]
-    }
+    },
+    interpolated: {bsonType: 'bool', required: false}
   }
 };
 
