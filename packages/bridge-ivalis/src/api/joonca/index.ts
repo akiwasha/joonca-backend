@@ -71,6 +71,13 @@ export const findApplication = async (queryParams: {[s: string]: any} = {}) => {
   return body;
 };
 
+export const findEnrollment = async (queryParams: {[s: string]: any} = {}) => {
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get('/enrollments', {query, json: true});
+  return body;
+};
+
 export const findTimesheet = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
