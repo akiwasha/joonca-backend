@@ -1,0 +1,105 @@
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
+import createResource from '@mongozest/express-resource';
+import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+
+import {
+  WORKER_TIMESHEETS_FILTER,
+  WORKER_TIMESHEETS_PROJECTION,
+  WORKER_POSITIONS_PROJECTION,
+  WORKER_ORGANIZATIONS_PROJECTION,
+  WORKER_MISSIONS_PROJECTION
+} from 'src/config/api';
+
+import defaultPlugins from './plugins/defaultPlugins';
+
+const router = createRouter();
+export default router;
+
+router.get(
+  '/worker/timesheets',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const {_id: workerId} = req.user.worker;
+    const timesheets = await Timesheet.aggregate([
+      {
+        $match: {worker: workerId, ...WORKER_TIMESHEETS_FILTER}
+      },
+      {
+        $lookup: {
+          from: 'missions',
+          localField: 'mission',
+          foreignField: '_id',
+          as: 'missions'
+        }
+      },
+      {
+        $lookup: {
+          from: 'positions',
+          localField: 'position',
+          foreignField: '_id',
+          as: 'positions'
+        }
+      },
+      {
+        $lookup: {
+          from: 'enrollments',
+          localField: 'enrollment',
+          foreignField: '_id',
+          as: 'enrollments'
+        }
+      },
+      {
+        $addFields: {
+          mission: {$arrayElemAt: ['$missions', 0]},
+          position: {$arrayElemAt: ['$positions', 0]},
+          enrollment: {$arrayElemAt: ['$enrollments', 0]}
+        }
+      },
+      {
+        $project: {
+          ...WORKER_TIMESHEETS_PROJECTION,
+          mission: WORKER_MISSIONS_PROJECTION,
+          position: WORKER_POSITIONS_PROJECTION,
+          enrollment: WORKER_ORGANIZATIONS_PROJECTION
+        }
+      },
+      {
+        $project: {
+          ...WORKER_TIMESHEETS_PROJECTION,
+          mission: {$mergeObjects: ['$mission', {position: '$position'}, , {enrollment: '$enrollment'}]},
+          position: WORKER_POSITIONS_PROJECTION,
+          enrollment: WORKER_ORGANIZATIONS_PROJECTION
+        }
+      }
+    ]);
+    res.json(timesheets);
+  })
+);
+
+createResource('Timesheet', {
+  router,
+  middleware: requireUser({role: 'admin', isBlocked: false}),
+  plugins: defaultPlugins,
+  paths: ['/timesheets', '/missions/:mission/timesheets', '/workers/:worker/timesheets'],
+  params: {
+    mission: async (_sid: string, model) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    },
+    worker: async (_sid: string, model) => {
+      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerId) {
+        throw createError(404);
+      }
+      return {worker: workerId};
+    }
+  }
+}).build();

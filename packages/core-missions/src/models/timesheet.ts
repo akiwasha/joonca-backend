@@ -30,6 +30,7 @@ export default class Timesheet extends Model {
     worker: {bsonType: 'objectId', ref: 'Worker', required: true},
     mission: {bsonType: 'objectId', ref: 'Mission', required: true},
     position: {bsonType: 'objectId', ref: 'Position', required: true},
+    enrollment: {bsonType: 'objectId', ref: 'Position', required: true},
 
     isValidated: {bsonType: 'bool', default: false},
     validatedAt: {bsonType: 'date'},

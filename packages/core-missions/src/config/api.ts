@@ -1,0 +1,61 @@
+//
+// # Public
+
+// ## Filters
+export const PUBLIC_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
+
+// ## Projections
+export const PUBLIC_MISSIONS_PROJECTION = {};
+export const PUBLIC_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
+
+// ## Populations
+export const PUBLIC_MISSIONS_POPULATION = {
+  position: {_id: 1, _sid: 1, name: 1, skills: 1, picture: 1},
+  organization: {_id: 1, _sid: 1, name: 1}
+};
+
+//
+// # Worker
+
+// ## Filters
+export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
+export const WORKER_TIMESHEETS_FILTER = {isArchivedByWorker: false};
+
+// ## Projections
+export const WORKER_APPLICATIONS_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  mission: 1,
+  workerStatus: 1,
+  workerStatusDate: 1,
+  clientStatus: 1,
+  clientStatusDate: 1,
+  latestStatus: 1,
+  latestStatusDate: 1,
+  isClosed: 1,
+  createdAt: 1
+};
+export const WORKER_ENROLLMENTS_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  mission: 1,
+  status: 1,
+  statusDate: 1,
+  isClosed: 1,
+  createdAt: 1
+};
+export const WORKER_MISSIONS_PROJECTION = {};
+export const WORKER_ORGANIZATIONS_PROJECTION = {_id: 1, _sid: 1, name: 1};
+export const WORKER_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
+export const WORKER_TIMESHEETS_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  mission: 1,
+  createdAt: 1
+};
+
+// ## Populations
+export const WORKER_MISSIONS_POPULATION = {
+  position: WORKER_POSITIONS_PROJECTION,
+  organization: WORKER_ORGANIZATIONS_PROJECTION
+};

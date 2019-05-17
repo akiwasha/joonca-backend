@@ -1,47 +1,23 @@
 import {Router as createRouter} from 'express';
-import assert from 'assert';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {Model} from '@mgcrea/mongozest';
 import createResource from '@mongozest/express-resource';
 
-import {requireUser, requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
-import defaultPlugins from './plugins/defaultPlugins';
-
-// @types
-import {Application, Request, Response, NextFunction} from 'express';
+import {requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
 import {MissionSchema} from 'src/models/mission';
+import {
+  PUBLIC_MISSIONS_PROJECTION,
+  PUBLIC_MISSIONS_POPULATION,
+  PUBLIC_MISSIONS_FILTER,
+  WORKER_MISSIONS_PROJECTION,
+  WORKER_MISSIONS_POPULATION,
+  WORKER_MISSIONS_FILTER
+} from 'src/config/api';
+import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
 export default router;
-
-// router.post(
-//   '/workers/createProfile',
-//   requireUser({role: 'worker'}),
-//   asyncHandler(async (req, res) => {
-//     const {mongo: db} = req.app.locals;
-//     const Worker = db.model('Worker');
-//     const createdWorker = await Worker.createProfile(req.body, req.user._id);
-//     res.json(createdWorker);
-//   })
-// );
-
-export const PUBLIC_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
-export const PUBLIC_MISSIONS_PROJECTION = {};
-export const PUBLIC_MISSIONS_POPULATION = {
-  position: {_id: 1, _sid: 1, name: 1, skills: 1, picture: 1},
-  organization: {_id: 1, _sid: 1, name: 1}
-};
-
-export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
-export const WORKER_MISSIONS_PROJECTION = {};
-export const WORKER_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
-export const WORKER_ORGANIZATIONS_PROJECTION = {_id: 1, _sid: 1, name: 1};
-
-export const WORKER_MISSIONS_POPULATION = {
-  position: WORKER_POSITIONS_PROJECTION,
-  organization: WORKER_ORGANIZATIONS_PROJECTION
-};
 
 // Public API
 

@@ -5,25 +5,13 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {Decimal128} from 'mongodb';
 
-import {WORKER_MISSIONS_PROJECTION, WORKER_POSITIONS_PROJECTION} from './missions';
+import {
+  WORKER_APPLICATIONS_PROJECTION,
+  WORKER_POSITIONS_PROJECTION,
+  WORKER_MISSIONS_PROJECTION,
+  WORKER_ORGANIZATIONS_PROJECTION
+} from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
-
-export const WORKER_APPLICATIONS_PROJECTION = {
-  _sid: 1,
-  mission: 1,
-  workerStatus: 1,
-  workerStatusDate: 1,
-  clientStatus: 1,
-  clientStatusDate: 1,
-  latestStatus: 1,
-  latestStatusDate: 1,
-  isClosed: 1,
-  createdAt: 1
-};
-export const WORKER_ORGANIZATIONS_PROJECTION = {
-  _sid: 1,
-  name: 1
-};
 
 const router = createRouter();
 export default router;
@@ -78,7 +66,7 @@ router.get(
       {
         $project: {
           ...WORKER_APPLICATIONS_PROJECTION,
-          mission: 1,
+          mission: WORKER_MISSIONS_PROJECTION,
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION
         }
