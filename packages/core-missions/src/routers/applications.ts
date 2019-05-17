@@ -66,7 +66,8 @@ router.get(
       {
         $project: {
           ...WORKER_APPLICATIONS_PROJECTION,
-          mission: WORKER_MISSIONS_PROJECTION,
+          // mission: WORKER_MISSIONS_PROJECTION,
+          mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION
         }
