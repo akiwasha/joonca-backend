@@ -17,11 +17,11 @@ export const fetchMissions = async (queryParams: {[s: string]: any} = {}) => {
 };
 
 export const fetchPastMissions = async (queryParams: {[s: string]: any} = {}) => {
-  const today = new Date().toISOString();
+  const currentDate = new Date().toISOString();
   // {status: {$in: ['published', ]}}
   return await fetchMissions({
     ...queryParams,
-    filter: {status: {$in: ['published']}, startsAt: {$lt: today}}
+    filter: {status: {$in: ['published']}, startsAt: {$lt: currentDate}}
     // population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
   });
 };
