@@ -17,6 +17,7 @@ import {
   createTimesheet,
   getTimesheet,
   getEnrollment,
+  findEnrollment,
   findTimesheet,
   updateTimesheet,
   updateWorker,
@@ -59,28 +60,28 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   job.progress(25);
   assert(ivalisTimesheet && ivalisTimesheet.enrollmentId);
 
-  // Grab related application/enrollmeent
-  const applications = await findApplication({
+  // Grab related enrollmeent
+  const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisTimesheet.enrollmentId},
     projection: {_id: 1, _sid: 1, mission: 1, position: 1, worker: 1}
   });
-  if (!applications.length) {
+  if (!enrollments.length) {
     log.warn(
-      `Failed to find application=${chalkString(ivalisTimesheet.enrollmentId)} as a an existing application in Joonca`
+      `Failed to find enrollment=${chalkString(ivalisTimesheet.enrollmentId)} as a an existing enrollment in Joonca`
     );
     // @NOTE should report an error
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 0, n: 0};
   }
-  assert(applications.length === 1);
-  const application = applications[0];
-  const {worker, mission, position} = application;
+  assert(enrollments.length === 1);
+  const enrollment = enrollments[0];
+  const {worker, mission, position} = enrollment;
 
   // Cast timesheet
   let timesheet;
   try {
-    timesheet = await castIvalisTimesheet(ivalisTimesheet, {worker, mission, position});
+    timesheet = await castIvalisTimesheet(ivalisTimesheet, {worker, mission, position, enrollment: enrollment._id});
   } catch (err) {
     log.warn(`Failed to cast ivalis timesheet=${chalkString(recordId)} from err=${chalkString(err.message)}`);
     throw err;
