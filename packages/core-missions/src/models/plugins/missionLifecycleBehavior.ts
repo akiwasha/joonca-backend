@@ -76,6 +76,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       return {ok: 1, n: 1};
     },
+    // Mission is terminated due to being unscheduled and past
     terminate: async (missionSid: string, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
@@ -93,17 +94,20 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       if (!mission) {
         throw createError(404);
       }
-      const {isClosed, isDraft} = mission;
+      const {isClosed, isDraft, status} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
       if (isDraft) {
         throw createError(400, 'Mission is still a draft');
       }
+      if (status !== 'published') {
+        throw createError(400, 'Mission must be published to be terminated');
+      }
       const nextStatus = 'terminated';
       // First let's terminate the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
-        {_sid: missionSid, isDraft: false, isClosed: false},
+        {_sid: missionSid, isDraft: false, isClosed: false, status: 'published'},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );
@@ -131,6 +135,81 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       );
       log.info(
         `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+          missionSid
+        )}`
+      );
+
+      return {ok: 1, n: 1};
+    },
+    // Mission is closed due to being ended sucessfully
+    end: async (missionSid: string, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is ending mission=${chalkString(
+          missionSid
+        )}`
+      );
+      // @TODO Use session?
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+      const {_id: missionId, isClosed, status} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is already closed');
+      }
+      if (status !== 'scheduled') {
+        throw createError(400, 'Mission must be scheduled to be ended');
+      }
+      const nextStatus = 'ended';
+      // First let's end the mission.
+      const {value: updatedValue} = await Mission.findOneAndUpdate(
+        {_sid: missionSid, isClosed: false, status: 'scheduled'},
+        {$set: {status: nextStatus, updatedBy: user._id}},
+        {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+      );
+      if (!updatedValue) {
+        throw createError(422);
+      }
+      log.info(`mission=${chalkString(missionSid)} has been ended`);
+      // Notify client
+      await notificationsQueue.add('notifyClientAboutEndedMission', {missionSid});
+
+      // Then terminate any non-closed applications
+      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
+      const appplications = await Application.find(
+        {mission: missionId, isClosed: false},
+        {projection: {_id: 1, _sid: 1}}
+      );
+      const applicationIds = appplications.map(application => application._id);
+      const {result: updateResult} = await Application.updateMany(
+        {_id: {$in: applicationIds}},
+        {$set: {clientStatus: 'terminated', updatedBy: user._id}}
+      );
+      log.info(
+        `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+          missionSid
+        )}`
+      );
+
+      // and close any non-confirmed enrollments
+      const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
+      const enrollments = await Enrollment.find(
+        {mission: missionId, status: {$ne: 'confirmed'}},
+        {projection: {_id: 1, _sid: 1}}
+      );
+      const enrollmentIds = enrollments.map(enrollment => enrollment._id);
+      const {result: enrollmentUpdateResult} = await Enrollment.updateMany(
+        {_id: {$in: enrollmentIds}},
+        {$set: {status: 'terminated', updatedBy: user._id}}
+      );
+      log.info(
+        `${chalkNumber(enrollmentUpdateResult.nModified)} enrollments have been terminated along mission=${chalkString(
           missionSid
         )}`
       );

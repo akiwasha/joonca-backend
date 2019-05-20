@@ -7,7 +7,7 @@ import {EnrollmentSchema} from '../enrollment';
 // Typings
 
 type EnrollmentOpenStatus = 'confirmed';
-type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'completed';
+type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'completed' | 'terminated';
 type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
 
 export interface EnrollmentStatusHistoryItem {
@@ -29,7 +29,8 @@ const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
 const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'cancelled', //  annulation manuelle avant schedule
   'aborted', // annulation après schedule
-  'completed' // enrollment terminée
+  'completed', // enrollment terminée
+  'terminated' // terminated as non-confirmed + mission ended
 ];
 
 const DEFAULT_STATUS = 'confirmed';
@@ -66,6 +67,9 @@ export default function enrollmentApplicationBehavior<TSchema extends Enrollment
         return {isClosed: true};
       }
       case 'aborted': {
+        return {isClosed: true};
+      }
+      case 'terminated': {
         return {isClosed: true};
       }
       default:

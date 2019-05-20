@@ -15,7 +15,7 @@ import {
   getMission,
   scheduleMission,
   updateMission,
-  closeMission
+  endMission
 } from 'src/api/joonca';
 import {castIvalisOrderAsMission} from 'src/utils/casting';
 
@@ -158,7 +158,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
       job.progress(100);
       return {ok: 1, n: 0};
     }
-    await closeMission(missionSid);
+    await endMission(missionSid);
     // Return final result
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);

@@ -103,13 +103,13 @@ router.post(
 );
 
 router.post(
-  '/missions/:_sid/close',
+  '/missions/:_sid/end',
   requireAdminUser, // @NOTE client API
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    const result = await Mission.terminate(missionSid, req.user);
+    const result = await Mission.end(missionSid, req.user);
     res.json(result);
   })
 );

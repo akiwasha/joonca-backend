@@ -124,11 +124,11 @@ export const cancelMission = async (sid: string, queryParams: {[s: string]: any}
   return body;
 };
 
-export const closeMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const endMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.post(`/missions/${sid}/close`, {query, json: true});
+  const {body} = await client.post(`/missions/${sid}/end`, {query, json: true});
   return body;
 };
 
