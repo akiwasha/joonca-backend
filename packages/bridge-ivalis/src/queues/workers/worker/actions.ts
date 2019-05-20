@@ -349,7 +349,7 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
   job.progress(25);
 
   // Grab related enrollment
-  const enrollments = await findWorker({
+  const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisEnrollment.id},
     projection: {_id: 1, _sid: 1}
   });
@@ -365,14 +365,50 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
     return {ok: 0, n: 0};
   }
   assert(enrollments.length === 1);
-  const worker = enrollments[0];
+  const enrollment = enrollments[0];
+  job.progress(50);
 
-  const {status} = ivalisEnrollment;
-  log.warn(
-    `Found out that enrollment=${chalkString(ivalisEnrollment.id)} has status=${status}, but not sure what to do...`
-  );
+  const {_sid: enrollmentSid} = enrollment;
+  const {absence} = ivalisEnrollment;
+
+  // Detect enrollment absence
+  if (absence && absence.absent) {
+    log.warn(`Found out that enrollment=${chalkString(ivalisEnrollment.id)} was absent!`);
+    // Update joonca provider
+    log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
+    await updateEnrollment(enrollmentSid, {
+      $set: {status: 'deserted'}
+    });
+    log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
+    job.progress(75);
+  }
 
   // Return final result
   job.progress(100);
   return {ok: 1, n: 1};
 };
+
+/*
+{
+  "enrollment": {
+    "absence": {
+      "absent": true,
+      "comment": "Est allé faire de l'aquaponey à la place..."
+    },
+    "acronym": "A27573",
+    "additionalPerson": false,
+    "comment": "{\"missionSid\":\"bbktU-NBY\",\"workerSid\":\"LIUzpNNAL\",\"enrollmentSid\":\"MQEUu50RJ\"}",
+    "hourlyRate": 10.15,
+    "hourlyRateCurrency": "EUR",
+    "id": "a0R1l000001QMaUEAW",
+    "idExternal": "MQEUu50RJ",
+    "level": 1,
+    "orderId": "a0K1l000001ED2CEAW",
+    "personId": "0031l00000DcG23AAF",
+    "role": "CT",
+    "status": "confirmed",
+    "subsidiary": "FRANCE",
+    "timestamp": "2019-05-16T23:56:23.000+0000"
+  }
+}
+*/
