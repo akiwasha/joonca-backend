@@ -5,7 +5,8 @@ import {RedisOptions} from 'ioredis';
 import Arena from 'bull-arena';
 import {parse} from 'url';
 import {asyncHandler} from '@mongozest/express-resource';
-import {workersQueue} from '@joonca/bridge-ivalis';
+import {notificationsQueue, ordersQueue, workersQueue} from '@joonca/bridge-ivalis';
+import createError from 'http-errors';
 
 import {REDIS_URI, REDIS_PASSWORD, IS_PROD} from 'src/config/env';
 
@@ -64,11 +65,27 @@ const skipMiddleware = (req: Request, res: Response, next: NextFunction) => {
 queues.use('/arena', IS_PROD ? requireAdminUser : skipMiddleware, arena);
 
 queues.post(
-  '/bridge-ivalis/workers/add/:name',
+  '/bridge-ivalis/:queueName/add/:jobName',
   IS_PROD ? requireAdminUser : skipMiddleware,
-  asyncHandler(async (req, res) => {
-    const {name} = req.params;
-    const job = await workersQueue.add(name, req.body);
+  asyncHandler(async (req: Request, res: Response) => {
+    const {queueName, jobName} = req.params;
+    let job;
+    switch (queueName) {
+      case 'notifications': {
+        job = await notificationsQueue.add(jobName, req.body);
+        break;
+      }
+      case 'orders': {
+        job = await ordersQueue.add(jobName, req.body);
+        break;
+      }
+      case 'workers': {
+        job = await workersQueue.add(jobName, req.body);
+        break;
+      }
+      default:
+        throw createError(400);
+    }
     res.json(job);
   })
 );
