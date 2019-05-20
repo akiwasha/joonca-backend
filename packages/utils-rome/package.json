@@ -18,10 +18,10 @@
     "lodash": "^4.17.11"
   },
   "devDependencies": {
-    "@babel/cli": "7.2.3",
-    "@babel/core": "7.2.2",
-    "@types/bunyan": "^1.8.5",
+    "@babel/cli": "^7.4.4",
+    "@babel/core": "^7.4.4",
+    "@types/bunyan": "^1.8.6",
     "@types/through2": "^2.0.34",
-    "typescript": "^3.3.3"
+    "typescript": "^3.5.0-rc"
   }
 }

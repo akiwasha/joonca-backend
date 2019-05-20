@@ -16,17 +16,17 @@
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
     "@mgcrea/mongozest": "1.0.0",
-    "@sentry/node": "^4.5.3",
+    "@sentry/node": "^5.2.0",
     "async-exit-hook": "^2.0.1",
-    "bluebird": "^3.5.3",
+    "bluebird": "^3.5.4",
     "chalk": "^2.4.2",
     "express-error-slack": "^1.1.1",
     "redis": "^2.8.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.2.3",
-    "@babel/core": "7.2.2",
-    "@types/bluebird": "^3.5.25",
-    "typescript": "^3.3.3"
+    "@babel/cli": "^7.4.4",
+    "@babel/core": "^7.4.4",
+    "@types/bluebird": "^3.5.26",
+    "typescript": "^3.5.0-rc"
   }
 }

@@ -18,22 +18,22 @@
   "dependencies": {
     "@joonca/bridge-ivalis": "1.0.0",
     "@joonca/bridge-notifications": "1.0.0",
-    "@joonca/service-warden": "1.0.0",
     "@joonca/core-files": "1.0.0",
-    "@joonca/core-users": "1.0.0",
     "@joonca/core-missions": "1.0.0",
+    "@joonca/core-users": "1.0.0",
+    "@joonca/service-warden": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-server": "1.0.0",
-    "body-parser": "^1.18.3",
+    "body-parser": "^1.19.0",
     "bull-arena": "^2.6.3",
     "cors": "^2.8.5",
-    "express": "^4.16.4"
+    "express": "^4.17.0"
   },
   "devDependencies": {
-    "@babel/cli": "7.2.3",
-    "@babel/core": "7.2.2",
+    "@babel/cli": "^7.4.4",
+    "@babel/core": "^7.4.4",
     "@babel/node": "^7.2.2",
-    "jest": "^24.1.0",
-    "typescript": "^3.3.3"
+    "jest": "^24.8.0",
+    "typescript": "^3.5.0-rc"
   }
 }
