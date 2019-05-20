@@ -104,13 +104,15 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
   const {_id: missionId, _sid: missionSid, isClosed} = missions[0];
   // Propagate cancellation to joonca
+  // Mission has been cancelled by Ivalis
   if (status === 'cancelled') {
     await cancelMission(missionSid);
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1};
   }
-  // Propagate schedule to joonca
+  // Propagate enrollmentDeadline to joonca
+  // Mission is now refusing any enrollment (usualy -2H)
   if (status === 'locked') {
     try {
       await scheduleMission(missionSid);
@@ -128,6 +130,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
 
   // Propagate update to joonca
+  // Mission has new information
   if (status === 'accepted') {
     let mission;
     try {
@@ -146,6 +149,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
 
   // Propagate update to joonca
+  // Mission has ended properly
   if (status === 'closed') {
     job.progress(50);
     if (isClosed) {

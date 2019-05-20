@@ -116,21 +116,26 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
     blacklisted: isBlacklisted,
     earlyDeparture: wasEarlyDeparture,
     workHours,
-    workPeriods
+    workPeriods: ivalisWorkPeriods = []
   } = ivalisTimesheet;
+
+  const workPeriods = ivalisWorkPeriods.map(({start, end}) => ({
+    startDate: new Date(start),
+    endDate: new Date(end)
+  }));
+
   const timesheet: TimesheetInput = {
     ...otherProps,
 
     isValidated,
     validatedAt: isValidated ? new Date() : undefined,
-    isBlacklisted,
 
     workHours,
     workPeriods,
     workBlames: {
       wasLateArrival: false,
       wasEarlyDeparture,
-      didMisconduct: false
+      wasBlacklisted: isBlacklisted
     },
 
     // Source

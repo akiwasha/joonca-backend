@@ -40,7 +40,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
     if (isMongoError) {
       // Validation error
       if (err.code === 121) {
-        next(createError(422));
+        next(createError(422, err.message));
         return;
       }
       // Duplicate key errors

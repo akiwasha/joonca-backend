@@ -34,7 +34,6 @@ export default class Timesheet extends Model {
 
     isValidated: {bsonType: 'bool', default: false},
     validatedAt: {bsonType: 'date'},
-    isBlacklisted: {bsonType: 'bool', default: false},
     // isDraft: {bsonType: 'bool', default: false},
     // isDraft: {bsonType: 'bool', default: false},
     // isDraft: {bsonType: 'bool', default: false},
@@ -67,8 +66,8 @@ export default class Timesheet extends Model {
       additionalProperties: false,
       properties: {
         wasLateArrival: {bsonType: 'bool', default: false},
-        wasEarlyDeparture: {bsonType: 'bool', default: false}
-        // didMisconduct: {bsonType: 'bool', default: false}
+        wasEarlyDeparture: {bsonType: 'bool', default: false},
+        wasBlacklisted: {bsonType: 'bool', default: false}
       }
     },
 
