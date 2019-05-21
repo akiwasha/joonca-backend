@@ -4,29 +4,11 @@ import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {MissionSchema} from '../mission';
 
-// Typings
+// Status
 
 type MissionOpenStatus = 'draft' | 'published' | 'scheduled' | 'started';
 type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
 type MissionStatus = MissionOpenStatus | MissionClosedStatus;
-
-export interface MissionStatusHistoryItem {
-  status: MissionStatus;
-  date: Date;
-  user: ObjectId;
-}
-
-export interface MissionSchemaStatusProps {
-  status: MissionStatus;
-  statusDate: Date;
-  statusHistory: Array<MissionStatusHistoryItem>;
-  isDraft: boolean;
-  isPublished: boolean;
-  isScheduled: boolean;
-  isClosed: boolean;
-}
-
-//
 
 const MISSION_OPEN_STATUS_ENUM: Array<MissionOpenStatus> = [
   'draft', // brouillon
@@ -42,9 +24,18 @@ const MISSION_CLOSED_STATUS_ENUM: Array<MissionClosedStatus> = [
   'ended' // mission terminée
 ];
 
-const DEFAULT_STATUS = 'draft';
+// Status defaults
 
-export const MISSION_STATUS_ENUM = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
+export const MISSION_STATUS_ENUM: Array<MissionStatus> = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
+export const MISSION_DEFAULT_STATUS: MissionStatus = 'draft';
+
+// Status history
+
+export interface MissionStatusHistoryItem {
+  status: MissionStatus;
+  date: Date;
+  user: ObjectId;
+}
 
 export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem> = {
   bsonType: 'object',
@@ -56,8 +47,20 @@ export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem
   }
 };
 
+// Actual plugin schema
+
+export interface MissionSchemaStatusProps {
+  status: MissionStatus;
+  statusDate: Date;
+  statusHistory: Array<MissionStatusHistoryItem>;
+  isDraft: boolean;
+  isPublished: boolean;
+  isScheduled: boolean;
+  isClosed: boolean;
+}
+
 const schemaProps: SchemaProperties<MissionSchemaStatusProps> = {
-  status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: DEFAULT_STATUS},
+  status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: MISSION_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusHistory: {bsonType: 'array', required: true, items: missionStatusHistoryItemSchema, default: []},
   // Pseudo-Virtuals
@@ -79,19 +82,17 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       case 'published': {
         return {isDraft: false, isPublished: true, isClosed: false, isScheduled: false};
       }
-      case 'terminated': {
-        return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
-      }
       case 'scheduled': {
         return {isDraft: false, isPublished: true, isClosed: false, isScheduled: true};
       }
+      // ?
       case 'started': {
         return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
       }
-      case 'cancelled': {
-        return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
-      }
-      case 'aborted': {
+      case 'terminated':
+      case 'cancelled':
+      case 'aborted':
+      case 'ended': {
         return {isDraft: false, isPublished: false, isClosed: true, isScheduled: false};
       }
       default:
