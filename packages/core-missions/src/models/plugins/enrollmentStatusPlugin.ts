@@ -4,17 +4,11 @@ import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {EnrollmentSchema} from '../enrollment';
 
-// Typings
+// Status
 
 type EnrollmentOpenStatus = 'confirmed';
 type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'ended' | 'terminated';
 type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
-
-export interface EnrollmentStatusHistoryItem {
-  status: EnrollmentStatus;
-  date: Date;
-  user: ObjectId;
-}
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
   'confirmed' // confirmée
@@ -27,9 +21,21 @@ const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'terminated' // terminated as non-confirmed + mission ended
 ];
 
-export const ENROLLMENT_DEFAULT_STATUS = 'confirmed';
+// Status defaults
 
-export const ENROLLMENT_STATUS_ENUM = [...ENROLLMENT_OPEN_STATUS_ENUM, ...ENROLLMENT_CLOSED_STATUS_ENUM];
+export const ENROLLMENT_STATUS_ENUM: Array<EnrollmentStatus> = [
+  ...ENROLLMENT_OPEN_STATUS_ENUM,
+  ...ENROLLMENT_CLOSED_STATUS_ENUM
+];
+export const ENROLLMENT_DEFAULT_STATUS: EnrollmentStatus = 'confirmed';
+
+// Status history schema
+
+export interface EnrollmentStatusHistoryItem {
+  status: EnrollmentStatus;
+  date: Date;
+  user: ObjectId;
+}
 
 export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHistoryItem> = {
   bsonType: 'object',
@@ -40,6 +46,8 @@ export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHisto
     user: {bsonType: 'objectId', ref: 'User'}
   }
 };
+
+// Actual plugin schema
 
 export interface EnrollmentSchemaStatusProps {
   status: EnrollmentStatus;

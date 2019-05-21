@@ -1,21 +1,14 @@
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
-import {ApplicationSchema} from '../application';
 import {FilterQuery, UpdateQuery} from 'mongodb';
+import {ApplicationSchema} from '../application';
 
-// Typings
+// Status
 
 type ApplicationStatusRole = 'client' | 'worker';
 type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed' | 'aborted' | 'deserted' | 'vanished';
 type ApplicationClientStatus = 'pending' | 'rejected' | 'accepted' | 'cancelled' | 'terminated' | 'scheduled';
 type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
-
-export interface ApplicationStatusHistoryItem {
-  status: ApplicationStatus;
-  role: ApplicationStatusRole;
-  date: Date;
-  user: ObjectId;
-}
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature
@@ -40,8 +33,20 @@ const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
   ...APPLICATION_CLIENT_STATUS_ENUM
 ];
 
-const WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
-const CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
+// Status defaults
+
+export const APPLICATION_WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
+export const APPLICATION_CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
+export const APPLICATION_DEFAULT_STATUS: ApplicationStatus = APPLICATION_WORKER_DEFAULT_STATUS;
+
+// Status history
+
+export interface ApplicationStatusHistoryItem {
+  status: ApplicationStatus;
+  role: ApplicationStatusRole;
+  date: Date;
+  user: ObjectId;
+}
 
 export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHistoryItem> = {
   bsonType: 'object',
@@ -53,6 +58,8 @@ export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHis
     user: {bsonType: 'objectId', ref: 'User'}
   }
 };
+
+// Actual plugin schema
 
 export interface ApplicationSchemaStatusProps {
   // @deprecated
@@ -76,11 +83,16 @@ export interface ApplicationSchemaStatusProps {
 
 const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
   // @deprecated
-  latestStatus: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: WORKER_DEFAULT_STATUS},
+  latestStatus: {
+    bsonType: 'string',
+    required: true,
+    enum: APPLICATION_STATUS_ENUM,
+    default: APPLICATION_DEFAULT_STATUS
+  },
   latestStatusDate: {bsonType: 'date', required: true, default: Date.now},
   latestStatusRole: {bsonType: 'string', enum: ['worker', 'client']},
   // Global status
-  status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: WORKER_DEFAULT_STATUS},
+  status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: APPLICATION_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusRole: {bsonType: 'string', enum: ['worker', 'client']},
   statusHistory: {bsonType: 'array', required: true, items: applicationStatusHistoryItemSchema, default: []},
@@ -89,7 +101,7 @@ const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
     bsonType: 'string',
     required: true,
     enum: APPLICATION_WORKER_STATUS_ENUM,
-    default: WORKER_DEFAULT_STATUS
+    default: APPLICATION_WORKER_DEFAULT_STATUS
   },
   workerStatusDate: {bsonType: 'date', required: true, default: Date.now},
   // Client status
@@ -97,7 +109,7 @@ const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
     bsonType: 'string',
     required: true,
     enum: APPLICATION_CLIENT_STATUS_ENUM,
-    default: CLIENT_DEFAULT_STATUS
+    default: APPLICATION_CLIENT_DEFAULT_STATUS
   },
   clientStatusDate: {bsonType: 'date', required: true, default: Date.now},
   // Pseudo-Virtuals
@@ -137,7 +149,7 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
 
   // Insertion virtuals
   model.pre('insert', async (doc: TSchema) => {
-    const {status = WORKER_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
+    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
     Object.assign(doc, getVirtualsForWorkerStatus(status));
     doc.statusHistory = [{status, date: statusDate, user: createdBy, role: 'worker'}];
   });
