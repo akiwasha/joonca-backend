@@ -7,7 +7,7 @@ import {EnrollmentSchema} from '../enrollment';
 // Status
 
 type EnrollmentOpenStatus = 'confirmed';
-type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'ended' | 'terminated';
+type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'terminated' | 'completed';
 type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
@@ -17,8 +17,8 @@ const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'cancelled', //  annulation manuelle avant schedule
   'aborted', // annulation après schedule mais avant mission
   'deserted', // non présentation le jour J
-  'ended', // enrollment terminée
-  'terminated' // terminated as non-confirmed + mission ended
+  'terminated', // terminated as non-confirmed + mission ended
+  'completed' // mission effectuée
 ];
 
 // Status defaults
@@ -72,19 +72,11 @@ export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>
       case 'confirmed': {
         return {isClosed: false};
       }
-      case 'cancelled': {
-        return {isClosed: true};
-      }
-      case 'aborted': {
-        return {isClosed: true};
-      }
-      case 'deserted': {
-        return {isClosed: true};
-      }
-      case 'terminated': {
-        return {isClosed: true};
-      }
-      case 'ended': {
+      case 'cancelled':
+      case 'aborted':
+      case 'deserted':
+      case 'terminated':
+      case 'completed': {
         return {isClosed: true};
       }
       default:
