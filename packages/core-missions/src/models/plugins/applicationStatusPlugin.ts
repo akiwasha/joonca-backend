@@ -1,8 +1,23 @@
-import {Model} from '@mgcrea/mongozest';
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import createError from 'http-errors';
+import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
+import {ApplicationSchema} from '../application';
+import {FilterQuery, UpdateQuery} from 'mongodb';
 
-const APPLICATION_WORKER_STATUS_ENUM = [
+// Typings
+
+type ApplicationStatusRole = 'client' | 'worker';
+type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed' | 'aborted' | 'deserted' | 'vanished';
+type ApplicationClientStatus = 'pending' | 'rejected' | 'accepted' | 'cancelled' | 'terminated' | 'scheduled';
+type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
+
+export interface ApplicationStatusHistoryItem {
+  status: ApplicationStatus;
+  role: ApplicationStatusRole;
+  date: Date;
+  user: ObjectId;
+}
+
+const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature
   // 'acknowledged', // prise en compte de la réponse du client
   'withdrawn', // annulation avant confirmation de présence
@@ -11,7 +26,7 @@ const APPLICATION_WORKER_STATUS_ENUM = [
   'deserted', // annulation moins de 24h avant l'évènement (ou avant enrollmentDeadline?)
   'vanished' // non présentation le jour J // @TODO enrollment
 ];
-const APPLICATION_CLIENT_STATUS_ENUM = [
+const APPLICATION_CLIENT_STATUS_ENUM: Array<ApplicationClientStatus> = [
   'pending', // en attente
   // 'reviewing', // pris connaissance
   'rejected', // rejet
@@ -20,9 +35,15 @@ const APPLICATION_CLIENT_STATUS_ENUM = [
   'terminated', // annulation automatique
   'scheduled' // confirmation/programmation
 ];
-const APPLICATION_STATUS_ENUM = [...APPLICATION_WORKER_STATUS_ENUM, ...APPLICATION_CLIENT_STATUS_ENUM];
+const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
+  ...APPLICATION_WORKER_STATUS_ENUM,
+  ...APPLICATION_CLIENT_STATUS_ENUM
+];
 
-const applicationStatusSchema = {
+const WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
+const CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
+
+export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHistoryItem> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -33,24 +54,58 @@ const applicationStatusSchema = {
   }
 };
 
-export default function missionApplicationBehavior<TSchema>(model: Model<TSchema>) {
-  model.addSchemaProperties({
-    // status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: 'draft'},
-    statusHistory: {bsonType: 'array', required: true, items: applicationStatusSchema},
-    latestStatus: {bsonType: 'string', enum: APPLICATION_STATUS_ENUM, default: 'applying'},
-    latestStatusDate: {bsonType: 'date', default: Date.now},
-    // worker
-    workerStatus: {bsonType: 'string', enum: APPLICATION_WORKER_STATUS_ENUM, default: 'applying'},
-    workerStatusDate: {bsonType: 'date', default: Date.now},
-    clientStatus: {
-      bsonType: 'string',
-      enum: APPLICATION_CLIENT_STATUS_ENUM,
-      default: 'pending'
-    },
-    clientStatusDate: {bsonType: 'date', default: Date.now},
-    // Pseudo-Virtuals
-    isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
-  });
+export interface ApplicationSchemaStatusProps {
+  // @deprecated
+  latestStatus?: ApplicationStatus;
+  latestStatusDate?: Date;
+  latestStatusRole?: ApplicationStatusRole;
+  // Global status
+  status: ApplicationStatus;
+  statusDate: Date;
+  statusRole: ApplicationStatusRole;
+  statusHistory: Array<ApplicationStatusHistoryItem>;
+  // Worker status
+  workerStatus: ApplicationWorkerStatus;
+  workerStatusDate: Date;
+  // Client status
+  clientStatus: ApplicationClientStatus;
+  clientStatusDate: Date;
+  // Pseudo-Virtuals
+  isClosed: boolean;
+}
+
+const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
+  // @deprecated
+  latestStatus: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: WORKER_DEFAULT_STATUS},
+  latestStatusDate: {bsonType: 'date', required: true, default: Date.now},
+  latestStatusRole: {bsonType: 'string', enum: ['worker', 'client']},
+  // Global status
+  status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: WORKER_DEFAULT_STATUS},
+  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusRole: {bsonType: 'string', enum: ['worker', 'client']},
+  statusHistory: {bsonType: 'array', required: true, items: applicationStatusHistoryItemSchema, default: []},
+  // Worker status
+  workerStatus: {
+    bsonType: 'string',
+    required: true,
+    enum: APPLICATION_WORKER_STATUS_ENUM,
+    default: WORKER_DEFAULT_STATUS
+  },
+  workerStatusDate: {bsonType: 'date', required: true, default: Date.now},
+  // Client status
+  clientStatus: {
+    bsonType: 'string',
+    required: true,
+    enum: APPLICATION_CLIENT_STATUS_ENUM,
+    default: CLIENT_DEFAULT_STATUS
+  },
+  clientStatusDate: {bsonType: 'date', required: true, default: Date.now},
+  // Pseudo-Virtuals
+  isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
+};
+
+export default function applicationStatusPlugin<TSchema extends ApplicationSchema>(model: Model<TSchema>) {
+  model.addSchemaProperties(schemaProps);
 
   const getVirtualsForClientStatus = (status: string) => {
     switch (status) {
@@ -80,14 +135,15 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
     }
   };
 
-  // React to status
-  // model.pre('insert', async <T>(doc: T) => {
-  //   const {status = 'draft'} = doc;
-  //   Object.assign(doc, getVirtualsForStatus(status));
-  // });
+  // Insertion virtuals
+  model.pre('insert', async (doc: TSchema) => {
+    const {status = WORKER_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
+    Object.assign(doc, getVirtualsForWorkerStatus(status));
+    doc.statusHistory = [{status, date: statusDate, user: createdBy, role: 'worker'}];
+  });
 
-  // React to status updates
-  model.pre('update', async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema) => {
+  // Update virtuals
+  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     // clientStatus
     if (update.$set && update.$set.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
@@ -99,6 +155,10 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
       update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy};
       update.$set.latestStatus = clientStatus;
       update.$set.latestStatusDate = date;
+      update.$set.latestStatusRole = 'client';
+      update.$set.status = clientStatus;
+      update.$set.statusDate = date;
+      update.$set.statusRole = 'client';
     }
     // workerStatus
     if (update.$set && update.$set.workerStatus) {
@@ -111,6 +171,10 @@ export default function missionApplicationBehavior<TSchema>(model: Model<TSchema
       update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy};
       update.$set.latestStatus = workerStatus;
       update.$set.latestStatusDate = date;
+      update.$set.latestStatusRole = 'worker';
+      update.$set.status = workerStatus;
+      update.$set.statusDate = date;
+      update.$set.statusRole = 'worker';
     }
   });
 }

@@ -8,11 +8,12 @@ import missionStatusPlugin, {MissionSchemaStatusProps} from './plugins/missionSt
 import defaultPlugins from './plugins/defaultPlugins';
 import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place} from './schemas';
 import {languagesSchema, LanguageLevels, ExperienceLevel, EducationLevel} from '@joonca/core-users/src/models/schemas';
+import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
 
 // createModel(schema, {plugins, indexes, virtuals})
 // new Schema() en back avec le traversing and co
 
-export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps {
+export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
   // Position
   headCount: number;
@@ -116,7 +117,7 @@ const schema: Schema<MissionSchema> = {
 // @TODO move-me to standalone package
 export default class Mission extends Model<MissionSchema> {
   static modelName = 'Mission';
-  static schema: Schema<MissionSchema> = schema;
+  static schema = schema;
   static plugins = [
     missionDatesPlugin,
     missionStatusPlugin,

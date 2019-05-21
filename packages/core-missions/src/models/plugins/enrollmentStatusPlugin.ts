@@ -16,13 +16,6 @@ export interface EnrollmentStatusHistoryItem {
   user: ObjectId;
 }
 
-export interface EnrollmentSchemaStatusProps {
-  status: EnrollmentStatus;
-  statusDate: Date;
-  statusHistory: Array<EnrollmentStatus>;
-  isClosed: boolean;
-}
-
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
   'confirmed' // confirmée
 ];
@@ -34,7 +27,7 @@ const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'terminated' // terminated as non-confirmed + mission ended
 ];
 
-const DEFAULT_STATUS = 'confirmed';
+export const ENROLLMENT_DEFAULT_STATUS = 'confirmed';
 
 export const ENROLLMENT_STATUS_ENUM = [...ENROLLMENT_OPEN_STATUS_ENUM, ...ENROLLMENT_CLOSED_STATUS_ENUM];
 
@@ -48,15 +41,22 @@ export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHisto
   }
 };
 
+export interface EnrollmentSchemaStatusProps {
+  status: EnrollmentStatus;
+  statusDate: Date;
+  statusHistory: Array<EnrollmentStatusHistoryItem>;
+  isClosed: boolean;
+}
+
 const schemaProps: SchemaProperties<EnrollmentSchemaStatusProps> = {
-  status: {bsonType: 'string', required: true, enum: ENROLLMENT_STATUS_ENUM, default: DEFAULT_STATUS},
+  status: {bsonType: 'string', required: true, enum: ENROLLMENT_STATUS_ENUM, default: ENROLLMENT_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusHistory: {bsonType: 'array', required: true, items: enrollmentStatusHistoryItemSchema, default: []},
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export default function enrollmentApplicationBehavior<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
+export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: EnrollmentStatus) => {
@@ -84,13 +84,14 @@ export default function enrollmentApplicationBehavior<TSchema extends Enrollment
     }
   };
 
-  // React to status
+  // Insertion virtuals
   model.pre('insert', async (doc: TSchema) => {
-    const {status = DEFAULT_STATUS} = doc;
+    const {status = ENROLLMENT_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
+    doc.statusHistory = [{status, date: statusDate, user: createdBy}];
   });
 
-  // React to status updates
+  // Update virtuals
   model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.status) {
       const {status, updatedBy} = update.$set;

@@ -19,7 +19,7 @@ export interface MissionStatusHistoryItem {
 export interface MissionSchemaStatusProps {
   status: MissionStatus;
   statusDate: Date;
-  statusHistory: Array<MissionStatus>;
+  statusHistory: Array<MissionStatusHistoryItem>;
   isDraft: boolean;
   isPublished: boolean;
   isScheduled: boolean;
@@ -101,8 +101,9 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
   // React to status
   model.pre('insert', async (doc: TSchema) => {
-    const {status = DEFAULT_STATUS} = doc;
+    const {status = DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
+    doc.statusHistory = [{status, date: statusDate, user: createdBy}];
   });
 
   // React to status updates

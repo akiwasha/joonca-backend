@@ -1,9 +1,10 @@
 import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
-import applicationStatusPlugin from './plugins/applicationStatusPlugin';
+import applicationStatusPlugin, {ApplicationSchemaStatusProps} from './plugins/applicationStatusPlugin';
+import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
 
-export interface ApplicationSchema {
+export interface ApplicationSchema extends ApplicationSchemaStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
   mission: ObjectId;
   position: ObjectId;
@@ -16,20 +17,22 @@ export interface ApplicationSchema {
   providerId: string;
 }
 
+const schema: SchemaProperties<ApplicationSchema> = {
+  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
+  organization: {bsonType: 'objectId', ref: 'Organization', required: true},
+  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
+  user: {bsonType: 'objectId', ref: 'User', required: true},
+  isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
+  isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
+  // Source
+  provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
+  providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+};
+
 export default class Application extends Model<ApplicationSchema> {
   static modelName = 'Application';
-  static schema: SchemaProperties<ApplicationSchema> = {
-    mission: {bsonType: 'objectId', ref: 'Mission', required: true},
-    position: {bsonType: 'objectId', ref: 'Position', required: true},
-    organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-    worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-    user: {bsonType: 'objectId', ref: 'User', required: true},
-    isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
-    isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
-    // Source
-    provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-    providerId: {bsonType: 'string', required: false, default: '${_sid}'}
-  };
+  static schema = schema;
   static plugins = [...defaultPlugins, applicationStatusPlugin, applicationLifecycleBehavior];
   static indexes = [
     [{mission: 1, position: 1, worker: 1}, {unique: true}],

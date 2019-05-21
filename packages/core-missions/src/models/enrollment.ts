@@ -1,9 +1,10 @@
-import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
+import {Model, ObjectId, SchemaProperties, Schema} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 import enrollmentLifecycleBehavior from './plugins/enrollmentLifecycleBehavior';
-import enrollmentStatusPlugin from './plugins/enrollmentStatusPlugin';
+import enrollmentStatusPlugin, {EnrollmentSchemaStatusProps} from './plugins/enrollmentStatusPlugin';
+import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
 
-export interface EnrollmentSchema {
+export interface EnrollmentSchema extends EnrollmentSchemaStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
   application: ObjectId;
   mission: ObjectId;
@@ -11,25 +12,29 @@ export interface EnrollmentSchema {
   organization: ObjectId;
   worker: ObjectId;
   user: ObjectId;
+  isArchivedByWorker: boolean;
+  isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
   providerId: string;
 }
 
+const schema: Schema<EnrollmentSchema> = {
+  application: {bsonType: 'objectId', ref: 'Application', required: true},
+  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
+  organization: {bsonType: 'objectId', ref: 'Organization', required: true},
+  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
+  user: {bsonType: 'objectId', ref: 'User', required: true},
+  isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
+  isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
+  // Source
+  provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
+  providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+};
+
 export default class Application extends Model<EnrollmentSchema> {
   static modelName = 'Enrollment';
-  static schema: SchemaProperties<EnrollmentSchema> = {
-    application: {bsonType: 'objectId', ref: 'Application', required: true},
-    mission: {bsonType: 'objectId', ref: 'Mission', required: true},
-    position: {bsonType: 'objectId', ref: 'Position', required: true},
-    organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-    worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-    user: {bsonType: 'objectId', ref: 'User', required: true},
-    isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
-    isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
-    // Source
-    provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-    providerId: {bsonType: 'string', required: false, default: '${_sid}'}
-  };
+  static schema = schema;
   static plugins = [...defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin];
   static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }
