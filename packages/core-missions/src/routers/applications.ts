@@ -208,7 +208,6 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {_sid} = req.params;
-    d(Application.statics);
     const result = await Application.workerArchive(_sid, req.user);
     res.json(result);
   })

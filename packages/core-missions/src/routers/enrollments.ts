@@ -116,3 +116,31 @@ router.post(
     res.json(result);
   })
 );
+
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/enrollments/:_sid/archive',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Enrollment = db.model('Enrollment');
+    const {_sid} = req.params;
+    const result = await Enrollment.workerArchive(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// @TODO {$or: [{role: 'admin'}]}
+router.get(
+  '/worker/enrollments/:_sid/timesheet',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Enrollment = db.model('Enrollment');
+    const {_sid} = req.params;
+    const result = await Enrollment.getTimesheet(_sid, req.user);
+    res.json(result);
+  })
+);

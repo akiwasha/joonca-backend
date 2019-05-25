@@ -63,7 +63,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   // Grab related enrollmeent
   const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisTimesheet.enrollmentId},
-    projection: {_id: 1, _sid: 1, mission: 1, position: 1, worker: 1}
+    projection: {_id: 1, _sid: 1, mission: 1, position: 1, worker: 1, user: 1}
   });
   if (!enrollments.length) {
     log.warn(
@@ -76,12 +76,18 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   }
   assert(enrollments.length === 1);
   const enrollment = enrollments[0];
-  const {_sid: enrollmentSid, worker, mission, position} = enrollment;
+  const {_sid: enrollmentSid, worker, user, mission, position} = enrollment;
 
   // Cast timesheet
   let timesheet;
   try {
-    timesheet = await castIvalisTimesheet(ivalisTimesheet, {worker, mission, position, enrollment: enrollment._id});
+    timesheet = await castIvalisTimesheet(ivalisTimesheet, {
+      worker,
+      user,
+      mission,
+      position,
+      enrollment: enrollment._id
+    });
   } catch (err) {
     log.warn(`Failed to cast ivalis timesheet=${chalkString(recordId)} from err=${chalkString(err.message)}`);
     throw err;

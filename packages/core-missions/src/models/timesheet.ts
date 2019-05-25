@@ -25,6 +25,7 @@ export const correctionSchema: JsonSchema<any> = {
 
 export interface Timesheet {
   _id?: ObjectId;
+  user: ObjectId;
   mission: ObjectId;
   position: ObjectId;
   enrollment: ObjectId;
@@ -51,6 +52,7 @@ export interface Timesheet {
 }
 
 const schema: Schema<Timesheet> = {
+  user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},

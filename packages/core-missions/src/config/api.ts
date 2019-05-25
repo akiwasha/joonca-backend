@@ -39,7 +39,6 @@ export const WORKER_ENROLLMENTS_PROJECTION = {
   _id: 1,
   _sid: 1,
   mission: 1,
-  timesheet: 1,
   status: 1,
   statusDate: 1,
   isClosed: 1,

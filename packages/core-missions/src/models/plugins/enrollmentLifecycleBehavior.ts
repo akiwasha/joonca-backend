@@ -10,6 +10,7 @@ import {createUTCDate} from 'src/utils/date';
 
 import {MissionSchema} from '../mission';
 import {EnrollmentSchema} from '../enrollment';
+import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -117,7 +118,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       }
 
       return {ok: 1, n: 1};
-    }
+    },
     /*
     // @NOTE A worker is archiving a closed application for a mission
     workerArchive: async (applicationSid: string, user: {[s: string]: any}) => {
@@ -159,5 +160,27 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     */
+    getTimesheet: async (enrollmentSid: string, user: {[s: string]: any}) => {
+      assert(enrollmentSid, 'Missing required `enrollmentSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      // Fetch and check enrollment
+      const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {_id: 1, timesheet: 1, user: 1}});
+      const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment;
+      if (!timesheetId) {
+        throw createError(404);
+      }
+      if (userId !== enrollmentUserId) {
+        throw createError(403);
+      }
+      // Perform operation
+      const Timesheet = Enrollment.otherModel('Timesheet');
+      const timesheet = await Timesheet.findOne({enrollment: enrollmentId}, {projection: WORKER_TIMESHEETS_PROJECTION});
+      if (!timesheet) {
+        throw createError(412);
+      }
+      return timesheet;
+    }
   });
 }
