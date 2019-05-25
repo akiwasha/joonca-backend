@@ -1,5 +1,4 @@
-import {Model, lastModifiedPlugin, schemaIndexesPlugin, collectionDefaultsPlugin, JsonSchema} from '@mgcrea/mongozest';
-import {isURL} from 'validator';
+import {Model, JsonSchema, Schema, ObjectId} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 
 export const workPeriodSchema: JsonSchema<any> = {
@@ -24,58 +23,88 @@ export const correctionSchema: JsonSchema<any> = {
   }
 };
 
-export default class Timesheet extends Model {
-  static modelName = 'Timesheet';
-  static schema = {
-    worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-    mission: {bsonType: 'objectId', ref: 'Mission', required: true},
-    position: {bsonType: 'objectId', ref: 'Position', required: true},
-    enrollment: {bsonType: 'objectId', ref: 'Position', required: true},
+export interface Timesheet {
+  _id?: ObjectId;
+  mission: ObjectId;
+  position: ObjectId;
+  enrollment: ObjectId;
+  worker: ObjectId;
 
-    isValidated: {bsonType: 'bool', default: false},
-    validatedAt: {bsonType: 'date'},
-    // isDraft: {bsonType: 'bool', default: false},
-    // isDraft: {bsonType: 'bool', default: false},
-    // isDraft: {bsonType: 'bool', default: false},
+  isValidated: boolean;
+  validatedAt: Date;
 
-    // name: {bsonType: 'string', required: true, index: {unique: true}},
-    // description: {bsonType: 'string', required: false},
-    // category: {bsonType: 'string', required: true},
-    // designation: {bsonType: 'string', required: true},
-    // skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
-    // isDraft: {bsonType: 'bool', default: false},
-    // picture: {bsonType: 'string', file: true},
-
-    workHours: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        day: {bsonType: 'decimal', required: true},
-        night: {bsonType: 'decimal', required: true},
-        total: {bsonType: 'decimal', required: true}
-      }
-    },
-    workPeriods: {
-      bsonType: 'array',
-      required: true,
-      minItems: 1,
-      items: workPeriodSchema
-    },
-    workBlames: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        wasLateArrival: {bsonType: 'bool', default: false},
-        wasEarlyDeparture: {bsonType: 'bool', default: false},
-        wasBlacklisted: {bsonType: 'bool', default: false}
-      }
-    },
-
-    // Source
-    provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-    providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+  workHours: {
+    day: number;
+    night: number;
+    total: number;
   };
+
+  workPeriods: Array<any>;
+  workBlames: {
+    wasLateArrival: boolean;
+    wasEarlyDeparture: boolean;
+    wasBlacklisted: boolean;
+  };
+
+  provider: 'joonca' | 'ivalis';
+  providerId: string;
+}
+
+const schema: Schema<Timesheet> = {
+  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
+  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
+  enrollment: {bsonType: 'objectId', ref: 'Position', required: true},
+
+  isValidated: {bsonType: 'bool', default: false},
+  validatedAt: {bsonType: 'date'},
+  // isDraft: {bsonType: 'bool', default: false},
+  // isDraft: {bsonType: 'bool', default: false},
+  // isDraft: {bsonType: 'bool', default: false},
+
+  // name: {bsonType: 'string', required: true, index: {unique: true}},
+  // description: {bsonType: 'string', required: false},
+  // category: {bsonType: 'string', required: true},
+  // designation: {bsonType: 'string', required: true},
+  // skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
+  // isDraft: {bsonType: 'bool', default: false},
+  // picture: {bsonType: 'string', file: true},
+
+  workHours: {
+    bsonType: 'object',
+    additionalProperties: false,
+    properties: {
+      day: {bsonType: 'decimal', required: true},
+      night: {bsonType: 'decimal', required: true},
+      total: {bsonType: 'decimal', required: true}
+    }
+  },
+  workPeriods: {
+    bsonType: 'array',
+    required: true,
+    minItems: 1,
+    items: workPeriodSchema
+  },
+  workBlames: {
+    bsonType: 'object',
+    additionalProperties: false,
+    properties: {
+      wasLateArrival: {bsonType: 'bool', default: false},
+      wasEarlyDeparture: {bsonType: 'bool', default: false},
+      wasBlacklisted: {bsonType: 'bool', default: false}
+    }
+  },
+
+  // Source
+  provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
+  providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+};
+
+export default class TimesheetModel extends Model {
+  static modelName = 'Timesheet';
+  static schema = schema;
   static plugins = [...defaultPlugins];
+  static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }
 
 /*
