@@ -12,6 +12,7 @@ export interface EnrollmentSchema extends EnrollmentSchemaStatusProps, CreatedBy
   organization: ObjectId;
   worker: ObjectId;
   user: ObjectId;
+  timesheet: ObjectId;
   isArchivedByWorker: boolean;
   isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
@@ -25,6 +26,7 @@ const schema: Schema<EnrollmentSchema> = {
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
+  timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: false},
   isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
   isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
   // Source

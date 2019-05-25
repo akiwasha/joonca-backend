@@ -111,7 +111,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   // Update enrollment
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
   await updateEnrollment(enrollmentSid, {
-    $set: {status: 'completed'}
+    $set: {status: 'completed', timesheet: timesheetId}
   });
   log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
   job.progress(75);
