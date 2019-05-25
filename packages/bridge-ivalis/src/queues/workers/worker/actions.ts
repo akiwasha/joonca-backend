@@ -76,7 +76,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   }
   assert(enrollments.length === 1);
   const enrollment = enrollments[0];
-  const {worker, mission, position} = enrollment;
+  const {_sid: enrollmentSid, worker, mission, position} = enrollment;
 
   // Cast timesheet
   let timesheet;
@@ -106,6 +106,14 @@ export const createTimesheetFromIvalis = async (job: Job) => {
     throw err;
   }
   const {_id: timesheetId, _sid: timesheetSid} = result;
+  job.progress(75);
+
+  // Update enrollment
+  log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
+  await updateEnrollment(enrollmentSid, {
+    $set: {status: 'completed'}
+  });
+  log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
   job.progress(75);
 
   // Acknowledge source notification
