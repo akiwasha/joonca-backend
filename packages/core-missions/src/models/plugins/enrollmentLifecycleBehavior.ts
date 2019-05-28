@@ -171,7 +171,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (!timesheetId) {
         throw createError(404);
       }
-      if (userId !== enrollmentUserId) {
+      if (!userId.equals(enrollmentUserId)) {
         throw createError(403);
       }
       // Perform operation
