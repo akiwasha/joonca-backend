@@ -28,3 +28,6 @@ export const fetchPastMissions = async () => {
 export const terminateMission = async () => {
   return {ok: 1, n: 1};
 };
+export const updateWorker = async () => {
+  return {ok: 1, n: 1};
+};

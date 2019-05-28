@@ -2,7 +2,10 @@
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
 import log from '@joonca/utils-logger';
-import {fetchPastMissions, terminateMission} from 'src/api/joonca';
+import {fetchPastMissions, terminateMission, updateWorker} from 'src/api/joonca';
+import {getSirenDetails} from 'src/api/sirene';
+import assert from 'assert';
+import {lowerCase, deburr} from 'lodash';
 
 type AnyObject = {[s: string]: any};
 
@@ -24,6 +27,81 @@ export const guardMissionDeadlines = async (job: Job) => {
   return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
 };
 
+export const checkWorkerLegalEntity = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {workerSid} = data;
+
+  const legalNumber = '821361979';
+  const lastName = 'savidan';
+  const sirenDetails = await getSirenDetails(legalNumber);
+
+  // Check returned status code
+  const {header, uniteLegale} = sirenDetails;
+  assert(header.statut === 200, `Unhandled API response status=${header.statut}`);
+  // Check siren match
+  const {siren} = uniteLegale;
+  assert(legalNumber === siren, `legal number mismatch in API response: "${legalNumber}" !== "${siren}"`);
+  // Check legal status
+  const {periodesUniteLegale} = uniteLegale;
+  const lastPeriodesUniteLegale = periodesUniteLegale[0];
+  assert(
+    lastPeriodesUniteLegale.dateFin === null,
+    `Unexpected non-null dateFin="${lastPeriodesUniteLegale.dateFin}" in first periodesUniteLegale`
+  );
+  // Is company is still active?
+  const {etatAdministratifUniteLegale} = lastPeriodesUniteLegale;
+  if (etatAdministratifUniteLegale !== 'A') {
+    const errorType = 'INACTIVE_COMPANY';
+    log.warn(
+      `Legal verification failed with error="${errorType}" for worker="${workerSid}" with legalNumber="${legalNumber}"`
+    );
+    await updateWorker(workerSid, {
+      'legalEntity.isVerified': false,
+      'legalEntity.verificationStatus': 'failure',
+      'legalEntity.verificationError': errorType
+    });
+    return {ok: 0, n: 1};
+  }
+  // Is it a valid status?
+  const {categorieJuridiqueUniteLegale} = lastPeriodesUniteLegale;
+  if (categorieJuridiqueUniteLegale !== '1000') {
+    const errorType = 'INVALID_COMPANY_CATEGORY';
+    log.warn(
+      `Legal verification failed with error="${errorType}" for worker="${workerSid}" with legalNumber="${legalNumber}"`
+    );
+    await updateWorker(workerSid, {
+      'legalEntity.isVerified': false,
+      'legalEntity.verificationStatus': 'failure',
+      'legalEntity.verificationError': errorType
+    });
+    return {ok: 0, n: 1};
+  }
+  // Does the name matches?
+  const {nomUniteLegale} = lastPeriodesUniteLegale;
+  const normalizedLegalName = lowerCase(deburr(nomUniteLegale));
+  const normalizedWorkerLastName = lowerCase(deburr(lastName));
+  if (normalizedLegalName !== normalizedWorkerLastName) {
+    const errorType = 'INVALID_LEGAL_NAME';
+    log.warn(
+      `Legal verification failed with error="${errorType}" for worker="${workerSid}" with legalNumber="${legalNumber}"`
+    );
+    await updateWorker(workerSid, {
+      'legalEntity.isVerified': false,
+      'legalEntity.verificationStatus': 'failure',
+      'legalEntity.verificationError': errorType
+    });
+    return {ok: 0, n: 1};
+  }
+
+  log.info(`Legal verification success for worker="${workerSid}" with legalNumber="${legalNumber}"`);
+  await updateWorker(workerSid, {
+    'legalEntity.isVerified': true,
+    'legalEntity.verificationStatus': 'success',
+    'legalEntity.verificationError': ''
+  });
+  return {ok: 1, n: 1};
+};
+
 export default async (job: Job, done: DoneCallback) => {
   const {id, name, data} = job;
   log.info(`Processing job with id="${id}" and name="${name}"...`);
@@ -34,11 +112,11 @@ export default async (job: Job, done: DoneCallback) => {
         done(null, res);
         break;
       }
-      // case 'notifyApplicationUpdate': {
-      //   const res = await notifyApplicationUpdate(job);
-      //   done(null, res);
-      //   break;
-      // }
+      case 'checkWorkerLegalEntity': {
+        const res = await checkWorkerLegalEntity(job);
+        done(null, res);
+        break;
+      }
       default:
         throw new Error(`Unhandled jobName="${name}"`);
     }

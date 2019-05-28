@@ -3,6 +3,7 @@ import {testQueueJob} from '../utils';
 // import {__overrideMockedApplication} from 'src/api/joonca';
 
 jest.mock('src/api/joonca');
+jest.mock('src/api/sirene');
 
 // Bypass global mock
 const {default: queue} = jest.requireActual('./../../src/queues/warden');
@@ -19,6 +20,10 @@ describe('wardenQueue', () => {
   });
   it('should handle a "guardMissionDeadlines" job', async () => {
     const data = await testQueueJob(queue, 'guardMissionDeadlines', {});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+  it('should handle a "checkWorkerLegalEntity" job', async () => {
+    const data = await testQueueJob(queue, 'checkWorkerLegalEntity', {workerSid: 'foobar'});
     expect(Object.keys(data)).toMatchSnapshot();
   });
 });

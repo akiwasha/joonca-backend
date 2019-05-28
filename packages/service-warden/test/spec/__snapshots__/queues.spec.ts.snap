@@ -1,5 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`wardenQueue should handle a "checkWorkerLegalEntity" job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`wardenQueue should handle a "guardMissionDeadlines" job 1`] = `
 Array [
   "ok",

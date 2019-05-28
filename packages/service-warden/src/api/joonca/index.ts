@@ -31,3 +31,17 @@ export const terminateMission = async (sid: string) => {
   const {body} = await client.post(`/missions/${sid}/terminate`, {body: {}, json: true});
   return body;
 };
+
+export const getWorker = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/workers/${sid}`, {query, json: true});
+  return body;
+};
+
+export const updateWorker = async (sid: string, worker: WorkerInput) => {
+  assert(sid && worker);
+  const {body} = await client.patch(`/workers/${sid}`, {body: worker, json: true});
+  return body;
+};
