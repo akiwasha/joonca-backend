@@ -1,0 +1,97 @@
+{
+  "_id": "5cddf7e994df8029a5f4c9e8",
+  "gender": "male",
+  "nationality": "fr",
+  "birthDate": "1996-02-22T00:00:00.000Z",
+  "user": {
+    "_id": "5cc6e3dbf8237bd6f82ddea2",
+    "username": "+33605226225",
+    "phoneNumber": "+33605226225",
+    "role": "worker",
+    "groups": ["5c41cbaaddbc28171a289f38"],
+    "isVerified": true,
+    "createdAt": "2019-04-29T11:45:31.201Z",
+    "updatedAt": "2019-05-16T23:53:40.415Z",
+    "_sid": "xSOxwDAJa",
+    "isBlocked": false,
+    "verificationAttempts": 4,
+    "devices": [
+      "5cc6e125deca45bcfd78ea77",
+      "5cc6c501b7e7f7e562921d59",
+      "5c71ebd632c0d90c4c2024bf",
+      "5cc77065f8237b1e282ddea3"
+    ],
+    "verificationCodeDate": "2019-05-06T15:06:54.985Z",
+    "verificationAttemptDate": "2019-05-06T15:07:06.086Z",
+    "verifiedAt": "2019-05-06T15:07:06.089Z",
+    "email": "olouvignes@gmail.com",
+    "firstName": "Olivier",
+    "lastName": "Louvignes",
+    "avatar": "protected/5cc6e3dbf8237bd6f82ddea2/users/xSOxwDAJa/avatar.jpg?t=1558050819430",
+    "worker": "5cddf7e994df8029a5f4c9e8"
+  },
+  "createdAt": "2019-05-16T23:53:13.966Z",
+  "updatedAt": "2019-05-28T14:49:26.715Z",
+  "_sid": "LIUzpNNAL",
+  "experiences": [],
+  "certificates": [],
+  "licenses": {
+    "auto": 2009
+  },
+  "homePlace": {
+    "name": "15 Rue Diderot, 78110 Le Vésinet, France",
+    "streetNumber": "15",
+    "route": "Rue Diderot",
+    "postalCode": "78110",
+    "locality": "Le Vésinet",
+    "country": "France",
+    "location": {
+      "type": "Point",
+      "coordinates": [2.125835, 48.897349]
+    }
+  },
+  "availableRegions": ["FR-75", "FR-78"],
+  "availableSlots": {
+    "mondayMorning": true,
+    "mondayAfternoon": true,
+    "mondayEvening": true,
+    "mondayNight": false,
+    "tuesdayMorning": true,
+    "tuesdayAfternoon": true,
+    "tuesdayEvening": true,
+    "tuesdayNight": false,
+    "wednesdayMorning": true,
+    "wednesdayAfternoon": true,
+    "wednesdayEvening": true,
+    "wednesdayNight": false,
+    "thursdayMorning": true,
+    "thursdayAfternoon": true,
+    "thursdayEvening": true,
+    "thursdayNight": false,
+    "fridayMorning": true,
+    "fridayAfternoon": true,
+    "fridayEvening": true,
+    "fridayNight": false,
+    "saturdayMorning": true,
+    "saturdayAfternoon": true,
+    "saturdayEvening": true,
+    "saturdayNight": false,
+    "sundayMorning": true,
+    "sundayAfternoon": true,
+    "sundayEvening": true,
+    "sundayNight": false
+  },
+  "providers": {
+    "ivalis": {
+      "id": "0031l00000DcG23AAF",
+      "createdAt": "2019-05-16T23:25:23.280Z",
+      "updatedAt": "2019-05-16T23:25:23.280Z"
+    }
+  },
+  "updatedBy": "5c41cbaaddbc28b60e289f37",
+  "legalEntity": {
+    "form": "AE",
+    "number": "51255026000016"
+  },
+  "legalStatus": "done"
+}

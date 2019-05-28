@@ -1,11 +1,13 @@
 import fs from 'fs';
-import assert from 'assert';
 import {promisify} from 'util';
-// import {FIXTURES_PATH} from 'src/config/env';
+import {FIXTURES_PATH} from 'src/config/env';
 
-const FIXTURES_PATH = `${__dirname}/../../../../test/fixtures`;
 const readFile = promisify(fs.readFile);
 // const writeFile = promisify(fs.writeFile);
+
+const FIXTURES = {
+  getWorker: 'getWorker_olouvignes.json'
+};
 
 // export const fetchApiAccount = async () => {
 //   const {body} = await client.get('/apiaccount');
@@ -27,6 +29,12 @@ export const fetchPastMissions = async () => {
 
 export const terminateMission = async () => {
   return {ok: 1, n: 1};
+};
+
+export const getWorker = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/${FIXTURES.getWorker}`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return payload;
 };
 export const updateWorker = async () => {
   return {ok: 1, n: 1};

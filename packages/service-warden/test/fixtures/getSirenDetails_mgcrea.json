@@ -1,0 +1,58 @@
+{
+  "siren": "512550260",
+  "sirenDetails": {
+    "header": {
+      "statut": 200,
+      "message": "OK"
+    },
+    "uniteLegale": {
+      "siren": "512550260",
+      "statutDiffusionUniteLegale": "O",
+      "dateCreationUniteLegale": "2009-04-01",
+      "sigleUniteLegale": null,
+      "sexeUniteLegale": null,
+      "prenom1UniteLegale": null,
+      "prenom2UniteLegale": null,
+      "prenom3UniteLegale": null,
+      "prenom4UniteLegale": null,
+      "prenomUsuelUniteLegale": null,
+      "pseudonymeUniteLegale": null,
+      "identifiantAssociationUniteLegale": null,
+      "trancheEffectifsUniteLegale": null,
+      "anneeEffectifsUniteLegale": null,
+      "dateDernierTraitementUniteLegale": "2017-05-20T11:54:46",
+      "nombrePeriodesUniteLegale": 1,
+      "categorieEntreprise": "PME",
+      "anneeCategorieEntreprise": "2016",
+      "periodesUniteLegale": [
+        {
+          "dateFin": null,
+          "dateDebut": "2009-04-01",
+          "etatAdministratifUniteLegale": "A",
+          "changementEtatAdministratifUniteLegale": false,
+          "nomUniteLegale": null,
+          "changementNomUniteLegale": false,
+          "nomUsageUniteLegale": null,
+          "changementNomUsageUniteLegale": false,
+          "denominationUniteLegale": "MAGENTA CREATIONS",
+          "changementDenominationUniteLegale": false,
+          "denominationUsuelle1UniteLegale": null,
+          "denominationUsuelle2UniteLegale": null,
+          "denominationUsuelle3UniteLegale": null,
+          "changementDenominationUsuelleUniteLegale": false,
+          "categorieJuridiqueUniteLegale": "5499",
+          "changementCategorieJuridiqueUniteLegale": false,
+          "activitePrincipaleUniteLegale": "62.01Z",
+          "nomenclatureActivitePrincipaleUniteLegale": "NAFRev2",
+          "changementActivitePrincipaleUniteLegale": false,
+          "nicSiegeUniteLegale": "00016",
+          "changementNicSiegeUniteLegale": false,
+          "economieSocialeSolidaireUniteLegale": null,
+          "changementEconomieSocialeSolidaireUniteLegale": false,
+          "caractereEmployeurUniteLegale": "N",
+          "changementCaractereEmployeurUniteLegale": false
+        }
+      ]
+    }
+  }
+}

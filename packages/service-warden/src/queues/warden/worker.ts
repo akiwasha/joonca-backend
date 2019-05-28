@@ -2,7 +2,7 @@
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
 import log from '@joonca/utils-logger';
-import {fetchPastMissions, terminateMission, updateWorker} from 'src/api/joonca';
+import {fetchPastMissions, terminateMission, updateWorker, getWorker} from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import assert from 'assert';
 import {lowerCase, deburr} from 'lodash';
@@ -31,16 +31,25 @@ export const checkWorkerLegalEntity = async (job: Job) => {
   const {id, name: jobName, data} = job;
   const {workerSid} = data;
 
-  const legalNumber = '821361979';
-  const lastName = 'savidan';
-  const sirenDetails = await getSirenDetails(legalNumber);
+  // Fetch & check worker
+  const worker = await getWorker(workerSid, {query: {population: {user: 1}}});
+  assert(worker, `Worker with _sid=${workerSid} not found`);
+  const {user, legalEntity} = worker;
+  assert(legalEntity && legalEntity.number, `Worker with _sid=${workerSid} has no legalEntity`);
+  const {number: legalNumber} = legalEntity;
+  assert(user && user.lastName, `Missing worker _sid=${workerSid} lastName`);
+  const {lastName} = user;
+
+  // Fetch given siren details
+  const siren = legalNumber.slice(0, 9);
+  const sirenDetails = await getSirenDetails(siren);
 
   // Check returned status code
   const {header, uniteLegale} = sirenDetails;
   assert(header.statut === 200, `Unhandled API response status=${header.statut}`);
   // Check siren match
-  const {siren} = uniteLegale;
-  assert(legalNumber === siren, `legal number mismatch in API response: "${legalNumber}" !== "${siren}"`);
+  const {siren: remoteSiren} = uniteLegale;
+  assert(remoteSiren === siren, `legal number mismatch in API response: "${remoteSiren}" !== "${siren}"`);
   // Check legal status
   const {periodesUniteLegale} = uniteLegale;
   const lastPeriodesUniteLegale = periodesUniteLegale[0];
