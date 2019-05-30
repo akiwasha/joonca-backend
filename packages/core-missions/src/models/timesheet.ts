@@ -1,5 +1,8 @@
 import {Model, JsonSchema, Schema, ObjectId} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
+import timesheetStatusPlugin, {TimesheetStatusProps} from './plugins/timesheetStatusPlugin';
+import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
+import timesheetLifecycleBehavior from './plugins/timesheetLifecycleBehavior';
 
 export const workPeriodSchema: JsonSchema<any> = {
   bsonType: 'object',
@@ -23,12 +26,14 @@ export const correctionSchema: JsonSchema<any> = {
   }
 };
 
-export interface Timesheet {
+export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
-  user: ObjectId;
-  mission: ObjectId;
-  position: ObjectId;
+
   enrollment: ObjectId;
+  mission: ObjectId;
+  organization: ObjectId;
+  position: ObjectId;
+  user: ObjectId;
   worker: ObjectId;
 
   isValidated: boolean;
@@ -41,10 +46,16 @@ export interface Timesheet {
   };
 
   workPeriods: Array<any>;
+  correctedWorkPeriods: Array<any>;
   workBlames: {
     wasLateArrival: boolean;
     wasEarlyDeparture: boolean;
     wasBlacklisted: boolean;
+  };
+  correction: {
+    workPeriods: Array<any>;
+    comment: string;
+    role: 'worker' | 'client';
   };
 
   provider: 'joonca' | 'ivalis';
@@ -52,25 +63,15 @@ export interface Timesheet {
 }
 
 const schema: Schema<Timesheet> = {
+  enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
+  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  organization: {bsonType: 'objectId', ref: 'Organization', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
-  position: {bsonType: 'objectId', ref: 'Position', required: true},
-  enrollment: {bsonType: 'objectId', ref: 'Position', required: true},
 
   isValidated: {bsonType: 'bool', default: false},
   validatedAt: {bsonType: 'date'},
-  // isDraft: {bsonType: 'bool', default: false},
-  // isDraft: {bsonType: 'bool', default: false},
-  // isDraft: {bsonType: 'bool', default: false},
-
-  // name: {bsonType: 'string', required: true, index: {unique: true}},
-  // description: {bsonType: 'string', required: false},
-  // category: {bsonType: 'string', required: true},
-  // designation: {bsonType: 'string', required: true},
-  // skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
-  // isDraft: {bsonType: 'bool', default: false},
-  // picture: {bsonType: 'string', file: true},
 
   workHours: {
     bsonType: 'object',
@@ -97,6 +98,21 @@ const schema: Schema<Timesheet> = {
     }
   },
 
+  correction: {
+    bsonType: 'object',
+    additionalProperties: false,
+    properties: {
+      workPeriods: {
+        bsonType: 'array',
+        required: true,
+        minItems: 1,
+        items: workPeriodSchema
+      },
+      role: {bsonType: 'string', required: true, enum: ['worker', 'client']},
+      comment: {bsonType: 'string', required: false}
+    }
+  },
+
   // Source
   provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
   providerId: {bsonType: 'string', required: false, default: '${_sid}'}
@@ -105,7 +121,7 @@ const schema: Schema<Timesheet> = {
 export default class TimesheetModel extends Model {
   static modelName = 'Timesheet';
   static schema = schema;
-  static plugins = [...defaultPlugins];
+  static plugins = [...defaultPlugins, timesheetStatusPlugin, timesheetLifecycleBehavior];
   static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }
 

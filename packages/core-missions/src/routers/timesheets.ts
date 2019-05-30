@@ -63,7 +63,8 @@ router.get(
       {
         $project: {
           ...WORKER_TIMESHEETS_PROJECTION,
-          mission: WORKER_MISSIONS_PROJECTION,
+          // mission: WORKER_MISSIONS_PROJECTION,
+          mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
           enrollment: WORKER_ORGANIZATIONS_PROJECTION
         }
@@ -103,3 +104,31 @@ createResource('Timesheet', {
     }
   }
 }).build();
+
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/timesheets/:_sid/validate',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const {_sid} = req.params;
+    const result = await Timesheet.workerValidate(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// @TODO {$or: [{role: 'admin'}]}
+router.post(
+  '/worker/timesheets/:_sid/correct',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const {_sid} = req.params;
+    const result = await Timesheet.workerCorrect(_sid, req.user, req.body);
+    res.json(result);
+  })
+);

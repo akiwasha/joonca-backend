@@ -1,0 +1,15 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/enrollments /worker POST /worker/timesheets/:_sid/correct should return 200 when payload is valid 1`] = `
+Object {
+  "n": 1,
+  "ok": 1,
+}
+`;
+
+exports[`/enrollments /worker POST /worker/timesheets/:_sid/validate should return 200 when payload is valid 1`] = `
+Object {
+  "n": 1,
+  "ok": 1,
+}
+`;

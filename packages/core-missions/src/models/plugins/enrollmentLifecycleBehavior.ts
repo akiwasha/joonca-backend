@@ -1,16 +1,12 @@
-import {notificationsQueue} from '@joonca/bridge-notifications';
 import log, {chalkString} from '@joonca/utils-logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
-// import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
 
+import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 import {createUTCDate} from 'src/utils/date';
-
 import {MissionSchema} from '../mission';
 import {EnrollmentSchema} from '../enrollment';
-import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -24,10 +20,10 @@ const MISSION_QUERY_PROJECTION = {
   isClosed: 1
 };
 
-export default function applicationLifecycleBehavior(model: Model) {
+export default function enrollmentLifecycleBehavior(model: Model) {
   const Enrollment = model;
 
-  const validateMission = (mission: MissionSchema, {checkEnrollmentDate = false} = {}): void => {
+  const validateMission = (mission: MissionSchema): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');
@@ -48,20 +44,13 @@ export default function applicationLifecycleBehavior(model: Model) {
   const validateEnrollment = (enrollment: EnrollmentSchema): void => {
     // Missing?
     if (!enrollment) {
-      throw createError(404, 'Application not found');
+      throw createError(404, 'Enrollment not found');
     }
     // Closed?
     const {isClosed} = enrollment;
     if (isClosed) {
-      throw createError(400, 'Application is terminated');
+      throw createError(400, 'Enrollment is closed');
     }
-  };
-
-  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDate = false} = {}) => {
-    const Mission = Enrollment.otherModel('Mission');
-    const mission = await Mission.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
-    validateMission(mission, {checkEnrollmentDate});
-    return mission;
   };
 
   const checkEnrollmentBySid = async (enrollmentSid: string) => {
@@ -119,52 +108,10 @@ export default function applicationLifecycleBehavior(model: Model) {
 
       return {ok: 1, n: 1};
     },
-    /*
-    // @NOTE A worker is archiving a closed application for a mission
-    workerArchive: async (applicationSid: string, user: {[s: string]: any}) => {
-      assert(applicationSid, 'Missing required `applicationSid`');
-      const {_id: userId, username} = user;
-      assert(user.worker, 'Missing required `user.worker`');
-      const {_id: workerId} = user.worker;
-      log.info(
-        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
-          username
-        )}) is archiving application=${chalkString(applicationSid)}`
-      );
-      // Fetch and check application
-      const application = await Application.findOne(
-        {_sid: applicationSid},
-        {population: {mission: MISSION_QUERY_PROJECTION}}
-      );
-      const {_id: applicationId, isClosed} = application;
-      // Check required statuses
-      if (!isClosed) {
-        throw createError(412, `Can't archive an open application`);
-      }
-      // Perform operation
-      const {result} = await Application.updateOne(
-        {_id: applicationId, isClosed: true},
-        {
-          $set: {isArchivedByWorker: true}
-        },
-        {returnOriginal: false}
-      );
-      if (!result.n) {
-        throw createError(412);
-      }
-      log.info(
-        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
-          username
-        )}) has archived its application=${chalkString(applicationSid)}`
-      );
-      return {ok: 1, n: 1};
-    },
-    */
     getTimesheet: async (enrollmentSid: string, user: {[s: string]: any}) => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
-      const {_id: userId, username} = user;
-      assert(user.worker, 'Missing required `user.worker`');
-      const {_id: workerId} = user.worker;
+      const {_id: userId} = user;
+      assert(userId, 'Missing required `userId`');
       // Fetch and check enrollment
       const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {_id: 1, timesheet: 1, user: 1}});
       const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment;

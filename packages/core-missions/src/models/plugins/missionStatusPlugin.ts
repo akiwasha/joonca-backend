@@ -3,6 +3,7 @@ import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {MissionSchema} from '../mission';
+import {IS_TEST} from 'src/config/env';
 
 // Status
 
@@ -102,9 +103,11 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
   // React to status
   model.pre('insert', async (doc: TSchema) => {
-    const {status = DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
+    const {status = MISSION_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
-    doc.statusHistory = [{status, date: statusDate, user: createdBy}];
+    // Relax createdBy constraint during tests
+    const user = IS_TEST && !createdBy ? new ObjectId() : createdBy;
+    doc.statusHistory = [{status, date: statusDate, user}];
   });
 
   // React to status updates

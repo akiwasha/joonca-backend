@@ -149,9 +149,9 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
 
   // Insertion virtuals
   model.pre('insert', async (doc: TSchema) => {
-    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
+    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), user} = doc;
     Object.assign(doc, getVirtualsForWorkerStatus(status));
-    doc.statusHistory = [{status, date: statusDate, user: createdBy, role: 'worker'}];
+    doc.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
   });
 
   // Update virtuals

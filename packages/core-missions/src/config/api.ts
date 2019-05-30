@@ -19,7 +19,7 @@ export const PUBLIC_MISSIONS_POPULATION = {
 
 // ## Filters
 export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
-export const WORKER_TIMESHEETS_FILTER = {isArchivedByWorker: false};
+export const WORKER_TIMESHEETS_FILTER = {};
 
 // ## Projections
 export const WORKER_APPLICATIONS_PROJECTION = {
@@ -52,6 +52,9 @@ export const WORKER_TIMESHEETS_PROJECTION = {
   _sid: 1,
   mission: 1,
   position: 1,
+  organization: 1,
+  worker: 1,
+  user: 1,
   enrollment: 1,
   workHours: 1,
   isValidated: 1,

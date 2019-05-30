@@ -22,11 +22,11 @@ export interface EnrollmentSchema extends EnrollmentSchemaStatusProps, CreatedBy
 const schema: Schema<EnrollmentSchema> = {
   application: {bsonType: 'objectId', ref: 'Application', required: true},
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
-  position: {bsonType: 'objectId', ref: 'Position', required: true},
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-  user: {bsonType: 'objectId', ref: 'User', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
   timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: false},
+  user: {bsonType: 'objectId', ref: 'User', required: true},
+  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
   isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
   // Source

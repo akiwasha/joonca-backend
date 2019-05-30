@@ -86,9 +86,9 @@ export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>
 
   // Insertion virtuals
   model.pre('insert', async (doc: TSchema) => {
-    const {status = ENROLLMENT_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
+    const {status = ENROLLMENT_DEFAULT_STATUS, statusDate = new Date(), user} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
-    doc.statusHistory = [{status, date: statusDate, user: createdBy}];
+    doc.statusHistory = [{status, date: statusDate, user}];
   });
 
   // Update virtuals
