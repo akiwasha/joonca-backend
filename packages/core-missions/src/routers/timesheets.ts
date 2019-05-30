@@ -105,6 +105,23 @@ createResource('Timesheet', {
   }
 }).build();
 
+router.get(
+  '/worker/timesheets/:_sid',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const {_sid} = req.params;
+    d(_sid, req.user._id);
+    const result = await Timesheet.findOne({_sid, user: req.user._id}, {projection: WORKER_TIMESHEETS_PROJECTION});
+    if (!result) {
+      throw createError(404);
+    }
+    res.json(result);
+  })
+);
+
 // @TODO {$or: [{role: 'admin'}]}
 router.post(
   '/worker/timesheets/:_sid/validate',

@@ -52,10 +52,19 @@ router.get(
         }
       },
       {
+        $lookup: {
+          from: 'timesheets',
+          localField: 'timesheet',
+          foreignField: '_id',
+          as: 'timesheets'
+        }
+      },
+      {
         $addFields: {
           mission: {$arrayElemAt: ['$missions', 0]},
           position: {$arrayElemAt: ['$positions', 0]},
-          organization: {$arrayElemAt: ['$organizations', 0]}
+          organization: {$arrayElemAt: ['$organizations', 0]},
+          timesheet: {$arrayElemAt: ['$timesheets', 0]}
         }
       },
       {
@@ -63,7 +72,8 @@ router.get(
           ...WORKER_ENROLLMENTS_PROJECTION,
           mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
-          organization: WORKER_ORGANIZATIONS_PROJECTION
+          organization: WORKER_ORGANIZATIONS_PROJECTION,
+          timesheet: {_sid: 1}
         }
       },
       {
@@ -71,7 +81,8 @@ router.get(
           ...WORKER_ENROLLMENTS_PROJECTION,
           mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
           position: WORKER_POSITIONS_PROJECTION,
-          organization: WORKER_ORGANIZATIONS_PROJECTION
+          organization: WORKER_ORGANIZATIONS_PROJECTION,
+          timesheet: {_sid: 1}
         }
       }
     ]);

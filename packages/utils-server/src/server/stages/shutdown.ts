@@ -46,10 +46,10 @@ export default (app: Application, {rootDir}: AppConfig) => {
       // Duplicate key errors
       const {errmsg = ''} = err;
       if (errmsg.startsWith('E11000')) {
-        next(createError(409));
+        next(createError(409, err.message));
         return;
       }
-      next(createError(400));
+      next(createError(400, err.message));
       return;
     }
     next(err);
@@ -58,10 +58,12 @@ export default (app: Application, {rootDir}: AppConfig) => {
     const status = err.status || 500;
     const message = err.message || 'Error';
     if (status === 500) {
-      log.error('%s: %s\n', err.name, err.message, err.stack);
+      log.error('[%d] %s - %s: %s\n', status, req.url, err.name, err.message, err.stack);
     } else {
       log.warn(
-        '%s: %s\n',
+        '[%d] %s - %s: %s\n',
+        status,
+        req.url,
         err.name,
         err.message,
         err.stack
@@ -71,7 +73,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
               .join('\n')
           : ''
       );
-      log.trace('%s: %s\n', err.name, err.message, err.stack);
+      log.trace('[%d] %s - %s: %s\n', status, req.url, err.name, err.message, err.stack);
     }
     log.trace('Shutdown - %s %s - %d %s', req.method, req.url, status, err.name);
     res.status(status);

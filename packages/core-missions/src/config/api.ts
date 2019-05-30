@@ -39,22 +39,23 @@ export const WORKER_ENROLLMENTS_PROJECTION = {
   _id: 1,
   _sid: 1,
   mission: 1,
+  position: 1,
+  organization: 1,
   status: 1,
   statusDate: 1,
   isClosed: 1,
-  createdAt: 1
+  createdAt: 1,
+  timesheet: 1
 };
 export const WORKER_MISSIONS_PROJECTION = {};
-export const WORKER_ORGANIZATIONS_PROJECTION = {_id: 1, _sid: 1, name: 1};
-export const WORKER_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
+export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1};
+export const WORKER_POSITIONS_PROJECTION = {_sid: 1, name: 1, picture: 1};
 export const WORKER_TIMESHEETS_PROJECTION = {
   _id: 1,
   _sid: 1,
   mission: 1,
   position: 1,
   organization: 1,
-  worker: 1,
-  user: 1,
   enrollment: 1,
   workHours: 1,
   isValidated: 1,

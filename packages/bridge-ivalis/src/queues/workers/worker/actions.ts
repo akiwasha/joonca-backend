@@ -78,7 +78,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   }
   assert(enrollments.length === 1);
   const enrollment = enrollments[0];
-  const {_sid: enrollmentSid, worker, user, mission, position} = enrollment;
+  const {_sid: enrollmentSid, worker, user, mission, organization, position} = enrollment;
 
   // Cast timesheet
   let timesheet;
@@ -87,6 +87,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
       worker,
       user,
       mission,
+      organization,
       position,
       enrollment: enrollment._id
     });
