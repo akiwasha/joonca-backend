@@ -6,13 +6,13 @@ export const mission = {
   // Position
   headCount: 2,
   position: null,
-  positionDetails: '',
+  positionDetails: "Inventaire d'un corner dans un grand magasin",
   // - Experience
   experienceLevel: 'B1',
   educationLevel: 'L5',
   languageLevels: {fr: 'B1'},
   // - Salary
-  salary: 9.9,
+  salary: 10.15,
   salaryType: 'hourly',
   // Dates
   dateSlots: [
@@ -25,6 +25,8 @@ export const mission = {
     }
   ],
   scheduleDetails: '',
+  enrollmentDeadlineHours: 2,
+  meetingTimeMinutes: 15,
   // Places
   place: {
     name: '15 Rue Diderot, 93170 Bagnolet, France',
@@ -35,11 +37,12 @@ export const mission = {
     country: 'France',
     location: {type: 'Point', coordinates: [2.416557, 48.874273]}
   },
-  placeDetails: '',
+  placeDetails: 'Se présenter au PC sécurité du BHV, petite porte de derrière',
+  placePrivacy: 'private',
   // Infos
   organization: null,
-  internalReference: 'Mission',
-  publicDetails:
-    "Avec l'appui d'une équipe opérationnelle et sous la supervision de la D.A.F., vous aurez en charge les missions opérationnelles suivantes",
+  internalReference: '1462273',
+  privateDetails: 'Parfum en cadeau si comptage rapide et précis',
+  publicDetails: "Comptage de produits cosmétiques, s'abstenir si incommodé par les parfums",
   contactNumber: '+33605222333'
 };

@@ -3,6 +3,7 @@ import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
 import {USE_FILE_LOGS, FILE_LOGS_PATH} from 'src/config/env';
+import {IS_TEST} from '../../core-missions/src/config/env';
 
 interface LogObject {
   level: LogLevel;
@@ -94,7 +95,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
           message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
         }
         isPristine = false;
-        console.log(message);
+        console[IS_TEST ? 'error' : 'log'](message);
         callback();
       })
     }
