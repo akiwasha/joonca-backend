@@ -25,6 +25,6 @@
     "@babel/core": "^7.4.4",
     "@types/bluebird": "^3.5.26",
     "@types/bull": "^3.5.14",
-    "typescript": "^3.5.0-rc"
+    "typescript": "^3.5.1"
   }
 }

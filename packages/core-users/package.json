@@ -34,6 +34,6 @@
     "jest": "^24.8.0",
     "supertest-fetch": "^1.4.0",
     "tmp": "^0.1.0",
-    "typescript": "^3.5.0-rc"
+    "typescript": "^3.5.1"
   }
 }

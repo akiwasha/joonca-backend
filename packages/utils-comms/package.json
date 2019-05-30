@@ -25,6 +25,6 @@
     "@babel/core": "^7.4.4",
     "@types/bunyan": "^1.8.6",
     "@types/through2": "^2.0.34",
-    "typescript": "^3.5.0-rc"
+    "typescript": "^3.5.1"
   }
 }

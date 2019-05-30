@@ -39,6 +39,6 @@
     "form-data": "^2.3.3",
     "jest": "^24.8.0",
     "supertest-fetch": "^1.4.0",
-    "typescript": "^3.5.0-rc"
+    "typescript": "^3.5.1"
   }
 }
