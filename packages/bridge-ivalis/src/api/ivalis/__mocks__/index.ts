@@ -88,3 +88,19 @@ export const createPerson = async () => {
 export const createEnrollment = async () => {
   return {enrollment: {id: 'a0R1X0000005ymAUAQ'}};
 };
+
+export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {
+  return {
+    timesheet: {
+      corrections: [
+        {
+          id: '0031X000005hwwtQAA'
+        }
+      ]
+    }
+  };
+};
+
+export const validateTimesheetById = async (id: string, timesheet: Timesheet) => {
+  return {ok: 1};
+};

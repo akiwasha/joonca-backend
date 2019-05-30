@@ -10,7 +10,9 @@ import {
   getEnrollment as getIvalisEnrollment,
   createEnrollment as createIvalisEnrollment,
   deleteEnrollment as deleteIvalisEnrollment,
-  createPerson as createIvalisPerson
+  createPerson as createIvalisPerson,
+  validateTimesheetById as validateIvalisTimesheetById,
+  correctTimesheetById as correctIvalisTimesheetById
 } from 'src/api/ivalis';
 import {
   findApplication,
@@ -402,27 +404,66 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
   return {ok: 1, n: 1};
 };
 
-/*
-{
-  "enrollment": {
-    "absence": {
-      "absent": true,
-      "comment": "Est allé faire de l'aquaponey à la place..."
-    },
-    "acronym": "A27573",
-    "additionalPerson": false,
-    "comment": "{\"missionSid\":\"bbktU-NBY\",\"workerSid\":\"LIUzpNNAL\",\"enrollmentSid\":\"MQEUu50RJ\"}",
-    "hourlyRate": 10.15,
-    "hourlyRateCurrency": "EUR",
-    "id": "a0R1l000001QMaUEAW",
-    "idExternal": "MQEUu50RJ",
-    "level": 1,
-    "orderId": "a0K1l000001ED2CEAW",
-    "personId": "0031l00000DcG23AAF",
-    "role": "CT",
-    "status": "confirmed",
-    "subsidiary": "FRANCE",
-    "timestamp": "2019-05-16T23:56:23.000+0000"
-  }
-}
-*/
+export const validateIvalisTimesheet = async (job: Job) => {
+  const {id, name, data} = job;
+  const {timesheetSid} = data;
+
+  assert(timesheetSid, 'Missing "timesheetSid" in job data');
+  const timesheet = await getTimesheet(timesheetSid, {
+    population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
+  });
+  const {mission, worker, user} = timesheet;
+  const {_sid: workerSid} = worker;
+
+  // Check the provider
+  const {provider, providerId: ivalisTimesheetId} = timesheet;
+  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched timesheet with sid=${timesheetSid}`);
+  assert(ivalisTimesheetId, `Missing providerId in fetched timesheet with sid=${timesheetSid}`);
+  job.progress(25);
+
+  log.info(
+    `About to validate timesheet=${chalkString(timesheetSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+  );
+  const ivalisRes = await validateIvalisTimesheetById(ivalisTimesheetId, timesheet);
+  log.info(
+    `Successfully validate timesheet=${chalkString(timesheetSid)} in Ivalis with id=${chalkString(ivalisTimesheetId)}`
+  );
+
+  // Return final result
+  job.progress(100);
+  return {ok: 1, n: 1};
+};
+
+export const correctIvalisTimesheet = async (job: Job) => {
+  const {id, name, data} = job;
+  const {timesheetSid} = data;
+
+  assert(timesheetSid, 'Missing "timesheetSid" in job data');
+  const timesheet = await getTimesheet(timesheetSid, {
+    population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
+  });
+  const {mission, worker, user} = timesheet;
+  const {_sid: workerSid} = worker;
+
+  // Check the provider
+  const {provider, providerId: ivalisTimesheetId} = timesheet;
+  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched timesheet with sid=${timesheetSid}`);
+  assert(ivalisTimesheetId, `Missing providerId in fetched timesheet with sid=${timesheetSid}`);
+  job.progress(25);
+
+  // Check that we have a correction
+  const {correction} = timesheet;
+  assert(correction, `Missing correction in fetched timesheet with sid=${timesheetSid}`);
+
+  log.info(
+    `About to validate timesheet=${chalkString(timesheetSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+  );
+  const ivalisRes = await correctIvalisTimesheetById(ivalisTimesheetId, timesheet);
+  log.info(
+    `Successfully validate timesheet=${chalkString(timesheetSid)} in Ivalis with id=${chalkString(ivalisTimesheetId)}`
+  );
+
+  // Return final result
+  job.progress(100);
+  return {ok: 1, n: 1};
+};

@@ -76,3 +76,10 @@ Array [
   "n",
 ]
 `;
+
+exports[`workersQueue should handle a "validateIvalisTimesheet" job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;

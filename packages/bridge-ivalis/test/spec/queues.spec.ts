@@ -120,4 +120,22 @@ describe('workersQueue', () => {
     });
     expect(Object.keys(data)).toMatchSnapshot();
   });
+
+  it.only('should handle a "validateIvalisTimesheet" job', async () => {
+    // __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
+    const data = await testQueueJob(workersQueue, 'validateIvalisTimesheet', {
+      timesheetSid: 'abcd',
+      notificationsIds: ['a0F1l000001EYymEAG']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
+
+  it('should handle a "correctIvalisTimesheet" job', async () => {
+    // __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
+    const data = await testQueueJob(workersQueue, 'correctIvalisTimesheet', {
+      timesheetSid: 'abcd',
+      notificationsIds: ['a0F1l000001EYymEAG']
+    });
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
 });

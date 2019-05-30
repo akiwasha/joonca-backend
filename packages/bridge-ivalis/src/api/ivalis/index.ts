@@ -131,3 +131,18 @@ export const getEnrollment = async (id: string) => {
   assert(body && body.enrollment);
   return body.enrollment;
 };
+
+export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {
+  const {workPeriods, comment} = timesheet.correction;
+  const reqBody = {timesheet: {workPeriods, comment}};
+  const {body: resBody} = await client.post(`/timesheet/${id}/correct`, {body: reqBody, json: true});
+  assert(resBody && resBody.timesheet && resBody.timesheet.id, 'Unexpected correctTimesheetById HTTPResponse body');
+  return resBody;
+};
+
+export const validateTimesheetById = async (id: string, timesheet: Timesheet) => {
+  const reqBody = {timesheet: {idExternal: timesheet._sid, validationComment: ''}};
+  const {body: resBody} = await client.post(`/timesheet/${id}/validate`, {body: reqBody, json: true});
+  assert(resBody && resBody.timesheet && resBody.timesheet.id, 'Unexpected validateTimesheetById HTTPResponse body');
+  return {ok: 1};
+};

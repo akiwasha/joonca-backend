@@ -41,7 +41,7 @@ import {ObjectId} from 'mongodb';
 // Fixtures
 const fixtures = {
   applications: 'application.json',
-  timesheet: 'timesheet.json',
+  timesheet: 'timesheet_1.json',
   worker: 'worker_1.json',
   enrollment: 'enrollment_1.json'
 };
