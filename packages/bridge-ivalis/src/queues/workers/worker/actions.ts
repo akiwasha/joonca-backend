@@ -65,7 +65,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   // Grab related enrollmeent
   const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisTimesheet.enrollmentId},
-    projection: {_id: 1, _sid: 1, mission: 1, position: 1, worker: 1, user: 1}
+    projection: {_id: 1, _sid: 1, mission: 1, organization: 1, position: 1, worker: 1, user: 1}
   });
   if (!enrollments.length) {
     log.warn(
