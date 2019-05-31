@@ -47,7 +47,7 @@ export const WORKER_ENROLLMENTS_PROJECTION = {
   createdAt: 1,
   timesheet: 1
 };
-export const WORKER_MISSIONS_PROJECTION = {};
+export const WORKER_MISSIONS_PROJECTION = {foo: 0};
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1};
 export const WORKER_POSITIONS_PROJECTION = {_sid: 1, name: 1, picture: 1};
 export const WORKER_TIMESHEETS_PROJECTION = {
@@ -59,10 +59,13 @@ export const WORKER_TIMESHEETS_PROJECTION = {
   enrollment: 1,
   workHours: 1,
   isValidated: 1,
+  validatedAt: 1,
   workPeriods: 1,
   workBlames: 1,
   createdAt: 1,
-  updatedAt: 1
+  updatedAt: 1,
+  status: 1,
+  statusDate: 1
 };
 
 // ## Populations

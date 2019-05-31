@@ -96,6 +96,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
     workerCorrect: async (timesheetSid: string, user: {[s: string]: any}, correction: Partial<Timesheet>) => {
+      d({correction});
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -136,7 +137,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
             status: 'corrected',
             statusRole: 'worker',
             updatedBy: userId,
-            correction: {workPeriods, comment, role: 'worker'}
+            correction: {workPeriods, comment, role: 'worker', date: new Date()}
           }
         }
       );
@@ -183,7 +184,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       const {result} = await Timesheet.updateOne(
         {_sid: timesheetSid},
         {
-          $set: {status: 'validated', statusRole: 'worker', updatedBy: userId}
+          $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId}
         }
       );
       if (!result.n) {

@@ -56,6 +56,7 @@ export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
     workPeriods: Array<any>;
     comment: string;
     role: 'worker' | 'client';
+    date: Date;
   };
 
   provider: 'joonca' | 'ivalis';
@@ -109,7 +110,8 @@ const schema: Schema<Timesheet> = {
         items: workPeriodSchema
       },
       role: {bsonType: 'string', required: true, enum: ['worker', 'client']},
-      comment: {bsonType: 'string', required: false}
+      comment: {bsonType: 'string', required: false},
+      date: {bsonType: 'date'}
     }
   },
 

@@ -113,8 +113,13 @@ router.get(
     const {mongo: db} = req.app.locals;
     const Timesheet = db.model('Timesheet');
     const {_sid} = req.params;
-    d(_sid, req.user._id);
-    const result = await Timesheet.findOne({_sid, user: req.user._id}, {projection: WORKER_TIMESHEETS_PROJECTION});
+    const result = await Timesheet.findOne(
+      {_sid, user: req.user._id},
+      {
+        projection: WORKER_TIMESHEETS_PROJECTION,
+        population: {mission: WORKER_MISSIONS_PROJECTION, position: WORKER_POSITIONS_PROJECTION}
+      }
+    );
     if (!result) {
       throw createError(404);
     }
