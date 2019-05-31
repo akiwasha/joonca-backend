@@ -29,6 +29,7 @@ router.get(
       {
         $match: {worker: workerId, ...WORKER_TIMESHEETS_FILTER}
       },
+      {$sort: {createdAt: -1}},
       {
         $lookup: {
           from: 'missions',
