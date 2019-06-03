@@ -133,8 +133,14 @@ export const getEnrollment = async (id: string) => {
 };
 
 export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {
-  const {workPeriods, comment} = timesheet.correction;
-  const reqBody = {timesheet: {workPeriods, comment}};
+  const {_sid: timesheetSid, workPeriods, comment} = timesheet.correction;
+  const corrections = [
+    {
+      idExternal: timesheetSid,
+      hrProviderComment: comment
+    }
+  ];
+  const reqBody = {timesheet: {workPeriods, corrections}};
   const {body: resBody} = await client.post(`/timesheet/${id}/correct`, {body: reqBody, json: true});
   assert(resBody && resBody.timesheet && resBody.timesheet.id, 'Unexpected correctTimesheetById HTTPResponse body');
   return resBody;

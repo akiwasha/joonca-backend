@@ -455,13 +455,14 @@ export const correctIvalisTimesheet = async (job: Job) => {
   // Check that we have a correction
   const {correction} = timesheet;
   assert(correction, `Missing correction in fetched timesheet with sid=${timesheetSid}`);
+  d({correction});
 
   log.info(
-    `About to validate timesheet=${chalkString(timesheetSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+    `About to correct timesheet=${chalkString(timesheetSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
   const ivalisRes = await correctIvalisTimesheetById(ivalisTimesheetId, timesheet);
   log.info(
-    `Successfully validate timesheet=${chalkString(timesheetSid)} in Ivalis with id=${chalkString(ivalisTimesheetId)}`
+    `Successfully correct timesheet=${chalkString(timesheetSid)} in Ivalis with id=${chalkString(ivalisTimesheetId)}`
   );
 
   // Return final result
