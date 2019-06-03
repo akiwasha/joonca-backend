@@ -1,3 +1,4 @@
+import {wardenQueue} from '@joonca/service-warden';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
@@ -98,12 +99,20 @@ export default function workerProfileBehavior(model: Model) {
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
+      if (workerInput['legalEntity.number']) {
+        workerInput['legalEntity.verificationStatus'] = 'pending';
+        workerInput['legalEntity.verificationError'] = '';
+      }
       const operation = await Worker.findOneAndUpdate({_id: workerId}, {$set: workerInput}, {returnOriginal: false});
       const worker = operation.value;
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
       if (Object.keys(userInput).length) {
         await User.updateOne({_id: userId}, {$set: userInput});
+      }
+      // Check for related job triggers
+      if (workerInput.legalStatus === 'done') {
+        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: worker._sid});
       }
       // Return populated-like result
       const profile = {...worker, user: userInput};

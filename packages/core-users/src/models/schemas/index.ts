@@ -203,12 +203,12 @@ export const legalEntitySchema = {
     form: {bsonType: 'string', enum: ['CFE', 'AE', 'EI', 'EURL', 'SA', 'SARL', 'SAS']},
     sector: {bsonType: 'string'},
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
-    number: {bsonType: 'string', required: true},
+    number: {bsonType: 'string', pattern: '^[0-9]{14}$', required: true},
     registrationDate: {bsonType: 'date'},
     shareCapitalCents: {bsonType: 'long'},
     isVerified: {bsonType: 'bool'},
-    verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure']},
-    verificationError: {bsonType: 'string', enum: ['INACTIVE_COMPANY', 'LEGAL_NAME_MISMATCH']}
+    verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure'], default: 'pending'},
+    verificationError: {bsonType: 'string', enum: ['', 'INACTIVE_COMPANY', 'LEGAL_NAME_MISMATCH']}
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
   }
 };
