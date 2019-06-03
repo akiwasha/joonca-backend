@@ -96,7 +96,6 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
     workerCorrect: async (timesheetSid: string, user: {[s: string]: any}, correction: Partial<Timesheet>) => {
-      d({correction});
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -114,6 +113,12 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       if (!Array.isArray(workPeriods) || !workPeriods.length) {
         throw createError(400);
       }
+      // Cast as UTC local date (eg. append Z suffix)
+      // @TODO plugin?
+      const nextWorkPeriods = workPeriods.map(({startDate, endDate}) => ({
+        startDate: /Z$/.test(startDate) ? startDate : `${startDate}Z`,
+        endDate: /Z$/.test(endDate) ? endDate : `${endDate}Z`
+      }));
       // Fetch and check timesheet
       const timesheet = await Timesheet.findOne({_sid: timesheetSid});
       if (!timesheet) {
@@ -125,7 +130,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
         throw createError(412, `Unhandled status="${status}"`);
       }
       // Check strict equality
-      if (JSON.stringify(workPeriods) === JSON.stringify(existingWorkPeriods)) {
+      if (JSON.stringify(nextWorkPeriods) === JSON.stringify(existingWorkPeriods)) {
         throw createError(400, `workPeriods not changed`);
       }
 
@@ -137,7 +142,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
             status: 'corrected',
             statusRole: 'worker',
             updatedBy: userId,
-            correction: {workPeriods, comment, role: 'worker', date: new Date()}
+            correction: {workPeriods: nextWorkPeriods, comment, role: 'worker', date: new Date()}
           }
         }
       );

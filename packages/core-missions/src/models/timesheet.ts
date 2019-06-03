@@ -8,10 +8,8 @@ export const workPeriodSchema: JsonSchema<any> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
-    startDate: {bsonType: 'date', required: true},
-    endDate: {bsonType: 'date', required: true}
-    // startTime: {bsonType: 'date', required: true},
-    // endTime: {bsonType: 'date', required: true}
+    startDate: {bsonType: 'date', required: true}, // utc!
+    endDate: {bsonType: 'date', required: true} // utc!
   }
 };
 

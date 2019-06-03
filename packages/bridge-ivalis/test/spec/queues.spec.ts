@@ -45,7 +45,7 @@ describe('ordersQueue', () => {
     expect(typeof ordersQueue).toEqual('object');
     expect(ordersQueue instanceof Queue).toBeTruthy();
   });
-  it('should handle a "createMissionFromIvalisOrder" job', async () => {
+  it.only('should handle a "createMissionFromIvalisOrder" job', async () => {
     const data = await testQueueJob(ordersQueue, 'createMissionFromIvalisOrder', {
       recordId: 'a0K1X000000t1eMUAQ',
       notificationsIds: ['a0F1X0000005FS1UAM']
