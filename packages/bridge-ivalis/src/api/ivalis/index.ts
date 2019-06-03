@@ -133,11 +133,12 @@ export const getEnrollment = async (id: string) => {
 };
 
 export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {
-  const {_sid: timesheetSid, workPeriods, comment} = timesheet.correction;
+  const {_sid: timesheetSid} = timesheet;
+  const {workPeriods, comment} = timesheet.correction;
   const corrections = [
     {
       idExternal: timesheetSid,
-      hrProviderComment: comment
+      hrProviderComment: comment || ''
     }
   ];
   const reqBody = {timesheet: {workPeriods, corrections}};
