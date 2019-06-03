@@ -455,7 +455,6 @@ export const correctIvalisTimesheet = async (job: Job) => {
   // Check that we have a correction
   const {correction} = timesheet;
   assert(correction, `Missing correction in fetched timesheet with sid=${timesheetSid}`);
-  d({correction});
 
   log.info(
     `About to correct timesheet=${chalkString(timesheetSid)} for worker=${chalkString(workerSid)} in Ivalis ...`

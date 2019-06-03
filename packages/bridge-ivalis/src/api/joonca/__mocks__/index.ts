@@ -81,6 +81,11 @@ export const getEnrollment = async () => {
   const payload = JSON.parse(buffer.toString('utf8'));
   return {...payload, ...overrides.enrollment};
 };
+export const findEnrollment = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/joonca/${fixtures.enrollment}`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return [{...payload, ...overrides.enrollment}];
+};
 
 export const findMission = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/joonca/mission.json`);

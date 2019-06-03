@@ -81,7 +81,7 @@ describe('workersQueue', () => {
     expect(typeof workersQueue).toEqual('object');
     expect(workersQueue instanceof Queue).toBeTruthy();
   });
-  it.only('should handle a "enrollWorkerToIvalisOrder" job', async () => {
+  it('should handle a "enrollWorkerToIvalisOrder" job', async () => {
     const data = await testQueueJob(workersQueue, 'enrollWorkerToIvalisOrder', {
       enrollmentSid: 'bILnejkTp'
     });
@@ -90,7 +90,7 @@ describe('workersQueue', () => {
   it('should handle a "createTimesheetFromIvalis" job with a missing timesheet', async () => {
     __overrideJooncaFixture({applications: 'application_2.json'});
     const data = await testQueueJob(workersQueue, 'createTimesheetFromIvalis', {
-      recordId: 'a0U1l000000hjQ2EAI',
+      recordId: 'a0U1l000000i5oLEAQ',
       notificationsIds: ['a0F1l000001EYz6EAG']
     });
     expect(Object.keys(data)).toMatchSnapshot();
@@ -121,7 +121,7 @@ describe('workersQueue', () => {
     expect(Object.keys(data)).toMatchSnapshot();
   });
 
-  it.only('should handle a "validateIvalisTimesheet" job', async () => {
+  it('should handle a "validateIvalisTimesheet" job', async () => {
     // __overrideJooncaFixture({timesheet: 'timesheet_1.json'});
     const data = await testQueueJob(workersQueue, 'validateIvalisTimesheet', {
       timesheetSid: 'abcd',

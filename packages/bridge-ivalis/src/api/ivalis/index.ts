@@ -141,7 +141,12 @@ export const correctTimesheetById = async (id: string, timesheet: Timesheet) => 
       hrProviderComment: comment || ''
     }
   ];
-  const reqBody = {timesheet: {workPeriods, corrections}};
+  // Drop "Z" UTC suffic from db
+  const ivalisWorkPeriods = workPeriods.map(({startDate, endDate}) => ({
+    start: startDate.slice(0, -1),
+    end: endDate.slice(0, -1)
+  }));
+  const reqBody = {timesheet: {workPeriods: ivalisWorkPeriods, corrections}};
   const {body: resBody} = await client.post(`/timesheet/${id}/correct`, {body: reqBody, json: true});
   assert(resBody && resBody.timesheet && resBody.timesheet.id, 'Unexpected correctTimesheetById HTTPResponse body');
   return resBody;
