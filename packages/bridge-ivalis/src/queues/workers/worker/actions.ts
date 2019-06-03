@@ -27,7 +27,7 @@ import {
   updateEnrollment
 } from 'src/api/joonca';
 import {MINIMUM_SALARY} from 'src/config/env';
-import {castIvalisTimesheet, castWorkerAsIvalisPerson} from 'src/utils/casting';
+import {castIvalisTimesheet, castWorkerAsIvalisPerson, stringifyWorkPeriods} from 'src/utils/casting';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -151,9 +151,7 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
   }
   job.progress(25);
 
-  const updatedTimesheet = await castIvalisTimesheet(ivalisTimesheet);
-
-  // Grab related timesheet
+  // Grab related local timesheet
   const timesheets = await findTimesheet({
     filter: {provider: 'ivalis', providerId: ivalisTimesheet.id}
     // projection: {_id: 1, _sid: 1, mission: 1, position: 1, worker: 1}
@@ -169,6 +167,36 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
 
   // @TODO should check for updated fields? add history?
   const existingTimesheet = timesheets[0];
+
+  const {_sid: timesheedSid, status, correction: jooncaCorrection} = existingTimesheet;
+  const updatedTimesheet = await castIvalisTimesheet(ivalisTimesheet);
+
+  // Maybe we have an updated correction?
+  if (status === 'corrected') {
+    // Cast as array
+    const ivalisCorrections = Array.isArray(ivalisTimesheet.corrections)
+      ? ivalisTimesheet.corrections
+      : [ivalisTimesheet.corrections];
+    const ivalisCorrection = ivalisCorrections.find(correction => correction.idExternal === timesheedSid);
+    if (!ivalisCorrection) {
+      // Our correction was deleted/denied
+      const correctionStatus = 'denied';
+      await updateTimesheet(existingTimesheet._sid, {'correction.status': correctionStatus});
+      log.warn(
+        `Timesheet correction for timesheet=${chalkString(timesheedSid)} has been ${correctionStatus} by Ivalis`
+      );
+    } else if (ivalisCorrection.pending === false) {
+      // Our correction was accepted but maybe modified
+      const hasChanged = JSON.stringify(updatedTimesheet.workPeriods) !== JSON.stringify(jooncaCorrection.workPeriods);
+      const correctionStatus = hasChanged ? 'corrected' : 'validated';
+      await updateTimesheet(existingTimesheet._sid, {'correction.status': correctionStatus});
+      log.warn(
+        `Timesheet correction for timesheet=${chalkString(timesheedSid)} has been ${correctionStatus} by Ivalis`
+      );
+    }
+  }
+
+  // Finally let's update the timesheet (workPeriods & blames)
   await updateTimesheet(existingTimesheet._sid, updatedTimesheet);
 
   // Return final result

@@ -57,7 +57,7 @@ export const getOrder = async () => {
 
 export const getTimesheet = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.timesheet}`);
-  const {body} = JSON.parse(buffer.toString('utf8'));
+  const body = JSON.parse(buffer.toString('utf8'));
   if (body.error && body.error.code === 'ERR-getTimesheet-0002') {
     throw createError(404, body.error.message);
   }

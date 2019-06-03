@@ -1,33 +1,31 @@
 {
-  "body": {
-    "timesheet": {
-      "acronym": "A12870",
-      "blacklisted": false,
-      "earlyDeparture": false,
-      "enrollmentId": "a0R1l000001QMWoEAO",
-      "id": "a0U1l000000i5oLEAQ",
-      "level": 1,
-      "orderId": "a0K1l000001ED2CEAW",
-      "personId": "0031l00000DcFkyAAF",
-      "role": "CT",
-      "subsidiary": "FRANCE",
-      "timestamp": "2019-05-17T12:14:54.000+0000",
-      "validated": false,
-      "workHours": {
-        "day": 7.34,
-        "night": 0,
-        "total": 7.34
+  "timesheet": {
+    "acronym": "A12870",
+    "blacklisted": false,
+    "earlyDeparture": false,
+    "enrollmentId": "a0R1l000001QMWoEAO",
+    "id": "a0U1l000000i5oLEAQ",
+    "level": 1,
+    "orderId": "a0K1l000001ED2CEAW",
+    "personId": "0031l00000DcFkyAAF",
+    "role": "CT",
+    "subsidiary": "FRANCE",
+    "timestamp": "2019-05-17T12:14:54.000+0000",
+    "validated": false,
+    "workHours": {
+      "day": 7.34,
+      "night": 0,
+      "total": 7.34
+    },
+    "workPeriods": [
+      {
+        "end": "2019-04-29T15:30:00.000",
+        "start": "2019-04-29T12:02:00.000"
       },
-      "workPeriods": [
-        {
-          "end": "2019-04-29T15:30:00.000",
-          "start": "2019-04-29T12:02:00.000"
-        },
-        {
-          "end": "2019-04-29T19:27:00.000",
-          "start": "2019-04-29T15:35:00.000"
-        }
-      ]
-    }
+      {
+        "end": "2019-04-29T19:27:00.000",
+        "start": "2019-04-29T15:35:00.000"
+      }
+    ]
   }
 }

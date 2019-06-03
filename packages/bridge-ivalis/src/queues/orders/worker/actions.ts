@@ -47,7 +47,6 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   let mission;
   try {
     mission = await castIvalisOrderAsMission(order);
-    d({order, mission});
   } catch (err) {
     log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
     job.progress(100);

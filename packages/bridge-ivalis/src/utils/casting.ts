@@ -3,6 +3,7 @@ import dayjs from 'dayjs';
 import {forwardGeocodePlace} from '@joonca/utils-maps';
 import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER, MINIMUM_SALARY} from 'src/config/env';
 import {PersonInput} from 'src/api/ivalis';
+import {isDate} from 'lodash';
 
 const asUTCDate = (date: Date) => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes(), 0));
@@ -146,3 +147,9 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
   // d({ivalisTimesheet, timesheet});
   return timesheet;
 };
+
+export const stringifyWorkPeriods = workPeriods =>
+  workPeriods.map(({startDate, endDate}) => ({
+    startDate: isDate(startDate) ? startDate.toISOString() : startDate,
+    endDate: isDate(endDate) ? endDate.toISOString() : endDate
+  }));

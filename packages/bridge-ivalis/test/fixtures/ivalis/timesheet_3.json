@@ -1,40 +1,38 @@
 {
-  "body": {
-    "timesheet": {
-      "acronym": "A14554",
-      "blacklisted": false,
-      "corrections": {
-        "id": "a141l000000LcRlAAK",
-        "initiatedByIvalis": true,
-        "ivalisComment": "Ajout de 10 min à la fin",
-        "pending": false,
-        "timestamp": "2019-05-10T14:41:55.000+0000"
+  "timesheet": {
+    "acronym": "A14554",
+    "blacklisted": false,
+    "corrections": {
+      "id": "a141l000000LcRlAAK",
+      "initiatedByIvalis": true,
+      "ivalisComment": "Ajout de 10 min à la fin",
+      "pending": false,
+      "timestamp": "2019-05-10T14:41:55.000+0000"
+    },
+    "earlyDeparture": false,
+    "enrollmentId": "a0R1l000000Fpb5EAC",
+    "id": "a0U1l000000hjQ2EAI",
+    "level": 1,
+    "orderId": "a0K1l000000C0pnEAC",
+    "personId": "0031l00000DGSZ4AAP",
+    "role": "CT",
+    "subsidiary": "FRANCE",
+    "timestamp": "2019-05-10T14:24:23.000+0000",
+    "validated": false,
+    "workHours": {
+      "day": 4.93,
+      "night": 5.5,
+      "total": 10.43
+    },
+    "workPeriods": [
+      {
+        "end": "2019-04-30T23:18:00.000",
+        "start": "2019-04-30T19:45:00.000"
       },
-      "earlyDeparture": false,
-      "enrollmentId": "a0R1l000000Fpb5EAC",
-      "id": "a0U1l000000hjQ2EAI",
-      "level": 1,
-      "orderId": "a0K1l000000C0pnEAC",
-      "personId": "0031l00000DGSZ4AAP",
-      "role": "CT",
-      "subsidiary": "FRANCE",
-      "timestamp": "2019-05-10T14:24:23.000+0000",
-      "validated": false,
-      "workHours": {
-        "day": 4.93,
-        "night": 5.5,
-        "total": 10.43
-      },
-      "workPeriods": [
-        {
-          "end": "2019-04-30T23:18:00.000",
-          "start": "2019-04-30T19:45:00.000"
-        },
-        {
-          "end": "2019-05-01T06:23:00.000",
-          "start": "2019-04-30T23:30:00.000"
-        }
-      ]
-    }
+      {
+        "end": "2019-05-01T06:23:00.000",
+        "start": "2019-04-30T23:30:00.000"
+      }
+    ]
   }
 }

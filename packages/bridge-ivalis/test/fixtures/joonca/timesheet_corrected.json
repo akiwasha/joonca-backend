@@ -1,0 +1,71 @@
+{
+  "_id": "5cf4f688295c2fdace86fcd5",
+  "worker": "5cddf225ec59154fec9703cc",
+  "user": "5cddf1fc4f6e0c3a9b890593",
+  "mission": "5cdd81fac4ca315d07753c18",
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "enrollment": "5cddf618c1bd0e6c87972133",
+  "isValidated": false,
+  "workHours": {
+    "day": 7.84,
+    "night": 0,
+    "total": 7.84
+  },
+  "workPeriods": [
+    {
+      "startDate": "2019-04-29T12:02:00.000Z",
+      "endDate": "2019-04-29T15:30:00.000Z"
+    },
+    {
+      "startDate": "2019-04-29T15:35:00.000Z",
+      "endDate": "2019-04-29T19:57:00.000Z"
+    }
+  ],
+  "workBlames": {
+    "wasLateArrival": false,
+    "wasEarlyDeparture": false,
+    "wasBlacklisted": false
+  },
+  "provider": "ivalis",
+  "providerId": "a0U1l000000i5oLEAQ",
+  "createdBy": "5c4aef9c75c66311f02ea992",
+  "updatedBy": "5c4aef9c75c66311f02ea992",
+  "createdAt": "2019-06-03T10:29:28.783Z",
+  "updatedAt": "2019-06-03T14:10:00.687Z",
+  "_sid": "lqGzFLayS",
+  "status": "corrected",
+  "statusDate": "2019-06-03T11:19:39.442Z",
+  "statusRole": "worker",
+  "statusBy": "5cddf1fc4f6e0c3a9b890593",
+  "statusHistory": [
+    {
+      "status": "created",
+      "role": "client",
+      "date": "2019-06-03T10:29:28.784Z",
+      "user": "5cddf1fc4f6e0c3a9b890593"
+    },
+    {
+      "status": "corrected",
+      "date": "2019-06-03T11:19:39.442Z",
+      "role": "worker",
+      "user": "5cddf1fc4f6e0c3a9b890593"
+    }
+  ],
+  "isClosed": false,
+  "correction": {
+    "workPeriods": [
+      {
+        "startDate": "2019-04-29T12:02:00.000Z",
+        "endDate": "2019-04-29T15:30:00.000Z"
+      },
+      {
+        "startDate": "2019-04-29T15:35:00.000Z",
+        "endDate": "2019-04-29T20:27:00.000Z"
+      }
+    ],
+    "comment": "1 heure de plus",
+    "role": "worker",
+    "date": "2019-06-03T11:19:39.441Z"
+  }
+}

@@ -211,3 +211,11 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
     }
   });
 }
+
+/*
+
+correction acceptée -> "pending": true à "pending": false -> validate
+correction supprimée -> plus d'idExternal dans la liste
+correction modifiée -> "pending": false -> mais différente
+
+*/

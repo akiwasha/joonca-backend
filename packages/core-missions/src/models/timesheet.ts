@@ -54,6 +54,7 @@ export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
     workPeriods: Array<any>;
     comment: string;
     role: 'worker' | 'client';
+    status: 'created' | 'validated' | 'corrected' | 'denied';
     date: Date;
   };
 
@@ -108,6 +109,12 @@ const schema: Schema<Timesheet> = {
         items: workPeriodSchema
       },
       role: {bsonType: 'string', required: true, enum: ['worker', 'client']},
+      status: {
+        bsonType: 'string',
+        required: true,
+        enum: ['created', 'corrected', 'validated', 'denied'],
+        default: 'created'
+      },
       comment: {bsonType: 'string', required: false},
       date: {bsonType: 'date'}
     }
