@@ -32,7 +32,6 @@ createResource('Device', {
   paths: ['/devices', '/users/:user/devices'],
   params: {
     user: async (_sid: string, model: Model<DeviceSchema>) => {
-      d('user');
       const userId = await model.otherModel('User').lazyIdFromSid(_sid);
       if (!userId) {
         throw createError(404);

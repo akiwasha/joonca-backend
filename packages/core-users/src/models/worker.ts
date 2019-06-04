@@ -37,7 +37,7 @@ export default class Worker extends Model {
     certificates: {bsonType: 'array', default: [], items: certificateSchema},
     licenses: licensesSchema,
     languages: languagesSchema,
-    qualities: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
+    qualities: {bsonType: 'array', default: [], items: {bsonType: 'objectId', ref: 'Quality'}},
     availableSlots: weekdaySlotsSchema,
     availableRegions: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
     bankAccount: bankAccountSchema,

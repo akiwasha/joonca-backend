@@ -52,7 +52,7 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
 export const MISSION_DEFAULTS = {
   experienceLevel: 'A1',
   educationLevel: 'L6',
-  enrollmentDeadlineHours: 48,
+  enrollmentDeadlineHours: 2,
   meetingTimeMinutes: 15
 };
 

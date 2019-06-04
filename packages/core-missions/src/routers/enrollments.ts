@@ -103,7 +103,7 @@ createResource('Enrollment', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),
   plugins: defaultPlugins,
-  paths: ['/enrollments', '/missions/:mission/enrollments'],
+  paths: ['/enrollments', '/missions/:mission/enrollments', '/workers/:worker/enrollments'],
   params: {
     mission: async (_sid: string, model) => {
       const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
@@ -111,6 +111,13 @@ createResource('Enrollment', {
         throw createError(404);
       }
       return {mission: missionId};
+    },
+    worker: async (_sid: string, model) => {
+      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerId) {
+        throw createError(404);
+      }
+      return {worker: workerId};
     }
   }
 }).build();

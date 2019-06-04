@@ -160,7 +160,7 @@ createResource('Application', {
   router,
   middleware: requireUser({role: 'admin', isBlocked: false}),
   plugins: defaultPlugins,
-  paths: ['/applications', '/missions/:mission/applications'],
+  paths: ['/applications', '/missions/:mission/applications', '/workers/:worker/applications'],
   params: {
     mission: async (_sid: string, model) => {
       const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
@@ -168,6 +168,13 @@ createResource('Application', {
         throw createError(404);
       }
       return {mission: missionId};
+    },
+    worker: async (_sid: string, model) => {
+      const workerSid = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerSid) {
+        throw createError(404);
+      }
+      return {worker: workerSid};
     }
   }
 }).build();

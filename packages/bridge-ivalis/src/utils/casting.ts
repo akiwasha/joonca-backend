@@ -5,27 +5,43 @@ import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER, MINIM
 import {PersonInput} from 'src/api/ivalis';
 import {isDate} from 'lodash';
 
+const LOCAL_DATE_REGEX = new RegExp(
+  '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
+  'i'
+);
+const parseLocalDate = (date: string) => {
+  assert(LOCAL_DATE_REGEX.test(date), `Invalid local date="${date}"`);
+  return new Date(`${date}Z`);
+};
 const asUTCDate = (date: Date) => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes(), 0));
+const asDate = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
+const asTime = (date: Date) => new Date(1970, 0, 1, date.getHours(), date.getMinutes(), 0);
 
-const castSchedule = schedule => {
+const castSchedule = (schedule): Array<DateSlot> => {
   // d({schedule});
   const weekDays = [0, 1, 2, 3, 4, 5, 6];
   // { before: { estimatedDuration: 10, meetingTime: '2019-02-18T08:00:00.000', startTime: '2019-02-18T08:15:00.000' } }
   const {startTime: scheduleStartTime, meetingTime, endTime: scheduleEndTime, estimatedDuration} = schedule;
   assert((scheduleStartTime && scheduleEndTime) || (scheduleStartTime && estimatedDuration), 'Invalid Ivalis schedule');
-  const safeScheduleEndTime =
-    scheduleEndTime || new Date(+new Date(scheduleStartTime) + estimatedDuration * 36e5).toISOString();
-  const scheduleStartDate = new Date(scheduleStartTime);
-  const scheduleEndDate = new Date(safeScheduleEndTime);
-  const scheduleMeetingDate = new Date(meetingTime);
+
+  const scheduleStartDate = parseLocalDate(scheduleStartTime);
+  const scheduleEndDate = scheduleEndTime
+    ? parseLocalDate(scheduleEndTime)
+    : new Date(scheduleStartDate.getTime() + estimatedDuration * 36e5);
+  const scheduleMeetingDate = parseLocalDate(meetingTime);
+
   const startDate = asUTCDate(scheduleStartDate);
-  const startTime = asUTCTime(scheduleStartDate);
-  // const endDate = asUTCDate(scheduleEndDate);
-  const endDate = startDate; // Single days @WARN J+1 handling
-  const endTime = asUTCTime(scheduleEndDate);
+  const startTime = asTime(scheduleStartDate);
+
+  const endDate = asUTCDate(scheduleEndDate);
+  const endTime = asTime(scheduleEndDate);
+  const elapsedDays = (endDate.getTime() - startDate.getTime()) / 864e5;
+  assert(elapsedDays === 1, 'Ivalis missions are expected to be single day');
+
+  // const endDate = startDate; // Single days @WARN J+1 handling
   const meetingDeltaTime = new Date(scheduleStartDate.getTime() - scheduleMeetingDate.getTime());
-  const dateSlot = {startDate, endDate, startTime, endTime, weekDays, meetingDeltaTime};
+  const dateSlot = {startDate, endDate: startDate, startTime, endTime, weekDays, meetingDeltaTime};
   if (estimatedDuration > 0) {
     dateSlot.expectedDuration = new Date(estimatedDuration * 36e5);
   }
@@ -39,7 +55,7 @@ export const castIvalisOrderAsMission = async order => {
   const {longDescription, privateDetails, publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
   const place = await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`);
-  return {
+  const jooncaMission = {
     // Position
     headCount: numberPersons * 1,
     position: IVALIS_POSITION_ID, // "role": "Le rôle"
@@ -75,6 +91,7 @@ export const castIvalisOrderAsMission = async order => {
     provider: 'ivalis',
     providerId: `${id}`
   };
+  return jooncaMission;
 };
 
 type WorkerDocument = {[s: string]: any};

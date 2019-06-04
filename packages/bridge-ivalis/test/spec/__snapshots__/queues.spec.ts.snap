@@ -40,6 +40,13 @@ Array [
 ]
 `;
 
+exports[`workersQueue should handle a "correctIvalisTimesheet" job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
 exports[`workersQueue should handle a "createTimesheetFromIvalis" job with a 404 ivalis side 1`] = `
 Array [
   "ok",
@@ -70,7 +77,21 @@ Array [
 ]
 `;
 
-exports[`workersQueue should handle a "updateTimesheetFromIvalis" job 1`] = `
+exports[`workersQueue should handle a "updateTimesheetFromIvalis" wit an accepted job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`workersQueue should handle a "updateTimesheetFromIvalis" with a denied job 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`workersQueue should handle a "updateTimesheetFromIvalis" with a re-corrected job 1`] = `
 Array [
   "ok",
   "n",

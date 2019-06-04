@@ -1,0 +1,62 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`utils castIvalisOrderAsMission should properly cast an order 1`] = `
+Object {
+  "contactNumber": "+33181881280",
+  "dateSlots": Array [
+    Object {
+      "endDate": 2019-02-18T00:00:00.000Z,
+      "endTime": 1970-01-01T02:00:00.000Z,
+      "expectedDuration": 1970-01-01T06:00:00.000Z,
+      "meetingDeltaTime": 1970-01-01T00:10:00.000Z,
+      "startDate": 2019-02-18T00:00:00.000Z,
+      "startTime": 1970-01-01T20:00:00.000Z,
+      "weekDays": Array [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+      ],
+    },
+  ],
+  "educationLevel": "L6",
+  "enrollmentDeadline": 2019-02-18T17:00:00.000Z,
+  "experienceLevel": "A1",
+  "headCount": 10,
+  "internalReference": "1414679",
+  "languageLevels": Object {
+    "fr": "A1",
+  },
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "place": Object {
+    "country": "France",
+    "locality": "Saint-Malo",
+    "location": Object {
+      "coordinates": Array [
+        -1.996748,
+        48.623441,
+      ],
+      "type": "Point",
+    },
+    "name": "C.C. Carrefour La Madeleine - avenue de la Flaudais",
+    "postalCode": "35400",
+    "route": "Avenue De La Flaudaie",
+    "streetNumber": undefined,
+  },
+  "placeDetails": "Venir en tongs",
+  "placePrivacy": "private",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "positionDetails": "Grande description",
+  "privateDetails": "Détails privés",
+  "provider": "ivalis",
+  "providerId": "a0K1X0000000pgZUAQ",
+  "publicDetails": "Détails publics",
+  "salary": 15.13,
+  "salaryType": "hourly",
+  "scheduleDetails": "",
+  "status": "published",
+}
+`;
