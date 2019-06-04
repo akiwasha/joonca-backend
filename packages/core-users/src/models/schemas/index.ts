@@ -206,9 +206,9 @@ export const legalEntitySchema = {
     number: {bsonType: 'string', pattern: '^[0-9]{14}$', required: true},
     registrationDate: {bsonType: 'date'},
     shareCapitalCents: {bsonType: 'long'},
-    isVerified: {bsonType: 'bool', default: false},
-    verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure'], default: 'pending'},
-    verificationError: {bsonType: 'string', enum: ['', 'INACTIVE_COMPANY', 'LEGAL_NAME_MISMATCH'], default: ''}
+    isVerified: {bsonType: 'bool'},
+    verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure']},
+    verificationError: {bsonType: 'string', enum: ['', 'INACTIVE_COMPANY', 'LEGAL_NAME_MISMATCH']}
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
   }
 };
