@@ -180,16 +180,22 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
     const ivalisCorrection = ivalisCorrections.find(correction => correction.idExternal === timesheedSid);
     if (!ivalisCorrection) {
       // Our correction was deleted/denied
-      const correctionStatus = 'denied';
-      await updateTimesheet(existingTimesheet._sid, {'correction.status': correctionStatus});
-      log.warn(
-        `Timesheet correction for timesheet=${chalkString(timesheedSid)} has been ${correctionStatus} by Ivalis`
-      );
+      const correctionStatus = 'refused';
+      await updateTimesheet(existingTimesheet._sid, {
+        $set: {status: 'reverted', statusRole: 'client', statusDate: new Date(), 'correction.status': correctionStatus}
+      });
+      log.warn(`Timesheet correction for timesheet=${chalkString(timesheedSid)} has been reverted by Ivalis`);
     } else if (ivalisCorrection.pending === false) {
       // Our correction was accepted but maybe modified
-      const hasChanged = JSON.stringify(updatedTimesheet.workPeriods) !== JSON.stringify(jooncaCorrection.workPeriods);
-      const correctionStatus = hasChanged ? 'corrected' : 'validated';
-      await updateTimesheet(existingTimesheet._sid, {'correction.status': correctionStatus});
+      const wasUpdated = JSON.stringify(updatedTimesheet.workPeriods) !== JSON.stringify(jooncaCorrection.workPeriods);
+      const correctionStatus = wasUpdated ? 'refused' : 'accepted';
+      await updateTimesheet(existingTimesheet._sid, {
+        status: 'updated',
+        statusRole: 'client',
+        statusDate: new Date(),
+        'correction.status': correctionStatus,
+        'correction.reply': ivalisCorrection.ivalisComment || ''
+      });
       log.warn(
         `Timesheet correction for timesheet=${chalkString(timesheedSid)} has been ${correctionStatus} by Ivalis`
       );
@@ -199,6 +205,8 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
   // Finally let's update the timesheet (workPeriods & blames)
   await updateTimesheet(existingTimesheet._sid, updatedTimesheet);
 
+  // Acknowledge source notification
+  await safeAcknowledgeIvalisNotifications(notificationIds);
   // Return final result
   job.progress(100);
   return {ok: 1, n: 1};

@@ -142,7 +142,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
             status: 'corrected',
             statusRole: 'worker',
             updatedBy: userId,
-            correction: {workPeriods: nextWorkPeriods, comment, role: 'worker', date: new Date()}
+            correction: {workPeriods: nextWorkPeriods, comment, date: new Date()}
           }
         }
       );

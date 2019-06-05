@@ -6,13 +6,15 @@ import {Timesheet} from '../timesheet';
 
 // Status
 
-type TimesheetOpenStatus = 'created' | 'corrected';
+type TimesheetOpenStatus = 'created' | 'corrected' | 'updated' | 'reverted';
 type TimesheetClosedStatus = 'validated';
 type TimesheetStatus = TimesheetOpenStatus | TimesheetClosedStatus;
 
 const TIMESHEET_OPEN_STATUS_ENUM: Array<TimesheetOpenStatus> = [
   'created', // créée
-  'corrected' // corrigée
+  'corrected', // corrigée
+  'updated', // modifiée
+  'reverted' // restaurée
 ];
 const TIMESHEET_CLOSED_STATUS_ENUM: Array<TimesheetClosedStatus> = [
   'validated' // validée
@@ -55,6 +57,7 @@ export interface TimesheetStatusProps {
   statusBy: ObjectId;
   statusHistory: Array<TimesheetStatusHistoryItem>;
   isClosed: boolean;
+  createdByRole: 'client' | 'worker';
 }
 
 const schemaProps: SchemaProperties<TimesheetStatusProps> = {
@@ -63,6 +66,7 @@ const schemaProps: SchemaProperties<TimesheetStatusProps> = {
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   statusBy: {bsonType: 'objectId', ref: 'User', required: true, default: '${user}'},
   statusHistory: {bsonType: 'array', required: true, items: timesheetStatusHistoryItemSchema, default: []},
+  createdByRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
@@ -85,6 +89,7 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
     const {status = TIMESHEET_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
     doc.statusHistory = [{status, role: statusRole, date: statusDate, user}];
+    doc.createdByRole = statusRole;
   });
 
   // Update virtuals

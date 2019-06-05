@@ -53,8 +53,8 @@ export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
   correction: {
     workPeriods: Array<any>;
     comment: string;
-    role: 'worker' | 'client';
-    status: 'created' | 'validated' | 'corrected' | 'denied';
+    status: 'pending' | 'accepted' | 'refused';
+    reply: string;
     date: Date;
   };
 
@@ -108,15 +108,15 @@ const schema: Schema<Timesheet> = {
         minItems: 1,
         items: workPeriodSchema
       },
-      role: {bsonType: 'string', required: true, enum: ['worker', 'client']},
       status: {
         bsonType: 'string',
         required: true,
-        enum: ['created', 'corrected', 'validated', 'denied'],
-        default: 'created'
+        enum: ['pending', 'accepted', 'refused'],
+        default: 'pending'
       },
       comment: {bsonType: 'string', required: false},
-      date: {bsonType: 'date'}
+      reply: {bsonType: 'string', required: false},
+      date: {bsonType: 'date', default: Date.now}
     }
   },
 

@@ -195,6 +195,7 @@ export const weekdaySlotsSchema = {
   }
 };
 
+// @NOTE Adding any default would trigger the required error for the object
 export const legalEntitySchema = {
   bsonType: 'object',
   additionalProperties: false,
