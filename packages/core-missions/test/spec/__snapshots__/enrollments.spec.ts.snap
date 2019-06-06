@@ -1,5 +1,26 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/enrollments /worker POST /missions/:_sid/cancel should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+]
+`;
+
+exports[`/enrollments /worker POST /missions/:_sid/cancel should return 200 when payload is valid 2`] = `
+Object {
+  "isClosed": true,
+  "status": "cancelled",
+}
+`;
+
+exports[`/enrollments /worker POST /missions/:_sid/cancel should return 200 when payload is valid 3`] = `
+Array [
+  "confirmed",
+  "cancelled",
+]
+`;
+
 exports[`/enrollments /worker POST /worker/enrollments/:_sid/abort should return 200 when payload is valid 1`] = `
 Object {
   "n": 1,

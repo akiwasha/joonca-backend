@@ -14,8 +14,8 @@ const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
   'confirmed' // confirmée
 ];
 const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
-  'cancelled', //  annulation manuelle avant schedule
-  'aborted', // annulation après schedule mais avant mission
+  'cancelled', //  annulation manuelle par le client
+  'aborted', // abandon par le worker
   'deserted', // non présentation le jour J
   'terminated', // terminated as non-confirmed + mission ended
   'completed' // mission effectuée

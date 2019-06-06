@@ -98,16 +98,6 @@ export default function applicationLifecycleBehavior(model: Model) {
     );
   };
 
-  const getWorkerCancelStatus = (workerStatus: string, startDate: Date) => {
-    const date = new Date();
-    // Was confirmed!
-    if (workerStatus === 'confirmed') {
-      const hoursLeft = (startDate.getTime() - date.getTime()) / 36e5;
-      return hoursLeft < 24 ? 'deserted' : 'aborted';
-    }
-    return 'withdrawn';
-  };
-
   model.addStatics({
     // @NOTE A worker is posting a new application for a mission
     workerApply: async (missionSid: string, user: {[s: string]: any}) => {
@@ -158,10 +148,8 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (!['applying', 'confirmed'].includes(workerStatus)) {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      const {startsAt: startDate} = application.mission;
-      const nextStatus = getWorkerCancelStatus(workerStatus, startDate);
       // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'withdrawn', userId);
       if (!result.n) {
         throw createError(412);
       }

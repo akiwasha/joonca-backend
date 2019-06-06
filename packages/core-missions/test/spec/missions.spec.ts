@@ -5,6 +5,7 @@ import {models as userModels} from '@joonca/core-users';
 import models from './../../src/models';
 import router from './../../src/routers/missions';
 import {createTestApp, getDbName} from './../utils';
+import {pick, map} from 'lodash';
 
 const DB_NAME = getDbName(__filename);
 
@@ -250,13 +251,6 @@ describe('/missions', () => {
         status: 'published',
         isDraft: false
       });
-      const {_id: applicationId} = await insertFixture('Application', {
-        worker: workerId,
-        user: userId,
-        mission: missionId,
-        position: positionId,
-        organization: organizationId
-      });
       const body = {};
       const res = await fetch(`/missions/${missionSid}/cancel?$user=${adminUserId}`, {
         method: 'post',
@@ -267,6 +261,9 @@ describe('/missions', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
+      const mission = await mongo.model('Mission').findById(missionId);
+      expect(pick(mission, 'status', 'isPublished', 'isClosed', 'isScheduled')).toMatchSnapshot();
+      expect(map(mission.statusHistory, 'status')).toMatchSnapshot();
     });
   });
 

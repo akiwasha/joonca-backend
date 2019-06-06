@@ -24,20 +24,21 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       // @TODO Use session?
       const mission = await Mission.findOne(
         {_sid: missionSid},
-        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1}}
+        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
         throw createError(404);
       }
-      const {isClosed, isDraft, status, provider} = mission;
+      const {_id: missionId, isClosed, isDraft, startsAt, provider} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
       if (isDraft && provider === 'joonca') {
         throw createError(400, 'Mission is still a draft');
       }
-      const nextStatus = status === 'scheduled' ? 'aborted' : 'cancelled';
 
+      const nextStatus = 'cancelled';
+      const wasLateCancelled = startsAt.getTime() < new Date().getTime() - 864e5;
       // First let's cancel the mission.
       const {value: updatedValue} = await Mission.findOneAndUpdate(
         {_sid: missionSid},
@@ -53,26 +54,42 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       // Then cancel related applications
       const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
-      const {_id: missionId} = mission;
-      // List applications still active // @NOTE boolean flag?
+      // List applications still active
       const appplications = await Application.find(
-        {mission: missionId, clientStatus: {$in: ['pending', 'reviewing', 'accepted']}},
+        {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
       const applicationIds = appplications.map(application => application._id);
-      const applicationSids = appplications.map(application => application._sid);
       // Then update them
-      const {result: updateResult} = await Application.updateMany(
+      const {result: applicationsUpdateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: nextStatus, updatedBy: user._id}}
       );
       log.info(
-        `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+        `${chalkNumber(
+          applicationsUpdateResult.nModified
+        )} applications have been cancelled along mission=${chalkString(missionSid)}`
+      );
+
+      // Then cancel related enrollments
+      const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
+      // List applications still active
+      const enrollments = await Enrollment.find({mission: missionId, isClosed: false}, {projection: {_id: 1, _sid: 1}});
+      const enrollmentIds = enrollments.map(enrollment => enrollment._id);
+      // Then update them
+      const {result: enrollmentsUpdateResult} = await Enrollment.updateMany(
+        {_id: {$in: enrollmentIds}},
+        {$set: {status: nextStatus, updatedBy: user._id, 'blames.wasLateCancelled': wasLateCancelled}}
+      );
+      log.info(
+        `${chalkNumber(enrollmentsUpdateResult.nModified)} enrollments have been cancelled along mission=${chalkString(
           missionSid
         )}`
       );
 
-      // @TODO notify workers?
+      // Finally push confirmation to client
+      await notificationsQueue.add('notifyClientAboutCancelledMission', {missionSid});
+      await notificationsQueue.add('notifyWorkersAboutCancelledMission', {missionSid});
 
       return {ok: 1, n: 1};
     },

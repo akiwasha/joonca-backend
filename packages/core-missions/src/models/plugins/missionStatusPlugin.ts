@@ -12,16 +12,14 @@ type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
 type MissionStatus = MissionOpenStatus | MissionClosedStatus;
 
 const MISSION_OPEN_STATUS_ENUM: Array<MissionOpenStatus> = [
-  'draft', // brouillon
-  'published', // publiée
-  // 'fullfilled', // complète
-  'scheduled', // programmée
-  'started' // démarrée
+  'draft', // mission en brouillon
+  'published', // mission publiée
+  'scheduled', // mission programmée
+  'started' // mission démarrée
 ];
 const MISSION_CLOSED_STATUS_ENUM: Array<MissionClosedStatus> = [
-  'cancelled', //  annulation manuelle avant schedule
-  'terminated', // annulation automatique avant schedule
-  'aborted', // annulation après schedule
+  'cancelled', // mission annulée manuellement par le client
+  'terminated', // mission annulée automatiquement
   'ended' // mission terminée
 ];
 

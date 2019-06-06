@@ -72,8 +72,8 @@ export interface DateSlot {
   startTime: DateLike;
   endTime: DateLike;
   weekDays: Array<number>;
-  expectedDuration: DateLike;
-  meetingDeltaTime: DateLike;
+  meetingDeltaTime?: DateLike;
+  expectedDuration?: DateLike;
 }
 
 export const dateSlotSchema: JsonSchema<DateSlot> = {

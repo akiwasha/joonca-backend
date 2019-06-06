@@ -47,6 +47,5 @@ export const worker_olouvignes = {
   languages: {
     fr: 'C2',
     en: 'C1'
-  },
-  qualities: ['7']
+  }
 };

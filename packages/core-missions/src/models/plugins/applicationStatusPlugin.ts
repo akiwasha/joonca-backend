@@ -6,27 +6,24 @@ import {ApplicationSchema} from '../application';
 // Status
 
 type ApplicationStatusRole = 'client' | 'worker';
-type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed' | 'aborted' | 'deserted' | 'vanished';
+type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed';
 type ApplicationClientStatus = 'pending' | 'rejected' | 'accepted' | 'cancelled' | 'terminated' | 'scheduled';
 type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
-  'applying', // candidature
+  'applying', // candidature créée
   // 'acknowledged', // prise en compte de la réponse du client
-  'withdrawn', // annulation avant confirmation de présence
-  'confirmed', // confirmation de présence
-  'aborted', // annulation après confirmation de présence
-  'deserted', // annulation moins de 24h avant l'évènement (ou avant enrollmentDeadline?)
-  'vanished' // non présentation le jour J // @TODO enrollment
+  'withdrawn', // candidature retirée (eg. avant de confirmation de présence)
+  'confirmed' // présence confirmée, création d'un enrollment (inscription)
 ];
 const APPLICATION_CLIENT_STATUS_ENUM: Array<ApplicationClientStatus> = [
-  'pending', // en attente
+  'pending', // candidature en attente de réponse
   // 'reviewing', // pris connaissance
-  'rejected', // rejet
-  'accepted', // acceptation
-  'cancelled', // annulation manuelle
-  'terminated', // annulation automatique
-  'scheduled' // confirmation/programmation
+  'rejected', // candidature rejetée
+  'accepted', // candidature acceptée
+  'scheduled', // candidature acceptée et mission programmée
+  'cancelled', // candidature annulée suite à l'annulation de la mission
+  'terminated' // candidature annulée suite à la clôture automatique de la mission
 ];
 const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
   ...APPLICATION_WORKER_STATUS_ENUM,
