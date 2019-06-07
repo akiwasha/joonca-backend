@@ -72,7 +72,7 @@ export interface DateSlot {
   startTime: DateLike;
   endTime: DateLike;
   weekDays: Array<number>;
-  withVariableDuration: boolean;
+  ofVariableDuration: boolean;
   estimatedDriftHours?: number;
 }
 
@@ -87,7 +87,7 @@ export const dateSlotSchema: JsonSchema<DateSlot> = {
     startTime: {bsonType: 'date', required: true},
     endTime: {bsonType: 'date', required: false},
     weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}},
-    withVariableDuration: {bsonType: 'bool', required: true, default: false},
+    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
     estimatedDriftHours: {bsonType: 'double', required: false}
   }
 };

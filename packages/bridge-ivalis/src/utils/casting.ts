@@ -46,7 +46,14 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   const elapsedDays = (endDate.getTime() - startDate.getTime()) / 864e5;
   assert(elapsedDays === 1, 'Ivalis missions are expected to be single day');
 
-  const dateSlot = {startDate, endDate: startDate, startTime, endTime};
+  const dateSlot = {
+    startDate,
+    endDate: startDate,
+    startTime,
+    endTime,
+    ofVariableDuration: true,
+    estimatedDriftHours: 1
+  };
 
   const meetingTimeMinutes = (scheduleStartDate.getTime() - scheduleMeetingDate.getTime()) / 60e3;
   assert(meetingTimeMinutes > 0, `Invalid meetingTimeMinutes=${meetingTimeMinutes}`);
