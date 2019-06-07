@@ -39,3 +39,5 @@ export default class Application extends Model<ApplicationSchema> {
     [{provider: 1, providerId: 1}, {unique: true}]
   ];
 }
+
+// export default createModel<Application>('Application', {schema, plugins, indexes});

@@ -72,8 +72,8 @@ export interface DateSlot {
   startTime: DateLike;
   endTime: DateLike;
   weekDays: Array<number>;
-  meetingDeltaTime?: DateLike;
-  expectedDuration?: DateLike;
+  withVariableDuration: boolean;
+  estimatedDriftHours?: number;
 }
 
 export const dateSlotSchema: JsonSchema<DateSlot> = {
@@ -86,9 +86,9 @@ export const dateSlotSchema: JsonSchema<DateSlot> = {
     endDate: {bsonType: 'date', required: true},
     startTime: {bsonType: 'date', required: true},
     endTime: {bsonType: 'date', required: false},
-    weekDays: {bsonType: 'array', required: true, items: {bsonType: 'int'}, default: [0, 1, 2, 3, 4, 5, 6]}, // @TODO not working?
-    expectedDuration: {bsonType: 'date', required: false},
-    meetingDeltaTime: {bsonType: 'date', required: false}
+    weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}},
+    withVariableDuration: {bsonType: 'bool', required: true, default: false},
+    estimatedDriftHours: {bsonType: 'double', required: false}
   }
 };
 

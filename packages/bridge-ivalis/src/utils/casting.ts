@@ -18,11 +18,17 @@ const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(),
 const asDate = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const asTime = (date: Date) => new Date(1970, 0, 1, date.getHours(), date.getMinutes(), 0);
 
-const castSchedule = (schedule): Array<DateSlot> => {
+const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   // d({schedule});
   const weekDays = [0, 1, 2, 3, 4, 5, 6];
   // { before: { estimatedDuration: 10, meetingTime: '2019-02-18T08:00:00.000', startTime: '2019-02-18T08:15:00.000' } }
-  const {startTime: scheduleStartTime, meetingTime, endTime: scheduleEndTime, estimatedDuration} = schedule;
+  const {
+    startTime: scheduleStartTime,
+    meetingTime,
+    endTime: scheduleEndTime,
+    estimatedDuration,
+    enrollmentDeadline
+  } = schedule;
   assert((scheduleStartTime && scheduleEndTime) || (scheduleStartTime && estimatedDuration), 'Invalid Ivalis schedule');
 
   const scheduleStartDate = parseLocalDate(scheduleStartTime);
@@ -30,6 +36,7 @@ const castSchedule = (schedule): Array<DateSlot> => {
     ? parseLocalDate(scheduleEndTime)
     : new Date(scheduleStartDate.getTime() + estimatedDuration * 36e5);
   const scheduleMeetingDate = parseLocalDate(meetingTime);
+  const enrollmentDeadlineDate = parseLocalDate(enrollmentDeadline);
 
   const startDate = asUTCDate(scheduleStartDate);
   const startTime = asTime(scheduleStartDate);
@@ -39,13 +46,13 @@ const castSchedule = (schedule): Array<DateSlot> => {
   const elapsedDays = (endDate.getTime() - startDate.getTime()) / 864e5;
   assert(elapsedDays === 1, 'Ivalis missions are expected to be single day');
 
-  // const endDate = startDate; // Single days @WARN J+1 handling
-  const meetingDeltaTime = new Date(scheduleStartDate.getTime() - scheduleMeetingDate.getTime());
-  const dateSlot = {startDate, endDate: startDate, startTime, endTime, weekDays, meetingDeltaTime};
-  if (estimatedDuration > 0) {
-    dateSlot.expectedDuration = new Date(estimatedDuration * 36e5);
-  }
-  return [dateSlot];
+  const dateSlot = {startDate, endDate: startDate, startTime, endTime};
+
+  const meetingTimeMinutes = (scheduleStartDate.getTime() - scheduleMeetingDate.getTime()) / 60e3;
+  assert(meetingTimeMinutes > 0, `Invalid meetingTimeMinutes=${meetingTimeMinutes}`);
+  const enrollmentDeadlineHours = (scheduleStartDate.getTime() - enrollmentDeadlineDate.getTime()) / 36e5;
+  assert(enrollmentDeadlineHours > 0, `Invalid enrollmentDeadlineHours=${enrollmentDeadlineHours}`);
+  return {dateSlots: [dateSlot], enrollmentDeadlineHours, meetingTimeMinutes};
 };
 
 export const castIvalisOrderAsMission = async order => {
@@ -55,6 +62,7 @@ export const castIvalisOrderAsMission = async order => {
   const {longDescription, privateDetails, publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
   const place = await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`);
+
   const jooncaMission = {
     // Position
     headCount: numberPersons * 1,
@@ -69,9 +77,8 @@ export const castIvalisOrderAsMission = async order => {
     salaryType: 'hourly',
 
     // Dates
-    dateSlots: castSchedule(schedule),
+    ...castScheduleAsProps({...schedule, enrollmentDeadline}),
     scheduleDetails: '',
-    enrollmentDeadline: new Date(enrollmentDeadline),
 
     // Places
     place: {...place, name: street},
@@ -81,12 +88,13 @@ export const castIvalisOrderAsMission = async order => {
     // Infos
     organization: IVALIS_ORGANIZATION_ID,
     internalReference: `${idValis}`,
+    internalDetails: comment,
     privateDetails,
     publicDetails,
     contactNumber: IVALIS_CONTACT_NUMBER,
 
     // Status
-    status: 'published',
+    status: 'scheduled',
     // positionDetails,
     provider: 'ivalis',
     providerId: `${id}`

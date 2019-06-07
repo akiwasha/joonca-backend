@@ -42,6 +42,7 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
   // Infos
   organization: ObjectId;
   internalReference?: string;
+  internalDetails?: string;
   privateDetails?: string;
   publicDetails?: string;
   contactNumber?: string;
@@ -103,6 +104,7 @@ const schema: Schema<MissionSchema> = {
   // Infos
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   internalReference: {bsonType: 'string', required: false},
+  internalDetails: {bsonType: 'string', required: false},
   privateDetails: {bsonType: 'string', required: false},
   publicDetails: {bsonType: 'string', required: false},
   contactNumber: phoneNumberSchema,
