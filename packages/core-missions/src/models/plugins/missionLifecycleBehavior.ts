@@ -359,12 +359,14 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
     const ids: Array<ObjectId> = docs.map(doc => doc._id);
     const Application = model.otherModel('Application') as Model<ApplicationSchema>;
     const Enrollment = model.otherModel('Enrollment') as Model<EnrollmentSchema>;
-    // Cascade deletion to applications
+    const Timesheet = model.otherModel('Timesheet') as Model<TimesheetSchema>;
+    // Cascade deletion to children models
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
       const soFar = await promiseSoFar;
       const {result: applications} = await Application.deleteMany({mission: id});
       const {result: enrollments} = await Enrollment.deleteMany({mission: id});
-      soFar[id] = {applications, enrollments};
+      const {result: timesheets} = await Timesheet.deleteMany({mission: id});
+      soFar[id] = {applications, enrollments, timesheets};
       return soFar;
     }, Promise.resolve({}));
     // Cascade deletion to providers
