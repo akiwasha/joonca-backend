@@ -5,6 +5,7 @@ import {FilterQuery, UpdateQuery} from 'mongodb';
 import {MISSION_DEFAULTS, MissionSchema} from '../mission';
 import dayjs from 'dayjs';
 import {combineDateTime, moveDate, getTime, asDate, getHours, isValidDate} from 'src/utils/date';
+import {isUndefined} from 'lodash';
 // import createError from 'http-errors';
 
 export interface MissionSchemaDatesProps {
@@ -61,12 +62,29 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
   return dateSlotsDetails as MissionSchemaDatesProps;
 };
 
+const reduceOtherVirtuals = ({
+  startsAt,
+  dateSlots,
+  enrollmentDeadlineHours,
+  meetingTimeMinutes
+}: Partial<MissionSchema>) => {
+  const enrollmentDeadline = dayjs(startsAt)
+    .subtract(enrollmentDeadlineHours || 0, 'hour')
+    .toDate();
+  const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes || 0, 'minute');
+  const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
+  const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
+  return {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours};
+};
+
 export default function missionDatesPlugin<TSchema extends MissionSchema>(model: Model<TSchema>) {
   model.addSchemaProperties({
     startsAt: {bsonType: 'date', required: true},
     endsAt: {bsonType: 'date', required: true},
     dayCount: {bsonType: 'int', required: true},
-    hourCount: {bsonType: 'int', required: true},
+    hourCount: {bsonType: 'double', required: true},
+    ofVariableDuration: {bsonType: 'bool', required: true},
+    estimatedDriftHours: {bsonType: 'double', required: true},
     enrollmentDeadline: {bsonType: 'date', required: true},
     meetingTime: {bsonType: 'date', required: true}
   });
@@ -78,22 +96,46 @@ export default function missionDatesPlugin<TSchema extends MissionSchema>(model:
       meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes
     } = insert;
     const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
-    const enrollmentDeadline = dayjs(startsAt)
-      .subtract(enrollmentDeadlineHours, 'hour')
-      .toDate();
-    const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes, 'minute');
-    Object.assign(insert, {startsAt, endsAt, dayCount, hourCount, enrollmentDeadline, meetingTime});
+    const {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours} = reduceOtherVirtuals({
+      startsAt,
+      dateSlots,
+      enrollmentDeadlineHours,
+      meetingTimeMinutes
+    });
+    Object.assign(insert, {
+      startsAt,
+      endsAt,
+      dayCount,
+      hourCount,
+      enrollmentDeadline,
+      meetingTime,
+      ofVariableDuration,
+      estimatedDriftHours
+    });
   });
 
   model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.dateSlots) {
       const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = update.$set;
       const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
-      const enrollmentDeadline = dayjs(startsAt)
-        .subtract(enrollmentDeadlineHours, 'hour')
-        .toDate();
-      const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes, 'minute');
-      Object.assign(update.$set, {startsAt, endsAt, dayCount, hourCount, enrollmentDeadline, meetingTime});
+      assert(!isUndefined(enrollmentDeadlineHours), 'Required "enrollmentDeadlineHours" field when updating dateSlots');
+      assert(!isUndefined(meetingTimeMinutes), 'Required "meetingTimeMinutes" field when updating dateSlots');
+      const {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours} = reduceOtherVirtuals({
+        startsAt,
+        dateSlots,
+        enrollmentDeadlineHours,
+        meetingTimeMinutes
+      });
+      Object.assign(update.$set, {
+        startsAt,
+        endsAt,
+        dayCount,
+        hourCount,
+        enrollmentDeadline,
+        meetingTime,
+        ofVariableDuration,
+        estimatedDriftHours
+      });
     }
   });
 }
