@@ -36,6 +36,51 @@ describe('/enrollments', () => {
     ]);
   });
 
+  describe.only('POST /timesheets', async () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId
+      });
+      const {_id: enrollmentId} = await insertFixture('Enrollment.confirmed', {
+        application: applicationId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId
+      });
+      const body = await getFixture('Timesheet.ivalis', {
+        enrollment: enrollmentId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId
+      });
+      const res = await fetch(`/timesheets?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
   describe('/worker', () => {
     describe('GET /worker/timesheets', () => {
       it('should return 200 when payload is valid', async () => {

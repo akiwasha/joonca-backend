@@ -13,3 +13,33 @@ Object {
   "ok": 1,
 }
 `;
+
+exports[`/enrollments POST /timesheets should return 200 when payload is valid 1`] = `
+Array [
+  "enrollment",
+  "mission",
+  "position",
+  "organization",
+  "worker",
+  "user",
+  "isValidated",
+  "workHours",
+  "workPeriods",
+  "workBlames",
+  "provider",
+  "providerId",
+  "createdBy",
+  "updatedBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "status",
+  "statusDate",
+  "statusRole",
+  "statusBy",
+  "statusHistory",
+  "createdByRole",
+  "isClosed",
+  "_id",
+]
+`;

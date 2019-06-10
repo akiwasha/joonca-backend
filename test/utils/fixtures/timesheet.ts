@@ -1,3 +1,35 @@
+export const timesheet_ivalis = {
+  enrollment: null,
+  mission: null,
+  position: null,
+  organization: null,
+  worker: null,
+  user: null,
+  isValidated: false,
+  workHours: {
+    day: 7.84,
+    night: 0,
+    total: 7.84
+  },
+  workPeriods: [
+    {
+      startDate: '2019-04-29T12:02:00.000Z',
+      endDate: '2019-04-29T15:30:00.000Z'
+    },
+    {
+      startDate: '2019-04-29T15:35:00.000Z',
+      endDate: '2019-04-29T19:57:00.000Z'
+    }
+  ],
+  workBlames: {
+    wasLateArrival: false,
+    wasEarlyDeparture: false,
+    wasBlacklisted: false
+  },
+  provider: 'ivalis',
+  providerId: 'a0U1l000000i5oLEAQ'
+};
+
 export const timesheet_created = {
   enrollment: null,
   mission: null,
