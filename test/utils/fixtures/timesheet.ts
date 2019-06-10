@@ -131,7 +131,8 @@ export const timesheet_corrected = {
       }
     ],
     comment: 'foobar',
-    role: 'worker'
+    status: 'pending',
+    date: new Date()
   },
   workBlames: {
     wasLateArrival: false,

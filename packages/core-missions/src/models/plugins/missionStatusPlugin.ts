@@ -120,7 +120,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         update.$push = {};
       }
       update.$push.statusHistory = {status, date: new Date(), user: updatedBy};
-      Object.assign(update.$set, {statusDate: Date.now()});
+      Object.assign(update.$set, {statusDate: new Date()});
       Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });

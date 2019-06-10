@@ -32,7 +32,7 @@ describe('/missions', () => {
     ]);
   });
 
-  describe('POST /missions', async () => {
+  describe('POST /missions', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User');
       const {_id: positionId} = await insertFixture('Position');

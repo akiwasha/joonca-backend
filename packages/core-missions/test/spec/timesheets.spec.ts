@@ -36,7 +36,7 @@ describe('/enrollments', () => {
     ]);
   });
 
-  describe.only('POST /timesheets', async () => {
+  describe('POST /timesheets', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
@@ -332,7 +332,7 @@ describe('/enrollments', () => {
           .expect(400)
           .expect('content-type', /^application\/json/);
       });
-      it('should return 412 if already corrected', async () => {
+      it.only('should return 412 if already corrected', async () => {
         const {_id: userId} = await insertFixture('User.worker');
         const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
         const {_id: positionId} = await insertFixture('Position');

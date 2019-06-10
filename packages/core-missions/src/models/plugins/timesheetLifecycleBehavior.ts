@@ -1,32 +1,12 @@
-import {notificationsQueue} from '@joonca/bridge-notifications';
 import log, {chalkString} from '@joonca/utils-logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
 
-import {createUTCDate} from 'src/utils/date';
-
-import {MissionSchema} from '../mission';
-import {EnrollmentSchema} from '../enrollment';
-import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
-import TimesheetModel from '../timesheet';
 import {Timesheet} from '../timesheet';
 import {Model} from '@mgcrea/mongozest';
-import {isPlainObject, pick, isEmpty} from 'lodash';
-
-const MISSION_QUERY_PROJECTION = {
-  _id: 1,
-  _sid: 1,
-  position: 1,
-  organization: 1,
-  enrollmentDeadline: 1,
-  status: 1,
-  startsAt: 1,
-  endsAt: 1,
-  isClosed: 1
-};
+import {isPlainObject} from 'lodash';
 
 export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(model: Model<TSchema>) {
   const Timesheet = model;
@@ -142,7 +122,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
             status: 'corrected',
             statusRole: 'worker',
             updatedBy: userId,
-            correction: {workPeriods: nextWorkPeriods, comment, date: new Date()}
+            correction: {workPeriods: nextWorkPeriods, comment, date: new Date(), status: 'pending'}
           }
         }
       );
