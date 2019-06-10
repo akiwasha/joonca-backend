@@ -48,7 +48,7 @@ describe('/positions', () => {
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
 
-    it.only('should return 200 when payload is valid with a picture', async () => {
+    it('should return 200 when payload is valid with a picture', async () => {
       const {_id: userId} = await insertFixture('User');
       const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {

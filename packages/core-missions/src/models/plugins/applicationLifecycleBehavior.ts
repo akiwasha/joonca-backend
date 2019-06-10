@@ -156,7 +156,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       log.info(
         `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
           username
-        )}) has cancelled its application=${chalkString(applicationSid)} with status=${chalkString(nextStatus)}`
+        )}) has cancelled its application=${chalkString(applicationSid)}`
       );
       await notificationsQueue.add('notifyClientAboutCancelledApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
