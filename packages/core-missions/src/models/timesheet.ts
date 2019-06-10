@@ -13,17 +13,6 @@ export const workPeriodSchema: JsonSchema<any> = {
   }
 };
 
-export const correctionSchema: JsonSchema<any> = {
-  bsonType: 'object',
-  additionalProperties: false,
-  properties: {
-    isPending: {bsonType: 'bool', default: false},
-    createdAt: {bsonType: 'date', required: true},
-    source: {bsonType: 'string', required: true, enum: ['worker', 'joonca', 'ivalis']},
-    comment: {bsonType: 'string', required: true}
-  }
-};
-
 export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
 
@@ -111,12 +100,11 @@ const schema: Schema<Timesheet> = {
       status: {
         bsonType: 'string',
         required: true,
-        enum: ['pending', 'accepted', 'refused'],
-        default: 'pending'
+        enum: ['pending', 'accepted', 'refused']
       },
       comment: {bsonType: 'string', required: false},
       reply: {bsonType: 'string', required: false},
-      date: {bsonType: 'date', default: Date.now}
+      date: {bsonType: 'date', required: true}
     }
   },
 

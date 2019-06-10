@@ -33,11 +33,9 @@ if (process.argv.includes('start')) {
       });
     })
     .then(() => {
-      if (false && START_QUEUES) {
-        return startQueues().then(() => {
-          log.info(`🚀 Queues started!`);
-        });
-      }
+      return startQueues().then(() => {
+        log.info(`🚀 Queues started!`);
+      });
     })
     .catch((err: Error) => {
       log.error(`💥 Express dev server failed to start with, error "${err.message}"`, err.stack);
