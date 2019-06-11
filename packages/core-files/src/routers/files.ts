@@ -70,9 +70,16 @@ router.get(
     const {level, owner} = req.params;
     const key = req.params[0];
     const uri = `${level}/${owner}/${key}`;
-    const file = await File.findOne({uri}, {projection: {_id: 1, path: 1}});
+    const file = await File.findOne({uri}, {projection: {_id: 1, level: 1, owner: 1, path: 1}});
     if (!file) {
       throw createError(404);
+    }
+    if (file.level === 'private') {
+      const {_id: userId, role: userRole} = req.user;
+      const isAuthorized = userRole === 'admin' || userId.equals(file.owner);
+      if (!isAuthorized) {
+        throw createError(401);
+      }
     }
     res.sendFile(file.path, {root: STORAGE_ROOT_PATH});
   })
@@ -88,6 +95,13 @@ router.get(
     const file = await File.findById(fileId, {projection: {_id: 1, path: 1}});
     if (!file) {
       throw createError(404);
+    }
+    if (file.level === 'private') {
+      const {_id: userId, role: userRole} = req.user;
+      const isAuthorized = userRole === 'admin' || userId.equals(file.owner);
+      if (!isAuthorized) {
+        throw createError(401);
+      }
     }
     res.sendFile(file.path);
   })
