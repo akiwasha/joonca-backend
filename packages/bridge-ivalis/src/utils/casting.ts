@@ -3,7 +3,7 @@ import dayjs from 'dayjs';
 import {forwardGeocodePlace} from '@joonca/utils-maps';
 import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER, MINIMUM_SALARY} from 'src/config/env';
 import {PersonInput} from 'src/api/ivalis';
-import {isDate} from 'lodash';
+import {isDate, get} from 'lodash';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -63,12 +63,14 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
 };
 
 export const castIvalisOrderAsMission = async order => {
-  const {id, idValis, mission, request} = order;
+  const {id, mission, request} = order;
   const {location = {}, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
   const {longDescription, privateDetails, publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
   const place = await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`);
+  // projet/population
+  const internalReference = `${get(order, 'idValis', '?')}/${get(order, 'mission.subProject.project.idValis', '?')}`;
 
   const jooncaMission = {
     // Position
@@ -94,7 +96,7 @@ export const castIvalisOrderAsMission = async order => {
 
     // Infos
     organization: IVALIS_ORGANIZATION_ID,
-    internalReference: `${idValis}`,
+    internalReference,
     internalDetails: comment,
     privateDetails,
     publicDetails,

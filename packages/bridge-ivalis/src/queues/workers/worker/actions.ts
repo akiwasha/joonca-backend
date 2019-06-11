@@ -278,14 +278,14 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
   const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
-  const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
+  const {id: ivalisEnrollmentId, acronym} = ivalisRes.enrollment;
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );
   // Update joonca provider
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
   await updateEnrollment(enrollmentSid, {
-    $set: {provider: 'ivalis', providerId: ivalisEnrollmentId}
+    $set: {provider: 'ivalis', providerId: ivalisEnrollmentId, providerBadgeNumber: acronym}
   });
   log.info(`Successfully updated enrollment=${chalkString(enrollmentSid)} in Joonca`);
   job.progress(75);

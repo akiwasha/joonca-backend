@@ -3,6 +3,7 @@ import defaultPlugins from './plugins/defaultPlugins';
 import enrollmentLifecycleBehavior from './plugins/enrollmentLifecycleBehavior';
 import enrollmentStatusPlugin, {EnrollmentSchemaStatusProps} from './plugins/enrollmentStatusPlugin';
 import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
+import shortid from 'shortid';
 
 export interface EnrollmentSchema extends EnrollmentSchemaStatusProps, CreatedByPluginProps {
   _id?: ObjectId;
@@ -17,10 +18,12 @@ export interface EnrollmentSchema extends EnrollmentSchemaStatusProps, CreatedBy
     wasLateCancelled: boolean;
     wasLateAborted: boolean;
   };
+  badgeNumber: string;
   isArchivedByWorker: boolean;
   isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
   providerId: string;
+  providerBadgeNumber: string;
 }
 
 const schema: Schema<EnrollmentSchema> = {
@@ -39,12 +42,14 @@ const schema: Schema<EnrollmentSchema> = {
       wasLateAborted: {bsonType: 'bool', default: false}
     }
   },
+  badgeNumber: {bsonType: 'string', required: false, default: shortid.generate},
   // Archive
   isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
   isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
   // Source
   provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-  providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+  providerId: {bsonType: 'string', required: false, default: '${_sid}'},
+  providerBadgeNumber: {bsonType: 'string', required: false, default: '${badgeNumber}'}
 };
 
 export default class Application extends Model<EnrollmentSchema> {
