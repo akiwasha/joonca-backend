@@ -93,7 +93,11 @@ export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>
 
   // Update virtuals
   model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
-    if (update.$set && update.$set.status) {
+    const doc = await model.findOne(_filter, {projection: {status: 1}});
+    if (!doc) {
+      return;
+    }
+    if (update.$set && update.$set.status && update.$set.status !== doc.status) {
       const {status, updatedBy} = update.$set;
       if (!update.$push) {
         update.$push = {};
