@@ -101,13 +101,14 @@ export default function workerProfileBehavior(model: Model) {
         throw createError(400);
       }
       if (workerInput['legalEntity.number']) {
+        workerInput['legalEntity.numberDate'] = new Date();
         workerInput['legalEntity.verificationStatus'] = 'pending';
         workerInput['legalEntity.verificationError'] = '';
       }
-
-      if (workerInput['legalEntity.document']) {
-        workerInput['legalEntity.verificationStatus'] = 'pending';
-        workerInput['legalEntity.verificationError'] = '';
+      if (workerInput['legalIdentity.document']) {
+        workerInput['legalIdentity.documentDate'] = new Date();
+        workerInput['legalIdentity.verificationStatus'] = 'pending';
+        workerInput['legalIdentity.verificationError'] = '';
       }
       const operation = await Worker.findOneAndUpdate({_id: workerId}, {$set: workerInput}, {returnOriginal: false});
       const worker = operation.value;

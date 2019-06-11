@@ -205,6 +205,7 @@ export const legalEntitySchema = {
     sector: {bsonType: 'string'},
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
     number: {bsonType: 'string', pattern: '^[0-9]{14}$', required: true},
+    numberDate: {bsonType: 'date', required: false},
     registrationDate: {bsonType: 'date'},
     shareCapitalCents: {bsonType: 'long'},
     isVerified: {bsonType: 'bool'},
