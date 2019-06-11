@@ -208,12 +208,30 @@ export const legalEntitySchema = {
     registrationDate: {bsonType: 'date'},
     shareCapitalCents: {bsonType: 'long'},
     isVerified: {bsonType: 'bool'},
+    verificationDate: {bsonType: 'date', required: false},
     verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure']},
     verificationError: {
       bsonType: 'string',
       enum: ['', 'INACTIVE_COMPANY', 'INVALID_COMPANY_CATEGORY', 'LEGAL_NAME_MISMATCH']
     }
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
+  }
+};
+
+export const legalIdentitySchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    document: {bsonType: 'string', file: true},
+    documentType: {bsonType: 'string', enum: ['CNI', 'PAS', 'DRV']},
+    documentDate: {bsonType: 'date', required: false},
+    isVerified: {bsonType: 'bool'},
+    verificationDate: {bsonType: 'date', required: false},
+    verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure']},
+    verificationError: {
+      bsonType: 'string',
+      enum: ['', 'INVALID_DOCUMENT']
+    }
   }
 };
 

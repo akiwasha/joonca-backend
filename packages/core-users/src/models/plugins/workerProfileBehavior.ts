@@ -94,12 +94,18 @@ export default function workerProfileBehavior(model: Model) {
         'legalStatus',
         'legalEntity.form',
         'legalEntity.number',
+        'legalIdentity.document',
         'bankAccount'
       );
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
       if (workerInput['legalEntity.number']) {
+        workerInput['legalEntity.verificationStatus'] = 'pending';
+        workerInput['legalEntity.verificationError'] = '';
+      }
+
+      if (workerInput['legalEntity.document']) {
         workerInput['legalEntity.verificationStatus'] = 'pending';
         workerInput['legalEntity.verificationError'] = '';
       }

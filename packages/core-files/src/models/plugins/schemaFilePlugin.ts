@@ -58,12 +58,14 @@ export default function schemaFilePlugin<TSchema>(model: Model<TSchema>) {
           const uri = get(update.$set, path).split('?')[0];
           const File = model.otherModel('File');
           // Activate pending file
-          const {_sid, [path]: currentDocUri} = await model.findOne(filter, {
-            projection: {_sid: 1, status: 1, [path]: 1}
+          const {_sid, ...doc} = await model.findOne(filter, {
+            projection: {_sid: 1, [path]: 1}
           });
+          const currentDocUri = get(doc, path);
           const activatedFile = await File.activate({uri}, {id: _sid});
           const {uri: nextUri, createdAt} = activatedFile;
           const nextDocUri = `${nextUri}?t=${createdAt.getTime()}`;
+          // Do not loop endlessly processing updates
           if (nextDocUri === currentDocUri) {
             return;
           }

@@ -14,7 +14,8 @@ import {
   licensesSchema,
   placeSchema,
   weekdaySlotsSchema,
-  workerProviderSchema
+  workerProviderSchema,
+  legalIdentitySchema
 } from './schemas';
 
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
@@ -44,6 +45,7 @@ export default class Worker extends Model {
     homePlace: placeSchema,
     legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
     legalEntity: legalEntitySchema,
+    legalIdentity: legalIdentitySchema,
     providers: {
       bsonType: 'object',
       additionalProperties: false,
