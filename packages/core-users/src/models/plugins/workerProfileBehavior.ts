@@ -1,8 +1,26 @@
+import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import {wardenQueue} from '@joonca/service-warden';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import {pick} from 'lodash';
+
+import {WORKER_USER_PROJECTION, WORKER_PROJECTION, WORKER_POPULATION} from 'src/config/api';
+
+const WORKER_UPDATEABLE_FIELDS = [
+  'availableRegions',
+  'availableSlots',
+  'bankAccount',
+  'birthDate',
+  'gender',
+  'homePlace',
+  'legalEntity.form',
+  'legalEntity.number',
+  'legalIdentity.document',
+  'legalStatus',
+  'licenses',
+  'nationality'
+];
 
 type UserInput = {
   firstName: string;
@@ -26,22 +44,47 @@ export default function workerProfileBehavior(model: Model) {
   });
 
   model.addStatics({
+    getProfile: async (userId: ObjectId, workerId: ObjectId, query = {}) => {
+      assert(userId, 'Missing required `userId`');
+      log.info(`User with id=${chalkString(userId.toHexString())} is fetching its profile`);
+      const projection = query.projection
+        ? pick(WORKER_PROJECTION, Object.keys(JSON.parse(query.projection)))
+        : WORKER_PROJECTION;
+      // Always return _sid
+      projection._sid = 1;
+      const population = query.population ? pick(WORKER_POPULATION, Object.keys(JSON.parse(query.population))) : {};
+      const worker = await Worker.findOne({_id: workerId}, {projection, population});
+      if (!worker) {
+        throw createError(404);
+      }
+      // @TODO hybrid projection plugin
+      delete worker._id;
+      if (worker.user) {
+        delete worker.user._id;
+      }
+      d({query, projection, population, worker});
+      return worker;
+    },
     updateUser: async (updateInput: UserInput, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1}});
-      if (!user) {
-        throw createError(403);
-      }
+      log.info(`User with id=${chalkString(userId.toHexString())} is updating itself`);
       const userInput = pick(updateInput, 'avatar', 'firstName', 'lastName', 'email');
-      if (Object.keys(userInput).length) {
-        await User.updateOne({_id: userId}, {$set: userInput});
+      if (!Object.keys(userInput).length) {
+        throw createError(400);
       }
-      return {_id: userId, ...userInput};
+      const {value: updatedUser} = await User.findOneAndUpdate(
+        {_id: userId},
+        {$set: userInput},
+        {returnOriginal: false, projection: WORKER_USER_PROJECTION}
+      );
+      return updatedUser;
     },
     createProfile: async (profileInput: object, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
+      log.info(`User with id=${chalkString(userId.toHexString())} is creating its profile`);
+
       const user = await User.findOne({_id: userId}, {projection: {_id: 1, firstName: 1, lastName: 1, worker: 1}});
       if (!user) {
         throw createError(403);
@@ -81,25 +124,14 @@ export default function workerProfileBehavior(model: Model) {
     },
     updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
       const User = model.otherModel('User');
+      assert(userId, 'Missing required `userId`');
+      log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
       // First update the worker
-      const workerInput = pick(
-        profileInput,
-        'availableSlots',
-        'availableRegions',
-        'licenses',
-        'homePlace',
-        'gender',
-        'nationality',
-        'birthDate',
-        'legalStatus',
-        'legalEntity.form',
-        'legalEntity.number',
-        'legalIdentity.document',
-        'bankAccount'
-      );
+      const workerInput = pick(profileInput, WORKER_UPDATEABLE_FIELDS);
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
+      // @TODO plugin
       if (workerInput['legalEntity.number']) {
         workerInput['legalEntity.numberDate'] = new Date();
         workerInput['legalEntity.verificationStatus'] = 'pending';
@@ -110,20 +142,41 @@ export default function workerProfileBehavior(model: Model) {
         workerInput['legalIdentity.verificationStatus'] = 'pending';
         workerInput['legalIdentity.verificationError'] = '';
       }
-      const operation = await Worker.findOneAndUpdate({_id: workerId}, {$set: workerInput}, {returnOriginal: false});
-      const worker = operation.value;
+
+      // Filter projection to given update
+      const projection = Object.keys(workerInput).reduce(
+        (soFar, key) => {
+          const rootKey = key.split('.')[0];
+          assert(WORKER_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
+          soFar[rootKey] = 1;
+          return soFar;
+        },
+        {_sid: 1}
+      );
+
+      const {value: updatedWorker} = await Worker.findOneAndUpdate(
+        {_id: workerId},
+        {$set: workerInput},
+        {returnOriginal: false, projection}
+      );
+      delete updatedWorker._id;
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
       if (Object.keys(userInput).length) {
-        await User.updateOne({_id: userId}, {$set: userInput});
+        const {value: updatedUser} = await User.findOneAndUpdate(
+          {_id: userId},
+          {$set: userInput},
+          {returnOriginal: false, projection: WORKER_PROJECTION}
+        );
+        updatedWorker.user = updatedUser;
       }
       // Check for related job triggers
+      // @TODO plugin
       if (workerInput.legalStatus === 'done') {
-        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: worker._sid});
+        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: updatedWorker._sid});
       }
-      // Return populated-like result
-      const profile = {...worker, user: userInput};
-      return profile;
+
+      return updatedWorker;
     }
   });
 }

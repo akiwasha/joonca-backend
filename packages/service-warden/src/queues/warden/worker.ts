@@ -2,12 +2,104 @@
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
 import log from '@joonca/utils-logger';
-import {fetchPastMissions, terminateMission, updateWorker, getWorker} from 'src/api/joonca';
+import {fetchPastMissions, terminateMission, updateWorker, getWorker, getTimesheet} from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import assert from 'assert';
-import {lowerCase, deburr} from 'lodash';
+import {lowerCase, deburr, pick} from 'lodash';
+import Big from 'big.js';
+import dayjs from 'dayjs';
+import utc from 'dayjs/plugin/utc';
+
+dayjs.extend(utc);
 
 type AnyObject = {[s: string]: any};
+
+const getStartOfDay = (date = new Date()) => {
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+};
+
+export const createInvoiceFromTimesheet = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {timesheetSid} = data;
+
+  assert(timesheetSid, `Missing timesheetSid in job data`);
+  const timesheet = await getTimesheet(timesheetSid, {population: {user: 1}});
+  assert(timesheet, `Worker with _sid=${timesheetSid} not found`);
+
+  const {enrollment, mission, organization, position, user, worker, workHours} = timesheet;
+  assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
+
+  const {total: quantity} = workHours;
+  const {salary: amount} = mission;
+  const totalAmount = new Big(quantity)
+    .times(new Big(mission.salary))
+    .round(2)
+    .toString();
+  const taxPercent = 0;
+  const taxAmount = 0;
+  const totalAmountIncludingTaxes = totalAmount;
+
+  const items = [
+    {
+      description: `${position.name}: heures de travail réalisées`,
+      quantity,
+      amount,
+      taxPercent,
+      totalAmount,
+      totalAmountIncludingTaxes
+    }
+  ];
+
+  const {startsAt, endsAt} = mission;
+  const description = `Mission réalisée du ${dayjs.utc(startsAt).format('DD/MM/YYYY')} au ${dayjs
+    .utc(endsAt)
+    .format('DD/MM/YYYY')} comme ${position.name}`;
+
+  const invoiceData = {
+    organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
+    user: pick(user, 'firstName', 'lastName'),
+    worker: pick(worker, 'legalEntity')
+  };
+
+  d({worker});
+
+  const invoice = {
+    enrollment: enrollment._id,
+    mission: mission._id,
+    organization: organization._id,
+    position: position._id,
+    user: user._id,
+    worker: worker._id,
+    timesheet: timesheet._id,
+
+    isDraft: false,
+    isPaid: false,
+
+    number: '',
+    date: getStartOfDay(),
+    amount: totalAmount,
+    amountExcludingTaxes: totalAmount,
+    taxPercent,
+    taxAmount,
+
+    periodStartAt: startsAt,
+    periodEndAt: endsAt,
+    description,
+    items,
+    data: invoiceData
+  };
+
+  d({invoice});
+
+  // const terminatedMissions = await pastMissions.reduce(async (promiseSoFar: Promise<AnyObject>, mission: AnyObject) => {
+  //   const soFar = await promiseSoFar;
+  //   soFar[mission._sid] = await terminateMission(mission._sid);
+  //   return soFar;
+  // }, Promise.resolve({}));
+
+  // const terminatedMissionSids = Object.keys(terminatedMissions);
+  // return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
+};
 
 export const guardMissionDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
@@ -32,6 +124,7 @@ export const checkWorkerLegalEntity = async (job: Job) => {
   const {workerSid} = data;
 
   // Fetch & check worker
+  assert(workerSid, `Missing workerSid in job data`);
   const worker = await getWorker(workerSid, {population: {user: 1}});
   assert(worker, `Worker with _sid=${workerSid} not found`);
   const {user, legalEntity} = worker;
@@ -139,6 +232,11 @@ export default async (job: Job, done: DoneCallback) => {
       }
       case 'checkWorkerLegalEntity': {
         const res = await checkWorkerLegalEntity(job);
+        done(null, res);
+        break;
+      }
+      case 'createInvoiceFromTimesheet': {
+        const res = await createInvoiceFromTimesheet(job);
         done(null, res);
         break;
       }

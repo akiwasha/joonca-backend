@@ -1,0 +1,305 @@
+{
+  "_id": "5cffd66aa8ea636ad01eaa84",
+  "worker": {
+    "_id": "5cddf225ec59154fec9703cc",
+    "gender": "male",
+    "nationality": "jp",
+    "birthDate": "1986-02-22T00:00:00.000Z",
+    "user": "5cddf1fc4f6e0c3a9b890593",
+    "createdAt": "2019-05-16T23:28:37.328Z",
+    "updatedAt": "2019-06-03T11:44:38.600Z",
+    "_sid": "QDJQ-7iG6",
+    "experiences": [],
+    "certificates": [],
+    "licenses": {
+      "auto": 2000
+    },
+    "homePlace": {
+      "name": "69 Rue De La Boétie, 45140 Ormes, France",
+      "streetNumber": "69",
+      "route": "Rue De La Boétie",
+      "postalCode": "45140",
+      "locality": "Ormes",
+      "country": "France",
+      "location": {
+        "type": "Point",
+        "coordinates": [1.812775, 47.939583],
+        "interpolated": true
+      }
+    },
+    "availableRegions": ["FR-45", "FR-75"],
+    "availableSlots": {
+      "mondayMorning": true,
+      "mondayAfternoon": true,
+      "mondayEvening": true,
+      "mondayNight": false,
+      "tuesdayMorning": true,
+      "tuesdayAfternoon": true,
+      "tuesdayEvening": true,
+      "tuesdayNight": false,
+      "wednesdayMorning": true,
+      "wednesdayAfternoon": true,
+      "wednesdayEvening": true,
+      "wednesdayNight": false,
+      "thursdayMorning": true,
+      "thursdayAfternoon": true,
+      "thursdayEvening": true,
+      "thursdayNight": false,
+      "fridayMorning": true,
+      "fridayAfternoon": true,
+      "fridayEvening": true,
+      "fridayNight": false,
+      "saturdayMorning": true,
+      "saturdayAfternoon": true,
+      "saturdayEvening": true,
+      "saturdayNight": false,
+      "sundayMorning": true,
+      "sundayAfternoon": true,
+      "sundayEvening": true,
+      "sundayNight": false
+    },
+    "providers": {
+      "ivalis": {
+        "id": "0031l00000DcFkyAAF",
+        "createdAt": "2019-05-16T23:25:23.280Z",
+        "updatedAt": "2019-05-16T23:25:23.280Z"
+      }
+    },
+    "updatedBy": "5c41cbaaddbc28b60e289f37",
+    "legalStatus": "none"
+  },
+  "user": {
+    "_id": "5cddf1fc4f6e0c3a9b890593",
+    "username": "+33934620000",
+    "phoneNumber": "+33934620000",
+    "role": "worker",
+    "groups": ["5c41cbaaddbc28171a289f38"],
+    "isVerified": true,
+    "createdAt": "2019-05-16T23:27:55.999Z",
+    "updatedAt": "2019-05-16T23:28:37.331Z",
+    "_sid": "uuAFE-TBK",
+    "isBlocked": false,
+    "verificationAttempts": 1,
+    "devices": ["5cc77065f8237b1e282ddea3"],
+    "verificationCodeDate": "2019-05-16T23:27:56.007Z",
+    "verificationAttemptDate": "2019-05-16T23:27:59.425Z",
+    "verifiedAt": "2019-05-16T23:27:59.429Z",
+    "email": "olouvignes+0000@gmail.com",
+    "firstName": "John",
+    "lastName": "Zero",
+    "worker": "5cddf225ec59154fec9703cc"
+  },
+  "mission": {
+    "_id": "5cdd81fac4ca315d07753c18",
+    "headCount": 3,
+    "position": "5c4212a9ddbc28dd66289f3b",
+    "positionDetails": "Inventaire d'un corner dans un grand magasin",
+    "experienceLevel": "A1",
+    "educationLevel": "L6",
+    "languageLevels": {
+      "fr": "A1"
+    },
+    "salary": 10.15,
+    "salaryType": "hourly",
+    "dateSlots": [
+      {
+        "startDate": "2019-05-17T00:00:00.000Z",
+        "endDate": "2019-05-17T00:00:00.000Z",
+        "startTime": "1970-01-01T12:00:00.000Z",
+        "endTime": "1970-01-01T19:00:00.000Z",
+        "weekDays": [0, 1, 2, 3, 4, 5, 6],
+        "meetingDeltaTime": "1970-01-01T00:10:00.000Z"
+      }
+    ],
+    "scheduleDetails": "",
+    "enrollmentDeadline": "2019-05-17T10:00:00.000Z",
+    "place": {
+      "name": "52 rue de Rivoli",
+      "streetNumber": "52",
+      "route": "Rue De Rivoli",
+      "postalCode": "75004",
+      "locality": "Paris",
+      "country": "France",
+      "location": {
+        "type": "Point",
+        "coordinates": [2.353612, 48.857112]
+      }
+    },
+    "placeDetails": "Se présenter au PC sécurité du BHV, petite porte de derrière",
+    "placePrivacy": "private",
+    "organization": "5c4ac9bc0405f793cf059a65",
+    "internalReference": "1462273",
+    "privateDetails": "Parfum en cadeau si comptage rapide et précis",
+    "publicDetails": "Comptage de produits cosmétiques, s'abstenir si incommodé par les parfums",
+    "contactNumber": "+33181881280",
+    "status": "ended",
+    "provider": "ivalis",
+    "providerId": "a0K1l000001ED2CEAW",
+    "createdBy": "5c4aef9c75c66311f02ea992",
+    "updatedBy": "5c41cbaaddbc28b60e289f37",
+    "startsAt": "2019-05-17T12:00:00.000Z",
+    "endsAt": "2019-05-17T19:00:00.000Z",
+    "dayCount": 1,
+    "hourCount": 7,
+    "meetingTime": "2019-05-17T11:45:00.000Z",
+    "isDraft": false,
+    "isPublished": false,
+    "isClosed": true,
+    "isScheduled": false,
+    "createdAt": "2019-05-16T15:30:02.069Z",
+    "updatedAt": "2019-05-21T13:29:16.866Z",
+    "_sid": "bbktU-NBY",
+    "enrollmentDeadlineHours": 2,
+    "meetingTimeMinutes": 15,
+    "statusDate": "2019-05-21T13:29:16.866Z",
+    "statusHistory": [
+      {
+        "status": "scheduled",
+        "date": "2019-05-16T17:59:42.525Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      },
+      {
+        "status": "scheduled",
+        "date": "2019-05-17T09:20:03.309Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "terminated",
+        "date": "2019-05-17T12:40:00.965Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "ended",
+        "date": "2019-05-21T13:29:16.866Z",
+        "user": "5c41cbaaddbc28b60e289f37"
+      }
+    ]
+  },
+  "organization": {
+    "_id": "5c4ac9bc0405f793cf059a65",
+    "name": "IVALIS",
+    "contactEmail": "olivier+ivalis@mgcrea.io",
+    "legal": {
+      "name": "IVALIS",
+      "form": "SA",
+      "number": "38150353100190",
+      "sector": "6420Z"
+    },
+    "address": {
+      "firstLine": "60 Avenue du Centre",
+      "postalCode": "78180",
+      "locality": "Montigny-le-Bretonneux",
+      "country": "FRA"
+    },
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-25T08:33:00.464Z",
+    "updatedAt": "2019-02-28T16:12:56.152Z",
+    "_sid": "MbcZGcj1o",
+    "updatedBy": "5c41cbaaddbc28b60e289f37"
+  },
+  "position": {
+    "_id": "5c4212a9ddbc28dd66289f3b",
+    "category": "N11",
+    "name": "Inventoriste",
+    "isDraft": false,
+    "description": "Exécute des opérations de réception, de stockage, de tenue des stocks, de préparation de commandes et d'expédition de marchandises, produits, matières premières, ... selon les procédures qualité, les règles d'hygiène et de sécurité et les impératifs de délais.",
+    "designation": "16066",
+    "createdBy": "5c41cbaaddbc28b60e289f37",
+    "createdAt": "2019-01-18T17:53:45.792Z",
+    "updatedAt": "2019-06-11T17:34:09.784Z",
+    "_sid": "-CXmq09Dy",
+    "picture": "public/positions/-CXmq09Dy/picture.jpg?t=1560274447454",
+    "skills": ["119391"],
+    "updatedBy": "5c41cbaaddbc28b60e289f37"
+  },
+  "enrollment": {
+    "_id": "5cddf618c1bd0e6c87972133",
+    "application": "5cddf603c1bd0e4ab2972132",
+    "mission": "5cdd81fac4ca315d07753c18",
+    "position": "5c4212a9ddbc28dd66289f3b",
+    "organization": "5c4ac9bc0405f793cf059a65",
+    "worker": "5cddf225ec59154fec9703cc",
+    "user": "5cddf1fc4f6e0c3a9b890593",
+    "createdAt": "2019-05-16T23:45:28.610Z",
+    "updatedAt": "2019-06-11T16:27:22.894Z",
+    "_sid": "PL8x_tB4p",
+    "isArchivedByWorker": false,
+    "isArchivedByClient": false,
+    "provider": "ivalis",
+    "providerId": "a0R1l000001QMWoEAO",
+    "status": "completed",
+    "statusDate": "2019-06-11T16:27:22.895Z",
+    "statusHistory": [
+      {
+        "status": "completed",
+        "date": "2019-05-25T16:24:35.782Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "completed",
+        "date": "2019-05-25T17:04:32.724Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "completed",
+        "date": "2019-05-31T11:03:59.085Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "completed",
+        "date": "2019-06-03T10:29:28.803Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      },
+      {
+        "status": "completed",
+        "date": "2019-06-11T16:27:22.895Z",
+        "user": "5c4aef9c75c66311f02ea992"
+      }
+    ],
+    "isClosed": true,
+    "updatedBy": "5c4aef9c75c66311f02ea992",
+    "timesheet": "5cffd66aa8ea636ad01eaa84"
+  },
+  "isValidated": false,
+  "workHours": {
+    "day": 7.84,
+    "night": 0,
+    "total": 7.84
+  },
+  "workPeriods": [
+    {
+      "startDate": "2019-04-29T12:02:00.000Z",
+      "endDate": "2019-04-29T15:30:00.000Z"
+    },
+    {
+      "startDate": "2019-04-29T15:35:00.000Z",
+      "endDate": "2019-04-29T19:57:00.000Z"
+    }
+  ],
+  "workBlames": {
+    "wasLateArrival": false,
+    "wasEarlyDeparture": false,
+    "wasBlacklisted": false
+  },
+  "provider": "ivalis",
+  "providerId": "a0U1l000000i5oLEAQ",
+  "createdBy": "5c4aef9c75c66311f02ea992",
+  "updatedBy": "5c4aef9c75c66311f02ea992",
+  "createdAt": "2019-06-11T16:27:22.876Z",
+  "updatedAt": "2019-06-11T16:27:22.876Z",
+  "_sid": "6W_tL1Thp",
+  "status": "created",
+  "statusDate": "2019-06-11T16:27:22.877Z",
+  "statusRole": "client",
+  "statusBy": "5cddf1fc4f6e0c3a9b890593",
+  "statusHistory": [
+    {
+      "status": "created",
+      "role": "client",
+      "date": "2019-06-11T16:27:22.877Z",
+      "user": "5cddf1fc4f6e0c3a9b890593"
+    }
+  ],
+  "createdByRole": "client",
+  "isClosed": false
+}

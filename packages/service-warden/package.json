@@ -17,6 +17,7 @@
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-queues": "1.0.0",
+    "big.js": "^5.2.2",
     "got": "^9.6.0"
   },
   "devDependencies": {
@@ -24,6 +25,7 @@
     "@babel/core": "^7.4.4",
     "@types/got": "^9.4.4",
     "@types/lodash": "^4.14.129",
+    "@types/big.js": "^4.0.5",
     "bluebird": "^3.5.4",
     "jest": "^24.8.0",
     "typescript": "^3.5.1"

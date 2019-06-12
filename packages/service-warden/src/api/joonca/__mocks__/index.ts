@@ -6,7 +6,8 @@ const readFile = promisify(fs.readFile);
 // const writeFile = promisify(fs.writeFile);
 
 const FIXTURES = {
-  getWorker: 'getWorker_olouvignes.json'
+  getWorker: 'getWorker_olouvignes.json',
+  getTimesheet: 'getTimesheet.json'
 };
 
 // export const fetchApiAccount = async () => {
@@ -38,4 +39,10 @@ export const getWorker = async () => {
 };
 export const updateWorker = async () => {
   return {ok: 1, n: 1};
+};
+
+export const getTimesheet = async () => {
+  const buffer = await readFile(`${FIXTURES_PATH}/${FIXTURES.getTimesheet}`);
+  const payload = JSON.parse(buffer.toString('utf8'));
+  return payload;
 };

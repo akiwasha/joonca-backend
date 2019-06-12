@@ -1,5 +1,6 @@
 import log, {chalkString} from '@joonca/utils-logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import {wardenQueue} from '@joonca/service-warden';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -180,6 +181,9 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
           username
         )}) has validated its timesheet=${chalkString(timesheetSid)}`
       );
+
+      // Create invoice
+      await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid});
 
       // Notify providers
       const {provider} = timesheet;

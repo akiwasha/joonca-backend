@@ -45,3 +45,11 @@ export const updateWorker = async (sid: string, worker: WorkerInput) => {
   const {body} = await client.patch(`/workers/${sid}`, {body: worker, json: true});
   return body;
 };
+
+export const getTimesheet = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/timesheets/${sid}`, {query, json: true});
+  return body;
+};
