@@ -3,7 +3,7 @@ import {wardenQueue} from '@joonca/service-warden';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
-import {pick} from 'lodash';
+import {pick, pickBy} from 'lodash';
 
 import {WORKER_USER_PROJECTION, WORKER_PROJECTION, WORKER_POPULATION} from 'src/config/api';
 
@@ -22,13 +22,16 @@ const WORKER_UPDATEABLE_FIELDS = [
   'nationality'
 ];
 
+const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
+const WORKER_SET_UNSET_FIELDS = [/^languages\.(.+)/, /^licenses\.(.+)/];
+
 type UserInput = {
   firstName: string;
   lastName: string;
   email: string;
 };
 
-export default function workerProfileBehavior(model: Model) {
+export default function workerProfileBehavior<Tchema>(model: Model) {
   const Worker = model;
 
   // Hook to unbind worker from user on deletion
@@ -176,6 +179,56 @@ export default function workerProfileBehavior(model: Model) {
         await wardenQueue.add('checkWorkerLegalEntity', {workerSid: updatedWorker._sid});
       }
 
+      return updatedWorker;
+    },
+    updateWorker: async (update: UpdateQuery<TSchema>, userId: ObjectId, workerId: ObjectId) => {
+      const User = model.otherModel('User');
+      assert(userId, 'Missing required `userId`');
+      log.info(`User with id=${chalkString(userId.toHexString())} is updating its worker`);
+      // Sanitize update
+      const sanitizedUpdate = pick(update, ['$set', '$unset', '$push', '$pull']);
+      if (!Object.keys(update).length) {
+        throw createError(400);
+      }
+      const updatedKeys = [];
+      if (sanitizedUpdate.$push) {
+        sanitizedUpdate.$push = pick(sanitizedUpdate.$push, WORKER_PUSH_PULL_FIELDS);
+        updatedKeys.push(...Object.keys(sanitizedUpdate.$push));
+      }
+      if (sanitizedUpdate.$pull) {
+        sanitizedUpdate.$pull = pick(sanitizedUpdate.$pull, WORKER_PUSH_PULL_FIELDS);
+        updatedKeys.push(...Object.keys(sanitizedUpdate.$pull));
+      }
+      if (sanitizedUpdate.$set) {
+        sanitizedUpdate.$set = pickBy(sanitizedUpdate.$set, (_value, key) =>
+          WORKER_SET_UNSET_FIELDS.some(regExp => regExp.test(key))
+        );
+        updatedKeys.push(...Object.keys(sanitizedUpdate.$set));
+      }
+      if (sanitizedUpdate.$unset) {
+        sanitizedUpdate.$unset = pickBy(sanitizedUpdate.$unset, (_value, key) =>
+          WORKER_SET_UNSET_FIELDS.some(regExp => regExp.test(key))
+        );
+        updatedKeys.push(...Object.keys(sanitizedUpdate.$unset));
+      }
+
+      // Filter projection to given update
+      const projection = updatedKeys.reduce(
+        (soFar, key) => {
+          const rootKey = key.split('.')[0];
+          assert(WORKER_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
+          soFar[rootKey] = 1;
+          return soFar;
+        },
+        {_sid: 1}
+      );
+
+      const {value: updatedWorker} = await Worker.findOneAndUpdate({_id: workerId}, sanitizedUpdate, {
+        returnOriginal: false,
+        projection
+      });
+      delete updatedWorker._id;
+      d({updatedWorker});
       return updatedWorker;
     }
   });

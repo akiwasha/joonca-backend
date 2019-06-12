@@ -28,15 +28,20 @@ router.get(
   })
 );
 
-router.patch('/workers/me', requireUser({role: 'worker', isBlocked: false}), (req, res, next) => {
-  if (!req.user.worker) {
-    next(createError(400));
-    return;
-  }
-  req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
-  req.bypassAuth = true; // @TODO $or auth rules
-  next('route');
-});
+router.patch(
+  '/workers/me',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const updatedWorker = await Worker.updateWorker(req.body, req.user._id, req.user.worker._id);
+    res.json(updatedWorker);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.bypassAuth = true; // @TODO $or auth rules
+    // next('route');
+  })
+);
 
 // Patch user
 router.patch(
