@@ -7,7 +7,7 @@ const readFile = promisify(fs.readFile);
 
 const FIXTURES = {
   getWorker: 'getWorker_olouvignes.json',
-  getTimesheet: 'getTimesheet.json'
+  getTimesheet: 'getTimesheet_createInvoiceFromTimesheet.json'
 };
 
 // export const fetchApiAccount = async () => {
@@ -45,4 +45,8 @@ export const getTimesheet = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/${FIXTURES.getTimesheet}`);
   const payload = JSON.parse(buffer.toString('utf8'));
   return payload;
+};
+
+export const createInvoice = async invoice => {
+  return {...invoice, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
 };

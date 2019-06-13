@@ -110,11 +110,11 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
   // React to status updates
   model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
-    const doc = await model.findOne(_filter, {projection: {status: 1}});
-    if (!doc) {
-      return;
-    }
-    if (update.$set && update.$set.status && update.$set.status !== doc.status) {
+    if (update.$set && update.$set.status) {
+      const doc = await model.findOne(_filter, {projection: {status: 1}});
+      if (!doc || update.$set.status !== doc.status) {
+        return;
+      }
       const {status, updatedBy} = update.$set;
       if (!update.$push) {
         update.$push = {};

@@ -7,6 +7,14 @@ Array [
 ]
 `;
 
+exports[`wardenQueue should handle a "createInvoiceFromTimesheet" job 1`] = `
+Array [
+  "ok",
+  "n",
+  "value",
+]
+`;
+
 exports[`wardenQueue should handle a "guardMissionDeadlines" job 1`] = `
 Array [
   "ok",

@@ -2,10 +2,17 @@
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
 import log from '@joonca/utils-logger';
-import {fetchPastMissions, terminateMission, updateWorker, getWorker, getTimesheet} from 'src/api/joonca';
+import {
+  fetchPastMissions,
+  terminateMission,
+  updateWorker,
+  getWorker,
+  getTimesheet,
+  createInvoice
+} from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import assert from 'assert';
-import {lowerCase, deburr, pick} from 'lodash';
+import {lowerCase, deburr, pick, get} from 'lodash';
 import Big from 'big.js';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
@@ -23,7 +30,9 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const {timesheetSid} = data;
 
   assert(timesheetSid, `Missing timesheetSid in job data`);
-  const timesheet = await getTimesheet(timesheetSid, {population: {user: 1}});
+  const timesheet = await getTimesheet(timesheetSid, {
+    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
+  });
   assert(timesheet, `Worker with _sid=${timesheetSid} not found`);
 
   const {enrollment, mission, organization, position, user, worker, workHours} = timesheet;
@@ -58,12 +67,15 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const invoiceData = {
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
-    worker: pick(worker, 'legalEntity')
+    worker: {legalEntity: pick(worker, 'legalEntity.number')}
   };
 
-  d({worker});
+  assert(mission.isClosed, 'Mission should be closed');
+  assert(enrollment.isClosed, 'Enrollment should be closed');
+  assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
+  assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
-  const invoice = {
+  const invoiceInput = {
     enrollment: enrollment._id,
     mission: mission._id,
     organization: organization._id,
@@ -89,16 +101,9 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     data: invoiceData
   };
 
-  d({invoice});
+  const {_sid} = await createInvoice(invoiceInput);
 
-  // const terminatedMissions = await pastMissions.reduce(async (promiseSoFar: Promise<AnyObject>, mission: AnyObject) => {
-  //   const soFar = await promiseSoFar;
-  //   soFar[mission._sid] = await terminateMission(mission._sid);
-  //   return soFar;
-  // }, Promise.resolve({}));
-
-  // const terminatedMissionSids = Object.keys(terminatedMissions);
-  // return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
+  return {ok: 1, n: 1, value: {_sid}};
 };
 
 export const guardMissionDeadlines = async (job: Job) => {

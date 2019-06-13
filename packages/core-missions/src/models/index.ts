@@ -1,7 +1,8 @@
 import Application from './application';
 import Enrollment from './enrollment';
+import Invoice from './invoice';
 import Mission from './mission';
 import Position from './position';
 import Timesheet from './timesheet';
 
-export default {Mission, Enrollment, Application, Position, Timesheet};
+export default {Mission, Enrollment, Application, Position, Timesheet, Invoice};

@@ -7,10 +7,18 @@
     "birthDate": "1986-02-22T00:00:00.000Z",
     "user": "5cddf1fc4f6e0c3a9b890593",
     "createdAt": "2019-05-16T23:28:37.328Z",
-    "updatedAt": "2019-06-03T11:44:38.600Z",
+    "updatedAt": "2019-06-12T22:07:16.067Z",
     "_sid": "QDJQ-7iG6",
     "experiences": [],
-    "certificates": [],
+    "certificates": [
+      {
+        "organization": "EDHEC Business School",
+        "year": 2008,
+        "title": "Master in Management",
+        "location": "Lille, France",
+        "summary": "Durant cette formation j'ai pu me former au Management.\nJ'ai aussi découvert le processus d'élaboration d'une offre produit."
+      }
+    ],
     "licenses": {
       "auto": 2000
     },
@@ -65,8 +73,30 @@
         "updatedAt": "2019-05-16T23:25:23.280Z"
       }
     },
-    "updatedBy": "5c41cbaaddbc28b60e289f37",
-    "legalStatus": "none"
+    "updatedBy": "5cddf1fc4f6e0c3a9b890593",
+    "legalStatus": "done",
+    "legalEntity": {
+      "form": "AE",
+      "number": "51255026000016",
+      "numberDate": "2019-06-12T16:04:50.127Z",
+      "verificationError": "",
+      "verificationStatus": "success",
+      "isVerified": true
+    },
+    "legalIdentity": {
+      "document": "private/5cddf1fc4f6e0c3a9b890593/users/QDJQ-7iG6/identity.jpg?t=1560355512623",
+      "documentDate": "2019-06-12T16:05:14.035Z",
+      "verificationError": "",
+      "verificationStatus": "pending"
+    },
+    "languages": {
+      "de": "A2"
+    },
+    "bankAccount": {
+      "holder": "Olivier Louvignes",
+      "iban": "FR7640618802600004000000000",
+      "bic": "CMCIFRPP"
+    }
   },
   "user": {
     "_id": "5cddf1fc4f6e0c3a9b890593",
@@ -159,11 +189,6 @@
         "user": "5c41cbaaddbc28b60e289f37"
       },
       {
-        "status": "scheduled",
-        "date": "2019-05-17T09:20:03.309Z",
-        "user": "5c4aef9c75c66311f02ea992"
-      },
-      {
         "status": "terminated",
         "date": "2019-05-17T12:40:00.965Z",
         "user": "5c4aef9c75c66311f02ea992"
@@ -233,26 +258,6 @@
       {
         "status": "completed",
         "date": "2019-05-25T16:24:35.782Z",
-        "user": "5c4aef9c75c66311f02ea992"
-      },
-      {
-        "status": "completed",
-        "date": "2019-05-25T17:04:32.724Z",
-        "user": "5c4aef9c75c66311f02ea992"
-      },
-      {
-        "status": "completed",
-        "date": "2019-05-31T11:03:59.085Z",
-        "user": "5c4aef9c75c66311f02ea992"
-      },
-      {
-        "status": "completed",
-        "date": "2019-06-03T10:29:28.803Z",
-        "user": "5c4aef9c75c66311f02ea992"
-      },
-      {
-        "status": "completed",
-        "date": "2019-06-11T16:27:22.895Z",
         "user": "5c4aef9c75c66311f02ea992"
       }
     ],

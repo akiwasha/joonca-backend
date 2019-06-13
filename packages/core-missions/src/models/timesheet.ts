@@ -23,9 +23,6 @@ export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
   user: ObjectId;
   worker: ObjectId;
 
-  isValidated: boolean;
-  validatedAt: Date;
-
   workHours: {
     day: number;
     night: number;
@@ -58,9 +55,6 @@ const schema: Schema<Timesheet> = {
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-
-  isValidated: {bsonType: 'bool', default: false},
-  validatedAt: {bsonType: 'date'},
 
   workHours: {
     bsonType: 'object',

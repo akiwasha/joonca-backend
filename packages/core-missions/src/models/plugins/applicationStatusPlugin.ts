@@ -152,7 +152,7 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
   });
 
   // Update virtuals
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     // clientStatus
     if (update.$set && update.$set.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;

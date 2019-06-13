@@ -53,3 +53,9 @@ export const getTimesheet = async (sid: string, queryParams: {[s: string]: any} 
   const {body} = await client.get(`/timesheets/${sid}`, {query, json: true});
   return body;
 };
+
+export const createInvoice = async (invoice: InvoiceInput) => {
+  assert(invoice);
+  const {body} = await client.post('/invoices', {body: invoice, json: true});
+  return body;
+};

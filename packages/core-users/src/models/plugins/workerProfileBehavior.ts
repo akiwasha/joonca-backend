@@ -65,7 +65,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       if (worker.user) {
         delete worker.user._id;
       }
-      d({query, projection, population, worker});
+      // d({query, projection, population, worker});
       return worker;
     },
     updateUser: async (updateInput: UserInput, userId: ObjectId) => {
@@ -228,7 +228,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         projection
       });
       delete updatedWorker._id;
-      d({updatedWorker});
+      // d({updatedWorker});
       return updatedWorker;
     }
   });

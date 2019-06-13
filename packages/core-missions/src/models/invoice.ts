@@ -31,7 +31,9 @@ export const billableItemSchema: JsonSchema<BillableItem> = {
 };
 
 export interface InvoiceData {
-  street: string;
+  organization: {[s: string]: any};
+  worker: {[s: string]: any};
+  user: {[s: string]: any};
 }
 
 export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
@@ -58,9 +60,9 @@ export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
   periodEndAt?: Date;
   paidAt?: Date;
   description: string;
-  data: InvoiceData;
 
   items: Array<BillableItem>;
+  data: InvoiceData;
 
   provider: 'joonca' | 'ivalis';
   providerId: string;
@@ -94,6 +96,15 @@ const schema: Schema<Invoice> = {
     required: true,
     minItems: 1,
     items: billableItemSchema
+  },
+  data: {
+    bsonType: 'object',
+    additionalProperties: false,
+    properties: {
+      organization: {bsonType: 'object', additionalProperties: true},
+      user: {bsonType: 'object', additionalProperties: true},
+      worker: {bsonType: 'object', additionalProperties: true}
+    }
   },
 
   // Source

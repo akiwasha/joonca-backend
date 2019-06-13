@@ -3,6 +3,7 @@ import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {Timesheet} from '../timesheet';
+import assert from 'assert';
 
 // Status
 
@@ -56,8 +57,11 @@ export interface TimesheetStatusProps {
   statusRole: 'client' | 'worker';
   statusBy: ObjectId;
   statusHistory: Array<TimesheetStatusHistoryItem>;
-  isClosed: boolean;
   createdByRole: 'client' | 'worker';
+
+  isClosed: boolean;
+  isValidated: boolean;
+  validatedAt: Date;
 }
 
 const schemaProps: SchemaProperties<TimesheetStatusProps> = {
@@ -68,20 +72,22 @@ const schemaProps: SchemaProperties<TimesheetStatusProps> = {
   statusHistory: {bsonType: 'array', required: true, items: timesheetStatusHistoryItemSchema, default: []},
   createdByRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   // Pseudo-Virtuals
-  isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
+  isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
+  isValidated: {bsonType: 'bool', default: false},
+  validatedAt: {bsonType: 'date'}
 };
 
 export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: Model<TSchema>) {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: TimesheetStatus) => {
+    assert(TIMESHEET_STATUS_ENUM.includes(status), `Unexpected timesheet status="${status}"`);
     if (TIMESHEET_CLOSED_STATUS_ENUM.includes(status as TimesheetClosedStatus)) {
       return {isClosed: true};
     }
     if (TIMESHEET_OPEN_STATUS_ENUM.includes(status as TimesheetOpenStatus)) {
       return {isClosed: false};
     }
-    throw createError(501, `Unhandled timesheet status="${status}"`);
   };
 
   // Insertion virtuals
@@ -93,8 +99,12 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
   });
 
   // Update virtuals
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
     if (update.$set && update.$set.status) {
+      const doc = await model.findOne(_filter, {projection: {status: 1}});
+      if (!doc || update.$set.status === doc.status) {
+        return;
+      }
       const {status, statusRole, updatedBy} = update.$set;
       if (!update.$push) {
         update.$push = {};
@@ -103,6 +113,9 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
       update.$push.statusHistory = {status, date: updateDate, role: statusRole, user: updatedBy};
       Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status));
+      if (status === 'validated') {
+        Object.assign(update.$set, {isValidated: true, validatedAt: new Date()});
+      }
     }
   });
 }

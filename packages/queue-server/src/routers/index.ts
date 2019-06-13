@@ -9,6 +9,7 @@ import {notificationsQueue, ordersQueue, workersQueue} from '@joonca/bridge-ival
 import createError from 'http-errors';
 
 import {REDIS_URI, REDIS_PASSWORD, IS_PROD} from 'src/config/env';
+import {wardenQueue} from '@joonca/service-warden';
 
 const {hostname: host, port, pathname} = parse(REDIS_URI);
 // Add support for a separate password input
@@ -81,6 +82,24 @@ queues.post(
       }
       case 'workers': {
         job = await workersQueue.add(jobName, req.body);
+        break;
+      }
+      default:
+        throw createError(400);
+    }
+    res.json(job);
+  })
+);
+
+queues.post(
+  '/service-warden/:queueName/add/:jobName',
+  IS_PROD ? requireAdminUser : skipMiddleware,
+  asyncHandler(async (req: Request, res: Response) => {
+    const {queueName, jobName} = req.params;
+    let job;
+    switch (queueName) {
+      case 'warden': {
+        job = await wardenQueue.add(jobName, req.body);
         break;
       }
       default:
