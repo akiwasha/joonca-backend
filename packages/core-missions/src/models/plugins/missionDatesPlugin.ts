@@ -40,7 +40,7 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
       let slotDayCount = 0;
       for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
         const date = new Date(t);
-        if (weekDays.includes(date.getDay())) {
+        if (!weekDays || weekDays.includes(date.getDay())) {
           slotDayCount += 1;
         }
       }
