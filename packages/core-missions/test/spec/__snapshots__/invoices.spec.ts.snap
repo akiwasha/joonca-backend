@@ -1,0 +1,34 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`/enrollments POST /invoices should return 200 when payload is valid 1`] = `
+Array [
+  "enrollment",
+  "mission",
+  "organization",
+  "position",
+  "user",
+  "worker",
+  "timesheet",
+  "isDraft",
+  "isPaid",
+  "number",
+  "date",
+  "amount",
+  "amountExcludingTaxes",
+  "taxPercent",
+  "taxAmount",
+  "periodStartAt",
+  "periodEndAt",
+  "description",
+  "items",
+  "data",
+  "createdBy",
+  "updatedBy",
+  "createdAt",
+  "updatedAt",
+  "_sid",
+  "provider",
+  "providerId",
+  "_id",
+]
+`;

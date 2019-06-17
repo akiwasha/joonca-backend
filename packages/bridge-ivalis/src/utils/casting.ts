@@ -44,7 +44,7 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   const endDate = asUTCDate(scheduleEndDate);
   const endTime = asTime(scheduleEndDate);
   const elapsedDays = (endDate.getTime() - startDate.getTime()) / 864e5;
-  assert(elapsedDays === 1, 'Ivalis missions are expected to be single day');
+  assert(elapsedDays <= 1, 'Ivalis missions are expected to be single day');
 
   const dateSlot = {
     startDate,

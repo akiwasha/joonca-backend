@@ -36,10 +36,17 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const File = db.model('File');
+    const isAdmin = req.user.role === 'admin';
+    const options = {...req.body, ...req.query};
+    // Allow owner override for admins
+    const owner = req.user.role === 'admin' && options.owner ? options.owner : req.user._id;
+    // Allow public level for admins only
+    if (options.level === 'public' && !isAdmin) {
+      throw createError(403);
+    }
     const createdFile = await File.uploadSingle(req.file, {
-      ...req.body,
-      ...req.query,
-      owner: req.user._id,
+      ...options,
+      owner,
       createdBy: req.user._id
     });
     res.json(createdFile);

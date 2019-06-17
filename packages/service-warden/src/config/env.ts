@@ -7,6 +7,7 @@ export const PACKAGE_VERSION: string = version || process.env.npm_package_versio
 export const USER_AGENT: string = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
+export const JOONCA_STORAGE_ENDPOINT: string = process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-storage';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
 
 export const INSEE_API_ENDPOINT: string = 'https://api.insee.fr/entreprises/sirene/V3';

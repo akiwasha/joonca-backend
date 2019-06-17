@@ -1,6 +1,8 @@
 // import assert from 'assert';
 import assert from 'assert';
+import FormData from 'form-data';
 import client from './client';
+import {JOONCA_STORAGE_ENDPOINT, JOONCA_API_ENDPOINT} from 'src/config/env';
 
 const isString = (maybeString: any) => typeof maybeString === 'string';
 const parseQueryParams = (queryParams: {[s: string]: any}) =>
@@ -58,4 +60,34 @@ export const createInvoice = async (invoice: InvoiceInput) => {
   assert(invoice);
   const {body} = await client.post('/invoices', {body: invoice, json: true});
   return body;
+};
+
+export const getInvoice = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/invoices/${sid}`, {query, json: true});
+  return body;
+};
+
+export const updateInvoice = async (sid: string, invoice: InvoiceInput) => {
+  assert(sid && invoice);
+  d({invoice});
+  const {body} = await client.patch(`/invoices/${sid}`, {body: invoice, json: true});
+  return body;
+};
+
+export const uploadInvoice = async (buffer: Buffer, filename: string, queryParams: {[s: string]: any} = {}) => {
+  assert(buffer);
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const formData = new FormData();
+  formData.append('file', buffer, {contentType: 'application/pdf', filename});
+  const {body} = await client.post(`/files/upload`, {
+    baseUrl: JOONCA_STORAGE_ENDPOINT,
+    query,
+    json: false,
+    body: formData
+  });
+  return JSON.parse(body);
 };

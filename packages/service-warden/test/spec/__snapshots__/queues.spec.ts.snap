@@ -15,6 +15,14 @@ Array [
 ]
 `;
 
+exports[`wardenQueue should handle a "generateInvoicePdf" job 1`] = `
+Array [
+  "ok",
+  "n",
+  "value",
+]
+`;
+
 exports[`wardenQueue should handle a "guardMissionDeadlines" job 1`] = `
 Array [
   "ok",

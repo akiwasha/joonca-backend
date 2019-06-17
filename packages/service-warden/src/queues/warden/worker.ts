@@ -1,14 +1,17 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
-import log from '@joonca/utils-logger';
+import log, {chalkString} from '@joonca/utils-logger';
 import {
   fetchPastMissions,
   terminateMission,
   updateWorker,
   getWorker,
   getTimesheet,
-  createInvoice
+  getInvoice,
+  createInvoice,
+  uploadInvoice,
+  updateInvoice
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import assert from 'assert';
@@ -16,6 +19,9 @@ import {lowerCase, deburr, pick, get} from 'lodash';
 import Big from 'big.js';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
+import 'dayjs/locale/fr';
+import puppeteer from 'puppeteer';
+import {JOONCA_ADMIN_API_KEY, USER_AGENT, JOONCA_API_ENDPOINT} from 'src/config/env';
 
 dayjs.extend(utc);
 
@@ -23,6 +29,46 @@ type AnyObject = {[s: string]: any};
 
 const getStartOfDay = (date = new Date()) => {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+};
+
+export const generateInvoicePdf = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {invoiceSid} = data;
+  let value = null;
+
+  assert(invoiceSid, `Missing invoiceSid in job data`);
+  const invoice = await getInvoice(invoiceSid, {
+    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
+  });
+  assert(invoice, `Invoice with _sid=${invoiceSid} not found`);
+
+  const browser = await puppeteer.launch();
+  try {
+    // First generate pdf via puppeteer
+    const page = await browser.newPage();
+    const url = `${JOONCA_API_ENDPOINT}/invoices/${invoiceSid}/view`;
+    const headers = {
+      Authorization: `ApiKey ${JOONCA_ADMIN_API_KEY}`,
+      'User-Agent': USER_AGENT
+    };
+    await page.setExtraHTTPHeaders(headers);
+    log.info(`Opening url=${chalkString(url)} to generate pdf`);
+    await page.goto(`${JOONCA_API_ENDPOINT}/invoices/${invoiceSid}/view`, {waitUntil: 'networkidle2'});
+    const buffer = await page.pdf({format: 'A4'});
+    // Then upload the pdf file to storage
+    const fileName = `invoice_${invoiceSid}.pdf`;
+    const uploadResult = await uploadInvoice(buffer, fileName, {
+      owner: invoice.user._id,
+      key: `invoices/${invoiceSid}/${fileName}`
+    });
+    assert(uploadResult.uri, 'Expected a "uploadResult.uri"');
+    // Then update the invoice with the file
+    const updateResult = await updateInvoice(invoiceSid, {file: uploadResult.uri, isDraft: false});
+    value = {uri: uploadResult.uri};
+  } finally {
+    await browser.close();
+  }
+  return {ok: value ? 1 : 0, value};
 };
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
@@ -33,7 +79,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const timesheet = await getTimesheet(timesheetSid, {
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
   });
-  assert(timesheet, `Worker with _sid=${timesheetSid} not found`);
+  assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
   const {enrollment, mission, organization, position, user, worker, workHours} = timesheet;
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
@@ -59,21 +105,27 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     }
   ];
 
-  const {startsAt, endsAt} = mission;
+  const date = getStartOfDay();
+  const {startsAt, endsAt, place} = mission;
   const description = `Mission réalisée du ${dayjs.utc(startsAt).format('DD/MM/YYYY')} au ${dayjs
     .utc(endsAt)
-    .format('DD/MM/YYYY')} comme ${position.name}`;
+    .format('DD/MM/YYYY')} comme ${position.name} à ${place.locality} (${place.postalCode})`;
 
   const invoiceData = {
+    formattedDate: dayjs(date)
+      .locale('fr')
+      .format('L'),
+    mission: pick(mission, 'internalReference'),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
-    worker: {legalEntity: pick(worker, 'legalEntity.number')}
+    worker: pick(worker, 'bankAccount', 'legalEntity.number')
   };
 
   assert(mission.isClosed, 'Mission should be closed');
   assert(enrollment.isClosed, 'Enrollment should be closed');
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
+  const number = `${dayjs().format('YYMMDD')}${id}`;
 
   const invoiceInput = {
     enrollment: enrollment._id,
@@ -87,15 +139,15 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     isDraft: false,
     isPaid: false,
 
-    number: '',
-    date: getStartOfDay(),
+    number,
+    date,
     amount: totalAmount,
     amountExcludingTaxes: totalAmount,
     taxPercent,
     taxAmount,
 
-    periodStartAt: startsAt,
-    periodEndAt: endsAt,
+    periodStartsAt: startsAt,
+    periodEndsAt: endsAt,
     description,
     items,
     data: invoiceData
@@ -242,6 +294,11 @@ export default async (job: Job, done: DoneCallback) => {
       }
       case 'createInvoiceFromTimesheet': {
         const res = await createInvoiceFromTimesheet(job);
+        done(null, res);
+        break;
+      }
+      case 'generateInvoicePdf': {
+        const res = await generateInvoicePdf(job);
         done(null, res);
         break;
       }

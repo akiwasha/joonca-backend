@@ -1,10 +1,13 @@
 import {Router as createRouter} from 'express';
 // import asyncHandler from 'express-async-handler';
-import createResource from '@mongozest/express-resource';
-import {requireAdminUser} from '@joonca/utils-auth';
+import createResource, {asyncHandler} from '@mongozest/express-resource';
+import {requireAdminUser, requireUser, populateUserWorker, requireWorkerUser} from '@joonca/utils-auth';
 import createError from 'http-errors';
 
 import defaultPlugins from './plugins/defaultPlugins';
+import {mjml} from '@joonca/utils-comms';
+import templates from 'src/templates';
+import {WORKER_INVOICE_PROJECTION, WORKER_INVOICE_POPULATION} from 'src/config/api';
 
 const router = createRouter();
 export default router;
@@ -31,3 +34,103 @@ createResource('Invoice', {
     }
   }
 }).build();
+
+router.get(
+  '/invoices/:_sid/view',
+  requireAdminUser, // @NOTE client API
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const invoice = await Invoice.findOne({_sid: invoiceSid});
+    if (!invoice) {
+      throw createError(404);
+    }
+    const locals = {...invoice.data, invoice};
+    // d({locals});
+    const templateOutput = templates.invoice(locals);
+    const html = await mjml(templateOutput).html;
+    res.send(html);
+  })
+);
+
+router.get(
+  '/worker/invoices',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_id: workerId} = req.user.worker;
+    const invoices = await Invoice.find(
+      {worker: workerId, isDraft: false},
+      {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
+    );
+    // const invoices = await Invoice.aggregate([
+    //   {
+    //     $match: {worker: workerId, isArchivedByWorker: false}
+    //   },
+    //   {$sort: {createdAt: -1}},
+    //   {
+    //     $lookup: {
+    //       from: 'missions',
+    //       localField: 'mission',
+    //       foreignField: '_id',
+    //       as: 'missions'
+    //     }
+    //   },
+    //   {
+    //     $lookup: {
+    //       from: 'positions',
+    //       localField: 'position',
+    //       foreignField: '_id',
+    //       as: 'positions'
+    //     }
+    //   },
+    //   {
+    //     $lookup: {
+    //       from: 'organizations',
+    //       localField: 'organization',
+    //       foreignField: '_id',
+    //       as: 'organizations'
+    //     }
+    //   },
+    //   {
+    //     $addFields: {
+    //       mission: {$arrayElemAt: ['$missions', 0]},
+    //       position: {$arrayElemAt: ['$positions', 0]},
+    //       organization: {$arrayElemAt: ['$organizations', 0]}
+    //     }
+    //   },
+    //   {
+    //     $project: {
+    //       ...WORKER_APPLICATIONS_PROJECTION,
+    //       // mission: WORKER_MISSIONS_PROJECTION,
+    //       mission: 1,
+    //       position: WORKER_POSITIONS_PROJECTION,
+    //       organization: WORKER_ORGANIZATIONS_PROJECTION
+    //     }
+    //   },
+    //   {
+    //     $project: {
+    //       ...WORKER_APPLICATIONS_PROJECTION,
+    //       mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
+    //       position: WORKER_POSITIONS_PROJECTION,
+    //       organization: WORKER_ORGANIZATIONS_PROJECTION
+    //     }
+    //   }
+    // ]);
+    // invoices.forEach(application => {
+    //   const {salary} = application.mission;
+    //   if (salary instanceof Decimal128) {
+    //     application.mission.salary = parseInt(salary.toString(), 10);
+    //   }
+    // });
+    res.json(invoices);
+  })
+);
+
+/*
+import mjml2html from 'mjml'
+import { registerComponent } from 'mjml-core'
+*/

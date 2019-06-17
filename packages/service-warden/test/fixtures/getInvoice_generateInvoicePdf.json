@@ -1,0 +1,67 @@
+{
+  "_id": "5d0218d68cd80f3356c03a31",
+  "enrollment": "5cddf618c1bd0e6c87972133",
+  "mission": "5cdd81fac4ca315d07753c18",
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "user": "5cddf1fc4f6e0c3a9b890593",
+  "worker": "5cddf225ec59154fec9703cc",
+  "timesheet": "5cffd66aa8ea636ad01eaa84",
+  "isDraft": false,
+  "isPaid": false,
+  "number": "",
+  "date": "2019-07-13T00:00:00.000Z",
+  "amount": 79.58,
+  "amountExcludingTaxes": 79.58,
+  "taxPercent": 0,
+  "taxAmount": 0,
+  "periodStartAt": "2019-05-17T12:00:00.000Z",
+  "periodEndAt": "2019-05-17T19:00:00.000Z",
+  "description": "Mission réalisée du 17/05/2019 au 17/05/2019 comme Inventoriste",
+  "items": [
+    {
+      "description": "Inventoriste: heures de travail réalisées",
+      "quantity": 7.84,
+      "amount": 10.15,
+      "taxPercent": 0,
+      "totalAmount": 79.58,
+      "totalAmountIncludingTaxes": 79.58
+    }
+  ],
+  "data": {
+    "organization": {
+      "name": "IVALIS",
+      "contactEmail": "olivier+ivalis@mgcrea.io",
+      "legal": {
+        "name": "IVALIS",
+        "form": "SA",
+        "number": "38150353100190",
+        "sector": "6420Z"
+      },
+      "address": {
+        "firstLine": "60 Avenue du Centre",
+        "postalCode": "78180",
+        "locality": "Montigny-le-Bretonneux",
+        "country": "FRA"
+      }
+    },
+    "user": {
+      "firstName": "John",
+      "lastName": "Zero"
+    },
+    "worker": {
+      "legalEntity": {
+        "legalEntity": {
+          "number": "51255026000016"
+        }
+      }
+    }
+  },
+  "createdBy": "5c6ee2069e30849e2332c70e",
+  "updatedBy": "5c6ee2069e30849e2332c70e",
+  "createdAt": "2019-06-13T09:35:18.710Z",
+  "updatedAt": "2019-06-13T09:35:18.710Z",
+  "_sid": "eTzvsz9KX",
+  "provider": "joonca",
+  "providerId": "eTzvsz9KX"
+}

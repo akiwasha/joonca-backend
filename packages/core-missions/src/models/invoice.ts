@@ -2,7 +2,7 @@ import {Model, JsonSchema, Schema, ObjectId} from '@mgcrea/mongozest';
 import defaultPlugins from './plugins/defaultPlugins';
 // import invoiceStatusPlugin, {InvoiceStatusProps} from './plugins/invoiceStatusPlugin';
 import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
-// import invoiceLifecycleBehavior from './plugins/invoiceLifecycleBehavior';
+import invoiceLifecycleBehavior from './plugins/invoiceLifecycleBehavior';
 
 export interface BillableItem {
   amount: number;
@@ -31,9 +31,11 @@ export const billableItemSchema: JsonSchema<BillableItem> = {
 };
 
 export interface InvoiceData {
+  enrollment: {[s: string]: any};
+  mission: {[s: string]: any};
   organization: {[s: string]: any};
-  worker: {[s: string]: any};
   user: {[s: string]: any};
+  worker: {[s: string]: any};
 }
 
 export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
@@ -63,6 +65,7 @@ export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
 
   items: Array<BillableItem>;
   data: InvoiceData;
+  file?: string;
 
   provider: 'joonca' | 'ivalis';
   providerId: string;
@@ -86,8 +89,8 @@ const schema: Schema<Invoice> = {
   amountExcludingTaxes: {bsonType: 'decimal', required: true},
   taxPercent: {bsonType: 'decimal', required: true},
   taxAmount: {bsonType: 'decimal', required: true},
-  periodStartAt: {bsonType: 'date', required: false},
-  periodEndAt: {bsonType: 'date', required: false},
+  periodStartsAt: {bsonType: 'date', required: false},
+  periodEndsAt: {bsonType: 'date', required: false},
   paidAt: {bsonType: 'date', required: false},
   description: {bsonType: 'string', required: false},
 
@@ -101,11 +104,14 @@ const schema: Schema<Invoice> = {
     bsonType: 'object',
     additionalProperties: false,
     properties: {
+      enrollment: {bsonType: 'object', additionalProperties: true},
+      mission: {bsonType: 'object', additionalProperties: true},
       organization: {bsonType: 'object', additionalProperties: true},
       user: {bsonType: 'object', additionalProperties: true},
       worker: {bsonType: 'object', additionalProperties: true}
     }
   },
+  file: {bsonType: 'string', file: true},
 
   // Source
   provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
@@ -115,6 +121,6 @@ const schema: Schema<Invoice> = {
 export default class InvoiceModel extends Model {
   static modelName = 'Invoice';
   static schema = schema;
-  static plugins = [...defaultPlugins];
+  static plugins = [...defaultPlugins, invoiceLifecycleBehavior];
   static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
 }

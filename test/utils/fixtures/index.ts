@@ -8,3 +8,4 @@ export * from './position';
 export * from './timesheet';
 export * from './user';
 export * from './worker';
+export * from './invoice';
