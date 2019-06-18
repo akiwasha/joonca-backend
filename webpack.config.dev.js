@@ -119,7 +119,7 @@ module.exports = {
       // watch: path.resolve('./dist'),
       ignore: ['*.js.map'],
       verbose: true,
-      nodeArgs: ['--inspect=9222'],
+      nodeArgs: ['--inspect=9333'],
       // If using more than one entry, you can specify
       // which output file will be restarted.
       // script: './dist/server.js',
