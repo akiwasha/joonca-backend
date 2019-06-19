@@ -154,8 +154,10 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
     workPeriods: ivalisWorkPeriods = []
   } = ivalisTimesheet;
 
+  const ivalisWorkPeriodsAsArray = Array.isArray(ivalisWorkPeriods) ? ivalisWorkPeriods : [ivalisWorkPeriods];
+
   // Cast as a local UTC date
-  const workPeriods = ivalisWorkPeriods.map(({start, end}) => ({
+  const workPeriods = ivalisWorkPeriodsAsArray.map(({start, end}) => ({
     startDate: new Date(`${start}Z`),
     endDate: new Date(`${end}Z`)
   }));
