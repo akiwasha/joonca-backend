@@ -134,20 +134,8 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       if (!Object.keys(workerInput).length) {
         throw createError(400);
       }
-      // @TODO plugin
-      if (workerInput['legalEntity.number']) {
-        workerInput['legalEntity.numberDate'] = new Date();
-        workerInput['legalEntity.verificationStatus'] = 'pending';
-        workerInput['legalEntity.verificationError'] = '';
-      }
-      if (workerInput['legalIdentity.document']) {
-        workerInput['legalIdentity.documentDate'] = new Date();
-        workerInput['legalIdentity.verificationStatus'] = 'pending';
-        workerInput['legalIdentity.verificationError'] = '';
-      }
 
       // Filter projection to given update
-      d({workerInput});
       const projection = Object.keys(workerInput).reduce(
         (soFar, key) => {
           const rootKey = key.split('.')[0];
@@ -157,7 +145,6 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         },
         {_sid: 1}
       );
-      d({projection});
 
       const {value: updatedWorker} = await Worker.findOneAndUpdate(
         {_id: workerId},
@@ -167,8 +154,22 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       delete updatedWorker._id;
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
-      d({userInput});
       if (Object.keys(userInput).length) {
+        // Check legalEntity/legalIdentity status
+        const filteredKeys = [];
+        const {legalEntity, legalIdentity} = await Worker.findOne(
+          {_id: workerId},
+          {projection: {legalEntity: 1, legalIdentity: 1}}
+        );
+        const hasVerifiedLegalEntity = legalEntity && legalEntity.isVerified === true;
+        if (hasVerifiedLegalEntity) {
+          filteredKeys.push('firstName', 'lastName');
+        }
+        const hasVerifiedLegalIdentity = legalIdentity && legalIdentity.isVerified === true;
+        if (hasVerifiedLegalIdentity) {
+          filteredKeys.push('gender', 'nationality');
+        }
+
         const {value: updatedUser} = await User.findOneAndUpdate(
           {_id: userId},
           {$set: userInput},
