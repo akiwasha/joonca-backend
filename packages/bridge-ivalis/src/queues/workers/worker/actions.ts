@@ -279,6 +279,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   );
   const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
   const {id: ivalisEnrollmentId, acronym} = ivalisRes.enrollment;
+  assert(acronym, 'Missing "acronym" in createIvalisEnrollment reply');
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );

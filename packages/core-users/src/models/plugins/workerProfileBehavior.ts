@@ -147,6 +147,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       }
 
       // Filter projection to given update
+      d({workerInput});
       const projection = Object.keys(workerInput).reduce(
         (soFar, key) => {
           const rootKey = key.split('.')[0];
@@ -156,6 +157,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         },
         {_sid: 1}
       );
+      d({projection});
 
       const {value: updatedWorker} = await Worker.findOneAndUpdate(
         {_id: workerId},
@@ -165,11 +167,12 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       delete updatedWorker._id;
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
+      d({userInput});
       if (Object.keys(userInput).length) {
         const {value: updatedUser} = await User.findOneAndUpdate(
           {_id: userId},
           {$set: userInput},
-          {returnOriginal: false, projection: WORKER_PROJECTION}
+          {returnOriginal: false, projection: WORKER_USER_PROJECTION}
         );
         updatedWorker.user = updatedUser;
       }

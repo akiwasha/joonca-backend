@@ -59,10 +59,6 @@ export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHis
 // Actual plugin schema
 
 export interface ApplicationSchemaStatusProps {
-  // @deprecated
-  latestStatus?: ApplicationStatus;
-  latestStatusDate?: Date;
-  latestStatusRole?: ApplicationStatusRole;
   // Global status
   status: ApplicationStatus;
   statusDate: Date;
@@ -79,15 +75,6 @@ export interface ApplicationSchemaStatusProps {
 }
 
 const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
-  // @deprecated
-  latestStatus: {
-    bsonType: 'string',
-    required: true,
-    enum: APPLICATION_STATUS_ENUM,
-    default: APPLICATION_DEFAULT_STATUS
-  },
-  latestStatusDate: {bsonType: 'date', required: true, default: Date.now},
-  latestStatusRole: {bsonType: 'string', enum: ['worker', 'client']},
   // Global status
   status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: APPLICATION_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
@@ -162,9 +149,6 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
       }
       const date = new Date();
       update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy};
-      update.$set.latestStatus = clientStatus;
-      update.$set.latestStatusDate = date;
-      update.$set.latestStatusRole = 'client';
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';
@@ -178,9 +162,6 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
       }
       const date = new Date();
       update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy};
-      update.$set.latestStatus = workerStatus;
-      update.$set.latestStatusDate = date;
-      update.$set.latestStatusRole = 'worker';
       update.$set.status = workerStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'worker';
