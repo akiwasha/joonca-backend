@@ -1,3 +1,9 @@
+import {name, version, icon} from '../../package.json';
+
+export const PACKAGE_NAME: string = name || process.env.npm_package_name || '';
+export const PACKAGE_VERSION: string = version || process.env.npm_package_version || '';
+export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
+
 export const NODE_DEBUG: boolean = process.env.NODE_DEBUG
   ? process.env.NODE_DEBUG !== 'disabled'
   : process.env.NODE_ENV === 'development';

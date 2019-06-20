@@ -5,6 +5,9 @@ import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROX
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';
+import log, {chalk, inspect} from '@joonca/utils-logger';
+
+const IGNORED_REQUEST_URLS = ['/healthz'];
 
 export default (app: Application, cfg: AppConfig) => {
   // Enable sentry error reporting
@@ -40,4 +43,13 @@ export default (app: Application, cfg: AppConfig) => {
   // Support being behind a proyx
   // @docs https://expressjs.com/en/guide/behind-proxies.html
   app.set('trust proxy', EXPRESS_TRUST_PROXY);
+  // Debug requests
+  app.use((req, res, next) => {
+    if (IGNORED_REQUEST_URLS.includes(req.url)) {
+      next();
+      return;
+    }
+    log.debug(`${chalk.cyan(req.method)} ${req.url} ${inspect(req.body)}`);
+    next();
+  });
 };

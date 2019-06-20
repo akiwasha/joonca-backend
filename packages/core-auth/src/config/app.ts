@@ -72,9 +72,4 @@ export default (app: Application) => {
   app.use(authenticateMiddleware);
   // Add devices tracking in session
   app.use(deviceTrackingMiddleware);
-  // Debug request
-  app.use((req, res, next) => {
-    log.debug(`${chalk.cyan(req.method)} ${req.url} ${inspect(req.body)}`);
-    next();
-  });
 };

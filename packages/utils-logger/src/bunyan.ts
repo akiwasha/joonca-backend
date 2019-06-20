@@ -73,7 +73,7 @@ export const getColorizedLevelLabel = (level: LogLevel): string => {
   }
 };
 
-let modulePrefix = '';
+export let modulePrefix = '';
 export const setLoggerPrefix = (prefix: string) => {
   modulePrefix = prefix;
 };
@@ -91,9 +91,10 @@ export const createLogger = ({name = 'logger'}): Logger => {
       type: 'raw',
       stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
         const {time, level, name, pid, msg} = chunkObj;
-        let message = `${chalk.gray(time.toISOString())} - ${modulePrefix}${getColorizedLevelLabel(
-          level as LogLevel
-        )}: ${chalk.underline(name as string)} [${pid}] - ${getColorizedMessageForLevel(msg, level as LogLevel)}`;
+        const {facility = name, icon = ''} = chunkObj;
+        let message = `${chalk.gray(time.toISOString())} - [${pid}] ${icon} ${chalk.underline(
+          facility
+        )} - ${getColorizedLevelLabel(level as LogLevel)}: ${getColorizedMessageForLevel(msg, level as LogLevel)}`;
         if (isPristine) {
           message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
         }

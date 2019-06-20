@@ -43,13 +43,14 @@ const SYSLOG_SCHEMA = {
 
 export const asSyslogInputPoint = logObject => {
   const {time, level, name, pid, msg, hostname, v} = logObject;
+  const {appname = 'app', facility = name, version = v} = logObject;
   const severity = getSyslogSeverityLevel(level);
-  const tags = {severity, facility: name, hostname, host: hostname, appname: 'joonca'};
+  const tags = {severity, facility, hostname, host: hostname, appname};
   const timestamp = `${time.getTime()}000000`;
   const fields = {
-    version: v,
+    version: 1,
     severity_code: SEVERITY_LEVEL_VALUES[severity],
-    facility_code: 14,
+    facility_code: 14, // console
     timestamp,
     procid: pid,
     message: stripAnsi(msg)
@@ -106,7 +107,6 @@ class InfluxBuffer {
       },
       {stack: [], lastTimestamp: 0, currentNanoSecond: 0}
     );
-    d({uniqFlushedStack});
     this.influx
       .writePoints(uniqFlushedStack)
       .then(() => {})
@@ -122,6 +122,7 @@ class InfluxBuffer {
 const buffer = new InfluxBuffer(INFLUXDB_URI, {interval: 1 * 1000});
 
 export const influxSyslogStream = through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
+  // d({chunkObj});
   const syslogPoint = asSyslogInputPoint(chunkObj);
   buffer.push(syslogPoint);
   callback();

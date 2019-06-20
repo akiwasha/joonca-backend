@@ -1,5 +1,5 @@
-import logger, {setLoggerPrefix} from '@joonca/utils-logger';
-import {PACKAGE_NAME} from 'src/config/env';
+import logger from '@joonca/utils-logger';
+import {PACKAGE_NAME, PACKAGE_VERSION, PACKAGE_ICON} from 'src/config/env';
 
-setLoggerPrefix(`🚓 ${PACKAGE_NAME.split('/')[1]} - `);
-export default logger;
+const [appname, facility] = PACKAGE_NAME.slice(1).split('/');
+export default logger.child({appname, facility, version: PACKAGE_VERSION, icon: PACKAGE_ICON});
