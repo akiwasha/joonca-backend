@@ -2,8 +2,9 @@ import Logger, {createLogger as createBunyanLogger, LogLevel, Stream} from 'buny
 import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
-import {USE_FILE_LOGS, FILE_LOGS_PATH} from 'src/config/env';
+import {USE_FILE_LOGS, FILE_LOGS_PATH, USE_INFLUX_LOGS} from 'src/config/env';
 import {IS_TEST} from '../../core-missions/src/config/env';
+import {influxSyslogStream} from './influx';
 
 interface LogObject {
   level: LogLevel;
@@ -11,6 +12,8 @@ interface LogObject {
   name: string;
   pid: string;
   time: Date;
+  hostname: string;
+  v: number;
 }
 
 export const colorizeForLevel = (level: LogLevel): Chalk => {
@@ -82,7 +85,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
     mkdirp.sync(FILE_LOGS_PATH);
   }
 
-  const defaultStreams: Array<Stream> = [
+  const streams: Array<Stream> = [
     {
       level: 'trace',
       type: 'raw',
@@ -120,7 +123,17 @@ export const createLogger = ({name = 'logger'}): Logger => {
     }
   ];
 
-  const streams = USE_FILE_LOGS ? defaultStreams.concat(fileStreams) : defaultStreams;
+  if (USE_FILE_LOGS) {
+    streams.push(...fileStreams);
+  }
+
+  if (USE_INFLUX_LOGS) {
+    streams.push({
+      level: 'trace',
+      type: 'raw',
+      stream: influxSyslogStream
+    });
+  }
 
   return createBunyanLogger({name, streams});
 };
