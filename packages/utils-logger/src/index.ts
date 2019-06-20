@@ -17,4 +17,5 @@ export const inspect = (maybeObject: object) =>
 
 const logger: Logger = createLogger({});
 
+export {Logger};
 export default logger;

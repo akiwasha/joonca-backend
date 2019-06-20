@@ -1,7 +1,7 @@
 import {RequestOptions} from 'https';
 import got, {Response, RetryFunction} from 'got';
 import {USER_AGENT, INSEE_API_ENDPOINT, INSEE_API_CONSUMER_ACCESS_TOKEN} from 'src/config/env';
-import log, {chalk} from '@joonca/utils-logger';
+import log, {chalk} from 'src/utils/logger';
 
 const name = 'Joonca';
 const client = got.extend({

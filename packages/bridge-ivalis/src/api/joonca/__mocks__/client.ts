@@ -1,6 +1,6 @@
 import {Response, GotInstance, GotJSONFn, GotUrl, GotJSONOptions, GotPromise} from 'got';
 import {createResponse} from 'node-mocks-http';
-import log, {chalk} from '@joonca/utils-logger';
+import log, {chalk} from 'src/utils/logger';
 
 const mockedGot: GotInstance<GotJSONFn> = {
   get: (url: GotUrl, options?: Partial<GotJSONOptions>): GotPromise<any> => {

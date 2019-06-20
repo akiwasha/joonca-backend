@@ -4,7 +4,7 @@ import createError from 'http-errors';
 
 import passport from 'passport';
 import {promisify} from 'util';
-import log, {chalk} from '@joonca/utils-logger';
+import log, {chalk} from 'src/utils/logger';
 
 const authenticateApiKeyAsync = promisify(passport.authenticate('api-key', {session: false}));
 // const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));

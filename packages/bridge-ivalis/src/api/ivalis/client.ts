@@ -1,7 +1,7 @@
 import {RequestOptions} from 'https';
 import got, {Response, RetryFunction} from 'got';
 import {USER_AGENT, IVALIS_API_ENDPOINT, IVALIS_API_KEY} from 'src/config/env';
-import log, {chalk} from '@joonca/utils-logger';
+import log, {chalk} from 'src/utils/logger';
 
 const SUCCESS_HTTP_STATUS_CODE_REGEX = /^2[0-9]{2}$/;
 
