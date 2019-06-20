@@ -1,6 +1,6 @@
 import createError from 'http-errors';
 import {pick} from 'lodash';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_id: 1, _sid: 1, isBlocked: 1};
 

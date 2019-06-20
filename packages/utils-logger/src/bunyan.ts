@@ -73,11 +73,6 @@ export const getColorizedLevelLabel = (level: LogLevel): string => {
   }
 };
 
-export let modulePrefix = '';
-export const setLoggerPrefix = (prefix: string) => {
-  modulePrefix = prefix;
-};
-
 export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
 

@@ -3,7 +3,7 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {promisify} from 'util';
 import passport from 'passport';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
 
 const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
 

@@ -2,7 +2,7 @@ import createError from 'http-errors';
 import {Strategy} from 'passport';
 import {Request} from 'express';
 import {includesObjectId} from '@mgcrea/mongozest';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_sid: 1};
 const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1};

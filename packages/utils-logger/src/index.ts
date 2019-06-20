@@ -3,8 +3,8 @@ import Logger from 'bunyan';
 import {toString} from 'lodash';
 import {inspect as defaultInspect} from 'util';
 
-import {createLogger, setLoggerPrefix} from './bunyan';
-export {createLogger, setLoggerPrefix, chalk};
+import {createLogger} from './bunyan';
+export {createLogger, chalk};
 
 export const chalkString = (s: string) => chalk.green(`'${s}'`);
 export const chalkStringArray = (a: Array<string>) => `[ ${a.map(chalkString).join(', ')} ]`;

@@ -7,7 +7,8 @@ import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import {promisify} from 'util';
 import {requireUser} from '@joonca/utils-auth';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
+
 // import log from './../utils/logger';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));

@@ -4,7 +4,8 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 
 // @types
 import {Model, ObjectId} from '@mgcrea/mongozest';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
+
 import {isTestMobilePhone} from '../user';
 
 const getRandomInt = (length: number): string =>
