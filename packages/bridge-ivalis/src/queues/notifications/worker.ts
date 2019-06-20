@@ -1,7 +1,7 @@
 import {Job, DoneCallback} from 'bull';
 import Bluebird from 'bluebird';
 import {groupBy, map, mapValues} from 'lodash';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
 
 import {fetchNotifications, acknowledgeNotifications} from 'src/api/ivalis';
 import ordersQueue from 'src/queues/orders';

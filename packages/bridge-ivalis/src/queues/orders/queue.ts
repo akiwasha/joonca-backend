@@ -1,4 +1,5 @@
-// import log from '@joonca/utils-logger';
+// import log from 'src/utils/logger';
+
 import createQueue from '@joonca/utils-queues';
 import {PACKAGE_NAME} from 'src/config/env';
 import worker from './worker';

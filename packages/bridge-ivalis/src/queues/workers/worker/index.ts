@@ -1,5 +1,5 @@
 import {Job, DoneCallback} from 'bull';
-import log from '@joonca/utils-logger';
+import log from 'src/utils/logger';
 
 import * as actions from './actions';
 
