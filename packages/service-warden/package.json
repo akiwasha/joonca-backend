@@ -3,6 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "description": "",
+  "icon": "🚓",
   "main": "lib/index.js",
   "module": "src/index.ts",
   "typings": "src/index",

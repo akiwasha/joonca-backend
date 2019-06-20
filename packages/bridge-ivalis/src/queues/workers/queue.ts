@@ -2,9 +2,10 @@
 
 import createQueue from '@joonca/utils-queues';
 import {PACKAGE_NAME} from 'src/config/env';
+import log from 'src/utils/logger';
 import worker from './worker';
 
-const QUEUE_NAME = `${PACKAGE_NAME}/workers`;
-const queue = createQueue(QUEUE_NAME, {worker});
+const QUEUE_NAME = `${PACKAGE_NAME.split('/')[1]}/workers`;
+const queue = createQueue(QUEUE_NAME, {worker, log});
 
 export default queue;

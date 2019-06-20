@@ -6,7 +6,7 @@ import {RedisOptions} from 'ioredis';
 import Bluebird from 'bluebird';
 import * as Sentry from '@sentry/node';
 import exitHook from 'async-exit-hook';
-import log from '@joonca/utils-logger';
+import baseLog from '@joonca/utils-logger';
 import chalk from 'chalk';
 import {parse} from 'url';
 import createMongo, {ObjectId} from '@mgcrea/mongozest';
@@ -35,6 +35,7 @@ if (!IS_TEST) {
 type ExtendedQueueOptions = Queue.QueueOptions & {
   withMongo?: boolean;
   worker?: (job: Job, done: DoneCallback) => Promise<void>;
+  log?: typeof baseLog;
 };
 
 type ExtendedQueue = Queue.Queue & {
@@ -44,7 +45,7 @@ type ExtendedQueue = Queue.Queue & {
 };
 
 export const createQueue = (queueName: string, queueOptions: ExtendedQueueOptions = {}) => {
-  const {redis: redisOptions, withMongo, worker, ...otherQueueOptions} = queueOptions;
+  const {redis: redisOptions, withMongo, log = baseLog, worker, ...otherQueueOptions} = queueOptions;
   const {hostname: host, port, pathname} = parse(REDIS_URI);
 
   // Add support for a separate password input
