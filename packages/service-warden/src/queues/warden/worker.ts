@@ -1,7 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {Job, DoneCallback} from 'bull';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 import {
   fetchPastMissions,
   terminateMission,

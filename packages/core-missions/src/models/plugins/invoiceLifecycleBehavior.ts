@@ -1,7 +1,7 @@
 import {wardenQueue} from '@joonca/service-warden';
 import assert from 'assert';
 
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 import createError from 'http-errors';
 
 export default function invoiceLifecycleBehavior<TSchema>(model: Model) {

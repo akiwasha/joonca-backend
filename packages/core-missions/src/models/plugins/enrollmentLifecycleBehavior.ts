@@ -1,4 +1,4 @@
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 import assert from 'assert';
 import createError from 'http-errors';

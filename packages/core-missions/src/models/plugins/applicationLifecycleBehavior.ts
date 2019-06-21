@@ -1,5 +1,5 @@
 import {notificationsQueue} from '@joonca/bridge-notifications';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';

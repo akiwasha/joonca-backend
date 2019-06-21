@@ -1,4 +1,4 @@
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';

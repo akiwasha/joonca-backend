@@ -6,7 +6,7 @@ import {Model, OperationMap} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 import {unlinkAsync} from 'src/utils/file';
 import {STORAGE_ROOT_PATH} from 'src/config/env';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 
 export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(model: Model<TSchema>) {
   // Cascade deletion to applications

@@ -3,7 +3,7 @@ import mkdirp from 'mkdirp';
 // import mime from 'mime/lite';
 // import createError from 'http-errors';
 import {promisify} from 'util';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 
 import {unlink, rename} from 'fs';
 

@@ -4,7 +4,7 @@
 import {basename} from 'path';
 import createError from 'http-errors';
 import {omit} from 'lodash';
-import log, {chalkString} from '@joonca/utils-logger';
+import log, {chalkString} from 'src/utils/logger';
 
 import {safelyMove, unlinkAsync} from 'src/utils/file';
 import {STORAGE_ROOT_PATH} from 'src/config/env';
