@@ -23,7 +23,7 @@ const WORKER_UPDATEABLE_FIELDS = [
 ];
 
 const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
-const WORKER_SET_UNSET_FIELDS = [/^languages\.(.+)/, /^licenses\.(.+)/];
+const WORKER_SET_UNSET_FIELDS = [/^experiences\.(.+)/, /^certificates\.(.+)/, /^languages\.(.+)/, /^licenses\.(.+)/];
 
 type UserInput = {
   firstName: string;
@@ -214,6 +214,9 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
           WORKER_SET_UNSET_FIELDS.some(regExp => regExp.test(key))
         );
         updatedKeys.push(...Object.keys(sanitizedUpdate.$unset));
+      }
+      if (!updatedKeys.length) {
+        throw createError(400);
       }
 
       // Filter projection to given update
