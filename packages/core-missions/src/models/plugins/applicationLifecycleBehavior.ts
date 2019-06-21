@@ -53,7 +53,7 @@ export default function applicationLifecycleBehavior(model: Model) {
     // Closed?
     const {isClosed} = application;
     if (isClosed) {
-      throw createError(400, 'Application is closed');
+      throw createError(412, 'Application is closed');
     }
   };
 

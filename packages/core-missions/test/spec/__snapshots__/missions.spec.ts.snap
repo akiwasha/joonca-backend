@@ -111,8 +111,8 @@ Array [
 
 exports[`/missions POST /missions/:_sid/cancel should return 200 when payload is valid 2`] = `
 Object {
-  "isClosed": false,
-  "isPublished": true,
+  "isClosed": true,
+  "isPublished": false,
   "isScheduled": false,
   "status": "cancelled",
 }
@@ -121,6 +121,14 @@ Object {
 exports[`/missions POST /missions/:_sid/cancel should return 200 when payload is valid 3`] = `
 Array [
   "published",
+  "cancelled",
+]
+`;
+
+exports[`/missions POST /missions/:_sid/end should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
 ]
 `;
 

@@ -14,8 +14,8 @@ export const invoice = {
   amountExcludingTaxes: 79.58,
   taxPercent: 0,
   taxAmount: 0,
-  periodStartAt: '2019-05-17T12:00:00.000Z',
-  periodEndAt: '2019-05-17T19:00:00.000Z',
+  periodStartsAt: '2019-05-17T12:00:00.000Z',
+  periodEndsAt: '2019-05-17T19:00:00.000Z',
   description: 'Mission réalisée du 17/05/2019 au 17/05/2019 comme Inventoriste',
   items: [
     {
