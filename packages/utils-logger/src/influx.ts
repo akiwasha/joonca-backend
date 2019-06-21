@@ -81,7 +81,7 @@ class InfluxBuffer {
       Object.assign(influxOptions, {username, password});
     }
 
-    d({influxOptions});
+    // d({influxOptions});
     this.influx = new InfluxDB(influxOptions);
     this.debouncedFlush = debounce(this.flush, interval, {maxWait: interval});
   }
