@@ -313,12 +313,19 @@ describe('/missions', () => {
         isDraft: false
       });
       const {_id: applicationId} = await insertFixture('Application', {
-        worker: workerId,
-        user: userId,
         mission: missionId,
-        position: positionId,
         organization: organizationId,
-        clientStatus: 'accepted'
+        position: positionId,
+        user: userId,
+        worker: workerId
+      });
+      await insertFixture('Enrollment.confirmed', {
+        application: applicationId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId
       });
       const body = {};
       const res = await fetch(`/missions/${missionSid}/end?$user=${adminUserId}`, {
