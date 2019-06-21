@@ -13,7 +13,7 @@ import stages from './stages';
 // @types
 import {AddressInfo} from 'net';
 
-const appConfig = {name, version, rootDir: resolve(`${__dirname}/..`), routers, models, stages};
+const appConfig = {name, version, rootDir: resolve(`${__dirname}/..`), routers, models, stages, log};
 const appServer = createServer(appConfig);
 let app = appServer.app;
 

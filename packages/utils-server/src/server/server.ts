@@ -3,7 +3,7 @@ import createError from 'http-errors';
 import createMongo from '@mgcrea/mongozest';
 import {createClient as createRedis} from 'redis';
 import {promisify} from 'util';
-import log from '@joonca/utils-logger';
+import baseLog, {Logger} from '@joonca/utils-logger';
 
 import applyStartupMiddlewares from './stages/startup';
 import applyShutdownMiddlewares from './stages/shutdown';
@@ -18,8 +18,9 @@ export interface AppConfig {
   version: string;
   rootDir: string;
   routers?: {[s: string]: Router};
-  models?: {[s: string]: Model};
+  models?: {[s: string]: any};
   stages?: {startup?: {[s: string]: Handler}; shutdown?: {[s: string]: Handler}};
+  log?: Logger;
 }
 
 export default class App {
@@ -52,6 +53,7 @@ export default class App {
     redis.quit = promisify(quit).bind(redis);
     locals.redis = redis;
     locals.start = this.start.bind(this);
+    locals.log = cfg.log || baseLog;
     // Bootstrap express app
     this.bootstrap();
   }
@@ -78,7 +80,7 @@ export default class App {
 
   public async start({dbName = DB_NAME, dropDatabase = false} = {}) {
     const {app, cfg} = this;
-    const {mongo, redis} = app.locals;
+    const {mongo, redis, log} = app.locals;
     const {models} = cfg;
     // Initialize database connections
     app.locals.db = await mongo.connect(dbName);

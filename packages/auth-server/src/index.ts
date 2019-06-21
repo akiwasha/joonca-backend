@@ -15,7 +15,8 @@ const appConfig = {
   rootDir: resolve(`${__dirname}/..`),
   routers,
   models,
-  stages
+  stages,
+  log
 };
 const appServer = createServer(appConfig);
 let app = appServer.app;

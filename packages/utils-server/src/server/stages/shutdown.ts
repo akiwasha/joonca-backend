@@ -2,7 +2,7 @@ import createError from 'http-errors';
 import errorToSlack from 'express-error-slack';
 import express from 'express';
 import {MongoError} from 'mongodb';
-import log from '@joonca/utils-logger';
+import {chalk, inspect} from '@joonca/utils-logger';
 import * as Sentry from '@sentry/node';
 
 import {IS_TEST, SLACK_WEBHOOK_URL} from '../../config/env';
@@ -11,6 +11,7 @@ import {Application, Request, Response, NextFunction, ErrorRequestHandler} from 
 import {AppConfig} from '..';
 
 export default (app: Application, {rootDir}: AppConfig) => {
+  const {log} = app.locals;
   // Serve static files as a last resort
   // @docs https://expressjs.com/en/starter/static-files.html
   const publicDir = rootDir ? `${rootDir}/public` : 'public';
@@ -75,6 +76,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
       );
       log.trace('[%d] %s - %s: %s\n', status, req.url, err.name, err.message, err.stack);
     }
+    // log.debug(`${chalk.cyan(req.method)} ${req.url} ${inspect(req.body)}`);
     log.trace('Shutdown - %s %s - %d %s', req.method, req.url, status, err.name);
     res.status(status);
     if (req.accepts('json')) {

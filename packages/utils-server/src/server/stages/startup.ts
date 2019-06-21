@@ -5,11 +5,12 @@ import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROX
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';
-import log, {chalk, inspect} from '@joonca/utils-logger';
+import {chalk, inspect} from '@joonca/utils-logger';
 
 const IGNORED_REQUEST_URLS = ['/healthz'];
 
 export default (app: Application, cfg: AppConfig) => {
+  const {log} = app.locals;
   // Enable sentry error reporting
   // @docs https://docs.sentry.io/platforms/node/express/
   if (!IS_TEST) {
