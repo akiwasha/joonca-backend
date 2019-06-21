@@ -24,27 +24,27 @@ const arena = Arena(
   {
     queues: [
       {
-        name: '@joonca/bridge-notifications/notifications',
+        name: 'bridge-notifications/notifications',
         hostId: 'local',
         redis: REDIS_OPTIONS
       },
       {
-        name: '@joonca/service-warden/warden',
+        name: 'service-warden/warden',
         hostId: 'local',
         redis: REDIS_OPTIONS
       },
       {
-        name: '@joonca/bridge-ivalis/notifications',
+        name: 'bridge-ivalis/notifications',
         hostId: 'local',
         redis: REDIS_OPTIONS
       },
       {
-        name: '@joonca/bridge-ivalis/orders',
+        name: 'bridge-ivalis/orders',
         hostId: 'local',
         redis: REDIS_OPTIONS
       },
       {
-        name: '@joonca/bridge-ivalis/workers',
+        name: 'bridge-ivalis/workers',
         hostId: 'local',
         redis: REDIS_OPTIONS
       }
