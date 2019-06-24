@@ -42,7 +42,9 @@ export const generateInvoicePdf = async (job: Job) => {
   });
   assert(invoice, `Invoice with _sid=${invoiceSid} not found`);
 
-  const browser = await puppeteer.launch();
+  const browser = await puppeteer.launch({
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
+  });
   try {
     // First generate pdf via puppeteer
     const page = await browser.newPage();
