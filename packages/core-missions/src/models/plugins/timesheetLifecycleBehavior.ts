@@ -160,7 +160,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       if (!timesheet) {
         throw createError(404);
       }
-      const {status} = timesheet;
+      const {status, enrollment: enrollmentId} = timesheet;
       // Check required statuses
       if (status !== 'created') {
         throw createError(412, `Unhandled status="${status}"`);
@@ -181,6 +181,18 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
           username
         )}) has validated its timesheet=${chalkString(timesheetSid)}`
       );
+
+      // Close enrollment
+      const Enrollment = Timesheet.otherModel('Enrollment');
+      const {result: enrollmentResult} = await Enrollment.updateOne(
+        {_id: enrollmentId},
+        {
+          $set: {status: 'completed', updatedBy: userId}
+        }
+      );
+      if (!enrollmentResult.n) {
+        throw createError(412);
+      }
 
       // Create invoice
       await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid});

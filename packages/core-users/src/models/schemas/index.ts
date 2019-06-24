@@ -246,6 +246,11 @@ export const bankAccountSchema = {
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   }
 };
+/*
+  const iban = String(input)
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '');
+    */
 
 export const workerProviderSchema = {
   bsonType: 'object',
