@@ -102,7 +102,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
   // React to status
   model.pre('insert', async (doc: TSchema) => {
     const {status = MISSION_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
-    Object.assign(doc, getVirtualsForStatus(status));
+    Object.assign(doc, {...getVirtualsForStatus(status), statusDate});
     // Relax createdBy constraint during tests
     const user = IS_TEST && !createdBy ? new ObjectId() : createdBy;
     doc.statusHistory = [{status, date: statusDate, user}];
@@ -115,14 +115,12 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       if (!doc || update.$set.status === doc.status) {
         return;
       }
-      const {status, updatedBy} = update.$set;
+      const {status, statusDate = new Date(), updatedBy} = update.$set;
+      Object.assign(update.$set, {...getVirtualsForStatus(status), statusDate});
       if (!update.$push) {
         update.$push = {};
       }
-      const updateDate = new Date();
-      update.$push.statusHistory = {status, date: updateDate, user: updatedBy};
-      Object.assign(update.$set, {statusDate: updateDate});
-      Object.assign(update.$set, getVirtualsForStatus(status));
+      update.$push.statusHistory = {status, date: statusDate, user: updatedBy};
     }
   });
 }
