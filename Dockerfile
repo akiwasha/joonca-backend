@@ -1,42 +1,32 @@
-# @see https://damianhodgkiss.com/articles/how-to-run-google-chrome-headless-and-nodejs-in-a-docker-container/
+# @see https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#running-puppeteer-in-docker
+FROM node:10-slim
 
-FROM node:10-alpine
+# Install latest chrome dev package and fonts to support major charsets (Chinese, Japanese, Arabic, Hebrew, Thai and a few others)
+# Note: this installs the necessary libs to make the bundled version of Chromium that Puppeteer
+# installs, work.
+RUN wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | apt-key add - \
+  && sh -c 'echo "deb [arch=amd64] http://dl.google.com/linux/chrome/deb/ stable main" >> /etc/apt/sources.list.d/google.list' \
+  && apt-get update \
+  && apt-get install -y google-chrome-beta fonts-ipafont-gothic fonts-wqy-zenhei fonts-thai-tlwg fonts-kacst ttf-freefont \
+  --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/*
 
-# Install chromium
-
-RUN echo "http://dl-2.alpinelinux.org/alpine/edge/main" > /etc/apk/repositories
-RUN echo "http://dl-2.alpinelinux.org/alpine/edge/community" >> /etc/apk/repositories
-RUN echo "http://dl-2.alpinelinux.org/alpine/edge/testing" >> /etc/apk/repositories
-
-RUN apk -U --no-cache \
-  --allow-untrusted add \
-  zlib-dev \
-  chromium \
-  xvfb \
-  wait4ports \
-  xorg-server \
-  dbus \
-  ttf-freefont \
-  grep \
-  udev \
-  && apk del --purge --force linux-headers binutils-gold gnupg zlib-dev libc-utils \
-  && rm -rf /var/lib/apt/lists/* \
-  /var/cache/apk/* \
-  /usr/share/man \
-  /tmp/* \
-  /usr/lib/node_modules/npm/man \
-  /usr/lib/node_modules/npm/doc \
-  /usr/lib/node_modules/npm/html \
-  /usr/lib/node_modules/npm/scripts
-
+# Tell Puppeteer to skip installing Chrome. We'll be using the installed package.
 ENV CHROME_BIN=/usr/bin/chromium-browser
 ENV CHROME_PATH=/usr/lib/chromium/
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=1
 
-# Setup app
+# # Add user so we don't need --no-sandbox.
+# RUN addgroup -S user && adduser -S -g user user \
+#   && mkdir -p /home/user/Downloads /app \
+#   && chown -R user:user /home/user \
+#   && chown -R user:user /app
 
+# # Run everything after as non-privileged user.
+# USER pptruser
+
+# Install app
 WORKDIR /app
-
 RUN mkdir tmp
 COPY package.json .
 COPY build .
