@@ -8,7 +8,8 @@ import {Decimal128} from 'mongodb';
 import {
   WORKER_ENROLLMENTS_PROJECTION,
   WORKER_POSITIONS_PROJECTION,
-  WORKER_ORGANIZATIONS_PROJECTION
+  WORKER_ORGANIZATIONS_PROJECTION,
+  WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
 
@@ -74,7 +75,7 @@ router.get(
           mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION,
-          timesheet: {_sid: 1}
+          timesheet: WORKER_TIMESHEETS_PROJECTION
         }
       },
       {
@@ -83,15 +84,18 @@ router.get(
           mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION,
-          timesheet: {_sid: 1}
+          timesheet: WORKER_TIMESHEETS_PROJECTION
         }
       }
     ]);
-
+    // Manual casting...
     enrollments.forEach(enrollment => {
-      const {salary} = enrollment.mission;
-      if (salary instanceof Decimal128) {
-        enrollment.mission.salary = parseInt(salary.toString(), 10);
+      const {mission, timesheet} = enrollment;
+      if (mission && mission.salary instanceof Decimal128) {
+        enrollment.mission.salary = parseInt(mission.salary.toString(), 10);
+      }
+      if (timesheet && timesheet.workHours.total instanceof Decimal128) {
+        timesheet.workHours.total = parseInt(timesheet.workHours.total.toString(), 10);
       }
     });
     res.json(enrollments);

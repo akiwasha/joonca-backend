@@ -6,19 +6,20 @@ import {EnrollmentSchema} from '../enrollment';
 
 // Status
 
-type EnrollmentOpenStatus = 'confirmed';
+type EnrollmentOpenStatus = 'confirmed' | 'performed';
 type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'terminated' | 'completed';
 type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
-  'confirmed' // confirmée
+  'confirmed', // confirmée
+  'performed' // mission effectuée
 ];
 const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'cancelled', //  annulation manuelle par le client
   'aborted', // abandon par le worker
   'deserted', // non présentation le jour J
   'terminated', // terminated as non-confirmed + mission ended
-  'completed' // mission effectuée
+  'completed'
 ];
 
 // Status defaults
@@ -69,7 +70,8 @@ export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>
 
   const getVirtualsForStatus = (status: EnrollmentStatus) => {
     switch (status) {
-      case 'confirmed': {
+      case 'confirmed':
+      case 'performed': {
         return {isClosed: false};
       }
       case 'cancelled':
