@@ -28,6 +28,10 @@ export const invoice = {
     }
   ],
   data: {
+    locals: {
+      formattedDate: 'L',
+    }
+    mission: {internalReference: '1462319/863406'},
     organization: {
       name: 'IVALIS',
       contactEmail: 'olivier+ivalis@mgcrea.io',
@@ -49,11 +53,8 @@ export const invoice = {
       lastName: 'Zero'
     },
     worker: {
-      legalEntity: {
-        legalEntity: {
-          number: '51255026000016'
-        }
-      }
+      bankAccount: {holder: 'Olivier Louvignes', iban: 'FR7640618802600004000683093', bic: 'BOUSFRPPXXX'},
+      legalEntity: {number: '51255026000016'}
     }
   }
 };

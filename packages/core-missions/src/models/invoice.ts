@@ -36,6 +36,7 @@ export interface InvoiceData {
   organization: {[s: string]: any};
   user: {[s: string]: any};
   worker: {[s: string]: any};
+  locals: {[s: string]: any};
 }
 
 export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
@@ -108,7 +109,8 @@ const schema: Schema<Invoice> = {
       mission: {bsonType: 'object', additionalProperties: true},
       organization: {bsonType: 'object', additionalProperties: true},
       user: {bsonType: 'object', additionalProperties: true},
-      worker: {bsonType: 'object', additionalProperties: true}
+      worker: {bsonType: 'object', additionalProperties: true},
+      locals: {bsonType: 'object', additionalProperties: true}
     }
   },
   file: {bsonType: 'string', file: true},

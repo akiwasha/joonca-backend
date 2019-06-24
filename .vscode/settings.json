@@ -2,7 +2,7 @@
   "javascript.validate.enable": true,
   "flow.enabled": false,
   "tslint.enable": false,
-  "typescript.format.enable": false,
+  // "typescript.format.enable": false,
   "vsicons.associations.folders": [
     {
       "icon": "asset",

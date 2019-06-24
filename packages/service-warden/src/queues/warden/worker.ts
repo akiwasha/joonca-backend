@@ -107,18 +107,24 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
 
   const date = getStartOfDay();
   const {startsAt, endsAt, place} = mission;
-  const description = `Mission réalisée du ${dayjs.utc(startsAt).format('DD/MM/YYYY')} au ${dayjs
-    .utc(endsAt)
-    .format('DD/MM/YYYY')} comme ${position.name} à ${place.locality} (${place.postalCode})`;
+  const startsAtDate = dayjs.utc(startsAt).format('DD/MM/YYYY');
+  const endsAtDate = dayjs.utc(endsAt).format('DD/MM/YYYY');
+
+  const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
+  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} à ${place.locality} (${
+    place.postalCode
+  })`;
 
   const invoiceData = {
-    formattedDate: dayjs(date)
-      .locale('fr')
-      .format('L'),
     mission: pick(mission, 'internalReference'),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
-    worker: pick(worker, 'bankAccount', 'legalEntity.number')
+    worker: pick(worker, 'bankAccount', 'legalEntity.number'),
+    locals: {
+      formattedDate: dayjs(date)
+        .locale('fr')
+        .format('D MMMM YYYY') // LL
+    }
   };
 
   assert(mission.isClosed, 'Mission should be closed');

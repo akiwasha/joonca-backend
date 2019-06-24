@@ -25,6 +25,7 @@
     "@mgcrea/mongozest": "1.0.0",
     "@mongozest/express-resource": "1.0.0",
     "bcrypt": "^3.0.6",
+    "dayjs": "^1.8.14",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.2",
     "validator": "^10.11.0"
