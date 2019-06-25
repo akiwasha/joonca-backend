@@ -375,7 +375,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       if (doc.provider === 'ivalis') {
         if (doc.status === 'scheduled') {
           // isScheduled?
-          const {missionSid} = doc;
+          const {_sid: missionSid} = doc;
           await ivalisOrdersQueue.add('unscheduleMissionFromIvalisOrder', {missionSid});
         }
       }

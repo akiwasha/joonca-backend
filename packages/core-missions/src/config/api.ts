@@ -30,8 +30,8 @@ export const WORKER_APPLICATIONS_PROJECTION = {
   workerStatusDate: 1,
   clientStatus: 1,
   clientStatusDate: 1,
-  latestStatus: 1,
-  latestStatusDate: 1,
+  status: 1,
+  statusDate: 1,
   isClosed: 1,
   createdAt: 1
 };
