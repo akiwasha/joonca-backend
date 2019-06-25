@@ -148,7 +148,7 @@ router.get(
     applications.forEach(application => {
       const {salary} = application.mission;
       if (salary instanceof Decimal128) {
-        application.mission.salary = parseInt(salary.toString(), 10);
+        application.mission.salary = parseFloat(salary.toString());
       }
     });
     res.json(applications);

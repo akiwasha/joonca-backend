@@ -3,6 +3,7 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
 import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import {Decimal128} from 'mongodb';
 
 import {
   WORKER_TIMESHEETS_FILTER,
@@ -79,6 +80,12 @@ router.get(
         }
       }
     ]);
+    // Manual casting...
+    timesheets.forEach(timesheet => {
+      if (timesheet && timesheet.workHours.total instanceof Decimal128) {
+        timesheet.workHours.total = parseFloat(timesheet.workHours.total.toString());
+      }
+    });
     res.json(timesheets);
   })
 );

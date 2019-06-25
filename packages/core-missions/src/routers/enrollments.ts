@@ -92,10 +92,10 @@ router.get(
     enrollments.forEach(enrollment => {
       const {mission, timesheet} = enrollment;
       if (mission && mission.salary instanceof Decimal128) {
-        enrollment.mission.salary = parseInt(mission.salary.toString(), 10);
+        enrollment.mission.salary = parseFloat(mission.salary.toString());
       }
       if (timesheet && timesheet.workHours.total instanceof Decimal128) {
-        timesheet.workHours.total = parseInt(timesheet.workHours.total.toString(), 10);
+        timesheet.workHours.total = parseFloat(timesheet.workHours.total.toString());
       }
     });
     res.json(enrollments);
