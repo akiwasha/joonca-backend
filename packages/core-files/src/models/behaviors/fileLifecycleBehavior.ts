@@ -17,7 +17,15 @@ export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(mode
       const {_id: fileId, path} = doc;
       const filePath = `${STORAGE_ROOT_PATH}${path}`;
       log.info(`About to unlink file with =${chalkString(fileId)}`);
-      soFar[fileId] = await unlinkAsync(filePath);
+      try {
+        soFar[fileId] = await unlinkAsync(filePath);
+      } catch (err) {
+        if (err.code === 'ENOENT') {
+          log.warn(`File with path=${chalkString(filePath)} not found at unlink attempt`);
+          return;
+        }
+        throw err;
+      }
       return soFar;
     }, Promise.resolve({}));
   });
