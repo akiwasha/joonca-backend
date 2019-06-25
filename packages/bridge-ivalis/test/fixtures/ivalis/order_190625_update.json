@@ -1,0 +1,61 @@
+{
+  "order": {
+    "hrProviderId": "0011p000026ChpAAAS",
+    "id": "a0K1l000001xjnYEAQ",
+    "idExternal": "zpHjpJyyJ",
+    "idValis": 1462322,
+    "mission": {
+      "description": {
+        "longDescription": "Inventaire d'un magasin de fringues",
+        "privateDetails": "1 écharpe en cadeau à la fin",
+        "publicDetails": "Comptage de vêtements, s'abstenir si allergique au coton",
+        "shortDescription": "2ventaire"
+      },
+      "id": "a0J1l000000rFD3EAM",
+      "idValis": 854766,
+      "location": {
+        "address": {
+          "city": "COLMAR",
+          "country": "FRANCE",
+          "postalCode": 68000,
+          "state": "HAUT-RHIN",
+          "street": "27, RUE DES BOULANGERS"
+        }
+      },
+      "schedule": {
+        "estimatedDuration": 6,
+        "meetingTime": "2019-06-25T17:50:00.000",
+        "startTime": "2019-06-25T18:00:00.000"
+      },
+      "subProject": {
+        "date": "2019-06-25",
+        "id": "a071l0000026HdpAAE",
+        "idValis": 826355,
+        "project": {
+          "id": "a061l000003RKOkAAO",
+          "idValis": 863407,
+          "store": {
+            "brand": "BURTON",
+            "name": "COLMAR",
+            "reference": 799631
+          }
+        }
+      }
+    },
+    "reply": {
+      "comment": "{}"
+    },
+    "request": {
+      "additionalPersonsMandatory": false,
+      "comment": "Sélectionner des gens qui savent compter avec leurs doigts de pied",
+      "enrollmentDeadline": "2019-06-25T16:00:00.000",
+      "maxHourlyRate": 12.15,
+      "maxHourlyRateCurrency": "EUR",
+      "numberAdditionalPersons": 3,
+      "numberPersons": 5
+    },
+    "status": "accepted",
+    "subsidiary": "FRANCE",
+    "timestamp": "2019-06-25T07:51:16.000+0000"
+  }
+}

@@ -1,4 +1,4 @@
-import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
+import log, {chalkNumber, chalkString} from 'src/utils/logger';
 import assert from 'assert';
 import {Job} from 'bull';
 import {HTTPError} from 'got';
@@ -278,8 +278,9 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
   const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
-  const {id: ivalisEnrollmentId, acronym} = ivalisRes.enrollment;
-  assert(acronym, 'Missing "acronym" in createIvalisEnrollment reply');
+  const {id: ivalisEnrollmentId, acronym = 'n/a'} = ivalisRes.enrollment;
+  d(ivalisRes);
+  // assert(acronym, 'Missing "acronym" in createIvalisEnrollment reply');
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );

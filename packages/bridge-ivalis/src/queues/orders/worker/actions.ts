@@ -1,4 +1,4 @@
-import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
+import log, {chalkNumber, chalkString} from 'src/utils/logger';
 import assert from 'assert';
 import {Job} from 'bull';
 import {HTTPError} from 'got';
