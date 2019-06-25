@@ -29,8 +29,8 @@ export const invoice = {
   ],
   data: {
     locals: {
-      formattedDate: 'L',
-    }
+      formattedDate: 'L'
+    },
     mission: {internalReference: '1462319/863406'},
     organization: {
       name: 'IVALIS',

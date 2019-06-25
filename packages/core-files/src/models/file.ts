@@ -30,11 +30,13 @@ export default class File extends Model<FileSchema> {
     size: {bsonType: 'long', required: true},
     path: {bsonType: 'string', required: true},
     originalPath: {bsonType: 'string'},
+    originalKey: {bsonType: 'string'},
+    createdBy: {bsonType: 'objectId', ref: 'User', required: true},
     status: {bsonType: 'string', enum: ['pending', 'active', 'deleted'], required: true, default: 'pending'},
     // s3-like storage
     uri: {bsonType: 'string', required: true, index: {unique: true}}, // `${level}/${owner}/${key}`
     level: {bsonType: 'string', enum: ['public', 'protected', 'private'], required: true, default: 'private'},
-    owner: {bsonType: 'objectId', required: true},
+    owner: {bsonType: 'objectId', ref: 'User', required: true},
     key: {bsonType: 'string', required: true}
   };
   static plugins = [fileUploadBehavior, fileLifecycleBehavior, ...defaultPlugins];

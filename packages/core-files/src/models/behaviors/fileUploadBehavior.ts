@@ -70,7 +70,6 @@ export default function fileUploadBehavior(model: Model) {
         const finalKey = key.replace(/:_?s?id/, uploadId);
         const uri = File.getUri({key: finalKey, level, owner, status, id: uploadId});
         const nextPath = File.getPath({uri}); // relative to STORAGE_ROOT_PATH
-        d({uri});
         log.info(`About to insert new file with uri=${chalkString(uri)} from path=${chalkString(originalPath)}`);
         const fileInput = {
           fileName,
@@ -83,6 +82,8 @@ export default function fileUploadBehavior(model: Model) {
           status,
           level,
           owner,
+          createdBy: owner,
+          originalKey: key,
           key
         };
         const existingFile = await File.findOne({uri}, {projection: {_id: 1, _sid: 1}});
