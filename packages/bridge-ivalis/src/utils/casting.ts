@@ -72,7 +72,8 @@ export const castIvalisOrderAsMission = async order => {
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
   const {longDescription, privateDetails, publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
-  const place = await forwardGeocodePlace(`${street}, ${postalCode} ${city}, ${country}`);
+  const placeName = `${street}, ${postalCode} ${city}, ${country}`;
+  const place = await forwardGeocodePlace(placeName);
   // projet/population
   const internalReference = `${get(order, 'idValis', '?')}/${get(order, 'mission.subProject.project.idValis', '?')}`;
 
@@ -94,7 +95,7 @@ export const castIvalisOrderAsMission = async order => {
     scheduleDetails: '',
 
     // Places
-    place: {...place, name: street},
+    place: {...place, name: placeName},
     placeDetails: location.comment,
     placePrivacy: 'private',
 
