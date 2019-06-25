@@ -13,8 +13,9 @@ const parseLocalDate = (date: string) => {
   assert(LOCAL_DATE_REGEX.test(date), `Invalid local date="${date}"`);
   return new Date(`${date}Z`);
 };
-const asUTCDate = (date: Date) => new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-const asUTCTime = (date: Date) => new Date(Date.UTC(1970, 0, 1, date.getHours(), date.getMinutes(), 0));
+const asUTCDate = (date: Date) => new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+const asUTCTime = (date: Date) =>
+  new Date(Date.UTC(1970, 0, 1, date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds()));
 const asDate = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 const asTime = (date: Date) => new Date(1970, 0, 1, date.getHours(), date.getMinutes(), 0);
 
@@ -39,10 +40,13 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   const enrollmentDeadlineDate = parseLocalDate(enrollmentDeadline);
 
   const startDate = asUTCDate(scheduleStartDate);
-  const startTime = asTime(scheduleStartDate);
+  const startTime = asUTCTime(scheduleStartDate);
+  // d({scheduleStartTime, scheduleStartDate, startDate, startTime});
 
   const endDate = asUTCDate(scheduleEndDate);
-  const endTime = asTime(scheduleEndDate);
+  const endTime = asUTCTime(scheduleEndDate);
+  // d({scheduleEndTime, scheduleEndDate, endDate, endTime});
+
   const elapsedDays = (endDate.getTime() - startDate.getTime()) / 864e5;
   assert(elapsedDays <= 1, 'Ivalis missions are expected to be single day');
 

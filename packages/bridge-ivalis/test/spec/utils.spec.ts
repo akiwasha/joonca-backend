@@ -10,9 +10,14 @@ const loadJsonFixture = async (name: string) => {
 
 describe('utils', () => {
   describe('castIvalisOrderAsMission', () => {
-    it('should properly cast an order', async () => {
-      const {body} = await loadJsonFixture('ivalis/order');
+    it('should properly cast an order #1', async () => {
+      const {body} = await loadJsonFixture('ivalis/order_190117');
       const mission = await castIvalisOrderAsMission(body.order);
+      expect(mission).toMatchSnapshot();
+    });
+    it('should properly cast an order #2', async () => {
+      const order = await loadJsonFixture('ivalis/order_190625');
+      const mission = await castIvalisOrderAsMission(order);
       expect(mission).toMatchSnapshot();
     });
   });

@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`utils castIvalisOrderAsMission should properly cast an order 1`] = `
+exports[`utils castIvalisOrderAsMission should properly cast an order #1 1`] = `
 Object {
   "contactNumber": "+33181881280",
   "dateSlots": Array [
@@ -18,7 +18,7 @@ Object {
   "experienceLevel": "A1",
   "headCount": 10,
   "internalDetails": "Un commentaire sur la demande",
-  "internalReference": "1414679",
+  "internalReference": "1414679/773645",
   "languageLevels": Object {
     "fr": "A1",
   },
@@ -48,6 +48,60 @@ Object {
   "providerId": "a0K1X0000000pgZUAQ",
   "publicDetails": "Détails publics",
   "salary": 15.13,
+  "salaryType": "hourly",
+  "scheduleDetails": "",
+  "status": "scheduled",
+}
+`;
+
+exports[`utils castIvalisOrderAsMission should properly cast an order #2 1`] = `
+Object {
+  "contactNumber": "+33181881280",
+  "dateSlots": Array [
+    Object {
+      "endDate": 2019-06-25T00:00:00.000Z,
+      "endTime": 1970-01-01T22:00:00.000Z,
+      "estimatedDriftHours": 1,
+      "ofVariableDuration": true,
+      "startDate": 2019-06-25T00:00:00.000Z,
+      "startTime": 1970-01-01T16:00:00.000Z,
+    },
+  ],
+  "educationLevel": "L6",
+  "enrollmentDeadlineHours": 2,
+  "experienceLevel": "A1",
+  "headCount": 5,
+  "internalDetails": "Sélectionner des gens qui savent compter avec leurs doigts de pied",
+  "internalReference": "1462322/863407",
+  "languageLevels": Object {
+    "fr": "A1",
+  },
+  "meetingTimeMinutes": 10,
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "place": Object {
+    "country": "France",
+    "locality": "Colmar",
+    "location": Object {
+      "coordinates": Array [
+        7.354268,
+        48.078249,
+      ],
+      "type": "Point",
+    },
+    "name": "27, RUE DES BOULANGERS",
+    "postalCode": "68000",
+    "route": "Rue Des Boulangers",
+    "streetNumber": "27",
+  },
+  "placeDetails": undefined,
+  "placePrivacy": "private",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "positionDetails": "Inventaire d'un magasin de fringues",
+  "privateDetails": "1 écharpe en cadeau à la fin",
+  "provider": "ivalis",
+  "providerId": "a0K1l000001xjnYEAQ",
+  "publicDetails": "Comptage de vêtements, s'abstenir si allergique au coton",
+  "salary": 12.15,
   "salaryType": "hourly",
   "scheduleDetails": "",
   "status": "scheduled",
