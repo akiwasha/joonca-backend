@@ -28,7 +28,7 @@
     <mj-section padding="20px 0">
       <mj-column width="60%">
         <mj-text font-weight="bold" font-size="24px" line-height="0">Facture n°${invoice.number}</mj-text>
-        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666">du ${formattedDate}</mj-text>
+        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666">du ${locals.formattedDate}</mj-text>
       </mj-column>
       <mj-column width="40%">
         <mj-text font-weight="bold" align="right" line-height="100%">${organization.legal.name.toUpperCase()}</mj-text>
