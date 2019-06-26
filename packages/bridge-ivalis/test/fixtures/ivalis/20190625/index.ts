@@ -31,8 +31,8 @@ const ivalisRegularTimesheet = {
   }
 };
 
-// Blacklisted ivalis enrollment update
-const ivalisBlacklistedEnrollmentUpdate = {
+// Deserted ivalis enrollment update
+const ivalisDesertedEnrollmentUpdate = {
   enrollment: {
     absence: {
       absent: true,

@@ -356,7 +356,7 @@ export const updatePersonFromIvalis = async (job: Job) => {
 
   // Grab related worker
   const workers = await findWorker({
-    filter: {provider: 'ivalis', providerId: ivalisPerson.id},
+    filter: {'providers.ivalis.id': ivalisPerson.id},
     projection: {_id: 1, _sid: 1}
   });
   if (!workers.length) {
