@@ -60,7 +60,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
     throw err;
   }
   job.progress(25);
-  assert(ivalisTimesheet && ivalisTimesheet.enrollmentId);
+  assert(ivalisTimesheet && ivalisTimesheet.enrollmentId, 'enrollmentId not found in ivalis timesheet');
 
   // Grab related enrollmeent
   const enrollments = await findEnrollment({
@@ -439,6 +439,7 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
   }
 
   // Return final result
+  await safeAcknowledgeIvalisNotifications(notificationIds);
   job.progress(100);
   return {ok: 1, n: 1};
 };
