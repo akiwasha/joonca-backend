@@ -279,7 +279,6 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   );
   const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
   const {id: ivalisEnrollmentId, acronym = 'n/a'} = ivalisRes.enrollment;
-  d(ivalisRes);
   // assert(acronym, 'Missing "acronym" in createIvalisEnrollment reply');
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
@@ -320,7 +319,6 @@ export const expelWorkerToIvalisOrder = async (job: Job) => {
     `About to delete enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
   const ivalisRes = await deleteIvalisEnrollment(enrollment);
-  d({ivalisRes});
   log.info(
     `Successfully deleted enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );
@@ -348,8 +346,8 @@ export const updatePersonFromIvalis = async (job: Job) => {
     // Timesheet does not exist anymore
     if (statusCode === 404) {
       log.warn(`Failed to find person=${chalkString(recordId)} on Ivalis API`);
-      job.progress(100);
       await safeAcknowledgeIvalisNotifications(notificationIds);
+      job.progress(100);
       return {ok: 1, n: 0};
     }
     throw err;
@@ -395,8 +393,8 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
     // Timesheet does not exist anymore
     if (statusCode === 404) {
       log.warn(`Failed to find enrollment=${chalkString(recordId)} on Ivalis API, discarding...`);
-      job.progress(100);
       await safeAcknowledgeIvalisNotifications(notificationIds);
+      job.progress(100);
       return {ok: 1, n: 0};
     }
     throw err;
