@@ -63,6 +63,7 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
   const To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
+  Bcc.push({Name: 'Joonca Developers', Email: 'developers@joonca.com'});
   const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]};
   try {
     const {body: resBody} = await got.post('https://api.mailjet.com/v3.1/send', {
