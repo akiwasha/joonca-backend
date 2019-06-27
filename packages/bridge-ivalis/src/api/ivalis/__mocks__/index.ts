@@ -13,12 +13,14 @@ const fixtures = {
   notifications: 'notifications_1.json',
   timesheet: 'timesheet_1.json',
   person: 'person_1.json',
+  enrollment: 'enrollment_1.json',
   order: 'order.json'
 };
 
 const overrides = {
   order: {},
   timesheet: {},
+  enrollment: {},
   person: {}
 };
 export const __overrideNamedFixture = (payload = {}) => {
@@ -87,6 +89,11 @@ export const createPerson = async () => {
 };
 export const createEnrollment = async () => {
   return {enrollment: {id: 'a0R1X0000005ymAUAQ'}};
+};
+export const getEnrollment = async (id: string) => {
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.enrollment}`);
+  const enrollment = JSON.parse(buffer.toString('utf8'));
+  return {...enrollment, ...overrides.enrollment};
 };
 
 export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {

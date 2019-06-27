@@ -278,11 +278,13 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
   const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
-  const {id: ivalisEnrollmentId, acronym = 'n/a'} = ivalisRes.enrollment;
-  // assert(acronym, 'Missing "acronym" in createIvalisEnrollment reply');
+  const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );
+  // Fetch back the enrollment to grab the acronym
+  const ivalisGetRes = await getIvalisEnrollment(ivalisEnrollmentId);
+  const {acronym = 'n/a'} = ivalisGetRes.enrollment;
   // Update joonca provider
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
   await updateEnrollment(enrollmentSid, {

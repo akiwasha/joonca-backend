@@ -1,0 +1,22 @@
+{
+  "enrollment": {
+    "absence": {
+      "absent": true,
+      "comment": "Ne s'est pas réveillé"
+    },
+    "acronym": "A27639",
+    "additionalPerson": false,
+    "comment": "{\"missionSid\":\"59qkZ_RFV\",\"workerSid\":\"QDJQ-7iG6\",\"enrollmentSid\":\"c9DXmnCYg\"}",
+    "hourlyRate": 12.15,
+    "hourlyRateCurrency": "EUR",
+    "id": "a0R1l000001sQtyEAE",
+    "idExternal": "c9DXmnCYg",
+    "level": 1,
+    "orderId": "a0K1l000001xjnYEAQ",
+    "personId": "0031l00000DcFkyAAF",
+    "role": "CT",
+    "status": "confirmed",
+    "subsidiary": "FRANCE",
+    "timestamp": "2019-06-25T13:36:19.000+0000"
+  }
+}

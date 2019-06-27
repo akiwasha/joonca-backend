@@ -18,8 +18,14 @@ export const IVALIS_ORGANIZATION_ID: string = '5c4ac9bc0405f793cf059a65';
 export const IVALIS_POSITION_ID: string = '5c4212a9ddbc28dd66289f3b';
 export const IVALIS_CONTACT_NUMBER: string = '+33181881280';
 
+export const IVALIS_ENV: 'sandbox' | 'production' = 'sandbox';
+// Sandbox
 export const IVALIS_API_ENDPOINT: string = 'https://esb.test.ivalisgroup.com/services/hrprovider/v0.4';
 export const IVALIS_API_KEY: string = '501a8bcc-a5cc-4fae-a0fe-8571901e6535';
+// Production
+// export const IVALIS_API_ENDPOINT: string = 'https://esb.ivalisgroup.com/services/hrprovider/v1.0';
+// export const IVALIS_API_KEY: string = 'e4797dda-6f32-42c0-ba53-3e2f4774b5ee';
+
 export const MINIMUM_SALARY: number = 10.03; // 2019 @see https://www.service-public.fr/particuliers/vosdroits/F2300
 
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
