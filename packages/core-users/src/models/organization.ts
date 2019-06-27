@@ -19,6 +19,7 @@ export default class Organization extends Model {
     // legalShareCapitalCents: {bsonType: 'long'},
     // legalShareCapital: {bsonType: 'double'},
     contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+    supportEmail: {bsonType: 'string', required: false, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
     legal: legalEntitySchema, // @TODO rename
     address: addressSchema
   };
