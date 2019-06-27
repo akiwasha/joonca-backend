@@ -94,7 +94,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
   const missions = await findMission({
     filter: {provider: 'ivalis', providerId: recordId},
-    projection: {_id: 1, _sid: 1, status: 1}
+    projection: {_id: 1, _sid: 1, status: 1, dateSlots: 1}
   });
   if (!missions.length) {
     log.warn(`Failed to find order=${chalkString(recordId)} as a an existing mission in Joonca`);
@@ -102,7 +102,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 0, n: 0};
   }
-  const {_id: missionId, _sid: missionSid, isClosed} = missions[0];
+  const {_id: missionId, _sid: missionSid, isClosed, dateSlots: existingDateSlots} = missions[0];
   // Propagate cancellation to joonca
   // Mission has been cancelled by Ivalis
   if (status === 'cancelled') {
@@ -141,6 +141,11 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
       return {ok: 0, n: 0};
     }
     job.progress(50);
+    // Check if we have a new schedule
+    if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
+      // @TODO We should reset the mission enrollments (and send an email to workers so that they can reconfigure)
+      throw createError(501, 'Mission dateSlots changed! @TODO!');
+    }
     await updateMission(missionSid, mission);
     // Return final result
     await safeAcknowledgeIvalisNotifications(notificationIds);
