@@ -15,21 +15,27 @@ import {
   WORKER_MISSIONS_FILTER
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
+import {throttle} from 'lodash';
 
 const router = createRouter();
 export default router;
 
 // Public API
 
+const findThrottledPublicMissions = throttle(async db => {
+  const Mission = db.model('Mission') as Model<MissionSchema>;
+  const missions = await Mission.find(PUBLIC_MISSIONS_FILTER(), {
+    projection: PUBLIC_MISSIONS_PROJECTION,
+    population: PUBLIC_MISSIONS_POPULATION
+  });
+  return missions;
+}, 5000);
+
 router.get(
   '/public/missions',
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Mission = db.model('Mission') as Model<MissionSchema>;
-    const missions = await Mission.find(PUBLIC_MISSIONS_FILTER(), {
-      projection: PUBLIC_MISSIONS_PROJECTION,
-      population: PUBLIC_MISSIONS_POPULATION
-    });
+    const missions = await findThrottledPublicMissions(db);
     res.json(missions);
   })
 );
