@@ -12,7 +12,8 @@ import {
   PUBLIC_MISSIONS_FILTER,
   WORKER_MISSIONS_PROJECTION,
   WORKER_MISSIONS_POPULATION,
-  WORKER_MISSIONS_FILTER
+  WORKER_MISSIONS_FILTER,
+  PUBLIC_MISSIONS_THROTTLE
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
 import {throttle} from 'lodash';
@@ -29,7 +30,7 @@ const findThrottledPublicMissions = throttle(async db => {
     population: PUBLIC_MISSIONS_POPULATION
   });
   return missions;
-}, 5000);
+}, PUBLIC_MISSIONS_THROTTLE);
 
 router.get(
   '/public/missions',

@@ -30,6 +30,10 @@ export const PUBLIC_MISSIONS_POPULATION = {
   organization: PUBLIC_ORGANIZATIONS_PROJECTION
 };
 
+// Throttle
+export const PUBLIC_MISSIONS_THROTTLE = 5 * 1e3;
+export const PUBLIC_POSITIONS_THROTTLE = 30 * 1e3;
+
 //
 // # Worker
 
