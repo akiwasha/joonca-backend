@@ -2,16 +2,32 @@
 // # Public
 
 // ## Filters
-export const PUBLIC_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
+export const PUBLIC_MISSIONS_FILTER = () => ({
+  isPublished: true,
+  isClosed: false,
+  enrollmentDeadline: {$gte: new Date()}
+});
 
 // ## Projections
-export const PUBLIC_MISSIONS_PROJECTION = {};
-export const PUBLIC_POSITIONS_PROJECTION = {_id: 1, _sid: 1, name: 1, picture: 1};
-
+export const PUBLIC_MISSIONS_PROJECTION = {
+  _id: 0,
+  _sid: 1,
+  dateSlots: 1,
+  startsAt: 1,
+  endsAt: 1,
+  hourCount: 1,
+  dayCount: 1,
+  salary: 1,
+  ofVariableDuration: 1,
+  'place.locality': 1,
+  'place.postalCode': 1
+};
+export const PUBLIC_POSITIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, skills: 1, picture: 1};
+export const PUBLIC_ORGANIZATIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, picture: 1};
 // ## Populations
 export const PUBLIC_MISSIONS_POPULATION = {
-  position: {_id: 1, _sid: 1, name: 1, skills: 1, picture: 1},
-  organization: {_id: 1, _sid: 1, name: 1}
+  position: PUBLIC_POSITIONS_PROJECTION,
+  organization: PUBLIC_ORGANIZATIONS_PROJECTION
 };
 
 //
