@@ -67,7 +67,7 @@ export const WORKER_ENROLLMENTS_PROJECTION = {
   createdAt: 1,
   timesheet: 1
 };
-export const WORKER_MISSIONS_PROJECTION = {foo: 0};
+export const WORKER_MISSIONS_PROJECTION = {};
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1};
 export const WORKER_POSITIONS_PROJECTION = {_sid: 1, name: 1, picture: 1};
 export const WORKER_TIMESHEETS_PROJECTION = {
