@@ -19,6 +19,7 @@ export interface GeoPoint {
   type: 'Point';
   coordinates: [number, number];
   interpolated?: boolean;
+  omitted?: boolean;
 }
 
 export const geoPointSchema: JsonSchema<GeoPoint> = {
@@ -36,7 +37,8 @@ export const geoPointSchema: JsonSchema<GeoPoint> = {
         {bsonType: 'double', minimum: -90, maximum: 90} // latitude
       ]
     },
-    interpolated: {bsonType: 'bool', required: 'false'}
+    interpolated: {bsonType: 'bool', required: false},
+    omitted: {bsonType: 'bool', required: false}
   }
 };
 

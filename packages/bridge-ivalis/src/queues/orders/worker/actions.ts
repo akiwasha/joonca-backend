@@ -55,6 +55,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   job.progress(50);
   let result;
   try {
+    d({mission});
     result = await createMission(mission);
   } catch (err) {
     if (err instanceof HTTPError) {
@@ -65,7 +66,6 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
         await safeAcknowledgeIvalisNotifications(notificationIds);
         return {ok: 1, n: 0};
       }
-      return;
     }
     throw err;
   }

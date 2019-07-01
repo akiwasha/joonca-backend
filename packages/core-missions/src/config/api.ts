@@ -19,8 +19,15 @@ export const PUBLIC_MISSIONS_PROJECTION = {
   dayCount: 1,
   salary: 1,
   ofVariableDuration: 1,
+  estimatedDriftHours: 1,
+  experienceLevel: 1,
+  educationLevel: 1,
+  languageLevels: 1,
+  positionDetails: 1,
+  publicDetails: 1,
   'place.locality': 1,
-  'place.postalCode': 1
+  'place.postalCode': 1,
+  'place.location': 11
 };
 export const PUBLIC_POSITIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, skills: 1, picture: 1};
 export const PUBLIC_ORGANIZATIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, picture: 1};
