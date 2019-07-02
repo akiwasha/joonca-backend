@@ -66,11 +66,18 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   return {dateSlots: [dateSlot], enrollmentDeadlineHours, meetingTimeMinutes};
 };
 
+const ORDER_DEFAULTS = {
+  scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
+  positionDetails:
+    'Le travail d’inventoriste est principalement constitué du comptage des fournitures, objets ou autres marchandises des établissements de vente. Une bonne attitude dans la relation avec le client est attendue.',
+  publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire."
+};
+
 export const castIvalisOrderAsMission = async order => {
   const {id, mission, request} = order;
   const {location = {}, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
-  const {longDescription, privateDetails, publicDetails, shortDescription} = description;
+  const {longDescription, privateDetails, publicDetails = ORDER_DEFAULTS.publicDetails, shortDescription} = description;
   const {street, postalCode, city, country} = location.address;
   const placeName = `${street}, ${postalCode} ${city}, ${country}`;
   const place = await forwardGeocodePlace(placeName);
@@ -81,18 +88,18 @@ export const castIvalisOrderAsMission = async order => {
     // Position
     headCount: numberPersons * 1,
     position: IVALIS_POSITION_ID, // "role": "Le rôle"
-    positionDetails: longDescription || shortDescription,
+    positionDetails: longDescription || shortDescription || ORDER_DEFAULTS.positionDetails,
     // - experience
     experienceLevel: 'A1', // "level": "Le niveau",
-    educationLevel: 'L6', // "profile": "Le profile",
-    languageLevels: {fr: 'A1'},
+    educationLevel: 'L4', // "profile": "Le profile",
+    languageLevels: {fr: 'C1'},
     // - salary
     salary: maxHourlyRate ? maxHourlyRate * 1 : MINIMUM_SALARY,
     salaryType: 'hourly',
 
     // Dates
     ...castScheduleAsProps({...schedule, enrollmentDeadline}),
-    scheduleDetails: '',
+    scheduleDetails: ORDER_DEFAULTS.scheduleDetails,
 
     // Places
     place: {...place, name: placeName},
