@@ -94,7 +94,8 @@ export const castIvalisOrderAsMission = async order => {
     educationLevel: 'L4', // "profile": "Le profile",
     languageLevels: {fr: 'C1'},
     // - salary
-    salary: maxHourlyRate ? maxHourlyRate * 1 : MINIMUM_SALARY,
+    salary: 14,
+    // salary: maxHourlyRate ? maxHourlyRate * 1 : MINIMUM_SALARY,
     salaryType: 'hourly',
 
     // Dates
