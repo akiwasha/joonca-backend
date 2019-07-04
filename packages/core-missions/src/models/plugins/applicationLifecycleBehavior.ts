@@ -113,6 +113,9 @@ export default function applicationLifecycleBehavior(model: Model) {
       const {_id: missionId, position, organization} = await checkMissionBySid(missionSid);
       const date = new Date();
       // @TODO handle errors gracefully
+      const Worker = model.otherModel('Worker');
+      // Check if able to apply
+      await Worker.checkIfAllowedToApply(workerId);
 
       const {ops} = await Application.insertOne({
         mission: missionId,

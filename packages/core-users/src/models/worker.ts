@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, schemaFakerPlugin} from '@mgcrea/mongozest';
+import {Model, schemaFakerPlugin, Schema, ObjectId} from '@mgcrea/mongozest';
 import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 'validator';
 
 import defaultPlugins from './plugins/defaultPlugins';
@@ -18,44 +18,71 @@ import {
   legalIdentitySchema
 } from './schemas';
 
-const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
+// const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
-export default class Worker extends Model {
-  static modelName = 'Worker';
-  static schema = {
-    user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
-    birthDate: {bsonType: 'date'},
-    // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
-    nationality: {
-      bsonType: 'string',
-      required: true,
-      minLength: 2,
-      maxLength: 2,
-      validate: [isISO31661Alpha2, 'invalid nationality']
+type WorkerExperience = {[s: string]: any};
+type WorkerCertificate = {[s: string]: any};
+type WorkerLicenses = {[s: string]: any};
+type WorkerLanguages = {[s: string]: any};
+
+interface Document {
+  _id?: ObjectId;
+}
+
+// export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
+export interface Worker extends Document {
+  user: ObjectId;
+  birthDate: Date;
+  nationality: string;
+  gender: string;
+  experiences?: WorkerExperience[];
+  certificates?: WorkerCertificate[];
+  licences?: WorkerLicenses;
+  languages?: WorkerLanguages;
+  qualities?: ObjectId[];
+  [s: string]: any;
+}
+
+const schema: Schema<Worker> = {
+  user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
+  birthDate: {bsonType: 'date'},
+  // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
+  nationality: {
+    bsonType: 'string',
+    required: true,
+    minLength: 2,
+    maxLength: 2,
+    validate: [isISO31661Alpha2, 'invalid nationality']
+  },
+  gender: {bsonType: 'string', required: true, enum: ['male', 'female']},
+  experiences: {bsonType: 'array', default: [], items: experienceSchema},
+  certificates: {bsonType: 'array', default: [], items: certificateSchema},
+  licenses: licensesSchema,
+  languages: languagesSchema,
+  qualities: {bsonType: 'array', default: [], items: {bsonType: 'objectId', ref: 'Quality'}},
+  availableSlots: weekdaySlotsSchema,
+  availableRegions: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
+  bankAccount: bankAccountSchema,
+  homePlace: placeSchema,
+  legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
+  legalEntity: legalEntitySchema,
+  legalIdentity: legalIdentitySchema,
+  providers: {
+    bsonType: 'object',
+    additionalProperties: false,
+    properties: {
+      ivalis: workerProviderSchema
     },
-    gender: {bsonType: 'string', required: true, enum: ['male', 'female']},
-    experiences: {bsonType: 'array', default: [], items: experienceSchema},
-    certificates: {bsonType: 'array', default: [], items: certificateSchema},
-    licenses: licensesSchema,
-    languages: languagesSchema,
-    qualities: {bsonType: 'array', default: [], items: {bsonType: 'objectId', ref: 'Quality'}},
-    availableSlots: weekdaySlotsSchema,
-    availableRegions: {bsonType: 'array', default: [], items: {bsonType: 'string'}},
-    bankAccount: bankAccountSchema,
-    homePlace: placeSchema,
-    legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
-    legalEntity: legalEntitySchema,
-    legalIdentity: legalIdentitySchema,
-    providers: {
-      bsonType: 'object',
-      additionalProperties: false,
-      properties: {
-        ivalis: workerProviderSchema
-      },
-      default: {}
-    }
-  };
-  static plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
+    default: {}
+  }
+};
+
+const plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
+
+export default class WorkerModel extends Model {
+  static modelName = 'Worker';
+  static schema = schema;
+  static plugins = plugins;
 }
 
 /*
