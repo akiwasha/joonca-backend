@@ -16,7 +16,7 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
   model.addStatics({
     checkIfAllowedToApply: async (workerId: ObjectId) => {
       assert(workerId, 'Missing required `workerId`');
-      log.info(`Worker with id=${chalkString(workerId.toHexString())} is trying to apply`);
+      log.info(`Worker with id=${chalkString(workerId.toHexString())} is being checked if allowed to apply`);
 
       const worker = await Worker.findOne({_id: workerId}, {});
       if (!worker) {
@@ -24,9 +24,9 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
       }
 
       // Skip checks unless we are in production
-      // if (!IS_PROD) {
-      //   return true;
-      // }
+      if (!IS_PROD) {
+        return true;
+      }
 
       const errors = [];
 
@@ -60,6 +60,11 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
       }
       // Finally throw error
       if (errors.length) {
+        log.warn(
+          `Worker with id=${chalkString(workerId.toHexString())} had ${
+            errors.length
+          }-error(s) preventing a proper application`
+        );
         throw createError(400, `Unable to apply because:\n- ${errors.join('\n- ')}`);
       }
       return true;
