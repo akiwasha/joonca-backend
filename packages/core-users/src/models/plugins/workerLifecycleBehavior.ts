@@ -5,7 +5,7 @@
 import {Model, OperationMap, ObjectId} from '@mgcrea/mongozest';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 import log, {chalkString} from 'src/utils/logger';
-import {has, isEmpty} from 'lodash';
+import {has, isEmpty, pick} from 'lodash';
 import assert from 'assert';
 import createError from 'http-errors';
 import {Worker} from 'src/models/worker';
