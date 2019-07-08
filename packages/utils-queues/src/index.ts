@@ -40,8 +40,8 @@ type ExtendedQueueOptions = Queue.QueueOptions & {
 
 type ExtendedQueue = Queue.Queue & {
   locals?: {[s: string]: any};
-  defaultProcess?: (name: string, concurrency: number) => void;
-  cleanRepeatableJobs?: () => Promise<void>;
+  defaultProcess: (name: string, concurrency: number) => void;
+  cleanRepeatableJobs: () => Promise<void>;
 };
 
 export const createQueue = (queueName: string, queueOptions: ExtendedQueueOptions = {}) => {

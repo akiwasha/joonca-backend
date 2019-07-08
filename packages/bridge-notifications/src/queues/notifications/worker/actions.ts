@@ -80,6 +80,26 @@ export const notifyClientAboutConfirmedApplication = async (job: Job) => {
   // @TODO
   return {ok: 1};
 };
+export const notifyClientAboutEndedMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {missionSid} = data;
+  assert(missionSid, 'Missing `missionSid` in job data');
+  const mission = await getMission(missionSid, {
+    population: {organization: 1, position: 1}
+  });
+
+  const {status} = mission;
+  if (status !== 'ended') {
+    log.warn(
+      `Mission status for mission=${chalkString(missionSid)} is not ended anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0};
+  }
+  // @TODO
+  return {ok: 1};
+};
 
 export const notifyClientAboutTerminatedMission = async (job: Job) => {
   const {id, name: jobName, data} = job;

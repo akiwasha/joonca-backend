@@ -133,7 +133,8 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
       log.info(`mission=${chalkString(missionSid)} has been terminated`);
       // Notify client
-      await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
+      // @NOTE drop for now as it's useless for Ivalis
+      // await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
 
       // Then terminate related applications
       const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
