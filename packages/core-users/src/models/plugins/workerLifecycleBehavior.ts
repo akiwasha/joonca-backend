@@ -10,6 +10,7 @@ import assert from 'assert';
 import createError from 'http-errors';
 import {Worker} from 'src/models/worker';
 import {IS_PROD} from 'src/config/env';
+import {WORKER_USER_PROJECTION} from 'src/config/api';
 
 export default function workerLifecycleBehavior<TSchema extends Worker>(model: Model<TSchema>) {
   const Worker = model;
