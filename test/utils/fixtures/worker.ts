@@ -1,4 +1,72 @@
-export const worker_createProfile = {
+export const worker_registrationIdentityPayload = {
+  firstName: 'Olivier',
+  lastName: 'Louvignes ',
+  email: 'olouvignes@gmail.com'
+};
+export const worker_registrationAvatarPayload = {
+  avatar: 'protected/5d2515dd0e0a08223857f68b/.tmp/users/7975b2beeacf9f11266055ffb463a8fe/avatar.jpg'
+};
+export const worker_registrationPersonalPayload = {
+  gender: 'male',
+  nationality: 'fr',
+  birthDate: '1986-02-22T00:00:00.000Z'
+};
+export const worker_registrationLicensesPayload = {
+  licenses: {
+    auto: 2009
+  }
+};
+export const worker_registrationHomePlacePayload = {
+  homePlace: {
+    name: '15 Rue Diderot, 78110 Le Vésinet, France',
+    streetNumber: '15',
+    route: 'Rue Diderot',
+    postalCode: '78110',
+    locality: 'Le Vésinet',
+    country: 'France',
+    location: {
+      type: 'Point',
+      coordinates: [2.125835, 48.897349]
+    }
+  }
+};
+export const worker_registrationAvailableRegionsPayload = {
+  availableRegions: ['FR-78', 'FR-75']
+};
+export const worker_registrationAvailableSlotsPayload = {
+  availableSlots: {
+    mondayMorning: true,
+    mondayAfternoon: true,
+    mondayEvening: true,
+    mondayNight: false,
+    tuesdayMorning: true,
+    tuesdayAfternoon: true,
+    tuesdayEvening: true,
+    tuesdayNight: false,
+    wednesdayMorning: true,
+    wednesdayAfternoon: true,
+    wednesdayEvening: true,
+    wednesdayNight: false,
+    thursdayMorning: true,
+    thursdayAfternoon: true,
+    thursdayEvening: true,
+    thursdayNight: false,
+    fridayMorning: true,
+    fridayAfternoon: true,
+    fridayEvening: true,
+    fridayNight: false,
+    saturdayMorning: true,
+    saturdayAfternoon: true,
+    saturdayEvening: true,
+    saturdayNight: false,
+    sundayMorning: true,
+    sundayAfternoon: true,
+    sundayEvening: true,
+    sundayNight: false
+  }
+};
+
+export const worker_updateProfile = {
   firstName: 'Olivier',
   lastName: 'Louvignes',
   gender: 'male',
@@ -7,7 +75,7 @@ export const worker_createProfile = {
   email: 'olouvignes@gmail.com'
 };
 
-export const worker_updateProfile = {
+export const worker_updateProfile_2 = {
   licenses: {auto: 2019}
 };
 

@@ -1,6 +1,7 @@
 import {Model} from '@mgcrea/mongozest';
 import {has, get, set, isString, isUndefined} from 'lodash';
 import {FilterQuery, UpdateQuery} from 'mongodb';
+import createError from 'http-errors';
 
 // Handle schema defaults
 export default function schemaFilePlugin<TSchema>(model: Model<TSchema>) {
@@ -58,9 +59,13 @@ export default function schemaFilePlugin<TSchema>(model: Model<TSchema>) {
           const uri = get(update.$set, path).split('?')[0];
           const File = model.otherModel('File');
           // Activate pending file
-          const {_sid, ...doc} = await model.findOne(filter, {
+          const foundFile = await model.findOne(filter, {
             projection: {_sid: 1, [path]: 1}
           });
+          if (!foundFile) {
+            throw createError(404);
+          }
+          const {_sid, ...doc} = foundFile;
           const currentDocUri = get(doc, path);
           const activatedFile = await File.activate({uri}, {id: _sid});
           const {uri: nextUri, createdAt} = activatedFile;

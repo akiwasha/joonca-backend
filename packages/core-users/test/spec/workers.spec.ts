@@ -8,6 +8,7 @@ import {models as missionsModels} from '@joonca/core-missions';
 import models from './../../src/models';
 import router from './../../src/routers/workers';
 import {createTestApp, getDbName} from './../utils';
+import {omit} from 'lodash';
 
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({routers: [router]});
@@ -22,6 +23,131 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
+});
+
+describe.only('registration', () => {
+  let userId: ObjectId;
+
+  beforeAll(async () => {
+    await mongo.model('User').deleteMany({});
+    await mongo.model('Worker').deleteMany({});
+    const {_id: insertedUserId} = await insertFixture('user.workerBeforeOnboarding');
+    userId = insertedUserId;
+  });
+
+  describe('Step 1: PATCH /workers/me/user', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationIdentityPayload');
+      const res = await fetch(`/workers/me/user?$user=${userId}`, {
+        method: 'patch',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(resBody).toMatchSnapshot();
+    });
+  });
+  describe('Step 1bis: PATCH /workers/me/user', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationAvatarPayload');
+      const res = await fetch(`/workers/me/user?$user=${userId}`, {
+        method: 'patch',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(404) // @TODO Need to mock file activation
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(resBody).toMatchSnapshot();
+    });
+  });
+  describe('Step 2: POST /workers/createProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationPersonalPayload');
+      const res = await fetch(`/workers/createProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
+  describe('Step 3: POST /workers/updateProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationLicensesPayload');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
+  describe('Step 4: POST /workers/updateProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationHomePlacePayload');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
+  describe('Step 5: POST /workers/updateProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationAvailableRegionsPayload');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
+  describe('Step 6: POST /workers/updateProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationAvailableSlotsPayload');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
+  describe('Step 7: GET /workers/me', () => {
+    it('should return 200', async () => {
+      const res = await fetch(
+        `/workers/me?projection=%7B%22experiences%22:1,%22certificates%22:1,%22languages%22:1,%22legalEntity%22:1,%22legalIdentity%22:1,%22bankAccount%22:1,%22user%22:1%7D&population=%7B%22user%22:1%7D&$user=${userId}`,
+        {
+          method: 'get',
+          headers: {'Content-Type': 'application/json'}
+        }
+      )
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(omit(resBody, 'updatedAt', 'createdAt')).toMatchSnapshot();
+    });
+  });
 });
 
 describe('/workers', () => {

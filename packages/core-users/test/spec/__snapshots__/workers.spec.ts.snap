@@ -64,3 +64,124 @@ Array [
   "licenses",
 ]
 `;
+
+exports[`registration Step 1: PATCH /workers/me/user should return 200 1`] = `
+Object {
+  "_id": "5d2516c30e0a083c7657f68c",
+  "_sid": "rAEiAw3Qd",
+  "email": "olouvignes@gmail.com",
+  "firstName": "Olivier",
+  "lastName": "Louvignes",
+}
+`;
+
+exports[`registration Step 1bis: PATCH /workers/me/user should return 200 1`] = `
+Object {
+  "error": "Not Found",
+}
+`;
+
+exports[`registration Step 2: POST /workers/createProfile should return 200 1`] = `
+Object {
+  "_id": "5d251d09b11c558600df21d6",
+  "_sid": "jP6I61mKzg",
+  "birthDate": "1986-02-22T00:00:00.000Z",
+  "certificates": Array [],
+  "experiences": Array [],
+  "gender": "male",
+  "nationality": "fr",
+  "providers": Object {},
+  "user": "5d2516c30e0a083c7657f68c",
+}
+`;
+
+exports[`registration Step 3: POST /workers/updateProfile should return 200 1`] = `
+Object {
+  "_sid": "jP6I61mKzg",
+  "licenses": Object {
+    "auto": 2009,
+  },
+}
+`;
+
+exports[`registration Step 4: POST /workers/updateProfile should return 200 1`] = `
+Object {
+  "_sid": "jP6I61mKzg",
+  "homePlace": Object {
+    "country": "France",
+    "locality": "Le Vésinet",
+    "location": Object {
+      "coordinates": Array [
+        2.125835,
+        48.897349,
+      ],
+      "type": "Point",
+    },
+    "name": "15 Rue Diderot, 78110 Le Vésinet, France",
+    "postalCode": "78110",
+    "route": "Rue Diderot",
+    "streetNumber": "15",
+  },
+}
+`;
+
+exports[`registration Step 5: POST /workers/updateProfile should return 200 1`] = `
+Object {
+  "_sid": "jP6I61mKzg",
+  "availableRegions": Array [
+    "FR-78",
+    "FR-75",
+  ],
+}
+`;
+
+exports[`registration Step 6: POST /workers/updateProfile should return 200 1`] = `
+Object {
+  "_sid": "jP6I61mKzg",
+  "availableSlots": Object {
+    "fridayAfternoon": true,
+    "fridayEvening": true,
+    "fridayMorning": true,
+    "fridayNight": false,
+    "mondayAfternoon": true,
+    "mondayEvening": true,
+    "mondayMorning": true,
+    "mondayNight": false,
+    "saturdayAfternoon": true,
+    "saturdayEvening": true,
+    "saturdayMorning": true,
+    "saturdayNight": false,
+    "sundayAfternoon": true,
+    "sundayEvening": true,
+    "sundayMorning": true,
+    "sundayNight": false,
+    "thursdayAfternoon": true,
+    "thursdayEvening": true,
+    "thursdayMorning": true,
+    "thursdayNight": false,
+    "tuesdayAfternoon": true,
+    "tuesdayEvening": true,
+    "tuesdayMorning": true,
+    "tuesdayNight": false,
+    "wednesdayAfternoon": true,
+    "wednesdayEvening": true,
+    "wednesdayMorning": true,
+    "wednesdayNight": false,
+  },
+}
+`;
+
+exports[`registration Step 7: GET /workers/me should return 200 1`] = `
+Object {
+  "_sid": "jP6I61mKzg",
+  "certificates": Array [],
+  "experiences": Array [],
+  "user": Object {
+    "_sid": "rAEiAw3Qd",
+    "avatar": "protected/5d2515dd0e0a08223857f68b/.tmp/users/7975b2beeacf9f11266055ffb463a8fe/avatar.jpg",
+    "email": "olouvignes@gmail.com",
+    "firstName": "Olivier",
+    "lastName": "Louvignes",
+  },
+}
+`;

@@ -39,4 +39,22 @@ export const user_worker = {
   role: 'worker'
 };
 
+export const user_workerBeforeOnboarding = {
+  _id: '5d2516c30e0a083c7657f68c',
+  _sid: 'EigmuGf9X',
+  username: '+33934628585',
+  phoneNumber: '+33934628585',
+  role: 'worker',
+  groups: ['5c41cbaaddbc28171a289f38'],
+  isVerified: true,
+  createdAt: '2019-07-09T22:35:47.848Z',
+  updatedAt: '2019-07-09T22:35:51.205Z',
+  isBlocked: false,
+  verificationAttempts: 1,
+  devices: ['5d13275ede19a3d81550dc91'],
+  verificationCodeDate: '2019-07-09T22:35:47.861Z',
+  verificationAttemptDate: '2019-07-09T22:35:51.191Z',
+  verifiedAt: '2019-07-09T22:35:51.204Z'
+};
+
 export const user = user_admin;
