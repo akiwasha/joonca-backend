@@ -16,6 +16,7 @@ Object {
 
 exports[`/enrollments POST /timesheets should return 200 when payload is valid 1`] = `
 Array [
+  "_sid",
   "enrollment",
   "mission",
   "position",
@@ -32,7 +33,6 @@ Array [
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
   "status",
   "statusDate",
   "statusRole",

@@ -9,6 +9,7 @@ import routers from '../../src/routers';
 import {createTestApp, getDbName} from './../utils';
 
 const DB_NAME = getDbName(__filename);
+d({DB_NAME});
 const app = createTestApp({config, routers: values(routers)});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);

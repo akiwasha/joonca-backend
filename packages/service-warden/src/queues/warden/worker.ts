@@ -45,6 +45,8 @@ export const generateInvoicePdf = async (job: Job) => {
   const browser = await puppeteer.launch({
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
+  assert(browser, 'puppeteer.launch() failed silently');
+
   try {
     // First generate pdf via puppeteer
     const page = await browser.newPage();

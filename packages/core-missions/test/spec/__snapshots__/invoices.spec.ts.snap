@@ -2,6 +2,7 @@
 
 exports[`/enrollments POST /invoices should return 200 when payload is valid 1`] = `
 Array [
+  "_sid",
   "enrollment",
   "mission",
   "organization",
@@ -26,7 +27,6 @@ Array [
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
   "provider",
   "providerId",
   "_id",

@@ -69,7 +69,7 @@ describe('/users', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
       expect(resBody.avatar).toEqual(
-        `protected/${userId}/workers/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+        `protected/${userId}/users/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
       );
     });
   });

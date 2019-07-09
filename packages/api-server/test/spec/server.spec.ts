@@ -15,7 +15,7 @@ afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
-describe('rest-api-server', () => {
+describe('api-server', () => {
   describe('GET /', () => {
     it('should return 200 with a valid json', async () => {
       const res = await fetch('/', {

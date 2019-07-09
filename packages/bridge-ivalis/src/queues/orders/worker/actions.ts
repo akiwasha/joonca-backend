@@ -86,6 +86,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   const {recordId, notificationIds} = data;
   const order = await getIvalisOrder(recordId);
   const {status} = order;
+  log.warn(`About to update ivalis order=${chalkString(recordId)} with status=${chalkString(status)}`);
   // Nothing to do as it was rejected by us
   if (status === 'rejected') {
     await safeAcknowledgeIvalisNotifications(notificationIds);
@@ -143,6 +144,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(50);
     // Check if we have a new schedule
     if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
+      d(JSON.stringify(mission.dateSlots), JSON.stringify(existingDateSlots));
       // @TODO We should reset the mission enrollments (and send an email to workers so that they can reconfigure)
       throw createError(501, 'Mission dateSlots changed! @TODO!');
     }

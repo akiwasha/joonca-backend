@@ -9,6 +9,7 @@ Array [
 
 exports[`/users POST /users should return 200 when payload is valid 1`] = `
 Array [
+  "_sid",
   "username",
   "password",
   "firstName",
@@ -21,7 +22,6 @@ Array [
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
   "isBlocked",
   "verificationAttempts",
   "_id",
@@ -31,16 +31,15 @@ Array [
 exports[`/users POST /users should support avatar upload 1`] = `
 Array [
   "_id",
+  "_sid",
   "username",
   "firstName",
   "lastName",
   "email",
   "phoneNumber",
-  "password",
   "role",
   "createdAt",
   "updatedAt",
-  "_sid",
   "isBlocked",
   "isVerified",
   "verificationAttempts",

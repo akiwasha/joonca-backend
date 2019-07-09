@@ -2,6 +2,7 @@
 
 exports[`/positions POST /positions should return 200 when payload is valid 1`] = `
 Array [
+  "_sid",
   "name",
   "description",
   "category",
@@ -11,7 +12,6 @@ Array [
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
   "isDraft",
   "_id",
 ]
@@ -19,6 +19,7 @@ Array [
 
 exports[`/positions POST /positions should return 200 when payload is valid with a picture 1`] = `
 Array [
+  "_sid",
   "name",
   "description",
   "category",
@@ -28,7 +29,6 @@ Array [
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
   "isDraft",
   "_id",
 ]

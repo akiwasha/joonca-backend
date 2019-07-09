@@ -14,7 +14,7 @@ const fixtures = {
   timesheet: 'timesheet_1.json',
   person: 'person_1.json',
   enrollment: 'enrollment_1.json',
-  order: 'order.json'
+  order: 'order_190117.json'
 };
 
 const overrides = {

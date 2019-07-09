@@ -42,7 +42,7 @@ export default class DeviceStrategy extends Strategy {
       );
       await User.attachDevice(user._id, device._id);
       throw createError(401, 'Requires verification');
-    } else if (!includesObjectId(user.devices, device._id)) {
+    } else if (!Array.isArray(user.devices) || !includesObjectId(user.devices, device._id)) {
       log.warn(`Attaching new device="${udid}" to username="${username}" `);
       await User.attachDevice(user._id, device._id);
       throw createError(401, 'Requires verification');

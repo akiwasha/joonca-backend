@@ -9,6 +9,7 @@ Array [
 
 exports[`/workers POST /workers should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
+  "_sid",
   "user",
   "nationality",
   "gender",
@@ -16,63 +17,50 @@ Array [
   "certificates",
   "licenses",
   "languages",
-  "qualities",
-  "siren",
-  "bankAccount",
   "createdBy",
   "updatedBy",
   "createdAt",
   "updatedAt",
-  "_sid",
+  "providers",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/createProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
+  "_sid",
   "gender",
   "nationality",
   "birthDate",
   "user",
   "createdAt",
   "updatedAt",
-  "_sid",
   "experiences",
   "certificates",
+  "providers",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/createProfile should return 200 with a profile picture 1`] = `
 Array [
+  "_sid",
   "gender",
   "nationality",
   "birthDate",
   "user",
   "createdAt",
   "updatedAt",
-  "_sid",
   "experiences",
   "certificates",
+  "providers",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
-  "_id",
-  "user",
-  "nationality",
-  "gender",
-  "experiences",
-  "certificates",
-  "licenses",
-  "languages",
-  "qualities",
-  "siren",
-  "bankAccount",
-  "createdAt",
-  "updatedAt",
   "_sid",
+  "licenses",
 ]
 `;

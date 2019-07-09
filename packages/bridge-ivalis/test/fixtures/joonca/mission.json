@@ -25,13 +25,12 @@
   "salaryType": "hourly",
   "dateSlots": [
     {
-      "startDate": "2019-02-17T23:00:00.000Z",
-      "endDate": "2019-02-17T23:00:00.000Z",
-      "startTime": "1970-01-01T07:15:00.000Z",
-      "endTime": "1970-01-01T17:15:00.000Z",
-      "weekDays": [0, 1, 2, 3, 4, 5, 6],
-      "meetingDeltaTime": "1970-01-01T00:15:00.000Z",
-      "expectedDuration": "1970-01-01T10:00:00.000Z"
+      "startDate": "2019-02-18T00:00:00.000Z",
+      "endDate": "2019-02-18T00:00:00.000Z",
+      "startTime": "1970-01-01T20:00:00.000Z",
+      "endTime": "1970-01-01T02:00:00.000Z",
+      "ofVariableDuration": true,
+      "estimatedDriftHours": 1
     }
   ],
   "scheduleDetails": "",

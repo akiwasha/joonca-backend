@@ -10,6 +10,7 @@ Array [
 exports[`/missions PATCH /missions/:_sid should return 200 when payload is valid 1`] = `
 Array [
   "_id",
+  "_sid",
   "headCount",
   "position",
   "positionDetails",
@@ -42,20 +43,20 @@ Array [
   "isPublished",
   "isClosed",
   "isScheduled",
+  "statusDate",
   "statusHistory",
   "createdAt",
   "updatedAt",
-  "_sid",
   "provider",
   "providerId",
   "status",
-  "statusDate",
   "updatedBy",
 ]
 `;
 
 exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
 Array [
+  "_sid",
   "headCount",
   "position",
   "positionDetails",
@@ -90,14 +91,13 @@ Array [
   "isPublished",
   "isClosed",
   "isScheduled",
+  "statusDate",
   "statusHistory",
   "createdAt",
   "updatedAt",
-  "_sid",
   "provider",
   "providerId",
   "status",
-  "statusDate",
   "_id",
 ]
 `;

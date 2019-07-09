@@ -4,6 +4,7 @@
 import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
 import {get, map} from 'lodash';
 import got, {HTTPError} from 'got';
+import assert from 'assert';
 
 import {IS_TEST, MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE} from 'src/config/env';
 
@@ -15,6 +16,7 @@ type SmsRequest = {
 
 // @docs https://dev.mailjet.com/guides-sms/#send-transactional-sms
 export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
+  assert(!IS_TEST);
   log.info(`Sending a new SMS to=${chalkString(to)}" from=${chalkString(from)}`);
   const reqBody = {From: from, To: to, Text: text};
   try {
@@ -58,6 +60,7 @@ type EmailRequest = {
 
 // @docs https://dev.mailjet.com/guides/index.html#send-api-v3-1
 export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, html}: EmailRequest) => {
+  assert(!IS_TEST);
   log.info(`Sending a new email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(get(from, 'email'))}`);
   const From = {Email: from.email, Name: from.name};
   const To = to.map(({name, email}) => ({Name: name, Email: email}));

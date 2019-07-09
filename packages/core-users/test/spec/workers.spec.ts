@@ -60,7 +60,7 @@ describe('/workers', () => {
       expect(Object.keys(resBody)).toMatchSnapshot();
     });
 
-    it.only('should return 200 with a profile picture', async () => {
+    it('should return 200 with a profile picture', async () => {
       const {_id: userId} = await insertFixture('user.worker');
       const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
