@@ -10,6 +10,7 @@ import {upperFirst, camelCase, cloneDeep} from 'lodash';
 import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
 
 import * as fixtures from './fixtures';
+import assert from 'assert';
 
 interface TestAppOptions {
   config?: (app: Application) => void;
@@ -66,10 +67,9 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
     const {fixtures} = app.locals;
     const [model, fixture] = name.split('.');
     const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
-    if (!fixtures[key]) {
-      throw new Error(`Fixture "${key}" not found`);
-    }
-    return cloneDeep(Object.assign(fixtures[key], payload));
+    const eligibleFixture = fixtures[key] || fixtures[fixture];
+    assert(eligibleFixture, `Fixture "${key}" not found`);
+    return cloneDeep(Object.assign(eligibleFixture, payload));
   };
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');

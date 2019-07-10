@@ -1,22 +1,22 @@
-export const worker_registrationIdentityPayload = {
+export const registrationIdentityPayload = {
   firstName: 'Olivier',
   lastName: 'Louvignes ',
   email: 'olouvignes@gmail.com'
 };
-export const worker_registrationAvatarPayload = {
+export const registrationAvatarPayload = {
   avatar: 'protected/5d2515dd0e0a08223857f68b/.tmp/users/7975b2beeacf9f11266055ffb463a8fe/avatar.jpg'
 };
-export const worker_registrationPersonalPayload = {
+export const registrationPersonalPayload = {
   gender: 'male',
   nationality: 'fr',
   birthDate: '1986-02-22T00:00:00.000Z'
 };
-export const worker_registrationLicensesPayload = {
+export const registrationLicensesPayload = {
   licenses: {
     auto: 2009
   }
 };
-export const worker_registrationHomePlacePayload = {
+export const registrationHomePlacePayload = {
   homePlace: {
     name: '15 Rue Diderot, 78110 Le Vésinet, France',
     streetNumber: '15',
@@ -30,10 +30,10 @@ export const worker_registrationHomePlacePayload = {
     }
   }
 };
-export const worker_registrationAvailableRegionsPayload = {
+export const registrationAvailableRegionsPayload = {
   availableRegions: ['FR-78', 'FR-75']
 };
-export const worker_registrationAvailableSlotsPayload = {
+export const registrationAvailableSlotsPayload = {
   availableSlots: {
     mondayMorning: true,
     mondayAfternoon: true,
@@ -64,6 +64,42 @@ export const worker_registrationAvailableSlotsPayload = {
     sundayEvening: true,
     sundayNight: false
   }
+};
+export const addExperiencePayload = {
+  $push: {
+    experiences: {
+      isUnderway: false,
+      endDate: '2006-09-01T00:00:00.000Z',
+      organization: 'Carlipa',
+      title: 'Adjoint / Adjointe au directeur / à la directrice marketing',
+      location: 'Paris, France',
+      summary: 'Description de mon experience',
+      startDate: '2006-06-01T00:00:00.000Z'
+    }
+  }
+};
+export const addCertificatePayload = {
+  $push: {
+    certificates: {
+      organization: 'EDHEC Business School',
+      year: 2008,
+      title: 'Master in Management',
+      location: 'Lille, France',
+      summary:
+        "Durant cette formation j'ai pu me former au Management.J'ai aussi découvert le processus d'élaboration d'une offre produit."
+    }
+  }
+};
+export const addLanguagePayload = {
+  $set: {'languages.en': 'C1'}
+};
+export const addLegalEntityPayload = {
+  legalStatus: 'done',
+  'legalEntity.number': '51255026000016',
+  'legalEntity.form': 'AE'
+};
+export const addIdentityDocumentPayload = {
+  'legalIdentity.document': 'private/5d25f4880e0a080e3457f68f/.tmp/users/d156f07796099e3ffe871af724f4a53b/identity.jpg'
 };
 
 export const worker_updateProfile = {

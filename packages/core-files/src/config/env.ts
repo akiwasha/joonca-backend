@@ -12,7 +12,8 @@ export const IS_PROD: boolean = NODE_ENV === 'production';
 export const STORAGE_ROOT_PATH: string =
   process.env.STORAGE_ROOT_PATH && !IS_TEST ? resolve(process.env.STORAGE_ROOT_PATH) : '/tmp';
 
-export const STORAGE_MAX_FILE_SIZE: number =
-  typeof process.env.STORAGE_MAX_FILE_SIZE !== 'undefined'
-    ? Number(process.env.STORAGE_MAX_FILE_SIZE)
-    : 10 * 1024 * 1024; // 10MB
+export const STORAGE_MAX_FILE_SIZE: number = 12 * 1024 * 1024;
+// export const STORAGE_MAX_FILE_SIZE: number =
+//   typeof process.env.STORAGE_MAX_FILE_SIZE !== 'undefined'
+//     ? Number(process.env.STORAGE_MAX_FILE_SIZE)
+//     : 10 * 1024 * 1024; // 10MB
