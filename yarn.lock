@@ -5463,10 +5463,10 @@ inflight@^1.0.4:
     once "^1.3.0"
     wrappy "1"
 
-influx-syslog@^0.2.1:
-  version "0.2.1"
-  resolved "https://registry.yarnpkg.com/influx-syslog/-/influx-syslog-0.2.1.tgz#e5ed140899fca355cfda166f60542ea746d34404"
-  integrity sha512-m15u6lvZjyE0rfW72Br7PBB5DX6AaKvsKJXN7hm1PuYWlIR8xf8HV2/gvmb0voPIKez4zuM6Nx71rYLlq8Ewmw==
+influx-syslog@^0.2.3:
+  version "0.2.3"
+  resolved "https://registry.yarnpkg.com/influx-syslog/-/influx-syslog-0.2.3.tgz#c50a5c81617ce1cc7605508e9904b8e9bc34860b"
+  integrity sha512-wOSa1UhPSmdKhWt9MJRjS5l7wFTAuhgu4DH6XaDrBHjLu1FvPMPVma2XxlifQwtvSIktQHti9xriSLNzCl+xHg==
   dependencies:
     bunyan "^1.8.12"
     influx "^5.4.0"
