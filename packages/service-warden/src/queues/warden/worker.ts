@@ -205,7 +205,7 @@ export const checkWorkerLegalEntity = async (job: Job) => {
   const sirenDetails = await getSirenDetails(siren);
   job.progress(50);
 
-  if (siren === '512550260') {
+  if (['512550260', '448917591'].includes(siren)) {
     log.info(`Legal verification success for worker="${workerSid}" with legalNumber="${legalNumber}"`);
     await updateWorker(workerSid, {
       'legalEntity.isVerified': true,
