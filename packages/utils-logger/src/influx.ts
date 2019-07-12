@@ -5,9 +5,6 @@
 import {INFLUXDB_URI} from './config/env';
 import {createSyslogStream, SYSLOG_SCHEMA, BufferedInfluxDB} from 'influx-syslog';
 
-const INFLUXDB_DATABASE = 'joonca_logs';
-const influx = new BufferedInfluxDB(
-  {host: INFLUXDB_URI, database: INFLUXDB_DATABASE, schema: [SYSLOG_SCHEMA]},
-  {debounceWait: 1000}
-);
+const influx = new BufferedInfluxDB(INFLUXDB_URI, {debounceWait: 1000});
+influx.addSchema(SYSLOG_SCHEMA);
 export const influxSyslogStream = createSyslogStream(influx);
