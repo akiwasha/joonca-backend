@@ -3,7 +3,7 @@ import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
 import {USE_FILE_LOGS, FILE_LOGS_PATH, USE_INFLUX_LOGS} from 'src/config/env';
-import {IS_TEST} from '../../core-missions/src/config/env';
+import {IS_TEST} from 'src/config/env';
 import {influxSyslogStream} from './influx';
 
 interface LogObject {
