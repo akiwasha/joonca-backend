@@ -1,0 +1,16 @@
+import {template} from 'lodash';
+// @ts-ignore
+import scheduledApplication from './scheduledApplication.mjml';
+// @ts-ignore
+import acceptedApplication from './acceptedApplication.mjml';
+// @ts-ignore
+import rejectedApplication from './rejectedApplication.mjml';
+// @ts-ignore
+import scheduledMission from './scheduledMission.mjml';
+
+export default {
+  acceptedApplication: template(acceptedApplication),
+  rejectedApplication: template(rejectedApplication),
+  scheduledApplication: template(scheduledApplication),
+  scheduledMission: template(scheduledMission)
+};

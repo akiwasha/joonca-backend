@@ -32,7 +32,7 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
   }
 
   const {mission, organization} = application;
-  const {startsAt, place} = mission;
+  const {_sid: missionSid, startsAt, place} = mission;
   const {locality, postalCode} = place;
   // const {firstName, lastName} = user; applicant
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
@@ -44,7 +44,13 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
 
   const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate}!`;
 
-  const templateOutput = templates.newApplication({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.newApplication({
+    missionSid,
+    locality,
+    organizationName,
+    postalCode,
+    startDate
+  });
   const html = await mjml(templateOutput).html;
   log.info(`Sending a newApplication notification to email=${chalkString(email)}`);
   const res = await sendEmail({
@@ -60,7 +66,7 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
 
 export const notifyClientAboutCancelledApplication = async (job: Job) => {
   const {id, name, data} = job;
-  d('notifyClientAboutCancelledApplication', {id, name, data});
+  // d('notifyClientAboutCancelledApplication', {id, name, data});
   const {applicationSid} = data;
   assert(applicationSid, 'Missing `applicationSid` in job data');
   const application = await getApplication(applicationSid, {
@@ -71,7 +77,7 @@ export const notifyClientAboutCancelledApplication = async (job: Job) => {
 };
 export const notifyClientAboutConfirmedApplication = async (job: Job) => {
   const {id, name, data} = job;
-  d('notifyClientAboutConfirmedpplication', {id, name, data});
+  // d('notifyClientAboutConfirmedpplication', {id, name, data});
   const {applicationSid} = data;
   assert(applicationSid, 'Missing `applicationSid` in job data');
   const application = await getApplication(applicationSid, {
@@ -132,7 +138,7 @@ export const notifyClientAboutTerminatedMission = async (job: Job) => {
 
   const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée`;
 
-  const templateOutput = templates.terminatedMission({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.terminatedMission({locality, organizationName, postalCode, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
   const res = await sendEmail({
@@ -177,7 +183,7 @@ export const notifyClientAboutCancelledMission = async (job: Job) => {
 
   const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été annulée`;
 
-  const templateOutput = templates.terminatedMission({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.terminatedMission({locality, organizationName, postalCode, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
   const res = await sendEmail({
@@ -223,9 +229,15 @@ export const notifyClientAboutPublishedMission = async (job: Job) => {
   const subject = '🎉 Mission publiée!';
   const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée!`;
 
-  const templateOutput = templates.terminatedMission({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.publishedMission({
+    missionSid,
+    locality,
+    organizationName,
+    postalCode,
+    startDate
+  });
   const html = await mjml(templateOutput).html;
-  log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
+  log.info(`Sending a publishedMission notification to email=${chalkString(email)}`);
   const res = await sendEmail({
     from: {name: 'Joonca', email: 'hey@joonca.com'},
     to: [{name: organizationName, email}],
@@ -236,6 +248,8 @@ export const notifyClientAboutPublishedMission = async (job: Job) => {
 
   return res;
 };
+
+// Workers
 
 export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   const {id, name: jobName, data} = job;
@@ -248,11 +262,11 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   });
 
   const {clientStatus} = application;
-  if (clientStatus !== 'accepted') {
+  if (['accepted', 'scheduled'].includes(clientStatus)) {
     log.warn(
-      `Client status for application=${chalkString(applicationSid)} is not accepted anymore, clientStatus=${chalkString(
-        clientStatus
-      )} instead`
+      `Client status for application=${chalkString(
+        applicationSid
+      )} is not accepted/scheduled anymore, clientStatus=${chalkString(clientStatus)} instead`
     );
     return {ok: 0};
   }
@@ -265,8 +279,15 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
 
   const subject = '🎉 Candidature acceptée!';
   const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!`;
-
-  const templateOutput = templates.acceptedApplication({firstName, lastName, locality, postalCode, startDate});
+  const template = clientStatus === 'accepted' ? 'acceptedApplication' : 'scheduledApplication';
+  const templateOutput = templates.worker[template]({
+    applicationSid,
+    firstName,
+    lastName,
+    locality,
+    postalCode,
+    startDate
+  });
   const html = await mjml(templateOutput).html;
   log.info(`Sending an acceptedApplication notification to email=${chalkString(email)}`);
   const emailRes = await sendEmail({
@@ -326,7 +347,7 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   const subject = '😭 Candidature non retenue.';
   const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
 
-  const templateOutput = templates.rejectedApplication({firstName, lastName, locality, postalCode, startDate});
+  const templateOutput = templates.worker.rejectedApplication({firstName, lastName, locality, postalCode, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending an rejectedApplication notification to email=${chalkString(email)}`);
   const emailRes = await sendEmail({
@@ -386,7 +407,8 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   const subject = '⏰ Mission programmée!';
   const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} est programmée!`;
 
-  const templateOutput = templates.scheduledMission({
+  const templateOutput = templates.worker.scheduledMission({
+    applicationSid,
     subject,
     text,
     firstName,

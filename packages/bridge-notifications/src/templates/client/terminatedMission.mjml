@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
-    <mj-title>Mission publiée</mj-title>
-    <mj-preview>Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée</mj-preview>
+    <mj-title>Mission cloturée</mj-title>
+    <mj-preview>Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -27,25 +27,25 @@
   <mj-body background-color="#E7E7E7" width="600px">
     <mj-section full-width="full-width" background-color="#040B4F" padding-bottom="0px">
       <mj-column width="100%">
-        <mj-image src="https://beta.joonca.com/static/media/logo.a3b507ef.svg" alt="" align="center" width="150px"></mj-image>
+        <mj-image src="https://joonca.com/images/logo.png" alt="" align="center" width="150px"></mj-image>
         <mj-text color="#17CBC4" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
           <br />
           POUR ${organizationName}
         </mj-text>
-        <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-top.png" width="600px" alt="" padding="0px" href="https://google.com"></mj-image>
+        <mj-image src="https://joonca.com/images/emails/header_top.jpg" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image>
       </mj-column>
     </mj-section>
     <mj-section background-color="#1f2e78">
       <mj-column width="100%">
-        <!-- <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-bottom.png" width="600px" alt="" padding="0px" href="https://google.com"></mj-image> -->
+        <!-- <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-bottom.png" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image> -->
       </mj-column>
     </mj-section>
     <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
       <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
         <mj-column width="100%">
-          <mj-text color="#212b35" font-weight="bold" font-size="20px">Mission publiée</mj-text>
+          <mj-text color="#212b35" font-weight="bold" font-size="20px">Mission cloturée</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${organizationName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée</mj-text>
+          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée</mj-text>
           <mj-text color="#637381" font-size="16px">Nous vous invitons à consulter cette dernière au plus vite, trois options s'offrent ensuite à vous:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
@@ -85,7 +85,7 @@
       </mj-section>
       <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
         <mj-column width="100%">
-          <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544153579/Email/Images/AnnouncementOffset/map.jpg" alt=""></mj-image>
+          <mj-image src="https://joonca.com/images/maps/map@0.5x.jpg" alt=""></mj-image>
         </mj-column>
       </mj-section>
     </mj-wrapper>
