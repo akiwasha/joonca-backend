@@ -25,7 +25,7 @@ afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
-describe.only('registration', () => {
+describe('registration', () => {
   let userId: ObjectId;
 
   beforeAll(async () => {
@@ -154,7 +154,7 @@ describe.only('registration', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
-      expect(omitDynamicFields(resBody)).toMatchSnapshot();
+      expect(omitDynamicFields(resBody, 'user._sid')).toMatchSnapshot();
     });
     // Start of in-app onboarding
 
@@ -216,7 +216,7 @@ describe.only('registration', () => {
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
-      expect(omitDynamicFields(resBody)).toMatchSnapshot();
+      expect(omitDynamicFields(resBody, 'legalEntity.numberDate')).toMatchSnapshot();
     });
   });
   describe('Identity Document: POST /workers/updateProfile', () => {
@@ -260,7 +260,7 @@ describe('/workers', () => {
   describe('POST /workers/createProfile', () => {
     it('should return 200 when both `user` and payload are valid', async () => {
       const {_id: userId} = await insertFixture('user.worker');
-      const reqBody = getFixture('worker.createProfile');
+      const reqBody = getFixture('worker.registrationPersonalPayload');
       const res = await fetch(`/workers/createProfile?$user=${userId}`, {
         method: 'post',
         body: JSON.stringify(reqBody),
@@ -281,7 +281,7 @@ describe('/workers', () => {
         path: tmpFileName.replace(/^\/tmp/, '')
       });
       const reqBody = {
-        ...getFixture('worker.createProfile'),
+        ...getFixture('worker.registrationPersonalPayload'),
         avatar: `${uri}?t=${createdAt.getTime()}`
       };
       const res = await fetch(`/workers/createProfile?$user=${userId}`, {

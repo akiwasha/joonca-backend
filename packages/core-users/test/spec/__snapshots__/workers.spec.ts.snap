@@ -61,7 +61,10 @@ Array [
 exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
   "_sid",
-  "licenses",
+  "nationality",
+  "gender",
+  "birthDate",
+  "user",
 ]
 `;
 
@@ -220,7 +223,6 @@ Object {
   "certificates": Array [],
   "experiences": Array [],
   "user": Object {
-    "_sid": "9N2bv2Czv",
     "avatar": "protected/5d2515dd0e0a08223857f68b/.tmp/users/7975b2beeacf9f11266055ffb463a8fe/avatar.jpg",
     "email": "olouvignes@gmail.com",
     "firstName": "Olivier",
@@ -287,7 +289,6 @@ Object {
   "legalEntity": Object {
     "form": "AE",
     "number": "51255026000016",
-    "numberDate": "2019-07-10T15:35:22.866Z",
     "verificationError": "",
     "verificationStatus": "pending",
   },
