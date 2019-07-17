@@ -1,7 +1,7 @@
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import * as Sentry from '@sentry/node';
-import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from '../../config/env';
+import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from 'src/config/env';
 // @types
 import {Application} from 'express';
 import {AppConfig} from '..';

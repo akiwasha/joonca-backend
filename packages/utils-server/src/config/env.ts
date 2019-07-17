@@ -36,8 +36,9 @@ export const EXPRESS_CORS_ORIGIN = [
   /localhost/,
   /192\.168\./,
   /127\.0\.0\.1/,
+  // /\.beta\.joonca\.com$/,
   /\.joonca\.com$/,
-  /\/\/joonca\.com$/,
+  'https://joonca.com',
   /\.mgcrea\.io$/
   /*, /^file:/*/
 ];
