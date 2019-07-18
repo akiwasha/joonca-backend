@@ -46,7 +46,7 @@
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Ta candidature a été acceptée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
-          <mj-text color="#637381" font-size="16px">La mission étant déjà "programmée" par la client, tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
+          <mj-text color="#637381" font-size="16px">La mission étant déjà programmée par la client, tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
               <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>
@@ -54,7 +54,6 @@
             </ul>
           </mj-text>
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>
-          <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Nous te tiendrons bien entendu informé une fois la mission programmé afin que tu puisses confirmer ta présence.</mj-text>
           <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide est toujours très appréciée par le client car cela lui permet de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>

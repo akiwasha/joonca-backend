@@ -1,6 +1,6 @@
 <mjml>
   <mj-head>
-    <mj-title>Mission cloturée</mj-title>
+    <mj-title>Mission annulée</mj-title>
     <mj-preview>Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été annulée</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
@@ -45,18 +45,10 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">Mission annulée</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${organizationName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été annulée</mj-text>
-          <mj-text color="#637381" font-size="16px">Nous vous invitons à consulter cette dernière au plus vite, trois options s'offrent ensuite à vous:</mj-text>
-          <mj-text color="#637381" font-size="16px">
-            <ul>
-              <li style="padding-bottom: 20px"><strong>Accepter la candidature:</strong> Le candidat prévenu a alors accès à l'ensemble des détails de la mission. Il doit alors vous confirmer sa présence sous 48h.</li>
-              <li style="padding-bottom: 20px"><strong>Refuser la candidature:</strong> Le candidat est prévenu et ne pourra plus postuler à cette mission.</li>
-              <li><strong>Mettre en liste d'attente:</strong> Le candidat est placé en liste d'attente et n'a pas obligation de confirmer sa présence.</li>
-            </ul>
-          </mj-text>
-          <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://beta.joonca.com" width="300px">Voir la candidature</mj-button>
-          <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Vous avez 30 jours pour donner une réponse favorable ou défavorable à cette candidature, passé ce délai, celle-ci sera automatiquement cloturée.</mj-text>
-          <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide permet au candidat de mieux s'organiser et permet de donner un bon tempo à votre future collaboration.</mj-text>
+          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a bien été annulée.</mj-text>
+          <mj-text color="#637381" font-size="16px">Les candidatures et inscriptions rattachées à cette dernière ont été automatiquement clôturées.</mj-text>
+          <mj-button padding="32px" background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://app.joonca.com/missions" width="300px">Mes missions</mj-button>
+          <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Essayez toujours d'annuler vos missions au minimum 48h avant leur démarrage, cela permet au jober de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>
 
