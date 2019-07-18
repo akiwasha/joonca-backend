@@ -11,8 +11,9 @@ exports[`/workers POST /workers should return 200 when both \`user\` and payload
 Array [
   "_sid",
   "user",
-  "nationality",
   "gender",
+  "birthDate",
+  "nationality",
   "experiences",
   "certificates",
   "licenses",
@@ -61,9 +62,9 @@ Array [
 exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
 Array [
   "_sid",
-  "nationality",
   "gender",
   "birthDate",
+  "nationality",
   "user",
 ]
 `;

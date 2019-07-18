@@ -16,6 +16,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-auth": "1.0.0",
+    "@joonca/utils-comms": "1.0.0",
     "@mgcrea/mongozest": "1.0.0",
     "@mongozest/express-resource": "1.0.0",
     "bcrypt": "^3.0.6",

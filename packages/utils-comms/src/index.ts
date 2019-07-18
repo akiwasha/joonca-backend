@@ -1,6 +1,12 @@
 import mjml from 'mjml';
 import {sendSms, sendEmail} from './providers/mailjet';
 import {sendNotification} from './providers/onesignal';
+import {captureMessage} from './providers/sentry';
+import {
+  sendMessage as sendSlackMessage,
+  notifyAboutCreatedUser as notifySlackAboutCreatedUser,
+  notifyAboutCreatedWorker as notifySlackAboutCreatedWorker
+} from './providers/slack';
 
 // import {promisify} from 'util';
 // import {memoize} from 'lodash';
@@ -24,4 +30,13 @@ import {sendNotification} from './providers/onesignal';
 //   return html;
 // };
 
-export {sendSms, sendEmail, sendNotification, mjml};
+export {
+  sendSms,
+  sendEmail,
+  sendNotification,
+  captureMessage,
+  sendSlackMessage,
+  notifySlackAboutCreatedUser,
+  notifySlackAboutCreatedWorker,
+  mjml
+};

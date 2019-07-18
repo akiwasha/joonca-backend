@@ -102,12 +102,25 @@ export const addIdentityDocumentPayload = {
   'legalIdentity.document': 'private/5d25f4880e0a080e3457f68f/.tmp/users/d156f07796099e3ffe871af724f4a53b/identity.jpg'
 };
 
+// @TODO properly extract
+export const beforeOnboarding = {
+  _id: '5cddf7e994df8029a5f4c9e8',
+  _sid: 'LIUzpNNAL',
+  gender: 'male',
+  nationality: 'fr',
+  birthDate: '1986-02-22T00:00:00.000Z',
+  createdAt: '2019-07-09T22:35:47.848Z',
+  updatedAt: '2019-07-09T22:35:51.205Z'
+};
+
+// Legacy
+
 export const worker_updateProfile = {
   firstName: 'Olivier',
   lastName: 'Louvignes',
   gender: 'male',
   birthDate: '1986-02-22T00:00:00.000Z',
-  nationality: 'FR',
+  nationality: 'fr',
   email: 'olouvignes@gmail.com'
 };
 
@@ -117,8 +130,9 @@ export const worker_updateProfile_2 = {
 
 export const worker_olouvignes = {
   user: null,
-  nationality: 'FR',
   gender: 'male',
+  birthDate: '1986-02-22T00:00:00.000Z',
+  nationality: 'fr',
   experiences: [
     {
       category: 'M17',

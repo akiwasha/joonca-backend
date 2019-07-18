@@ -17,3 +17,6 @@ export const ONESIGNAL_API_KEY: string = process.env.ONESIGNAL_API_KEY || '';
 IS_PROD && assert(ONESIGNAL_API_KEY, 'Missing required `ONESIGNAL_API_KEY` env var');
 export const ONESIGNAL_APP_ID: string = process.env.ONESIGNAL_APP_ID || '';
 IS_PROD && assert(ONESIGNAL_APP_ID, 'Missing required `ONESIGNAL_APP_ID` env var');
+// Chat notifications via Slack
+export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';
+IS_PROD && assert(SLACK_WEBHOOK_URL, 'Missing required `SLACK_WEBHOOK_URL` env var');

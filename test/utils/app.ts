@@ -32,6 +32,14 @@ export const breakdownMiddleware = (err: any, req: Request, res: Response, next:
   res.status(err.status || 500).json({error: err.message || 'Internal Error'});
 };
 
+export const getFixture = (name: string, payload = {}) => {
+  const [model, fixture] = name.split('.');
+  const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
+  const eligibleFixture = fixtures[key] || fixtures[fixture];
+  assert(eligibleFixture, `Fixture "${key}" not found`);
+  return cloneDeep(Object.assign(eligibleFixture, payload));
+};
+
 export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   const app = express();
   // generic middlewares
@@ -63,14 +71,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   app.use(breakdownMiddleware);
 
   app.locals.fixtures = fixtures;
-  app.locals.getFixture = (name: string, payload = {}) => {
-    const {fixtures} = app.locals;
-    const [model, fixture] = name.split('.');
-    const key = fixture ? `${model.toLowerCase()}_${fixture}` : model.toLowerCase();
-    const eligibleFixture = fixtures[key] || fixtures[fixture];
-    assert(eligibleFixture, `Fixture "${key}" not found`);
-    return cloneDeep(Object.assign(eligibleFixture, payload));
-  };
+  app.locals.getFixture = getFixture;
   app.locals.insertFixture = async (name: string, payload = {}) => {
     const [model, fixture] = name.split('.');
     const modelName = upperFirst(camelCase(model));

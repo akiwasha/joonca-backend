@@ -39,7 +39,7 @@ export const user_worker = {
   role: 'worker'
 };
 
-export const user_workerBeforeOnboarding = {
+export const workerBeforeOnboarding = {
   _id: '5d2516c30e0a083c7657f68c',
   _sid: 'EigmuGf9X',
   username: '+33934628585',

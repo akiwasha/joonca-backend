@@ -6,6 +6,7 @@ import assert from 'assert';
 import {pick, pickBy} from 'lodash';
 
 import {WORKER_USER_PROJECTION, WORKER_PROJECTION, WORKER_POPULATION} from 'src/config/api';
+import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
 
 const WORKER_UPDATEABLE_FIELDS = [
   'availableRegions',
@@ -108,6 +109,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       const worker = existingWorker ? operation.value : operation.ops[0];
       // const {ops: insertOps} = await Worker.insertOne(workerInput);
       // const worker = insertOps[0]; // @TODO fix shitty API!
+      notifySlackAboutCreatedWorker(worker);
 
       // Then assign worker to user
       if (!user.worker) {

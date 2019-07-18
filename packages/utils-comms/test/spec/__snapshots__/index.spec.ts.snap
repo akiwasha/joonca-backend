@@ -1,0 +1,29 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`@joonca/utils-comms should export functions 1`] = `
+Array [
+  "__esModule",
+  "mjml",
+  "sendSms",
+  "sendEmail",
+  "sendNotification",
+  "captureMessage",
+  "sendSlackMessage",
+  "notifySlackAboutCreatedUser",
+  "notifySlackAboutCreatedWorker",
+]
+`;
+
+exports[`@joonca/utils-comms should export functions 2`] = `
+Array [
+  "boolean",
+  "function",
+  "function",
+  "function",
+  "function",
+  "function",
+  "function",
+  "function",
+  "function",
+]
+`;
