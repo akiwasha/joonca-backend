@@ -340,6 +340,55 @@ describe('/missions', () => {
     });
   });
 
+  describe('POST /missions/:_sid/reschedule', () => {
+    it('should return 200 when payload is valid', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {
+        _id: missionId,
+        _sid: missionSid,
+        dateSlots,
+        enrollmentDeadlineHours,
+        meetingTimeMinutes
+      } = await insertFixture('Mission', {
+        position: positionId,
+        organization: organizationId,
+        status: 'scheduled',
+        isDraft: false
+      });
+      const {_id: applicationId} = await insertFixture('Application', {
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId,
+        status: 'confirmed'
+      });
+      await insertFixture('Enrollment.confirmed', {
+        application: applicationId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId
+      });
+      const updatedDateSlots = [{...dateSlots[0], endTime: '1970-01-01T19:00:00.000Z'}];
+      const body = {dateSlots: updatedDateSlots, enrollmentDeadlineHours, meetingTimeMinutes};
+      const res = await fetch(`/missions/${missionSid}/reschedule?$user=${adminUserId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+    });
+  });
+
   describe('DELETE /missions/:_sid', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: adminUserId} = await insertFixture('User.admin');

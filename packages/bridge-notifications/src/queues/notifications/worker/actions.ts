@@ -446,3 +446,73 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
 
   return {ok: 1};
 };
+
+export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {applicationSid} = data;
+
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  // @TODO use status
+  const {clientStatus} = application;
+  if (clientStatus !== 'scheduled') {
+    log.warn(
+      `Client status for application=${chalkString(
+        applicationSid
+      )} is not scheduled anymore, clientStatus=${chalkString(clientStatus)} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
+
+  const subject = '⏰ Mission programmée!';
+  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été reprogrammée!`;
+
+  const templateOutput = templates.worker.rescheduledMission({
+    applicationSid,
+    subject,
+    text,
+    firstName,
+    lastName,
+    locality,
+    postalCode,
+    startDate
+  });
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an rescheduledMission notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map(device => device.notifications.userId);
+    log.info(`Sending an rescheduledMission notification to userIds=${chalkStringArray(to)}`);
+    const route = `/applications/${applicationSid}`;
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
+    });
+  }
+
+  return {ok: 1};
+};

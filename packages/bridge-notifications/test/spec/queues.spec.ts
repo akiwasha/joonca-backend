@@ -51,6 +51,11 @@ describe('notificationsQueue', () => {
     const data = await testQueueJob(queue, 'notifyWorkerAboutScheduledMission', {applicationSid: 'FLpMP05wo'});
     expect(Object.keys(data)).toMatchSnapshot();
   });
+  it('should handle a "notifyWorkerAboutRescheduledMission" job', async () => {
+    __overrideMockedApplication({clientStatus: 'scheduled'});
+    const data = await testQueueJob(queue, 'notifyWorkerAboutRescheduledMission', {applicationSid: 'FLpMP05wo'});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
   it('should handle a "notifyClientAboutTerminatedMission" job', async () => {
     __overrideMockedMission({status: 'terminated'});
     const data = await testQueueJob(queue, 'notifyClientAboutTerminatedMission', {missionSid: 'I3IhuUnkb'});

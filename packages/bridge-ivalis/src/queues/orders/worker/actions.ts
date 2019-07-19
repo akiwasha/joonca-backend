@@ -15,7 +15,8 @@ import {
   getMission,
   scheduleMission,
   updateMission,
-  endMission
+  endMission,
+  rescheduleMission
 } from 'src/api/joonca';
 import {castIvalisOrderAsMission} from 'src/utils/casting';
 
@@ -144,11 +145,11 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(50);
     // Check if we have a new schedule
     if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
-      d(JSON.stringify(mission.dateSlots), JSON.stringify(existingDateSlots));
-      // @TODO We should reset the mission enrollments (and send an email to workers so that they can reconfigure)
-      throw createError(501, 'Mission dateSlots changed! @TODO!');
+      log.warn(`Mission dateSlots have changed! Rescheduling...`);
+      await rescheduleMission(missionSid, mission);
+    } else {
+      await updateMission(missionSid, mission);
     }
-    await updateMission(missionSid, mission);
     // Return final result
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);

@@ -159,6 +159,18 @@ router.post(
   })
 );
 
+router.post(
+  '/missions/:_sid/reschedule',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.reschedule(missionSid, req.body, req.user);
+    res.json(result);
+  })
+);
+
 createResource('Mission', {
   router,
   middleware: requireAdminUser,

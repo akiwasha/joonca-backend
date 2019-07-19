@@ -351,6 +351,68 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }, Promise.resolve({}));
 
       return {ok: 1, n: 1};
+    },
+    reschedule: async (missionSid: string, missionUpdate: MissionInput = {}, user: {[s: string]: any}) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const Enrollment = Mission.otherModel('Enrollment');
+      const Application = Mission.otherModel('Application');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is rescheduling mission=${chalkString(missionSid)}`
+      );
+      const mission = await Mission.findOne(
+        {_sid: missionSid},
+        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, dateSlots: 1}}
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+      const {_id: missionId, dateSlots: prevDateSlots, isClosed} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is closed');
+      }
+
+      const {dateSlots: nextDateSlots} = missionUpdate;
+
+      // Check that we should actually reschedule
+      if (!nextDateSlots || JSON.stringify(nextDateSlots) === JSON.stringify(prevDateSlots)) {
+        throw createError(400, 'Mission does not need a reschedule');
+      }
+
+      // Grab related enrollments/applications
+      const enrollments = await Enrollment.find({mission: missionId}, {projection: {}});
+      const applications = await Application.find({mission: missionId}, {projection: {}});
+      const applicationSids = applications.map(application => application._sid);
+
+      // First process with the update
+      // @TODO transaction
+      await Mission.updateOne({_id: missionId}, {$set: missionUpdate});
+
+      if (enrollments.length) {
+        // Drop enrollments
+        await Enrollment.deleteMany({mission: missionId});
+        // Revert applications to a scheduled status and re-open
+        const {result: updateResult} = await Application.updateMany(
+          {mission: missionId, status: 'confirmed'},
+          {$set: {workerStatus: 'applying', status: 'scheduled', isClosed: false}}
+        );
+        log.info(
+          `${chalkNumber(updateResult.nModified)} application(s) have been rescheduled along mission=${chalkString(
+            missionSid
+          )}`
+        );
+        // Notify workers about the reschedule
+        await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
+          const soFar = await promiseSoFar;
+          soFar[sid] = await notificationsQueue.add('notifyWorkerAboutRescheduledMission', {applicationSid: sid});
+          return soFar;
+        }, Promise.resolve({}));
+      }
+
+      return {ok: 1, n: 1};
     }
   });
 

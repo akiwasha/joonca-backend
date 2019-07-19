@@ -33,6 +33,13 @@ export const updateMission = async (sid: string, mission: MissionInput) => {
   const {body} = await client.patch(`/missions/${sid}`, {body: mission, json: true});
   return body;
 };
+
+export const rescheduleMission = async (sid: string, mission: MissionInput) => {
+  assert(sid);
+  const {body} = await client.post(`/missions/${sid}/reschedule`, {body: mission, json: true});
+  return body;
+};
+
 export const updateTimesheet = async (sid: string, timesheet: TimesheetInput) => {
   assert(sid && timesheet);
   const {body} = await client.patch(`/timesheets/${sid}`, {body: timesheet, json: true});

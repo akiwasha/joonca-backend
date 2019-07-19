@@ -7,10 +7,13 @@ import acceptedApplication from './acceptedApplication.mjml';
 import rejectedApplication from './rejectedApplication.mjml';
 // @ts-ignore
 import scheduledMission from './scheduledMission.mjml';
+// @ts-ignore
+import rescheduledMission from './rescheduledMission.mjml';
 
 export default {
   acceptedApplication: template(acceptedApplication),
   rejectedApplication: template(rejectedApplication),
   scheduledApplication: template(scheduledApplication),
-  scheduledMission: template(scheduledMission)
+  scheduledMission: template(scheduledMission),
+  rescheduledMission: template(rescheduledMission)
 };
