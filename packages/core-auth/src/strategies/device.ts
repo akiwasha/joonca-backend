@@ -1,11 +1,13 @@
 import createError from 'http-errors';
 import {Strategy} from 'passport';
 import {Request} from 'express';
+import {satisfies} from 'semver';
 import {includesObjectId} from '@mgcrea/mongozest';
 import log from 'src/utils/logger';
 
-const DEVICE_PROJECTION = {_sid: 1};
+const DEVICE_PROJECTION = {_sid: 1, application: 1};
 const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1};
+const VALID_SEMVER = '>=1.2.13'; // '1.x || >=2.5.0 || 5.0.0 - 7.2.3'
 
 export default class DeviceStrategy extends Strategy {
   name = 'device';
@@ -26,6 +28,10 @@ export default class DeviceStrategy extends Strategy {
     const device = await Device.findOne({udid}, {projection: DEVICE_PROJECTION});
     if (!device || !username) {
       throw createError(401, 'Invalid credentials');
+    }
+    const {version} = device.application;
+    if (!satisfies(version, VALID_SEMVER)) {
+      throw createError(406, `Your mobile application version (${version}) is too old, please upgrade and retry`);
     }
     const filter = {username};
     let user = await User.findOne(filter, {
