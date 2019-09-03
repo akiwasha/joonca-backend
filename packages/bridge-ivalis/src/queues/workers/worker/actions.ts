@@ -282,6 +282,8 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );
+  // Wait one second to let the backend eventually settle
+  await new Promise(resolve => setTimeout(resolve, 1 * 1000));
   // Fetch back the enrollment to grab the acronym
   const ivalisGetRes = await getIvalisEnrollment(ivalisEnrollmentId);
   const {acronym = 'n/a'} = ivalisGetRes.enrollment;

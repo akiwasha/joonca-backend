@@ -110,9 +110,27 @@ export type EnrollmentInput = {
   hourlyRate: number;
   comment: string;
 };
-export type EnrollmentResponseBody = {
+export type EnrollmentCreateResponseBody = {
   enrollment: {
     id: string;
+  };
+};
+export type EnrollmentGetResponseBody = {
+  enrollment: {
+    acronym: string;
+    additionalPerson: boolean;
+    comment: string;
+    hourlyRate: number;
+    hourlyRateCurrency: 'EUR';
+    id: string;
+    idExternal: string;
+    level: number;
+    orderId: string;
+    personId: string;
+    role: 'CT';
+    status: string;
+    subsidiary: string;
+    timestamp: string;
   };
 };
 
@@ -121,8 +139,8 @@ export const createEnrollment = async (enrollment: EnrollmentInput) => {
   const query = new URLSearchParams([['personId', personId], ['orderId', orderId]]);
   const reqBody = {enrollment: otherProps};
   const {body: resBody} = await client.post('/enrollment', {query, body: reqBody, json: true});
-  assert(resBody && resBody.enrollment && resBody.enrollment.id, 'Unexpected createEnrollment HTTPResponse body');
-  return resBody as EnrollmentResponseBody;
+  assert(resBody && resBody.enrollment && resBody.enrollment.id, `Unexpected createEnrollment HTTPResponse body`);
+  return resBody as EnrollmentCreateResponseBody;
 };
 
 export const deleteEnrollment = async (enrollmentId: string) => {
@@ -133,10 +151,13 @@ export const deleteEnrollment = async (enrollmentId: string) => {
 };
 
 export const getEnrollment = async (id: string) => {
-  const {body} = await client.get(`/enrollment/${id}`);
+  const {body: resBody} = await client.get(`/enrollment/${id}`);
   // Checks
-  assert(body && body.enrollment);
-  return body.enrollment;
+  assert(
+    resBody && resBody.enrollment && resBody.enrollment.id,
+    `Unexpected getEnrollment HTTPResponse body for id="${id}"`
+  );
+  return resBody as EnrollmentGetResponseBody;
 };
 
 export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {
