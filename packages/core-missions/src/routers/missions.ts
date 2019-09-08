@@ -1,7 +1,7 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {Model} from '@mgcrea/mongozest';
+import {Model, ObjectId} from '@mgcrea/mongozest';
 import createResource from '@mongozest/express-resource';
 
 import {requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
@@ -66,10 +66,16 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
-    const missions = await Mission.find(WORKER_MISSIONS_FILTER(), {
-      projection: WORKER_MISSIONS_PROJECTION,
-      population: WORKER_MISSIONS_POPULATION
-    });
+    const Application = db.model('Application');
+    // Filter out mission with applications
+    const missionIds = await Application.distinct('mission', {user: req.user._id});
+    const missions = await Mission.find(
+      {$and: [WORKER_MISSIONS_FILTER(), {_id: {$nin: missionIds}}]},
+      {
+        projection: WORKER_MISSIONS_PROJECTION,
+        population: WORKER_MISSIONS_POPULATION
+      }
+    );
     res.json(missions);
   })
 );
