@@ -100,7 +100,7 @@ export const experienceSchema = {
     summary: {bsonType: 'string', required: false},
     startDate: {bsonType: 'date', required: true},
     endDate: {bsonType: 'date', required: true},
-    isUnderway: {bsonType: 'bool', required: true, default: false}
+    isUnderway: {bsonType: 'bool', required: false}
   }
 };
 
