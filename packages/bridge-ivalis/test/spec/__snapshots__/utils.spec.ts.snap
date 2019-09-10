@@ -17,8 +17,10 @@ Object {
   "enrollmentDeadlineHours": 2,
   "experienceLevel": "A1",
   "headCount": 10,
-  "internalDetails": "Un commentaire sur la demande",
+  "internalDetails": "SEPHORA - SAINT MALO
+nUn commentaire sur la demande",
   "internalReference": "1414679/773645",
+  "internalTitle": "SEPHORA",
   "languageLevels": Object {
     "fr": "C1",
   },
@@ -71,8 +73,10 @@ Object {
   "enrollmentDeadlineHours": 2,
   "experienceLevel": "A1",
   "headCount": 5,
-  "internalDetails": "Sélectionner des gens qui savent compter avec leurs doigts de pied",
+  "internalDetails": "BURTON - COLMAR
+nSélectionner des gens qui savent compter avec leurs doigts de pied",
   "internalReference": "1462322/863407",
+  "internalTitle": "BURTON",
   "languageLevels": Object {
     "fr": "C1",
   },
@@ -101,6 +105,62 @@ Object {
   "provider": "ivalis",
   "providerId": "a0K1l000001xjnYEAQ",
   "publicDetails": "Comptage de vêtements, s'abstenir si allergique au coton",
+  "salary": 14,
+  "salaryType": "hourly",
+  "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
+  "status": "scheduled",
+}
+`;
+
+exports[`utils castIvalisOrderAsMission should properly cast an order #2 2`] = `
+Object {
+  "contactNumber": "+33181881280",
+  "dateSlots": Array [
+    Object {
+      "endDate": 2019-09-10T00:00:00.000Z,
+      "endTime": 1970-01-01T23:00:00.000Z,
+      "estimatedDriftHours": 1,
+      "ofVariableDuration": true,
+      "startDate": 2019-09-10T00:00:00.000Z,
+      "startTime": 1970-01-01T19:00:00.000Z,
+    },
+  ],
+  "educationLevel": "L4",
+  "enrollmentDeadlineHours": 2,
+  "experienceLevel": "A1",
+  "headCount": 1,
+  "internalDetails": "MR BRICOLAGE - ANET
+nundefined",
+  "internalReference": "1507970/868887",
+  "internalTitle": "MR BRICOLAGE",
+  "languageLevels": Object {
+    "fr": "C1",
+  },
+  "meetingTimeMinutes": 20,
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "place": Object {
+    "country": "France",
+    "locality": "Rambouillet",
+    "location": Object {
+      "coordinates": Array [
+        1.860192,
+        48.652811,
+      ],
+      "type": "Point",
+    },
+    "name": "ZAC DU DEBUCHER, 28260 ANET, FRANCE",
+    "postalCode": "78120",
+    "route": "Rue Du Débuché",
+    "streetNumber": undefined,
+  },
+  "placeDetails": undefined,
+  "placePrivacy": "private",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "positionDetails": "Le travail d’inventoriste est principalement constitué du comptage des fournitures, objets ou autres marchandises des établissements de vente. Une bonne attitude dans la relation avec le client est attendue.",
+  "privateDetails": undefined,
+  "provider": "ivalis",
+  "providerId": "a0K1p00000apxCpEAI",
+  "publicDetails": "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
   "salary": 14,
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",

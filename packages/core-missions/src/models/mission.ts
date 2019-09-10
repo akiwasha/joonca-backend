@@ -41,6 +41,7 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
 
   // Infos
   organization: ObjectId;
+  internalTitle?: string;
   internalReference?: string;
   internalDetails?: string;
   privateDetails?: string;
@@ -103,6 +104,7 @@ const schema: Schema<MissionSchema> = {
 
   // Infos
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
+  internalTitle: {bsonType: 'string', required: false},
   internalReference: {bsonType: 'string', required: false},
   internalDetails: {bsonType: 'string', required: false},
   privateDetails: {bsonType: 'string', required: false},

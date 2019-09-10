@@ -82,7 +82,12 @@ export const castIvalisOrderAsMission = async order => {
   const placeName = `${street}, ${postalCode} ${city}, ${country}`;
   const place = await forwardGeocodePlace(placeName);
   // projet/population
+  const storeBrand = `${get(order, 'mission.subProject.project.store.brand', '?')}`;
+  const storeName = `${get(order, 'mission.subProject.project.store.name', '')}`;
+
   const internalReference = `${get(order, 'idValis', '?')}/${get(order, 'mission.subProject.project.idValis', '?')}`;
+  const internalTitle = `${storeBrand}`;
+  const internalDetails = `${storeBrand} - ${storeName}${'\\n'}${comment}`;
 
   const jooncaMission = {
     // Position
@@ -109,8 +114,9 @@ export const castIvalisOrderAsMission = async order => {
 
     // Infos
     organization: IVALIS_ORGANIZATION_ID,
+    internalTitle,
     internalReference,
-    internalDetails: comment,
+    internalDetails,
     privateDetails,
     publicDetails,
     contactNumber: IVALIS_CONTACT_NUMBER,

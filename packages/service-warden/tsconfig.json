@@ -1,9 +1,10 @@
 {
   "extends": "../../tsconfig",
   "compilerOptions": {
-    "baseUrl": "src",
+    "baseUrl": "./",
     "paths": {
-      "src/*": ["*"]
+      "src/*": ["./src/*"]
     }
-  }
+  },
+  "include": ["src/"]
 }

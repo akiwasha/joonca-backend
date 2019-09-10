@@ -1,14 +1,10 @@
 {
   "extends": "../../tsconfig",
   "compilerOptions": {
-    "baseUrl": "src",
+    "baseUrl": "./",
     "paths": {
-      "src/*": ["*"]
-    },
-    "outFile": "./typings/module.d.ts",
-    "isolatedModules": false,               /* Transpile each file as a separate module (similar to 'ts.transpileModule'). */
-    // "outDir": "./lib",                        /* Redirect output structure to the directory. */
+      "src/*": ["./src/*"]
+    }
   },
-  "include": ["src/**/*"],
-  "exclude": ["node_modules", "**/*.spec.ts"]
+  "include": ["src/"]
 }

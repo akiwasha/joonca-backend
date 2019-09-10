@@ -1,0 +1,52 @@
+{
+  "hrProviderId": "0011p000026ChpAAAS",
+  "id": "a0K1p00000apxCpEAI",
+  "idExternal": "5MboSAe84",
+  "idValis": 1507970,
+  "mission": {
+    "description": "",
+    "id": "a0J1p00001054PrEAI",
+    "idValis": 868971,
+    "location": {
+      "address": {
+        "city": "ANET",
+        "country": "FRANCE",
+        "postalCode": 28260,
+        "state": "EURE-ET-LOIR",
+        "street": "ZAC DU DEBUCHER"
+      }
+    },
+    "schedule": {
+      "estimatedDuration": 4,
+      "meetingTime": "2019-09-10T18:40:00.000",
+      "startTime": "2019-09-10T19:00:00.000"
+    },
+    "subProject": {
+      "date": "2019-09-10",
+      "id": "a071p00001aXM3XAAW",
+      "idValis": 839785,
+      "project": {
+        "id": "a061p00000xEPQBAA4",
+        "idValis": 868887,
+        "store": {
+          "brand": "MR BRICOLAGE",
+          "name": "ANET",
+          "reference": 618364
+        }
+      }
+    }
+  },
+  "reply": {
+    "comment": "{}"
+  },
+  "request": {
+    "additionalPersonsMandatory": false,
+    "enrollmentDeadline": "2019-09-10T17:00:00.000",
+    "maxHourlyRateCurrency": "EUR",
+    "numberAdditionalPersons": 3,
+    "numberPersons": 1
+  },
+  "status": "accepted",
+  "subsidiary": "FRANCE",
+  "timestamp": "2019-09-02T14:57:03.000+0000"
+}
