@@ -67,6 +67,12 @@ const schema: Schema<Worker> = {
   legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
   legalEntity: legalEntitySchema,
   legalIdentity: legalIdentitySchema,
+  hasAcceptedTerms: {bsonType: 'bool', required: false},
+  hasAcceptedTermsAt: {bsonType: 'date', required: false},
+  hasAcceptedTerms: {bsonType: 'bool', required: false},
+  hasAcceptedTermsAt: {bsonType: 'date', required: false},
+  hasAcceptedPrivacy: {bsonType: 'bool', required: false},
+  hasAcceptedPrivacyAt: {bsonType: 'date', required: false},
   providers: {
     bsonType: 'object',
     additionalProperties: false,

@@ -22,7 +22,9 @@ export const WORKER_PROJECTION = {
   legalStatus: 1,
   licenses: 1,
   nationality: 1,
-  user: 1
+  user: 1,
+  hasAcceptedTerms: 1,
+  hasAcceptedPrivacy: 1
 };
 
 export const WORKER_POPULATION = {

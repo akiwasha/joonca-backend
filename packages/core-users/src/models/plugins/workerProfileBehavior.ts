@@ -20,7 +20,9 @@ const WORKER_UPDATEABLE_FIELDS = [
   'legalIdentity.document',
   'legalStatus',
   'licenses',
-  'nationality'
+  'nationality',
+  'hasAcceptedTerms',
+  'hasAcceptedPrivacy'
 ];
 
 const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
@@ -148,6 +150,13 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         {_sid: 1}
       );
 
+      if (workerInput.hasAcceptedTerms) {
+        workerInput.hasAcceptedTermsAt = new Date();
+      }
+      if (workerInput.hasAcceptedPrivacy) {
+        workerInput.hasAcceptedPrivacyAt = new Date();
+      }
+
       const {value: updatedWorker} = await Worker.findOneAndUpdate(
         {_id: workerId},
         {$set: workerInput},
@@ -171,7 +180,6 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         if (hasVerifiedLegalIdentity) {
           filteredKeys.push('gender', 'nationality');
         }
-
         const {value: updatedUser} = await User.findOneAndUpdate(
           {_id: userId},
           {$set: userInput},
