@@ -119,12 +119,11 @@ export const certificateSchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
-    degree: {bsonType: 'string', required: false},
-    field: {bsonType: 'string', required: false},
-    organization: {bsonType: 'string', required: true},
-    title: {bsonType: 'string', required: true},
+    level: {bsonType: 'string', required: false, enum: ['L6', 'L5', 'L4', 'L3', 'L2', 'L1']},
     location: {bsonType: 'string', required: true},
+    organization: {bsonType: 'string', required: true},
     summary: {bsonType: 'string', required: false},
+    title: {bsonType: 'string', required: false},
     year: {bsonType: 'int', required: true, minimum: 1900, maximum: 2100}
   }
 };
@@ -142,8 +141,10 @@ export const licensesSchema = {
   }
 };
 
-export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+// const EDUCATION_LEVELS = ['L6', 'L5', 'L4', 'L3', 'L2', 'L1'];
 export type EducationLevel = 'L6' | 'L5' | 'L4' | 'L3' | 'L2' | 'L1';
+
+export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type LanguageLevels = {[s: string]: LanguageLevel};
 
@@ -153,7 +154,7 @@ export const languagesSchema: JsonSchema<LanguageLevels> = {
   bsonType: 'object',
   additionalProperties: true,
   // patternProperties: '^[a-z]{2}$',
-  minProperties: 1,
+  // minProperties: 0,
   properties: {
     fr: languageLevelSchemaType,
     en: languageLevelSchemaType
