@@ -1,6 +1,12 @@
 import {JsonSchema} from '@mgcrea/mongozest';
-import {isMobilePhone} from 'validator';
+import {isMobilePhone, isEmail} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
+
+export const emailSchema: JsonSchema<string> = {
+  bsonType: 'string',
+  pattern: '^.+@.+$',
+  validate: [isEmail, 'invalid email']
+};
 
 // https://github.com/catamphetamine/libphonenumber-js
 export const phoneNumberSchema: JsonSchema<string> = {

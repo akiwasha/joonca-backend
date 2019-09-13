@@ -6,7 +6,7 @@ import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
 import missionDatesPlugin, {MissionSchemaDatesProps} from './plugins/missionDatesPlugin';
 import missionStatusPlugin, {MissionSchemaStatusProps} from './plugins/missionStatusPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
-import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place} from './schemas';
+import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place, emailSchema} from './schemas';
 import {languagesSchema, LanguageLevels, ExperienceLevel, EducationLevel} from '@joonca/core-users/src/models/schemas';
 import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
 
@@ -112,7 +112,9 @@ const schema: Schema<MissionSchema> = {
   internalDetails: {bsonType: 'string', required: false},
   privateDetails: {bsonType: 'string', required: false},
   publicDetails: {bsonType: 'string', required: false},
-  contactNumber: phoneNumberSchema,
+  // Contact
+  supportEmail: emailSchema,
+  supportPhoneNumber: phoneNumberSchema,
   // picture: {bsonType: 'string', file: true},
 
   // Source
