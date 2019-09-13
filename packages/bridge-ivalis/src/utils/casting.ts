@@ -1,7 +1,13 @@
 import assert from 'assert';
 import dayjs from 'dayjs';
 import {forwardGeocodePlace} from '@joonca/utils-maps';
-import {IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID, IVALIS_CONTACT_NUMBER, MINIMUM_SALARY} from 'src/config/env';
+import {
+  IVALIS_ORGANIZATION_ID,
+  IVALIS_POSITION_ID,
+  IVALIS_CONTACT_NUMBER,
+  MINIMUM_SALARY,
+  IVALIS_CONTACT_EMAIL
+} from 'src/config/env';
 import {PersonInput} from 'src/api/ivalis';
 import {isDate, get} from 'lodash';
 
@@ -119,7 +125,9 @@ export const castIvalisOrderAsMission = async order => {
     internalDetails,
     privateDetails,
     publicDetails,
-    contactNumber: IVALIS_CONTACT_NUMBER,
+    // Contact
+    supportEmail: IVALIS_CONTACT_EMAIL,
+    supportPhoneNumber: IVALIS_CONTACT_NUMBER,
 
     // Status
     status: 'scheduled',
