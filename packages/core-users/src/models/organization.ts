@@ -1,9 +1,11 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model} from '@mgcrea/mongozest';
-import {isEmail, isISO31661Alpha3, isURL} from 'validator';
+import {isEmail, isMobilePhone} from 'validator';
 import {addressSchema, legalEntitySchema} from './schemas';
 
 import defaultPlugins from './plugins/defaultPlugins';
+
+const isValidMobilePhone = (value: any) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
 export default class Organization extends Model {
   static modelName = 'Organization';
@@ -20,6 +22,12 @@ export default class Organization extends Model {
     // legalShareCapital: {bsonType: 'double'},
     contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
     supportEmail: {bsonType: 'string', required: false, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+    supportPhoneNumber: {
+      bsonType: 'string',
+      required: false,
+      pattern: '^(\\+?33|0)[1234567]\\d{8}$',
+      validate: [isValidMobilePhone, 'invalid phone number']
+    },
     legal: legalEntitySchema, // @TODO rename
     address: addressSchema
   };

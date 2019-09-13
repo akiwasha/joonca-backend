@@ -46,7 +46,10 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
   internalDetails?: string;
   privateDetails?: string;
   publicDetails?: string;
-  contactNumber?: string;
+  // Contact
+  supportEmail?: string;
+  supportPhoneNumber?: string;
+  // Providers
   provider: 'joonca' | 'ivalis';
   providerId: string;
 }
