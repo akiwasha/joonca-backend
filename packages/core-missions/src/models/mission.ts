@@ -115,6 +115,7 @@ const schema: Schema<MissionSchema> = {
   // Contact
   supportEmail: emailSchema,
   supportPhoneNumber: phoneNumberSchema,
+  // contactNumber: {bsonType: 'string', required: false}, // deprecated
   // picture: {bsonType: 'string', file: true},
 
   // Source

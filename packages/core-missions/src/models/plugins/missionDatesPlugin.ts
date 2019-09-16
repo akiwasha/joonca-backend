@@ -17,7 +17,7 @@ export interface MissionSchemaDatesProps {
   meetingTime: Date;
 }
 
-export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot>) => {
+export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot> = []) => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
   const dateSlotsDetails = dateSlots.reduce(
     (soFar: {[s: string]: any}, dateSlot: DateSlot) => {
