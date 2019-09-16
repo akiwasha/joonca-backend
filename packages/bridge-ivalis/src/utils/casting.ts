@@ -92,8 +92,8 @@ export const castIvalisOrderAsMission = async order => {
   const storeName = `${get(order, 'mission.subProject.project.store.name', '')}`;
 
   const internalReference = `${get(order, 'idValis', '?')}/${get(order, 'mission.subProject.project.idValis', '?')}`;
-  const internalTitle = `${storeBrand}`;
-  const internalDetails = `${storeBrand} - ${storeName}${'\\n'}${comment}`;
+  const internalTitle = `${storeBrand} - ${storeName}`;
+  const internalDetails = `${comment}`;
 
   const jooncaMission = {
     // Position
