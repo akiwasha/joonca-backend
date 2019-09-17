@@ -44,5 +44,6 @@ export const mission = {
   internalReference: '1462273',
   privateDetails: 'Parfum en cadeau si comptage rapide et précis',
   publicDetails: "Comptage de produits cosmétiques, s'abstenir si incommodé par les parfums",
-  contactNumber: '+33605222333'
+  supportPhoneNumber: '+33612345678',
+  supportEmail: 'help@joonca.com'
 };

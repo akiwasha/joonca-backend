@@ -149,8 +149,9 @@ export const worker_olouvignes = {
   ],
   certificates: [
     {
-      degree: 'MSG',
-      field: 'Management',
+      level: 'L1',
+      // degree: 'MSG',
+      // field: 'Management',
       organization: 'EDHEC Business School',
       year: 2008,
       title: 'Management',

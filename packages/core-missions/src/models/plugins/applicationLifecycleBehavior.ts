@@ -13,6 +13,7 @@ import {MissionSchema} from '../mission';
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
   _sid: 1,
+  headCount: 1,
   position: 1,
   organization: 1,
   enrollmentDeadline: 1,
@@ -268,7 +269,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       // Fetch and check application
       const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
-      const {status: missionStatus} = application.mission;
+      const {_id: missionId, headCount: missionHeadCount, status: missionStatus} = application.mission;
       // Check required statuses
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
@@ -276,7 +277,17 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (!['pending', 'reviewing', 'rejected'].includes(clientStatus)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
-      const nextStatus = missionStatus === 'scheduled' ? 'scheduled' : 'accepted';
+      // Determine next status
+      const existingAcceptedApplicationsCount = await Application.countDocuments({
+        mission: missionId,
+        clientStatus: {$in: ['accepted', 'scheduled']}
+      });
+      let nextStatus;
+      if (existingAcceptedApplicationsCount >= missionHeadCount) {
+        nextStatus = 'queued';
+      } else {
+        nextStatus = missionStatus === 'scheduled' ? 'scheduled' : 'accepted';
+      }
       // Perform operation
       const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
@@ -285,9 +296,13 @@ export default function applicationLifecycleBehavior(model: Model) {
       log.info(
         `User with id=${chalkString(userId)} (user.username=${chalkString(
           username
-        )}) has accepted application=${chalkString(applicationSid)}`
+        )}) has accepted application=${chalkString(applicationSid)} to status=${chalkString(nextStatus)}`
       );
-      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+      if (nextStatus === 'queued') {
+        await notificationsQueue.add('notifyWorkerAboutQueuedApplication', {applicationSid: application._sid});
+      } else {
+        await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+      }
       return {ok: 1, n: 1};
     },
     // @NOTE A client is rejecting an existing application from a worker

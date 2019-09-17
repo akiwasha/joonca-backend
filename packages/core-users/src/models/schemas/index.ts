@@ -120,6 +120,8 @@ export const certificateSchema = {
   additionalProperties: false,
   properties: {
     level: {bsonType: 'string', required: false, enum: ['L6', 'L5', 'L4', 'L3', 'L2', 'L1']},
+    // degree: {bsonType: 'string', required: false},
+    // field: {bsonType: 'string', required: false},
     location: {bsonType: 'string', required: true},
     organization: {bsonType: 'string', required: true},
     summary: {bsonType: 'string', required: false},

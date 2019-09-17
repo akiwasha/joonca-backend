@@ -7,7 +7,14 @@ import {ApplicationSchema} from '../application';
 
 type ApplicationStatusRole = 'client' | 'worker';
 type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed';
-type ApplicationClientStatus = 'pending' | 'rejected' | 'accepted' | 'cancelled' | 'terminated' | 'scheduled';
+type ApplicationClientStatus =
+  | 'pending'
+  | 'rejected'
+  | 'queued'
+  | 'accepted'
+  | 'cancelled'
+  | 'terminated'
+  | 'scheduled';
 type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
@@ -20,6 +27,7 @@ const APPLICATION_CLIENT_STATUS_ENUM: Array<ApplicationClientStatus> = [
   'pending', // candidature en attente de réponse
   // 'reviewing', // pris connaissance
   'rejected', // candidature rejetée
+  'queued', // candidature acceptée mais mission complète
   'accepted', // candidature acceptée
   'scheduled', // candidature acceptée et mission programmée
   'cancelled', // candidature annulée suite à l'annulation de la mission

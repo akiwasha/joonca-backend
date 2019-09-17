@@ -373,7 +373,8 @@ describe('/missions', () => {
         organization: organizationId,
         position: positionId,
         user: userId,
-        worker: workerId
+        worker: workerId,
+        providerId: 'a0R1l000001QMaUEAY'
       });
       const updatedDateSlots = [{...dateSlots[0], endTime: '1970-01-01T19:00:00.000Z'}];
       const body = {dateSlots: updatedDateSlots, enrollmentDeadlineHours, meetingTimeMinutes};

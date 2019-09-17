@@ -54,7 +54,7 @@ const schema: Schema<Worker> = {
     maxLength: 2,
     validate: [isISO31661Alpha2, 'invalid nationality']
   },
-  gender: {bsonType: 'string', required: true, enum: ['male', 'female']},
+  gender: {bsonType: 'string', required: true, enum: ['male', 'female', 'other']},
   experiences: {bsonType: 'array', default: [], items: experienceSchema},
   certificates: {bsonType: 'array', default: [], items: certificateSchema},
   licenses: licensesSchema,
@@ -67,8 +67,6 @@ const schema: Schema<Worker> = {
   legalStatus: {bsonType: 'string', enum: ['none', 'pending', 'done']},
   legalEntity: legalEntitySchema,
   legalIdentity: legalIdentitySchema,
-  hasAcceptedTerms: {bsonType: 'bool', required: false},
-  hasAcceptedTermsAt: {bsonType: 'date', required: false},
   hasAcceptedTerms: {bsonType: 'bool', required: false},
   hasAcceptedTermsAt: {bsonType: 'date', required: false},
   hasAcceptedPrivacy: {bsonType: 'bool', required: false},
