@@ -378,6 +378,66 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   return {ok: 1};
 };
 
+export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {applicationSid} = data;
+
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {clientStatus} = application;
+  if (clientStatus !== 'terminated') {
+    log.warn(
+      `Client status for application=${chalkString(
+        applicationSid
+      )} is not terminated anymore, clientStatus=${chalkString(clientStatus)} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
+
+  const subject = '😭 Candidature annulée.';
+  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée automatiquement...`;
+
+  const templateOutput = templates.worker.terminatedApplication({firstName, lastName, locality, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an terminatedApplication notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map(device => device.notifications.userId);
+    const route = `/applications/${applicationSid}`;
+    log.info(`Sending an terminatedApplication notification to userIds=${chalkStringArray(to)}`);
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
+    });
+  }
+
+  return {ok: 1};
+};
+
 export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   const {id, name: jobName, data} = job;
   // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});

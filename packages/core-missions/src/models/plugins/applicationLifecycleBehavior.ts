@@ -337,6 +337,45 @@ export default function applicationLifecycleBehavior(model: Model) {
       );
       await notificationsQueue.add('notifyWorkerAboutRejectedApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
+    },
+    // Application is terminated due to being unscheduled and past
+    terminate: async (applicationSid: string, user: {[s: string]: any}) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is terminating application=${chalkString(applicationSid)}`
+      );
+      // @TODO Use session?
+      const application = await Application.findOne(
+        {_sid: applicationSid},
+        {projection: {_id: 1, status: 1, isClosed: 1}}
+      );
+      if (!application) {
+        throw createError(404);
+      }
+      const {isClosed} = application;
+      if (isClosed) {
+        throw createError(400, 'Application is already closed');
+      }
+      const nextStatus = 'terminated';
+      // First let's terminate the mission.
+      const {value: updatedValue} = await Application.findOneAndUpdate(
+        {_sid: applicationSid, isClosed: false},
+        {$set: {clientStatus: nextStatus, updatedBy: userId}},
+        {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+      );
+      if (!updatedValue) {
+        throw createError(422);
+      }
+      log.info(`application=${chalkString(applicationSid)} has been terminated`);
+      // Notify worker
+      // @NOTE drop for now
+      // await notificationsQueue.add('notifyWorkerAboutTerminatedApplicaiton', {applicationSid});
+
+      return {ok: 1, n: 1};
     }
   });
 }

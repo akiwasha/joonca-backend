@@ -1,4 +1,4 @@
-import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireUser, requireAdminUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/express-resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
@@ -243,6 +243,20 @@ router.post(
     const Application = db.model('Application');
     const {_sid} = req.params;
     const result = await Application.clientReject(_sid, req.user);
+    res.json(result);
+  })
+);
+
+// Admin API
+
+router.post(
+  '/applications/:_sid/terminate',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid: applicationSid} = req.params;
+    const result = await Application.terminate(applicationSid, req.user);
     res.json(result);
   })
 );

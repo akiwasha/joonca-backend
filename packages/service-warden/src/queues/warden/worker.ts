@@ -3,6 +3,8 @@
 import {Job, DoneCallback} from 'bull';
 import log, {chalkString} from 'src/utils/logger';
 import {
+  fetchApplications,
+  terminateApplication,
   fetchPastMissions,
   terminateMission,
   updateWorker,
@@ -170,13 +172,37 @@ export const guardMissionDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
 
   const pastMissions = await fetchPastMissions({
-    projection: {_sid: 1, organization: 1, status: 1},
+    filter: {status: {$in: ['published', 'scheduled']}},
+    projection: {_id: 1, _sid: 1, organization: 1, status: 1},
     population: {organization: {name: 1, contactEmail: 1}}
   });
 
   const terminatedMissions = await pastMissions.reduce(async (promiseSoFar: Promise<AnyObject>, mission: AnyObject) => {
     const soFar = await promiseSoFar;
-    soFar[mission._sid] = await terminateMission(mission._sid);
+    const {_id: missionId, _sid: missionSid, status: missionStatus} = mission;
+    if (missionStatus === 'published') {
+      // @NOTE the mission was never scheduled, we can terminate it
+      log.info(`About to terminate mission="${missionSid}" with missionStatus="${missionStatus}"`);
+      soFar[missionSid] = await terminateMission(missionSid);
+      return soFar;
+    }
+    if (missionStatus === 'scheduled') {
+      // @NOTE the mission was scheduled, we should wait (how many days??)
+      // We can already terminate any non-confirmed application
+      const nonConfirmedApplications = await fetchApplications({
+        filter: {mission: missionId, isClosed: false},
+        projection: {_sid: 1, status: 1}
+      });
+      await nonConfirmedApplications.reduce(async (promiseSoFar: Promise<AnyObject>, application: AnyObject) => {
+        const soFar = await promiseSoFar;
+        const {_sid: applicationSid, status: applicationStatus} = application;
+        log.info(`About to terminate application="${applicationSid}" with applicationStatus="${applicationStatus}"`);
+        soFar[applicationSid] = await terminateApplication(applicationSid);
+        return soFar;
+      }, Promise.resolve({}));
+
+      return soFar;
+    }
     return soFar;
   }, Promise.resolve({}));
 

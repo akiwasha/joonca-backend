@@ -17,19 +17,29 @@ export const fetchMissions = async (queryParams: {[s: string]: any} = {}) => {
   const {body} = await client.get('/missions', {query, json: true});
   return body;
 };
-
-export const fetchPastMissions = async (queryParams: {[s: string]: any} = {}) => {
+export const fetchPastMissions = async ({filter, ...otherQueryParams}: {[s: string]: any} = {}) => {
   const currentDate = new Date().toISOString();
   return await fetchMissions({
-    ...queryParams,
-    filter: {status: {$in: ['published', 'scheduled']}, startsAt: {$lt: currentDate}}
+    ...otherQueryParams,
+    filter: {...filter, startsAt: {$lt: currentDate}}
     // population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
   });
 };
-
 export const terminateMission = async (sid: string) => {
   assert(sid);
   const {body} = await client.post(`/missions/${sid}/terminate`, {body: {}, json: true});
+  return body;
+};
+
+export const fetchApplications = async (queryParams: {[s: string]: any} = {}) => {
+  const searchParams = parseQueryParams(queryParams);
+  const query = new URLSearchParams(searchParams);
+  const {body} = await client.get('/applications', {query, json: true});
+  return body;
+};
+export const terminateApplication = async (sid: string) => {
+  assert(sid);
+  const {body} = await client.post(`/applications/${sid}/terminate`, {body: {}, json: true});
   return body;
 };
 
