@@ -154,3 +154,10 @@ export const fetchMissionApplications = async (sid: string, queryParams: {[s: st
   const {body} = await client.get(`/missions/${sid}/applications`, {query, json: true});
   return body;
 };
+
+export const fetchMissions = async (queryParams: {[s: string]: any} = {}) => {
+  const searchParams = parseQueryParams(queryParams);
+  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
+  const {body} = await client.get(`/missions`, {query, json: true});
+  return body;
+};

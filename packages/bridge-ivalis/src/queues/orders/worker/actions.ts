@@ -16,9 +16,12 @@ import {
   scheduleMission,
   updateMission,
   endMission,
-  rescheduleMission
+  rescheduleMission,
+  fetchMissions
 } from 'src/api/joonca';
 import {castIvalisOrderAsMission} from 'src/utils/casting';
+import {pick} from 'lodash';
+import {MissionSchema} from 'src/models/mission';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -80,6 +83,36 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   // Return final result
   job.progress(100);
   return {ok: 1, n: 1, _id: missionId, _sid: missionSid};
+};
+
+const REBUILD_DEFAULT_PROJECTION = {
+  internalTitle: 1,
+  internalReference: 1,
+  internalDetails: 1,
+  privateDetails: 1,
+  publicDetails: 1
+};
+
+export const rebuildMissionDetailsFromIvalis = async (job: Job) => {
+  const {id, name, data} = job;
+  const projection = data.projection || REBUILD_DEFAULT_PROJECTION;
+  const missions = await fetchMissions({
+    filter: {provider: 'ivalis'},
+    projection: {...projection, _sid: 1, provier: 1, providerId: 1}
+  });
+  await missions.reduce(async (promiseSoFar: Promise<{[s: string]: unknown}>, mission: Partial<MissionSchema>) => {
+    const soFar = await promiseSoFar;
+    const {_sid: missionSid, providerId} = mission;
+    try {
+      const order = await getIvalisOrder(providerId);
+      const updatedMission = await castIvalisOrderAsMission(order);
+      const payload = pick(updatedMission, Object.keys(projection));
+      soFar[missionSid] = await updateMission(missionSid, payload);
+      return soFar;
+    } catch (err) {
+      return soFar;
+    }
+  }, Promise.resolve({}));
 };
 
 export const updateMissionFromIvalisOrder = async (job: Job) => {

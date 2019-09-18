@@ -76,15 +76,21 @@ const ORDER_DEFAULTS = {
   scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   positionDetails:
     'Le travail d’inventoriste est principalement constitué du comptage des fournitures, objets ou autres marchandises des établissements de vente. Une bonne attitude dans la relation avec le client est attendue.',
-  publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire."
+  publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
+  privateDetails: ''
 };
 
 export const castIvalisOrderAsMission = async order => {
   const {id, mission, request} = order;
   const {location = {}, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
-  const {longDescription, privateDetails, publicDetails = ORDER_DEFAULTS.publicDetails, shortDescription} = description;
-  const {street, postalCode, city, country} = location.address;
+  const {
+    longDescription,
+    privateDetails = ORDER_DEFAULTS.privateDetails,
+    publicDetails = ORDER_DEFAULTS.publicDetails,
+    shortDescription
+  } = description;
+  const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
   const placeName = `${street}, ${postalCode} ${city}, ${country}`;
   const place = await forwardGeocodePlace(placeName);
   // projet/population
@@ -92,8 +98,8 @@ export const castIvalisOrderAsMission = async order => {
   const storeName = `${get(order, 'mission.subProject.project.store.name', '')}`;
 
   const internalReference = `${get(order, 'idValis', '?')}/${get(order, 'mission.subProject.project.idValis', '?')}`;
-  const internalTitle = `${storeBrand} - ${storeName}`;
-  const internalDetails = `${comment}`;
+  const internalTitle = `${storeBrand || ''}${storeName ? ` - ${storeName}` : ''}`;
+  const internalDetails = `${comment || ''}`;
 
   const jooncaMission = {
     // Position
@@ -115,7 +121,7 @@ export const castIvalisOrderAsMission = async order => {
 
     // Places
     place: {...place, name: placeName},
-    placeDetails: location.comment,
+    placeDetails,
     placePrivacy: 'private',
 
     // Infos
