@@ -115,9 +115,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const endsAtDate = dayjs.utc(endsAt).format('DD/MM/YYYY');
 
   const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
-  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} à ${place.locality} (${
-    place.postalCode
-  })`;
+  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} à ${place.locality} (${place.postalCode})`;
 
   const invoiceData = {
     mission: pick(mission, 'internalReference'),
