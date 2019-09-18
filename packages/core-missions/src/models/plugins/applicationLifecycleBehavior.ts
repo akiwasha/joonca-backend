@@ -153,7 +153,21 @@ export default function applicationLifecycleBehavior(model: Model) {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
       // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'withdrawn', userId);
+      // @NOTE auto-terminate application client-side
+      const date = new Date();
+      const {result} = await Application.updateOne(
+        {_id: applicationId, clientStatus, workerStatus},
+        {
+          $set: {
+            workerStatus: 'withdrawn',
+            workerStatusDate: date,
+            clientStatus: 'terminated',
+            clientStatusDate: date,
+            updatedBy: userId
+          }
+        },
+        {returnOriginal: false}
+      );
       if (!result.n) {
         throw createError(412);
       }
