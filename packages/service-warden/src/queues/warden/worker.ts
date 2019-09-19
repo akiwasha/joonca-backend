@@ -188,9 +188,9 @@ export const guardMissionDeadlines = async (job: Job) => {
     }
     if (missionStatus === 'scheduled') {
       // @NOTE the mission was scheduled, we should wait (how many days??)
-      // We can already terminate any non-confirmed application
+      // We can already terminate non-closed and confirmed applications to cleanup
       const nonConfirmedApplications = await fetchApplications({
-        filter: {mission: missionId, isClosed: false},
+        filter: {mission: missionId, $or: [{isClosed: false}, {workerStatus: 'confirmed'}]},
         projection: {_sid: 1, status: 1}
       });
       await nonConfirmedApplications.reduce(async (promiseSoFar: Promise<AnyObject>, application: AnyObject) => {
