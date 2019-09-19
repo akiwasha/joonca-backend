@@ -223,7 +223,7 @@ router.post(
 
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
-  '/missions/:mission/applications/:_sid/accept',
+  ['/applications/:_sid/accept', '/missions/:mission/applications/:_sid/accept'],
   requireUser({role: 'admin', isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
@@ -236,7 +236,7 @@ router.post(
 
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
-  '/missions/:mission/applications/:_sid/reject',
+  ['/applications/:_sid/reject', '/missions/:mission/applications/:_sid/accept'],
   requireUser({role: 'admin', isBlocked: false}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
