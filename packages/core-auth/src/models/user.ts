@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model} from '@mgcrea/mongozest';
+import {Model, caseTransformPlugin} from '@mgcrea/mongozest';
 import {isEmail, isMobilePhone} from 'validator';
 
 import defaultPlugins from './plugins/defaultPlugins';
@@ -19,8 +19,8 @@ export default class User extends Model {
   static schema = {
     username: {bsonType: 'string', required: true, index: {unique: true}},
     avatar: {bsonType: 'string', file: true},
-    firstName: {bsonType: 'string', required: false},
-    lastName: {bsonType: 'string', required: false},
+    firstName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
+    lastName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
     // password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false},
     passwordExpiresAt: {bsonType: 'date'},
     isBlocked: {bsonType: 'bool', default: false},
@@ -56,7 +56,14 @@ export default class User extends Model {
       ref: 'Worker'
     }
   };
-  static plugins = [hashPasswordPlugin, userSignUpBehavior, userLogInBehavior, userLifecyclePlugin, ...defaultPlugins];
+  static plugins = [
+    hashPasswordPlugin,
+    caseTransformPlugin,
+    userSignUpBehavior,
+    userLogInBehavior,
+    userLifecyclePlugin,
+    ...defaultPlugins
+  ];
   static defaults = [
     {
       username: 'olivier@mgcrea.io',
