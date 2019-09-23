@@ -1,15 +1,11 @@
+import {forwardGeocodePlace} from '@joonca/utils-maps';
 import assert from 'assert';
 import dayjs from 'dayjs';
-import {forwardGeocodePlace} from '@joonca/utils-maps';
-import {
-  IVALIS_ORGANIZATION_ID,
-  IVALIS_POSITION_ID,
-  IVALIS_CONTACT_NUMBER,
-  MINIMUM_SALARY,
-  IVALIS_CONTACT_EMAIL
-} from 'src/config/env';
+import createError from 'http-errors';
+import {get, isDate} from 'lodash';
 import {PersonInput} from 'src/api/ivalis';
-import {isDate, get} from 'lodash';
+import {IVALIS_CONTACT_EMAIL, IVALIS_CONTACT_NUMBER, IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID} from 'src/config/env';
+import log from 'src/utils/logger';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -92,7 +88,15 @@ export const castIvalisOrderAsMission = async order => {
   } = description;
   const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
   const placeName = `${street}, ${postalCode} ${city}, ${country}`;
-  const place = await forwardGeocodePlace(placeName);
+  let place = await forwardGeocodePlace(placeName);
+  if (!place) {
+    // Fix '21 Bis Grande Rue, Centre commercial Espace Grand Rue, 59100 ROUBAIX, FRANCE'
+    log.warn(`Failed initial forwardGeocodePlace for placeName="${placeName}"`);
+    place = await forwardGeocodePlace(placeName.replace(/Bis/, ''));
+  }
+  if (!place) {
+    throw createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`);
+  }
   // projet/population
   const storeBrand = `${get(order, 'mission.subProject.project.store.brand', '?')}`;
   const storeName = `${get(order, 'mission.subProject.project.store.name', '')}`;
