@@ -70,7 +70,9 @@ export default function applicationLifecycleBehavior(model: Model) {
       {_sid: applicationSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
     );
+    // Check if not missing nor closed
     validateApplication(application);
+    // Check if not missing nor closed nor deadline passed
     validateMission(application.mission);
     return application;
   };
@@ -200,17 +202,9 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (workerStatus === 'confirmed') {
         throw createError(412, `Already workerStatus="${workerStatus}"`);
       }
-      // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', userId);
-      if (!result.n) {
-        throw createError(412);
-      }
-      log.info(
-        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
-          username
-        )}) has confirmed its application=${chalkString(applicationSid)}`
-      );
+
       // Create actual enrollment
+      // @NOTE This step can fail in case of conflicting enrollment (hence the order)
       const {mission, position, organization} = application;
       const {_id: missionId, _sid: missionSid} = mission;
       const Enrollment = Application.otherModel('Enrollment');
@@ -223,6 +217,17 @@ export default function applicationLifecycleBehavior(model: Model) {
         user: userId
       });
       const enrollment = ops[0];
+
+      // Perform operation
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', userId);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has confirmed its application=${chalkString(applicationSid)}`
+      );
 
       // Notify providers
       if (mission.provider === 'ivalis') {

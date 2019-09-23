@@ -1,12 +1,12 @@
-import log, {chalkString} from 'src/utils/logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import {Model} from '@mgcrea/mongozest';
 import assert from 'assert';
 import createError from 'http-errors';
-
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 import {createUTCDate} from 'src/utils/date';
-import {MissionSchema} from '../mission';
+import log, {chalkString} from 'src/utils/logger';
 import {EnrollmentSchema} from '../enrollment';
+import {MissionSchema} from '../mission';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -20,7 +20,7 @@ const MISSION_QUERY_PROJECTION = {
   isClosed: 1
 };
 
-export default function enrollmentLifecycleBehavior(model: Model) {
+export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
   const Enrollment = model;
 
   const validateMission = (mission: MissionSchema): void => {
@@ -128,6 +128,27 @@ export default function enrollmentLifecycleBehavior(model: Model) {
         throw createError(412);
       }
       return timesheet;
+    }
+  });
+
+  // Forbid conflicting enrollments
+  model.pre('insert', async (doc: TSchema) => {
+    const {worker: workerId, mission: missionId} = doc;
+    const currentMission = await model
+      .otherModel('Mission')
+      .findById(missionId, {projection: {startsAt: 1, endsAt: 1}});
+    const existingWorkerEnrollments = await model.find(
+      {worker: workerId, isClosed: false},
+      {projection: {_sid: 1}, population: {mission: {startsAt: 1, endsAt: 1}}}
+    );
+    const hasConflictingEnrollment = existingWorkerEnrollments.some(({mission}) => {
+      // const isOutOfBonds = mission.startsAt > currentMission.endsAt || mission.endsAt < currentMission.startsAt;
+      const hasOverlapingBounds =
+        mission.startsAt <= currentMission.endsAt && mission.endsAt >= currentMission.startsAt;
+      return hasOverlapingBounds;
+    });
+    if (hasConflictingEnrollment) {
+      throw createError(412, 'Existing enrollment overlaps this mission dates');
     }
   });
 }

@@ -31,7 +31,8 @@ describe('/applications', () => {
       mongo.model('Worker').deleteMany({}),
       mongo.model('Position').deleteMany({}),
       mongo.model('Organization').deleteMany({}),
-      mongo.model('Application').deleteMany({})
+      mongo.model('Application').deleteMany({}),
+      mongo.model('Enrollment').deleteMany({})
     ]);
   });
 
@@ -192,6 +193,50 @@ describe('/applications', () => {
         const {workerStatus, statusHistory} = application;
         expect(workerStatus).toEqual('confirmed');
         expect(statusHistory[statusHistory.length - 1].status).toEqual('confirmed');
+      });
+      it('should return 412 if there is a conflicting enrollment', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta');
+
+        const {_id: existingMissionId, _sid: existingMissionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_id: existingApplicationId} = await insertFixture('Application', {
+          worker: workerId,
+          user: userId,
+          mission: existingMissionId,
+          position: positionId,
+          organization: organizationId
+        });
+        await insertFixture('Enrollment.confirmed', {
+          application: existingApplicationId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId
+        });
+        const {_sid: applicationSid} = await insertFixture('Application', {
+          worker: workerId,
+          user: userId,
+          mission: missionId,
+          position: positionId,
+          organization: organizationId,
+          clientStatus: 'scheduled'
+        });
+        const res = await fetch(`/worker/applications/${applicationSid}/confirm?$user=${userId}`, {
+          method: 'post',
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(412)
+          .expect('content-type', /^application\/json/);
       });
       it('should return 412 if already confirmed', async () => {
         const {_id: userId} = await insertFixture('User.worker');
