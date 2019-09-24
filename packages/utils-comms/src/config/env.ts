@@ -3,6 +3,7 @@ import assert from 'assert';
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 export const IS_TEST: boolean = NODE_ENV === 'test';
 export const IS_PROD: boolean = NODE_ENV === 'production';
+export const IS_DEV: boolean = NODE_ENV === 'development';
 
 // Sms via Mailjet (https://mailjet.com)
 export const MJ_SMS_TOKEN: string = process.env.MJ_SMS_TOKEN || '';

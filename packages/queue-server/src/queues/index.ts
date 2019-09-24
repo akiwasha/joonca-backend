@@ -31,7 +31,7 @@ export const start = async () => {
   // }
 
   await wardenQueue.cleanRepeatableJobs();
-  if (true || !IS_DEV) {
+  if (!IS_DEV) {
     wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   }
   // if (IS_DEV) {
