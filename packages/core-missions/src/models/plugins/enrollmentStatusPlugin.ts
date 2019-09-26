@@ -12,14 +12,14 @@ type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
   'confirmed', // confirmée
-  'performed' // mission effectuée
+  'performed' // mission effectuée et timesheet disponible
 ];
 const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'cancelled', //  annulation manuelle par le client
   'aborted', // abandon par le worker
   'deserted', // non présentation le jour J
   'terminated', // terminated as non-confirmed + mission ended
-  'completed'
+  'completed' // finalisée avec acceptation de la timesheet
 ];
 
 // Status defaults

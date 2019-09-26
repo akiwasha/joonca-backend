@@ -3,12 +3,14 @@ import createResource from '@mongozest/express-resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
+import {isEmpty} from 'lodash';
 import {Decimal128} from 'mongodb';
 
 import {
   WORKER_ENROLLMENTS_PROJECTION,
-  WORKER_POSITIONS_PROJECTION,
+  WORKER_MISSIONS_PROJECTION,
   WORKER_ORGANIZATIONS_PROJECTION,
+  WORKER_POSITIONS_PROJECTION,
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
@@ -72,7 +74,7 @@ router.get(
       {
         $project: {
           ...WORKER_ENROLLMENTS_PROJECTION,
-          mission: 1,
+          mission: isEmpty(WORKER_MISSIONS_PROJECTION) ? 1 : WORKER_MISSIONS_PROJECTION,
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION,
           timesheet: WORKER_TIMESHEETS_PROJECTION
@@ -164,6 +166,31 @@ router.get(
     const Enrollment = db.model('Enrollment');
     const {_sid} = req.params;
     const result = await Enrollment.getTimesheet(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.get(
+  '/worker/enrollments/:_sid',
+  requireUser({role: 'worker', isBlocked: false}),
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {_id: workerId} = req.user.worker;
+    const Enrollment = db.model('Enrollment');
+    const {_sid} = req.params;
+    const result = await Enrollment.findOne(
+      {_sid: _sid, worker: workerId},
+      {
+        projection: WORKER_ENROLLMENTS_PROJECTION,
+        population: {
+          mission: WORKER_MISSIONS_PROJECTION,
+          position: WORKER_POSITIONS_PROJECTION,
+          organization: WORKER_ORGANIZATIONS_PROJECTION,
+          timesheet: WORKER_TIMESHEETS_PROJECTION
+        }
+      }
+    );
     res.json(result);
   })
 );
