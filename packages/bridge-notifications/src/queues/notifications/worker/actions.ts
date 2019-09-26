@@ -534,7 +534,7 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
-  const subject = '⏰ Mission programmée!';
+  const subject = '⏰ Mission reprogrammée!';
   const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été reprogrammée!`;
 
   const templateOutput = templates.worker.rescheduledMission({
