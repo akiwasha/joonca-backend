@@ -3,6 +3,18 @@ import {pick} from 'lodash';
 import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_id: 1, _sid: 1, isBlocked: 1};
+const ALLOWED_SET_FIELDS = [
+  'udid',
+  'brand',
+  'model',
+  'manufacturer',
+  'isTablet',
+  'hasNotch',
+  'userAgent',
+  'system',
+  'application',
+  'notifications'
+];
 
 export default function deviceCheckInBehavior(model) {
   const Device = model;
@@ -12,11 +24,14 @@ export default function deviceCheckInBehavior(model) {
       if (!udid) {
         throw createError(400);
       }
-      const update = {...otherProps, lastSeenAt: Date.now()};
-      // Assign to original user if possible
+      const update = {...pick(otherProps, ALLOWED_SET_FIELDS), lastSeenAt: Date.now()};
       if (reqUser && reqUser._id) {
+        // Assign to original user if possible
         await Device.updateOne({udid, createdBy: {$exists: false}}, {$set: {createdBy: reqUser._id}});
+        // Assign updatedBy
         update.updatedBy = reqUser._id;
+        // Refresh ownership (last user)
+        update.ownedBy = reqUser._id;
       }
       let {value: device} = await Device.findOneAndUpdate(
         {udid},
@@ -32,7 +47,7 @@ export default function deviceCheckInBehavior(model) {
         }
         return device;
       }
-      const {ops} = await Device.insertOne(payload);
+      const {ops} = await Device.insertOne({udid, ...update});
       device = ops[0];
       const {manufacturer} = device;
       log.warn(`Encountered new ${manufacturer} device`);

@@ -85,7 +85,11 @@ export default function signUpBehavior(model: Model) {
           {$push: {devices: deviceId}, $set: {...verificationPayload}},
           {session}
         );
-        const {result: deviceResult} = await Device.updateOne({_id: deviceId}, {$set: {ownedBy: userId}}, {session});
+        const {result: deviceResult} = await Device.updateOne(
+          {_id: deviceId},
+          {$set: {updatedBy: userId, ownedBy: userId}},
+          {session}
+        );
         const foo = await session.commitTransaction();
         session.endSession();
         result = userResult;
