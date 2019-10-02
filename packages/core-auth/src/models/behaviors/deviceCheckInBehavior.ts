@@ -5,6 +5,7 @@ import log from 'src/utils/logger';
 const DEVICE_PROJECTION = {_id: 1, _sid: 1, isBlocked: 1};
 const ALLOWED_SET_FIELDS = [
   'udid',
+  'name',
   'brand',
   'model',
   'manufacturer',
