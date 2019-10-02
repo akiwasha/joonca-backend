@@ -47,6 +47,7 @@ export default class Device extends Model {
     brand: {bsonType: 'string'},
     model: {bsonType: 'string'},
     manufacturer: {bsonType: 'string'},
+    isEmulator: {bsonType: 'bool'},
     isTablet: {bsonType: 'bool'},
     hasNotch: {bsonType: 'bool'},
     lastSeenAt: {bsonType: 'date', default: Date.now},

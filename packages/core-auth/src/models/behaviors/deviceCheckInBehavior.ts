@@ -9,6 +9,7 @@ const ALLOWED_SET_FIELDS = [
   'brand',
   'model',
   'manufacturer',
+  'isEmulator',
   'isTablet',
   'hasNotch',
   'userAgent',
