@@ -43,6 +43,7 @@ export default class Device extends Model {
   static modelName = 'Device';
   static schema = {
     udid: {bsonType: 'string', required: true, index: {unique: true}},
+    name: {bsonType: 'string'},
     brand: {bsonType: 'string'},
     model: {bsonType: 'string'},
     manufacturer: {bsonType: 'string'},
