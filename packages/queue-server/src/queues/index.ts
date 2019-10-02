@@ -25,6 +25,7 @@ export const start = async () => {
   if (!IS_DEV) {
     ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
   }
+  // ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
   // ivalisOrdersQueues.add('rebuildMissionDetailsFromIvalis', {});
   // if (IS_DEV) {
   //   ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
