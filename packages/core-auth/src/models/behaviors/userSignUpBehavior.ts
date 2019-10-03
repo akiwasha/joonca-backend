@@ -1,5 +1,5 @@
 import createError from 'http-errors';
-import {IS_TEST, IS_PROD} from 'src/config/env';
+import {IS_DEV, IS_PROD} from 'src/config/env';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 
 // @types
@@ -72,7 +72,7 @@ export default function signUpBehavior(model: Model) {
       const User = model;
       const Device = model.otherModel('Device');
       const {phoneNumber: userPhoneNumber} = await User.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}});
-      const isTestPhoneNumber = isTestMobilePhone(userPhoneNumber);
+      const isTestPhoneNumber = IS_DEV || isTestMobilePhone(userPhoneNumber);
       const verificationCode = isTestPhoneNumber ? userPhoneNumber.slice(-4) : getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
       // Transaction
@@ -106,10 +106,6 @@ export default function signUpBehavior(model: Model) {
           {lifo: true} // or {priority: 1}
         );
       }
-      // if (!IS_TEST) {
-      //   log.info(`Sending a new verification SMS to phoneNumber="${userPhoneNumber}"`);
-      //   await sendSms({from: 'Joonca', to: userPhoneNumber, text: `Votre code est ${verificationCode}`});
-      // }
       return result;
     }
   });

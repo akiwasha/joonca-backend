@@ -66,7 +66,10 @@ export const getPerson = async (id: string) => {
 export const replyOrder = async (id: string, answer: boolean, reply = {}) => {
   const query = new URLSearchParams([['response', answer ? 'accept' : 'reject']]);
   const {body: resBody} = await client.post(`/order/${id}/reply`, {query, body: {order: reply}, json: true});
-  // return resBody;
+  // Never reply to orders when not in production
+  if (!IS_PROD) {
+    return {ok: 1};
+  }
   return {ok: 1};
 };
 

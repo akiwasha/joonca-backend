@@ -6,6 +6,7 @@ export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 export const MJ_SMS_TOKEN: string = process.env.MJ_SMS_TOKEN || '';
+export const IS_DEV: boolean = NODE_ENV === 'development';
 export const IS_TEST: boolean = NODE_ENV === 'test';
 export const IS_PROD: boolean = NODE_ENV === 'production';
 export const BYPASS_AUTH_CHECKS: boolean = IS_TEST && PACKAGE_NAME !== '@joonca/core-auth';
