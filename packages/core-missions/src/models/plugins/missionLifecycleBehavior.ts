@@ -216,21 +216,22 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       );
 
       // and close any non-confirmed enrollments
-      const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
-      const enrollments = await Enrollment.find(
-        {mission: missionId, status: {$ne: 'confirmed'}},
-        {projection: {_id: 1, _sid: 1}}
-      );
-      const enrollmentIds = enrollments.map(enrollment => enrollment._id);
-      const {result: enrollmentUpdateResult} = await Enrollment.updateMany(
-        {_id: {$in: enrollmentIds}},
-        {$set: {status: 'terminated', updatedBy: user._id}}
-      );
-      log.info(
-        `${chalkNumber(enrollmentUpdateResult.nModified)} enrollments have been terminated along mission=${chalkString(
-          missionSid
-        )}`
-      );
+      // @NOTE Can't find a valid scenario where this might be needed!
+      // const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
+      // const enrollments = await Enrollment.find(
+      //   {mission: missionId, status: {$ne: 'confirmed'}},
+      //   {projection: {_id: 1, _sid: 1}}
+      // );
+      // const enrollmentIds = enrollments.map(enrollment => enrollment._id);
+      // const {result: enrollmentUpdateResult} = await Enrollment.updateMany(
+      //   {_id: {$in: enrollmentIds}},
+      //   {$set: {status: 'terminated', updatedBy: user._id}}
+      // );
+      // log.info(
+      //   `${chalkNumber(enrollmentUpdateResult.nModified)} enrollments have been terminated along mission=${chalkString(
+      //     missionSid
+      //   )}`
+      // );
 
       return {ok: 1, n: 1};
     },
