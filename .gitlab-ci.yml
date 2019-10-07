@@ -12,6 +12,7 @@ before_script:
   - pwd
   - whoami
   - date --rfc-2822
+  - yarn cache clean
   # - env
 
 stages:

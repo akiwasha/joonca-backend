@@ -2,7 +2,6 @@
 
 exports[`utils castIvalisOrderAsMission should properly cast an order #1 1`] = `
 Object {
-  "contactNumber": "+33181881280",
   "dateSlots": Array [
     Object {
       "endDate": 2019-02-18T00:00:00.000Z,
@@ -17,10 +16,9 @@ Object {
   "enrollmentDeadlineHours": 2,
   "experienceLevel": "A1",
   "headCount": 10,
-  "internalDetails": "SEPHORA - SAINT MALO
-nUn commentaire sur la demande",
-  "internalReference": "1414679/773645",
-  "internalTitle": "SEPHORA",
+  "internalDetails": "Un commentaire sur la demande",
+  "internalReference": "id773645/1414679",
+  "internalTitle": "SEPHORA - SAINT MALO",
   "languageLevels": Object {
     "fr": "C1",
   },
@@ -41,7 +39,7 @@ nUn commentaire sur la demande",
     "route": "Avenue De La Flaudaie",
     "streetNumber": undefined,
   },
-  "placeDetails": "Venir en tongs",
+  "placeDetails": "",
   "placePrivacy": "private",
   "position": "5c4212a9ddbc28dd66289f3b",
   "positionDetails": "Grande description",
@@ -53,12 +51,13 @@ nUn commentaire sur la demande",
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "scheduled",
+  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportPhoneNumber": "+33181881280",
 }
 `;
 
 exports[`utils castIvalisOrderAsMission should properly cast an order #2 1`] = `
 Object {
-  "contactNumber": "+33181881280",
   "dateSlots": Array [
     Object {
       "endDate": 2019-06-25T00:00:00.000Z,
@@ -73,10 +72,9 @@ Object {
   "enrollmentDeadlineHours": 2,
   "experienceLevel": "A1",
   "headCount": 5,
-  "internalDetails": "BURTON - COLMAR
-nSélectionner des gens qui savent compter avec leurs doigts de pied",
-  "internalReference": "1462322/863407",
-  "internalTitle": "BURTON",
+  "internalDetails": "Sélectionner des gens qui savent compter avec leurs doigts de pied",
+  "internalReference": "id863407/1462322",
+  "internalTitle": "BURTON - COLMAR",
   "languageLevels": Object {
     "fr": "C1",
   },
@@ -97,7 +95,7 @@ nSélectionner des gens qui savent compter avec leurs doigts de pied",
     "route": "Rue Des Boulangers",
     "streetNumber": "27",
   },
-  "placeDetails": undefined,
+  "placeDetails": "",
   "placePrivacy": "private",
   "position": "5c4212a9ddbc28dd66289f3b",
   "positionDetails": "Inventaire d'un magasin de fringues",
@@ -109,12 +107,13 @@ nSélectionner des gens qui savent compter avec leurs doigts de pied",
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "scheduled",
+  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportPhoneNumber": "+33181881280",
 }
 `;
 
 exports[`utils castIvalisOrderAsMission should properly cast an order #2 2`] = `
 Object {
-  "contactNumber": "+33181881280",
   "dateSlots": Array [
     Object {
       "endDate": 2019-09-10T00:00:00.000Z,
@@ -129,10 +128,9 @@ Object {
   "enrollmentDeadlineHours": 2,
   "experienceLevel": "A1",
   "headCount": 1,
-  "internalDetails": "MR BRICOLAGE - ANET
-nundefined",
-  "internalReference": "1507970/868887",
-  "internalTitle": "MR BRICOLAGE",
+  "internalDetails": "",
+  "internalReference": "id868887/1507970",
+  "internalTitle": "MR BRICOLAGE - ANET",
   "languageLevels": Object {
     "fr": "C1",
   },
@@ -153,11 +151,11 @@ nundefined",
     "route": "Rue Du Débuché",
     "streetNumber": undefined,
   },
-  "placeDetails": undefined,
+  "placeDetails": "",
   "placePrivacy": "private",
   "position": "5c4212a9ddbc28dd66289f3b",
   "positionDetails": "Le travail d’inventoriste est principalement constitué du comptage des fournitures, objets ou autres marchandises des établissements de vente. Une bonne attitude dans la relation avec le client est attendue.",
-  "privateDetails": undefined,
+  "privateDetails": "",
   "provider": "ivalis",
   "providerId": "a0K1p00000apxCpEAI",
   "publicDetails": "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
@@ -165,5 +163,7 @@ nundefined",
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "scheduled",
+  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportPhoneNumber": "+33181881280",
 }
 `;
