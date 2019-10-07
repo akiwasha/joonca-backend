@@ -6,6 +6,7 @@ import {get, isDate} from 'lodash';
 import {PersonInput} from 'src/api/ivalis';
 import {IVALIS_CONTACT_EMAIL, IVALIS_CONTACT_NUMBER, IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID} from 'src/config/env';
 import log from 'src/utils/logger';
+import * as Sentry from '@sentry/node';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -88,14 +89,13 @@ export const castIvalisOrderAsMission = async order => {
   } = description;
   const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
   const placeName = `${street}, ${postalCode} ${city}, ${country}`;
+  let status = 'scheduled'; // Default to status scheduled
   let place = await forwardGeocodePlace(placeName);
   if (!place) {
-    // Fix '21 Bis Grande Rue, Centre commercial Espace Grand Rue, 59100 ROUBAIX, FRANCE'
     log.warn(`Failed initial forwardGeocodePlace for placeName="${placeName}"`);
-    place = await forwardGeocodePlace(placeName.replace(/Bis/, ''));
-  }
-  if (!place) {
-    throw createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`);
+    Sentry.captureException(createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`));
+    status = 'draft'; // revert to draft status
+    place = {postalCode: '75000', country: 'France', locality: 'Paris', location: {type: 'Point', coordinates: [0, 0]}};
   }
   // projet/population
   const storeBrand = `${get(order, 'mission.subProject.project.store.brand', '?')}`;
@@ -140,7 +140,7 @@ export const castIvalisOrderAsMission = async order => {
     supportPhoneNumber: IVALIS_CONTACT_NUMBER,
 
     // Status
-    status: 'scheduled',
+    status,
     // positionDetails,
     provider: 'ivalis',
     providerId: `${id}`
