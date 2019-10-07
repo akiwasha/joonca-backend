@@ -24,7 +24,7 @@ stages:
 install:
   stage: install
   script:
-    - yarn config set registry https://registry.npmjs.org/
+    - yarn config set registry https://registry.npmjs.org/ # https://registry.yarnpkg.com
     - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
   cache:
