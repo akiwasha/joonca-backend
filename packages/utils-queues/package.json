@@ -16,15 +16,15 @@
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
     "async-exit-hook": "^2.0.1",
-    "bluebird": "^3.5.4",
-    "bull": "^3.9.1",
+    "bluebird": "^3.7.0",
+    "bull": "^3.11.0",
     "chalk": "^2.4.2"
   },
   "devDependencies": {
-    "@babel/cli": "^7.4.4",
-    "@babel/core": "^7.4.4",
-    "@types/bluebird": "^3.5.26",
-    "@types/bull": "^3.5.14",
-    "typescript": "^3.5.1"
+    "@babel/cli": "^7.6.2",
+    "@babel/core": "^7.6.2",
+    "@types/bluebird": "^3.5.27",
+    "@types/bull": "^3.10.3",
+    "typescript": "^3.6.3"
   }
 }

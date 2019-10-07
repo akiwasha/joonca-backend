@@ -1,6 +1,6 @@
 # @docs https://docs.gitlab.com/ee/ci/yaml
 
-image: node:10 # current lts
+image: node:12 # current lts
 
 
 variables:

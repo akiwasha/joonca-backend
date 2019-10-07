@@ -21,11 +21,11 @@
     "@joonca/utils-server": "1.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.4.4",
-    "@babel/core": "^7.4.4",
-    "@babel/node": "^7.2.2",
-    "@types/redis": "^2.8.12",
-    "jest": "^24.8.0",
-    "typescript": "^3.5.1"
+    "@babel/cli": "^7.6.2",
+    "@babel/core": "^7.6.2",
+    "@babel/node": "^7.6.2",
+    "@types/redis": "^2.8.14",
+    "jest": "^24.9.0",
+    "typescript": "^3.6.3"
   }
 }

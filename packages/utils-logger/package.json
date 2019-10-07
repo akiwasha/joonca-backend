@@ -16,18 +16,18 @@
   "dependencies": {
     "bunyan": "^1.8.12",
     "chalk": "^2.4.2",
-    "influx": "^5.4.0",
+    "influx": "^5.4.2",
     "influx-syslog": "^0.2.4",
-    "lodash": "^4.17.11",
+    "lodash": "^4.17.15",
     "mkdirp": "^0.5.1",
     "strip-ansi": "^5.2.0",
     "through2": "^3.0.1"
   },
   "devDependencies": {
-    "@babel/cli": "^7.4.4",
-    "@babel/core": "^7.4.4",
+    "@babel/cli": "^7.6.2",
+    "@babel/core": "^7.6.2",
     "@types/bunyan": "^1.8.6",
     "@types/through2": "^2.0.34",
-    "typescript": "^3.5.1"
+    "typescript": "^3.6.3"
   }
 }
