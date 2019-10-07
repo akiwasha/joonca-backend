@@ -33,7 +33,7 @@ describe('/positions', () => {
     ]);
   });
 
-  describe('POST /positions', async () => {
+  describe('POST /positions', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User');
       const body = {...getFixture('position')};

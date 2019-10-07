@@ -1,3 +1,5 @@
+import {ObjectId} from 'bson';
+
 export const user_olouvignes = {
   username: 'olouvignes@gmail.com',
   password: 'MyPassw0rd!',
@@ -55,6 +57,13 @@ export const workerBeforeOnboarding = {
   verificationCodeDate: '2019-07-09T22:35:47.861Z',
   verificationAttemptDate: '2019-07-09T22:35:51.191Z',
   verifiedAt: '2019-07-09T22:35:51.204Z'
+};
+
+export const user_mongozest = {
+  firstName: 'John',
+  lastName: 'Doe',
+  email: 'john.doe@gmail.com',
+  device: new ObjectId('1a1a836f1cf9087b520148de')
 };
 
 export const user = user_admin;

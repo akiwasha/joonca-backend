@@ -15,6 +15,17 @@ This project uses [prettier](https://prettier.io/) to enforce coherent code styl
 
 - [changelog](https://gitlab.mgcrea.io/joonca/joonca-backend/wikis/changelog)
 
+### Tips
+
+Find completed jobs with a 0 return status:
+
+```bash
+$ cat bridge-ivalis_orders-completed-dump.json | jq -c '.[] | select(.returnvalue.ok==0) | .data.recordId' | sort -nr | uniq
+"a0K1p00000b9dHGEAY"
+"a0K1p00000aoQVtEAM"
+"a0K1p00000aoLdMEAU"
+```
+
 ## Authors
 
 **Olivier Louvignes**
