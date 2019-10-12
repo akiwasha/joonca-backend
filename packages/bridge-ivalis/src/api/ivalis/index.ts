@@ -160,7 +160,7 @@ export const getEnrollment = async (id: string) => {
     resBody && resBody.enrollment && resBody.enrollment.id,
     `Unexpected getEnrollment HTTPResponse body for id="${id}"`
   );
-  return resBody as EnrollmentGetResponseBody;
+  return resBody.enrollment as EnrollmentGetResponseBody['enrollment'];
 };
 
 export const correctTimesheetById = async (id: string, timesheet: Timesheet) => {

@@ -285,8 +285,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   // Wait one second to let the backend eventually settle
   await new Promise(resolve => setTimeout(resolve, 1 * 1000));
   // Fetch back the enrollment to grab the acronym
-  const ivalisGetRes = await getIvalisEnrollment(ivalisEnrollmentId);
-  const {acronym = 'n/a'} = ivalisGetRes.enrollment;
+  const {acronym = 'n/a'} = await getIvalisEnrollment(ivalisEnrollmentId);
   // Update joonca provider
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
   await updateEnrollment(enrollmentSid, {
@@ -408,7 +407,7 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
   // Grab related enrollment
   const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisEnrollment.id},
-    projection: {_id: 1, _sid: 1}
+    projection: {_id: 1, _sid: 1, provider: 1, providerId: 1}
   });
   if (!enrollments.length) {
     log.warn(
@@ -421,7 +420,8 @@ export const updateEnrollmentFromIvalis = async (job: Job) => {
     job.progress(100);
     return {ok: 0, n: 0};
   }
-  assert(enrollments.length === 1);
+
+  assert(enrollments.length === 1, `Found ${enrollments.length} enrollments in Joonca!`);
   const enrollment = enrollments[0];
   job.progress(50);
 
