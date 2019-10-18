@@ -266,7 +266,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
 
   // Create Ivalis enrollment
   const {salary} = mission;
-  const ivalisEnrollment = {
+  const ivalisEnrollmentPayload = {
     personId,
     orderId: providerId,
     idExternal: enrollmentSid,
@@ -277,8 +277,8 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
   log.info(
     `About to create enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
   );
-  const ivalisRes = await createIvalisEnrollment(ivalisEnrollment);
-  const {id: ivalisEnrollmentId} = ivalisRes.enrollment;
+  const ivalisEnrollment = await createIvalisEnrollment(ivalisEnrollmentPayload);
+  const {id: ivalisEnrollmentId} = ivalisEnrollment;
   log.info(
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );

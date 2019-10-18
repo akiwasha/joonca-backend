@@ -143,7 +143,7 @@ export const createEnrollment = async (enrollment: EnrollmentInput) => {
   const reqBody = {enrollment: otherProps};
   const {body: resBody} = await client.post('/enrollment', {query, body: reqBody, json: true});
   assert(resBody && resBody.enrollment && resBody.enrollment.id, `Unexpected createEnrollment HTTPResponse body`);
-  return resBody as EnrollmentCreateResponseBody;
+  return resBody.enrollment as EnrollmentGetResponseBody['enrollment'];
 };
 
 export const deleteEnrollment = async (enrollmentId: string) => {
