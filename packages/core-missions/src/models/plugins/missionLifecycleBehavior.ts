@@ -356,6 +356,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
     reschedule: async (missionSid: string, missionUpdate: MissionInput = {}, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
+      assert(false, '@TODO');
       const Enrollment = Mission.otherModel('Enrollment');
       const Application = Mission.otherModel('Application');
       const {_id: userId, username} = user;

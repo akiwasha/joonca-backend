@@ -7,6 +7,7 @@ MONGODB_BIND_PORT=47017
 MONGODB_TARGET_HOST=host.docker.internal
 MONGODB_TARGET_PORT=27017
 
+exit 1;
 
 # Flags & options
 while [ $# -ne 0 ]
