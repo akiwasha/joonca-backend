@@ -30,7 +30,7 @@ dayjs.extend(utc);
 type AnyObject = {[s: string]: any};
 
 const getStartOfDay = (date = new Date()) => {
-  return new Date(Date.UTC(date.getFullYear(), date.getMonth() + 1, date.getDate()));
+  return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 };
 
 export const generateInvoicePdf = async (job: Job) => {
