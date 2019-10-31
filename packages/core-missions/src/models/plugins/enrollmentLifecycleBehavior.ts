@@ -1,5 +1,5 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
-import {Model} from '@mgcrea/mongozest';
+import {Model, OperationMap} from '@mgcrea/mongozest';
 import assert from 'assert';
 import createError from 'http-errors';
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
@@ -7,6 +7,7 @@ import {createUTCDate} from 'src/utils/date';
 import log, {chalkString} from 'src/utils/logger';
 import {EnrollmentSchema} from '../enrollment';
 import {MissionSchema} from '../mission';
+import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -150,5 +151,22 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
     if (hasConflictingEnrollment) {
       throw createError(412, 'Existing enrollment overlaps this mission dates');
     }
+  });
+
+  // Cascade deletion to applications & providers
+  model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
+    const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
+    // Cascade deletion to providers
+    await docs.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, doc: TSchema) => {
+      const soFar = await promiseSoFar;
+      if (doc.provider === 'ivalis') {
+        if (doc.status === 'confirmed') {
+          // isConfirmed?
+          const {_sid: enrollmentSid} = doc;
+          await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid});
+        }
+      }
+      return soFar;
+    }, Promise.resolve({}));
   });
 }

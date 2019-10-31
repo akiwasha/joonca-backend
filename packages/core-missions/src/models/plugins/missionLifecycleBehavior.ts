@@ -356,7 +356,6 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
     reschedule: async (missionSid: string, missionUpdate: MissionInput = {}, user: {[s: string]: any}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
-      assert(false, '@TODO');
       const Enrollment = Mission.otherModel('Enrollment');
       const Application = Mission.otherModel('Application');
       const {_id: userId, username} = user;
@@ -395,6 +394,11 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       if (enrollments.length) {
         // Drop enrollments
+        log.info(
+          `${chalkNumber(
+            enrollments.length
+          )} enrollment(s) have been rescheduled and dropped along mission=${chalkString(missionSid)}`
+        );
         await Enrollment.deleteMany({mission: missionId});
         // Revert applications to a scheduled status and re-open
         const {result: updateResult} = await Application.updateMany(
