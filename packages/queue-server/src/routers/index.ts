@@ -1,15 +1,15 @@
 // import {routers as fileRouters} from '@joonca/core-files';
-import {Router as createRouter, Request, Response, NextFunction} from 'express';
-import {requireAdminUser} from '@joonca/utils-auth';
-import {RedisOptions} from 'ioredis';
-import Arena from 'bull-arena';
-import {parse} from 'url';
-import {asyncHandler} from '@mongozest/express-resource';
-import {notificationsQueue, ordersQueue, workersQueue} from '@joonca/bridge-ivalis';
-import createError from 'http-errors';
-
-import {REDIS_URI, REDIS_PASSWORD, IS_PROD} from 'src/config/env';
+import {notificationsQueue as ivalisNotificationsQueue, ordersQueue, workersQueue} from '@joonca/bridge-ivalis';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
+import {requireAdminUser} from '@joonca/utils-auth';
+import {asyncHandler} from '@mongozest/express-resource';
+import Arena from 'bull-arena';
+import {NextFunction, Request, Response, Router as createRouter} from 'express';
+import createError from 'http-errors';
+import {RedisOptions} from 'ioredis';
+import {IS_PROD, REDIS_PASSWORD, REDIS_URI} from 'src/config/env';
+import {parse} from 'url';
 
 const {hostname: host, port, pathname} = parse(REDIS_URI);
 // Add support for a separate password input
@@ -73,7 +73,7 @@ queues.post(
     let job;
     switch (queueName) {
       case 'notifications': {
-        job = await notificationsQueue.add(jobName, req.body);
+        job = await ivalisNotificationsQueue.add(jobName, req.body);
         break;
       }
       case 'orders': {
@@ -82,6 +82,24 @@ queues.post(
       }
       case 'workers': {
         job = await workersQueue.add(jobName, req.body);
+        break;
+      }
+      default:
+        throw createError(400);
+    }
+    res.json(job);
+  })
+);
+
+queues.post(
+  '/bridge-notifications/:queueName/add/:jobName',
+  IS_PROD ? requireAdminUser : skipMiddleware,
+  asyncHandler(async (req: Request, res: Response) => {
+    const {queueName, jobName} = req.params;
+    let job;
+    switch (queueName) {
+      case 'notifications': {
+        job = await notificationsQueue.add(jobName, req.body);
         break;
       }
       default:
