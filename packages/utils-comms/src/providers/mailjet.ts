@@ -80,6 +80,11 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
     });
     const {Messages: messages} = resBody;
     const isOk = Array.isArray(messages) && messages.length > 0 && messages[0].Status === 'success';
+    log.info(
+      `Sent an email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(
+        get(from, 'email')
+      )} with result=${isOk}`
+    );
     return {ok: isOk ? 1 : 0};
   } catch (err) {
     if (err instanceof HTTPError) {
