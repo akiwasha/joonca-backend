@@ -2,7 +2,7 @@
 
 set -e # terminate on first failure
 
-command=${1:-""}
+command=${@:-""}
 
 packages=$(
   find packages -maxdepth 1 -mindepth 1 -type d -print0 | xargs -0
