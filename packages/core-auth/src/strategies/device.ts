@@ -7,7 +7,7 @@ import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_sid: 1, application: 1};
 const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1};
-const VALID_SEMVER = '>=1.2.17'; // '1.x || >=2.5.0 || 5.0.0 - 7.2.3'
+const VALID_SEMVER = '>=1.2.18'; // '1.x || >=2.5.0 || 5.0.0 - 7.2.3'
 
 export default class DeviceStrategy extends Strategy {
   name = 'device';
