@@ -47,7 +47,7 @@ export const forwardGeocode = async (query: string, options = {}) => {
     mode: 'mapbox.places',
     countries: ['FR'],
     language: ['fr-FR'],
-    types: ['address'],
+    types: ['address', 'poi'],
     proximity,
     ...options
   });
