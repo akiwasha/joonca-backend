@@ -4,11 +4,12 @@ import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import createResource from '@mongozest/express-resource';
-import {requireUser, populateUserWorker} from '@joonca/utils-auth';
+import {requireAdminUser, requireUser, populateUserWorker} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
 import {Request, Response, NextFunction} from 'express';
+import {has} from 'lodash';
 
 const router = createRouter();
 export default router;
@@ -93,6 +94,58 @@ router.post(
 // {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user.worker}]}
 createResource('Worker', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins
 }).build();
+
+router.get(
+  '/workers/:_sid/user',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: invoiceSid} = req.params;
+    const worker = await Worker.findOne({_sid: invoiceSid}, {projection: {user: 1}, population: {user: 1}});
+    if (!has(worker, 'user')) {
+      throw createError(404);
+    }
+    res.json(worker.user);
+  })
+);
+
+router.get(
+  '/workers/:_sid/devices',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: invoiceSid} = req.params;
+    const worker = await Worker.findOne({_sid: invoiceSid}, {projection: {user: 1}, population: {user: 1}});
+    if (!has(worker, 'user')) {
+      throw createError(404);
+    }
+    const Device = db.model('Device');
+    const devices = await Device.find({_id: {$in: worker.user.devices}});
+    res.json(devices);
+  })
+);
+
+router.get(
+  '/workers/:_sid/avatar',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: invoiceSid} = req.params;
+    const worker = await Worker.findOne({_sid: invoiceSid}, {projection: {user: 1}, population: {user: {avatar: 1}}});
+    if (!has(worker, 'user.avatar')) {
+      throw createError(404);
+    }
+    if (req.hostname !== 'localhost') {
+      res.redirect(303, `${req.hostname.replace('api', 'storage')}/files/contents/${worker.user.avatar}`);
+      return;
+    }
+    res.redirect(303, `/storage/files/contents/${worker.user.avatar}`);
+    return;
+  })
+);
