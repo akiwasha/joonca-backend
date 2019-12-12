@@ -16,7 +16,7 @@ export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(mode
       const soFar = await promiseSoFar;
       const {_id: fileId, path} = doc;
       const filePath = `${STORAGE_ROOT_PATH}${path}`;
-      log.info(`About to unlink file with =${chalkString(fileId)}`);
+      log.info(`About to unlink file with id=${chalkString(fileId)}`);
       try {
         soFar[fileId] = await unlinkAsync(filePath);
       } catch (err) {
@@ -26,6 +26,7 @@ export default function fileLifecycleBehavior<TSchema = {[s: string]: any}>(mode
         }
         throw err;
       }
+      log.info(`Successfully unlinked file with id=${chalkString(fileId)}`);
       return soFar;
     }, Promise.resolve({}));
   });
