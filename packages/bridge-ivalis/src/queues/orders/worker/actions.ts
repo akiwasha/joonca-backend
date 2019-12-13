@@ -122,6 +122,7 @@ export const rebuildMissionDetailsFromIvalis = async (job: Job) => {
 export const updateMissionFromIvalisOrder = async (job: Job) => {
   const {id, name, data} = job;
   const {recordId, notificationIds} = data;
+  assert(recordId, 'Missing recordId in job.data');
   const order = await getIvalisOrder(recordId);
   const {status} = order;
   log.warn(`About to update ivalis order=${chalkString(recordId)} with status=${chalkString(status)}`);
@@ -141,6 +142,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     job.progress(100);
     return {ok: 0, n: 0};
   }
+  assert(missions.length <= 1, `Found multiple missions for recordId=${recordId}`);
   const {_id: missionId, _sid: missionSid, isClosed, dateSlots: existingDateSlots} = missions[0];
   // Propagate cancellation to joonca
   // Mission has been cancelled by Ivalis
