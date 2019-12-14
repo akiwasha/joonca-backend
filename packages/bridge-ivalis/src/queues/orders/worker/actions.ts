@@ -134,7 +134,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
   const missions = await findMission({
     filter: {provider: 'ivalis', providerId: recordId},
-    projection: {_id: 1, _sid: 1, status: 1, dateSlots: 1}
+    projection: {_id: 1, _sid: 1, isClosed: 1, status: 1, dateSlots: 1}
   });
   if (!missions.length) {
     log.warn(`Failed to find order=${chalkString(recordId)} as a an existing mission in Joonca`);
