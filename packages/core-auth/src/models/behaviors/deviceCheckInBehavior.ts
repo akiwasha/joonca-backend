@@ -35,6 +35,7 @@ export default function deviceCheckInBehavior(model) {
         // Refresh ownership (last user)
         update.ownedBy = reqUser._id;
       }
+      log.debug(`About to Device.findOneAndUpdate ${JSON.stringify({udid, update})}`);
       let {value: device} = await Device.findOneAndUpdate(
         {udid},
         {$set: update},
