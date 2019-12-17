@@ -262,7 +262,7 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   });
 
   const {clientStatus} = application;
-  if (['accepted', 'scheduled'].includes(clientStatus)) {
+  if (!['accepted', 'scheduled'].includes(clientStatus)) {
     log.warn(
       `Client status for application=${chalkString(
         applicationSid
