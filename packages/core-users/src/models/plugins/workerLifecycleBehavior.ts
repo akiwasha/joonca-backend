@@ -32,9 +32,9 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
       const errors = [];
 
       // Must have an experience
-      if (isEmpty(worker.experiences)) {
-        errors.push('Worker must have filled at least one experience to apply');
-      }
+      // if (isEmpty(worker.experiences)) {
+      //   errors.push('Worker must have filled at least one experience to apply');
+      // }
       // Must have a certificate
       if (isEmpty(worker.certificates)) {
         errors.push('Worker must have filled at least one experience to apply');
@@ -56,9 +56,9 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
         errors.push('Worker legal identity document has not been verified yet');
       }
       // Must have a valid bankAccount
-      if (isEmpty(worker.bankAccount) || !worker.bankAccount.iban) {
-        errors.push('Worker must have filled its bankAccount number');
-      }
+      // if (isEmpty(worker.bankAccount) || !worker.bankAccount.iban) {
+      //   errors.push('Worker must have filled its bankAccount number');
+      // }
       // Finally throw error
       if (errors.length) {
         log.warn(
