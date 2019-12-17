@@ -7,6 +7,62 @@ import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
 import templates from 'src/templates';
 import {getMission, getApplication, getUserDevices} from 'src/api/joonca';
 
+// Debug
+
+export const debugSendSms = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {from, to, text = 'test'} = data;
+  assert(from, 'Missing `from` in job data');
+  assert(to, 'Missing `to` in job data');
+  log.info(`Sending a new debug SMS from=${chalkString(from)} to=${chalkString(to)} with text=${chalkString(text)}`);
+  const res = await sendSms({from, to, text});
+  log.debug(`sendSms returned=${chalkString(JSON.stringify(res))}`);
+  return res;
+};
+
+export const debugSendEmail = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {from, to, subject = 'test', text = 'test', html} = data;
+  assert(from, 'Missing `from` in job data');
+  assert(to, 'Missing `to` in job data');
+  log.info(
+    `Sending a new debug Email from=${chalkString(from)} to=${chalkString(to)} with subject=${chalkString(subject)}`
+  );
+  const res = await sendEmail({from, to, subject, text, html});
+  log.debug(`sendEmail returned=${chalkString(JSON.stringify(res))}`);
+  return res;
+};
+
+export const debugSendNotificationToUser = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {userSid, subject = 'test', text = 'test', route} = data;
+  assert(userSid, 'Missing `userSid` in job data');
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (!devices.length) {
+    log.warn(`User with sid=${chalkString(userSid)} has no devices`);
+    return;
+  }
+  const to = devices.map(device => device.notifications.userId);
+  // const route = `/applications/${applicationSid}`;
+  log.info(
+    `Sending a new debug Notification to user with sid=${chalkString(userSid)} with subject=${chalkString(subject)}`
+  );
+  const res = await sendNotification({
+    to,
+    headings: {en: subject},
+    contents: {en: text},
+    collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
+    data: {route}
+  });
+  log.debug(`sendNotification returned=${chalkString(JSON.stringify(res))}`);
+  return res;
+};
+
+// Prod
+
 export const notifyUserAboutVerificationCode = async (job: Job) => {
   const {id, name: jobName, data} = job;
   // d('notifyUserAboutVerificationCode', {id, name, data});
@@ -310,10 +366,9 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
       to,
       headings: {en: subject},
       contents: {en: text},
-      collapse_id: route,
+      collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
       data: {route}
     });
-    log.debug(JSON.stringify(notifRes));
   }
 
   return {ok: 1};
@@ -371,7 +426,7 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
       to,
       headings: {en: subject},
       contents: {en: text},
-      collapse_id: route,
+      collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
       data: {route}
     });
   }
