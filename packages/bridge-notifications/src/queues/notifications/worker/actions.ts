@@ -313,6 +313,7 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
       collapse_id: route,
       data: {route}
     });
+    log.debug(JSON.stringify(notifRes));
   }
 
   return {ok: 1};
