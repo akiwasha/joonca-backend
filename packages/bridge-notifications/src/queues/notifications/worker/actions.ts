@@ -358,18 +358,20 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
     filter: {'notifications.isEnabled': true},
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
-  if (devices.length) {
-    const to = devices.map(device => device.notifications.userId);
-    const route = `/applications/${applicationSid}`;
-    log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
-    const notifRes = await sendNotification({
-      to,
-      headings: {en: subject},
-      contents: {en: text},
-      collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
-      data: {route}
-    });
+  if (!devices.length) {
+    log.warn(`User with sid=${chalkString(userSid)} has no devices`);
+    return {ok: 1};
   }
+  const to = devices.map(device => device.notifications.userId);
+  const route = `/applications/${applicationSid}`;
+  log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
+  const notifRes = await sendNotification({
+    to,
+    headings: {en: subject},
+    contents: {en: text},
+    collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
+    data: {route}
+  });
 
   return {ok: 1};
 };
