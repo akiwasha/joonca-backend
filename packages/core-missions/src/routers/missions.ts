@@ -1,8 +1,8 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {Model, ObjectId} from '@mgcrea/mongozest';
-import createResource from '@mongozest/express-resource';
+import {Model, ObjectId} from '@mongozest/core';
+import createResource from '@mongozest/resource';
 
 import {requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
 import {MissionSchema} from 'src/models/mission';

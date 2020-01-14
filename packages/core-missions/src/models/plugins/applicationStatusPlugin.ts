@@ -1,5 +1,5 @@
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
+import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {ApplicationSchema} from '../application';
 

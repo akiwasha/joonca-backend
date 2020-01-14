@@ -1,5 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, lastModifiedPlugin, shortIdPlugin, ObjectId} from '@mgcrea/mongozest';
+import {Model, ObjectId} from '@mongozest/core';
+import {lastModifiedPlugin, shortIdPlugin} from '@mongozest/plugins';
 import defaultPlugins from './plugins/defaultPlugins';
 // import {isEmail, isMobilePhone} from 'validator';
 

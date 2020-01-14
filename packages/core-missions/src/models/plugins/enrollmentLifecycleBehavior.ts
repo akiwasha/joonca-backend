@@ -1,5 +1,5 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
-import {Model, OperationMap} from '@mgcrea/mongozest';
+import {Model, OperationMap} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';

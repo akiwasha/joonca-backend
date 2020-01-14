@@ -1,5 +1,5 @@
 // import createError from 'http-errors';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import useragent from 'useragent';
 
 const parseUserAgent = (userAgent: string) => useragent.parse(userAgent).toJSON();

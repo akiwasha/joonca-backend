@@ -2,7 +2,7 @@
 // import {notificationsQueue} from '@joonca/bridge-notifications';
 // import createError from 'http-errors';
 // import assert from 'assert';
-import {Model, OperationMap} from '@mgcrea/mongozest';
+import {Model, OperationMap} from '@mongozest/core';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 
 export default function userLifecycleBehavior<TSchema>(model: Model<TSchema>) {

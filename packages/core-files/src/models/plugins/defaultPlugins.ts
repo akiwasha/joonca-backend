@@ -8,7 +8,7 @@ import {
   schemaValidationPlugin,
   collectionDefaultsPlugin,
   shortIdPlugin
-} from '@mgcrea/mongozest';
+} from '@mongozest/plugins';
 
 export default [
   createdByPlugin,

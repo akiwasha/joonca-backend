@@ -9,7 +9,7 @@ import exitHook from 'async-exit-hook';
 import baseLog from '@joonca/utils-logger';
 import chalk from 'chalk';
 import {parse} from 'url';
-import createMongo, {ObjectId} from '@mgcrea/mongozest';
+import createMongo, {ObjectId} from '@mongozest/core';
 
 import {
   RELEASE_NAME,

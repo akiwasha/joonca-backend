@@ -1,5 +1,5 @@
 import {populateUserWorker, requireUser, requireAdminUser} from '@joonca/utils-auth';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';

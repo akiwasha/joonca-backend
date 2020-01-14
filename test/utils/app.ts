@@ -4,7 +4,7 @@ import {inspect, promisify} from 'util';
 import express from 'express';
 import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
-import createMongo, {ObjectId, Model} from '@mgcrea/mongozest';
+import createMongo, {ObjectId, Model} from '@mongozest/core';
 import {Application, Request, Response, NextFunction} from 'express';
 import {upperFirst, camelCase, cloneDeep} from 'lodash';
 import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';

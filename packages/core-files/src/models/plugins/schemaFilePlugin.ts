@@ -1,4 +1,4 @@
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import {has, get, set, isString, isUndefined} from 'lodash';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import createError from 'http-errors';

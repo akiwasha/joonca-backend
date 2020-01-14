@@ -12,7 +12,6 @@ module.exports = {
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/src/$1',
     '^@joonca/([^/]+)$': '<rootDir>/../$1/src',
-    '^@mongozest/([^/]+)$': '<rootDir>/../mongozest-$1/src',
     '^@mgcrea/([^/]+)$': '<rootDir>/../$1/src'
   }
   // transform: {

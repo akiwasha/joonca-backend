@@ -6,7 +6,7 @@ import assert from 'assert';
 import createError from 'http-errors';
 
 import {Timesheet} from '../timesheet';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import {isPlainObject} from 'lodash';
 
 export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(model: Model<TSchema>) {

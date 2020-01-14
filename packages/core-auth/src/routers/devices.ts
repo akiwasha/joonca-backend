@@ -5,12 +5,12 @@ import asyncHandler from 'express-async-handler';
 import {requireUser} from '@joonca/utils-auth';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types
 import {Request, Response, NextFunction} from 'express';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 
 const router = createRouter();
 export default router;

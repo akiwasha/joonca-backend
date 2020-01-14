@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import {isEmail, isMobilePhone} from 'validator';
 import {addressSchema, legalEntitySchema} from './schemas';
 

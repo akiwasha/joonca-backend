@@ -1,6 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 
-import {Model, Schema, ObjectId} from '@mgcrea/mongozest';
+import {Model, Schema, ObjectId} from '@mongozest/core';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
 import missionDatesPlugin, {MissionSchemaDatesProps} from './plugins/missionDatesPlugin';

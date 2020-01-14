@@ -3,7 +3,7 @@ import {IS_DEV, IS_PROD} from 'src/config/env';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 
 // @types
-import {Model, ObjectId} from '@mgcrea/mongozest';
+import {Model, ObjectId} from '@mongozest/core';
 import log from 'src/utils/logger';
 
 import {isTestMobilePhone} from '../user';

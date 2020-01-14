@@ -1,4 +1,4 @@
-import {Model, ObjectId, SchemaProperties} from '@mgcrea/mongozest';
+import {Model, ObjectId, SchemaProperties} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
 import applicationStatusPlugin, {ApplicationSchemaStatusProps} from './plugins/applicationStatusPlugin';

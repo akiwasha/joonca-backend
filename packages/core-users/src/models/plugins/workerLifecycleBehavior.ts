@@ -2,7 +2,7 @@
 // import {notificationsQueue} from '@joonca/bridge-notifications';
 // import createError from 'http-errors';
 // import assert from 'assert';
-import {Model, OperationMap, ObjectId} from '@mgcrea/mongozest';
+import {Model, OperationMap, ObjectId} from '@mongozest/core';
 import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
 import log, {chalkString} from 'src/utils/logger';
 import {has, isEmpty, pick} from 'lodash';

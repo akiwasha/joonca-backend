@@ -1,5 +1,5 @@
 import bcrypt from 'bcrypt';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 
 const DEFAULT_SALT_WORK_FACTOR = 10;

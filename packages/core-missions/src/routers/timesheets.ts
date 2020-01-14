@@ -1,7 +1,7 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import {populateUserWorker, requireUser} from '@joonca/utils-auth';
 import {Decimal128} from 'mongodb';
 

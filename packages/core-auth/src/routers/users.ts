@@ -5,7 +5,7 @@ import asyncHandler from 'express-async-handler';
 import {requireUser} from '@joonca/utils-auth';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import defaultPlugins from './plugins/defaultPlugins';
 
 // @types

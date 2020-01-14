@@ -1,5 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, caseTransformPlugin} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
+import {caseTransformPlugin} from '@mongozest/plugins';
 import {isEmail, isMobilePhone} from 'validator';
 
 import defaultPlugins from './plugins/defaultPlugins';

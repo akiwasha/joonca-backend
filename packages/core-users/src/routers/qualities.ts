@@ -1,5 +1,5 @@
 import {Router as createRouter} from 'express';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import {requireUser} from '@joonca/utils-auth';
 import defaultPlugins from './plugins/defaultPlugins';
 

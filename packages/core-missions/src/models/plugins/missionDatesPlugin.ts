@@ -1,4 +1,4 @@
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import assert from 'assert';
 import {DateSlot} from 'src/models/schemas';
 import {FilterQuery, UpdateQuery} from 'mongodb';

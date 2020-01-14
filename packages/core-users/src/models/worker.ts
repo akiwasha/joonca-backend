@@ -1,5 +1,5 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, schemaFakerPlugin, Schema, ObjectId} from '@mgcrea/mongozest';
+import {Model, schemaFakerPlugin, Schema, ObjectId} from '@mongozest/core';
 import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 'validator';
 
 import defaultPlugins from './plugins/defaultPlugins';

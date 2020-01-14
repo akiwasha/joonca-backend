@@ -3,7 +3,7 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import createError from 'http-errors';
 import assert from 'assert';
-import {Model, OperationMap} from '@mgcrea/mongozest';
+import {Model, OperationMap} from '@mongozest/core';
 import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
 import {MissionSchema} from '../mission';
 import {ApplicationSchema} from '../application';

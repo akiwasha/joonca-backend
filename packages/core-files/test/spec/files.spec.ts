@@ -1,7 +1,7 @@
 import fs from 'fs';
 import {makeFetch} from 'supertest-fetch';
 import FormData from 'form-data';
-import {ObjectId} from '@mgcrea/mongozest';
+import {ObjectId} from '@mongozest/core';
 import {models as authModels} from '@joonca/core-auth';
 import {models as usersModels} from '@joonca/core-users';
 

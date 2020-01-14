@@ -1,5 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mgcrea/mongozest';
+import {ObjectId} from '@mongozest/core';
 import {values} from 'lodash';
 import tmp from 'tmp';
 
@@ -32,7 +32,7 @@ describe('/users', () => {
   });
 
   describe('POST /users', () => {
-    it('should return 200 when payload is valid', async () => {
+    it.only('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.admin');
       const reqBody = {
         ...getFixture('user.fmarchal')

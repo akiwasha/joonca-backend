@@ -1,4 +1,4 @@
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
 
 export default class Group extends Model {

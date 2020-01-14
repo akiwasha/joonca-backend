@@ -1,5 +1,5 @@
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mgcrea/mongozest';
+import {ObjectId} from '@mongozest/core';
 import tmp from 'tmp';
 import {models as authModels} from '@joonca/core-auth';
 import {models as fileModels} from '@joonca/core-files';

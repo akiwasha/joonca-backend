@@ -1,4 +1,4 @@
-import {Model, ObjectId, SchemaProperties, Schema} from '@mgcrea/mongozest';
+import {Model, ObjectId, SchemaProperties, Schema} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
 import enrollmentLifecycleBehavior from './plugins/enrollmentLifecycleBehavior';
 import enrollmentStatusPlugin, {EnrollmentSchemaStatusProps} from './plugins/enrollmentStatusPlugin';

@@ -1,6 +1,6 @@
 import express from 'express';
 import createError from 'http-errors';
-import createMongo from '@mgcrea/mongozest';
+import createMongo from '@mongozest/core';
 import {createClient as createRedis} from 'redis';
 import {promisify} from 'util';
 import baseLog, {Logger} from '@joonca/utils-logger';
@@ -11,7 +11,7 @@ import {IS_PROD, MONGODB_URI, MONGODB_ROOT_PASSWORD, REDIS_URI, REDIS_PASSWORD, 
 
 // @types
 import {Application, Router, Handler} from 'express';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 
 export interface AppConfig {
   name: string;

@@ -15,16 +15,17 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
+    "@mongozest/core": "^0.2.3",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.7.0",
     "bull": "^3.11.0",
     "chalk": "^2.4.2"
   },
   "devDependencies": {
-    "@babel/cli": "^7.6.2",
-    "@babel/core": "^7.6.2",
-    "@types/bluebird": "^3.5.27",
-    "@types/bull": "^3.10.3",
-    "typescript": "^3.6.3"
+    "@babel/cli": "^7.8.3",
+    "@babel/core": "^7.8.3",
+    "@types/bluebird": "^3.5.29",
+    "@types/bull": "^3.10.6",
+    "typescript": "^3.7.4"
   }
 }

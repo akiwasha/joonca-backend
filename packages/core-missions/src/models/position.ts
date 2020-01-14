@@ -1,4 +1,4 @@
-import {Model, lastModifiedPlugin, schemaIndexesPlugin, collectionDefaultsPlugin} from '@mgcrea/mongozest';
+import {Model, lastModifiedPlugin, schemaIndexesPlugin, collectionDefaultsPlugin} from '@mongozest/core';
 import {isURL} from 'validator';
 import defaultPlugins from './plugins/defaultPlugins';
 

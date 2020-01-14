@@ -1,12 +1,12 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import {requireUser} from '@joonca/utils-auth';
 
 import {PUBLIC_POSITIONS_PROJECTION, PUBLIC_POSITIONS_THROTTLE} from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
 import {throttle} from 'lodash';
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 
 const router = createRouter();
 export default router;

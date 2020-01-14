@@ -1,4 +1,4 @@
-import {Model, JsonSchema, Schema, ObjectId} from '@mgcrea/mongozest';
+import {Model, JsonSchema, Schema, ObjectId} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
 // import invoiceStatusPlugin, {InvoiceStatusProps} from './plugins/invoiceStatusPlugin';
 import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';

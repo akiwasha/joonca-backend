@@ -2,7 +2,7 @@ import createError from 'http-errors';
 import {Strategy} from 'passport';
 import {Request} from 'express';
 import {satisfies} from 'semver';
-import {includesObjectId} from '@mgcrea/mongozest';
+import {includesObjectId} from '@mongozest/core';
 import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_sid: 1, application: 1};

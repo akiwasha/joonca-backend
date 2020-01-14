@@ -3,7 +3,7 @@ import {notificationsQueue as ivalisNotificationsQueue, ordersQueue, workersQueu
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 import {requireAdminUser} from '@joonca/utils-auth';
-import {asyncHandler} from '@mongozest/express-resource';
+import asyncHandler from 'express-async-handler';
 import Arena from 'bull-arena';
 import {NextFunction, Request, Response, Router as createRouter} from 'express';
 import createError from 'http-errors';

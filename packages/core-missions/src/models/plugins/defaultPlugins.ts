@@ -10,7 +10,7 @@ import {
   schemaValidationPlugin,
   shortIdPlugin,
   trimPlugin
-} from '@mgcrea/mongozest';
+} from '@mongozest/plugins';
 
 import {schemaFilePlugin} from '@joonca/core-files';
 

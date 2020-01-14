@@ -7,7 +7,7 @@ import asyncHandler from 'express-async-handler';
 import {ObjectId} from 'mongodb';
 import createError from 'http-errors';
 import {requireUser, requireAdminUser} from '@joonca/utils-auth';
-import createResource from '@mongozest/express-resource';
+import createResource from '@mongozest/resource';
 import defaultPlugins from './plugins/defaultPlugins';
 
 import {STORAGE_ROOT_PATH, STORAGE_MAX_FILE_SIZE} from './../config/env';

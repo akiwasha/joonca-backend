@@ -10,7 +10,7 @@ import {safelyMove, unlinkAsync} from 'src/utils/file';
 import {STORAGE_ROOT_PATH} from 'src/config/env';
 
 // @types
-import {Model} from '@mgcrea/mongozest';
+import {Model} from '@mongozest/core';
 import {FilterQuery} from 'mongodb';
 
 export default function fileUploadBehavior(model: Model) {

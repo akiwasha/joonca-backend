@@ -1,4 +1,4 @@
-import {JsonSchema} from '@mgcrea/mongozest';
+import {JsonSchema} from '@mongozest/core';
 
 export type GeoPoint = {
   type: 'Point';

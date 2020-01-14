@@ -1,6 +1,6 @@
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
 import createError from 'http-errors';
-import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mgcrea/mongozest';
+import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
 import {Timesheet} from '../timesheet';
 import assert from 'assert';

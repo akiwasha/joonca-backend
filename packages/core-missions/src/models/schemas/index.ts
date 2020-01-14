@@ -1,4 +1,4 @@
-import {JsonSchema} from '@mgcrea/mongozest';
+import {JsonSchema} from '@mongozest/core';
 import {isMobilePhone, isEmail} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
 
