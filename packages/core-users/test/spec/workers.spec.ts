@@ -276,7 +276,7 @@ describe('/workers', () => {
 
     it('should return 200 with a profile picture', async () => {
       const {_id: userId} = await insertFixture('user.worker');
-      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const tmpFileName = tmp.fileSync({tmpdir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
         owner: userId,
         uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,

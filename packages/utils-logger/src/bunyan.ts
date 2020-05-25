@@ -94,7 +94,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
           message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
         }
         isPristine = false;
-        console[IS_TEST ? 'error' : 'log'](message);
+        console[IS_TEST ? 'log' : 'error'](message);
         callback();
       })
     }

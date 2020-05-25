@@ -50,7 +50,7 @@ describe('/positions', () => {
 
     it('should return 200 when payload is valid with a picture', async () => {
       const {_id: userId} = await insertFixture('User');
-      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const tmpFileName = tmp.fileSync({tmpdir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
         owner: userId,
         uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,

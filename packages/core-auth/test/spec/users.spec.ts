@@ -1,15 +1,13 @@
-import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mongozest/core';
+import {models as fileModels} from '@joonca/core-files';
+import {models as missionModels} from '@joonca/core-missions';
+import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
+import {makeFetch} from 'supertest-fetch';
 import tmp from 'tmp';
-
-import config from './../../src/config/app';
 import models from '../../src/models';
 import router from '../../src/routers/users';
-import {models as fileModels} from '@joonca/core-files';
-import {models as userModels} from '@joonca/core-users';
-import {models as missionModels} from '@joonca/core-missions';
 import {createTestApp, getDbName} from '../../test/utils';
+import config from './../../src/config/app';
 
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({config, routers: [router]});
@@ -32,7 +30,7 @@ describe('/users', () => {
   });
 
   describe('POST /users', () => {
-    it.only('should return 200 when payload is valid', async () => {
+    it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.admin');
       const reqBody = {
         ...getFixture('user.fmarchal')
@@ -50,7 +48,7 @@ describe('/users', () => {
 
     it('should support avatar upload', async () => {
       const {_id: userId} = await insertFixture('User.admin');
-      const tmpFileName = tmp.fileSync({dir: '/tmp'}).name;
+      const tmpFileName = tmp.fileSync({tmpdir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
         owner: userId,
         uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,

@@ -4,4 +4,4 @@ export const IS_TEST: boolean = NODE_ENV === 'test';
 
 export const MAPBOX_API_TOKEN: string =
   process.env.MAPBOX_API_TOKEN ||
-  'pk.eyJ1IjoibWdjcmVhIiwiYSI6ImNqb2RobWxhMzE3Z2Yza3E5MTRpZzlocngifQ.6dKHQZrgI5fdeWizqSxRcg';
+  'pk.eyJ1IjoibWdjcmVhIiwiYSI6ImNrNmppOWR1NzA5OHUzZm83NW9vNzR6NXMifQ.pAv60KyeSgwRimEOyGyG5Q';

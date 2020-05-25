@@ -12,7 +12,7 @@ const FIXTURES = {
 };
 
 // export const fetchApiAccount = async () => {
-//   const {body} = await client.get('/apiaccount');
+//   const {body} = await client.get('apiaccount');
 //   // await writeFile(`${__dirname}/out.json`, JSON.stringify({body}, null, 2));
 //   return body;
 // };

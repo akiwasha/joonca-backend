@@ -14,7 +14,7 @@ const parseQueryParams = (queryParams: {[s: string]: any}) =>
 export const fetchMissions = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = new URLSearchParams(searchParams);
-  const {body} = await client.get('/missions', {query, json: true});
+  const {body} = await client.get('missions', {query, json: true});
   return body;
 };
 export const fetchPastMissions = async ({filter, ...otherQueryParams}: {[s: string]: any} = {}) => {
@@ -34,7 +34,7 @@ export const terminateMission = async (sid: string) => {
 export const fetchApplications = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = new URLSearchParams(searchParams);
-  const {body} = await client.get('/applications', {query, json: true});
+  const {body} = await client.get('applications', {query, json: true});
   return body;
 };
 export const terminateApplication = async (sid: string) => {
@@ -67,7 +67,7 @@ export const getTimesheet = async (sid: string, queryParams: {[s: string]: any} 
 
 export const createInvoice = async (invoice: InvoiceInput) => {
   assert(invoice);
-  const {body} = await client.post('/invoices', {body: invoice, json: true});
+  const {body} = await client.post('invoices', {body: invoice, json: true});
   return body;
 };
 
