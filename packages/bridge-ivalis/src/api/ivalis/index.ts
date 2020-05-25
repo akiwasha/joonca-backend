@@ -7,12 +7,12 @@ import {IS_PROD} from 'src/config/env';
 import log, {chalkNumber} from 'src/utils/logger';
 
 export const fetchApiAccount = async () => {
-  const {body} = await client.get('/apiaccount');
+  const {body} = await client.get('apiaccount');
   return body;
 };
 
 export const fetchNotifications = async () => {
-  const {body} = await client.get('/notification');
+  const {body} = await client.get('notification');
   // Checks
   assert(isPlainObject(body) && body.hasOwnProperty('notifications'), 'Unexpected Ivalis API response format');
   let {list = []} = body.notifications;
@@ -37,7 +37,7 @@ export const acknowledgeNotifications = async (list: Array<string> = []) => {
   }
   log.debug(`About to acknowledge${chalkNumber(list.length)} notifications`);
   const reqBody = {notifications: {list: list.map(id => ({id}))}};
-  const {body: resBody} = await client.post('/notification/acknowledge', {body: reqBody, json: true});
+  const {body: resBody} = await client.post('notification/acknowledge', {body: reqBody, json: true});
   // return resBody;
   return {ok: 1};
 };
@@ -100,7 +100,7 @@ export type PersonResponseBody = {
 
 export const createPerson = async (person: PersonInput) => {
   const reqBody = {person};
-  const {body: resBody} = await client.post('/person', {body: reqBody, json: true});
+  const {body: resBody} = await client.post('person', {body: reqBody, json: true});
   assert(resBody && resBody.person && resBody.person.id, 'Unexpected createPerson HTTPResponse body');
   return resBody as PersonResponseBody;
 };
@@ -139,9 +139,12 @@ export type EnrollmentGetResponseBody = {
 
 export const createEnrollment = async (enrollment: EnrollmentInput) => {
   const {personId, orderId, ...otherProps} = enrollment;
-  const query = new URLSearchParams([['personId', personId], ['orderId', orderId]]);
+  const query = new URLSearchParams([
+    ['personId', personId],
+    ['orderId', orderId]
+  ]);
   const reqBody = {enrollment: otherProps};
-  const {body: resBody} = await client.post('/enrollment', {query, body: reqBody, json: true});
+  const {body: resBody} = await client.post('enrollment', {query, body: reqBody, json: true});
   assert(resBody && resBody.enrollment && resBody.enrollment.id, `Unexpected createEnrollment HTTPResponse body`);
   return resBody.enrollment as EnrollmentGetResponseBody['enrollment'];
 };

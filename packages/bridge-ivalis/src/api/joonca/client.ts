@@ -1,20 +1,18 @@
-import {RequestOptions} from 'https';
-import got, {Response, RetryFunction} from 'got';
+import got from 'got';
 import {USER_AGENT, JOONCA_API_ENDPOINT, JOONCA_IVALIS_API_KEY} from 'src/config/env';
 import log, {chalk} from 'src/utils/logger';
 
 const name = 'Joonca';
 const client = got.extend({
-  baseUrl: JOONCA_API_ENDPOINT,
-  // responseType: 'json',
-  json: true,
+  prefixUrl: JOONCA_API_ENDPOINT,
+  responseType: 'json',
   headers: {
     Authorization: `ApiKey ${JOONCA_IVALIS_API_KEY}`,
     'User-Agent': USER_AGENT
   },
   hooks: {
     afterResponse: [
-      (response: Response<string>, retryWithMergedOptions: RetryFunction) => {
+      (response, _retryWithMergedOptions) => {
         const {body, statusCode} = response;
         if (statusCode !== 200) {
           log.warn(
@@ -26,7 +24,7 @@ const client = got.extend({
       }
     ],
     beforeRequest: [
-      (requestOptions: RequestOptions) => {
+      (requestOptions) => {
         const {method = '', href = ''} = requestOptions;
         log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${href}"`)} using ${name} API`);
       }

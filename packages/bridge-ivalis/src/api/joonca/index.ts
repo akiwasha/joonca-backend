@@ -18,13 +18,13 @@ const parseQueryParams = (queryParams: {[s: string]: any}) =>
 
 export const createMission = async (mission: MissionInput) => {
   assert(mission);
-  const {body} = await client.post('/missions', {body: mission, json: true});
+  const {body} = await client.post('missions', {body: mission, json: true});
   return body;
 };
 
 export const createTimesheet = async (mission: TimesheetInput) => {
   assert(mission);
-  const {body} = await client.post('/timesheets', {body: mission, json: true});
+  const {body} = await client.post('timesheets', {body: mission, json: true});
   return body;
 };
 
@@ -67,35 +67,35 @@ export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput)
 export const findMission = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('/missions', {query, json: true});
+  const {body} = await client.get('missions', {query, json: true});
   return body;
 };
 
 export const findApplication = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('/applications', {query, json: true});
+  const {body} = await client.get('applications', {query, json: true});
   return body;
 };
 
 export const findEnrollment = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('/enrollments', {query, json: true});
+  const {body} = await client.get('enrollments', {query, json: true});
   return body;
 };
 
 export const findTimesheet = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('/timesheets', {query, json: true});
+  const {body} = await client.get('timesheets', {query, json: true});
   return body;
 };
 
 export const findWorker = async (queryParams: {[s: string]: any} = {}) => {
   const searchParams = parseQueryParams(queryParams);
   const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('/workers', {query, json: true});
+  const {body} = await client.get('workers', {query, json: true});
   return body;
 };
 

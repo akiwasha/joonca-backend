@@ -29,14 +29,14 @@ Object {
     "locality": "Saint-Malo",
     "location": Object {
       "coordinates": Array [
-        -1.996748,
-        48.623441,
+        -1.9956731,
+        48.6244663,
       ],
       "type": "Point",
     },
     "name": "C.C. Carrefour La Madeleine - avenue de la Flaudais, 35400 SAINT-MALO, FRANCE",
     "postalCode": "35400",
-    "route": "Avenue De La Flaudaie",
+    "route": "Avenue De La Flaudais",
     "streetNumber": undefined,
   },
   "placeDetails": "",
@@ -85,8 +85,8 @@ Object {
     "locality": "Colmar",
     "location": Object {
       "coordinates": Array [
-        7.354268,
-        48.078249,
+        7.354317,
+        48.078241,
       ],
       "type": "Point",
     },
