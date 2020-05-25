@@ -22,6 +22,7 @@
     "@mongozest/core": "^0.2.3",
     "@mongozest/plugins": "^0.2.3",
     "@mongozest/resource": "^0.2.3",
+    "await-to-js": "^2.1.1",
     "connect-redis": "^4.0.3",
     "express": "^4.17.1",
     "express-async-handler": "^1.1.4",

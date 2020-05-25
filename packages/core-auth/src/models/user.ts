@@ -6,7 +6,8 @@ import {isEmail, isMobilePhone} from 'validator';
 import defaultPlugins from './plugins/defaultPlugins';
 import userLifecyclePlugin from './plugins/userLifecycleBehavior';
 import hashPasswordPlugin from './plugins/hashPasswordPlugin';
-import userSignUpBehavior from './behaviors/userSignUpBehavior';
+import workerSignUpBehavior from './behaviors/workerSignUpBehavior';
+import clientSignUpBehavior from './behaviors/clientSignUpBehavior';
 import userLogInBehavior from './behaviors/userLogInBehavior';
 
 export const isTestMobilePhone = (value: any) => /^(\+?33|0)93462\d{4}$/.test(value);
@@ -60,7 +61,8 @@ export default class User extends Model {
   static plugins = [
     hashPasswordPlugin,
     caseTransformPlugin,
-    userSignUpBehavior,
+    workerSignUpBehavior,
+    clientSignUpBehavior,
     userLogInBehavior,
     userLifecyclePlugin,
     ...defaultPlugins
