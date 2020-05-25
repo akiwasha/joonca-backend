@@ -15,19 +15,19 @@
   "license": "UNLICENSED",
   "dependencies": {
     "bunyan": "^1.8.12",
-    "chalk": "^2.4.2",
-    "influx": "^5.4.2",
+    "chalk": "^4.0.0",
+    "influx": "^5.5.1",
     "influx-syslog": "^0.2.4",
     "lodash": "^4.17.15",
-    "mkdirp": "^0.5.1",
-    "strip-ansi": "^5.2.0",
+    "mkdirp": "^1.0.4",
+    "strip-ansi": "^6.0.0",
     "through2": "^3.0.1"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.3",
-    "@babel/core": "^7.8.3",
+    "@babel/cli": "^7.8.4",
+    "@babel/core": "^7.9.6",
     "@types/bunyan": "^1.8.6",
-    "@types/through2": "^2.0.34",
-    "typescript": "^3.7.4"
+    "@types/through2": "^2.0.36",
+    "typescript": "^3.9.3"
   }
 }

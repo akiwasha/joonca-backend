@@ -15,18 +15,18 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@sentry/node": "^5.10.2",
-    "@slack/webhook": "^5.0.2",
-    "got": "^9.6.0",
+    "@sentry/node": "^5.15.5",
+    "@slack/webhook": "^5.0.3",
+    "got": "^11.1.4",
     "http-errors": "^1.7.3",
     "lodash": "^4.17.15",
-    "mjml": "^4.5.1"
+    "mjml": "^4.6.3"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.3",
-    "@babel/core": "^7.8.3",
+    "@babel/cli": "^7.8.4",
+    "@babel/core": "^7.9.6",
     "@types/bunyan": "^1.8.6",
-    "@types/through2": "^2.0.34",
-    "typescript": "^3.7.4"
+    "@types/through2": "^2.0.36",
+    "typescript": "^3.9.3"
   }
 }

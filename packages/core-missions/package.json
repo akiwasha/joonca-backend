@@ -25,25 +25,25 @@
     "@mongozest/core": "^0.2.3",
     "@mongozest/plugins": "^0.2.3",
     "@mongozest/resource": "^0.2.3",
-    "bcrypt": "^3.0.6",
-    "dayjs": "^1.8.16",
+    "bcrypt": "^4.0.1",
+    "dayjs": "^1.8.27",
     "express": "^4.17.1",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.7.3",
-    "validator": "^11.1.0"
+    "validator": "^13.0.0"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.3",
-    "@babel/core": "^7.8.3",
+    "@babel/cli": "^7.8.4",
+    "@babel/core": "^7.9.6",
     "@types/bcrypt": "^3.0.0",
     "@types/http-errors": "^1.6.3",
-    "@types/jest": "^24.0.25",
-    "@types/lodash": "^4.14.149",
-    "@types/validator": "^12.0.1",
-    "babel-jest": "^24.9.0",
-    "jest": "^24.9.0",
-    "moment": "^2.24.0",
+    "@types/jest": "^25.2.3",
+    "@types/lodash": "^4.14.152",
+    "@types/validator": "^13.0.0",
+    "babel-jest": "^26.0.1",
+    "jest": "^26.0.1",
+    "moment": "^2.26.0",
     "supertest-fetch": "^1.4.1",
-    "typescript": "^3.7.4"
+    "typescript": "^3.9.3"
   }
 }

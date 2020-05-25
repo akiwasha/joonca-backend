@@ -15,15 +15,15 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@mapbox/mapbox-sdk": "^0.7.0",
+    "@mapbox/mapbox-sdk": "^0.10.0",
     "http-errors": "^1.7.3",
     "lodash": "^4.17.15"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.3",
-    "@babel/core": "^7.8.3",
+    "@babel/cli": "^7.8.4",
+    "@babel/core": "^7.9.6",
     "@types/bunyan": "^1.8.6",
-    "@types/through2": "^2.0.34",
-    "typescript": "^3.7.4"
+    "@types/through2": "^2.0.36",
+    "typescript": "^3.9.3"
   }
 }

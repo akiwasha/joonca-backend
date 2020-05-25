@@ -26,15 +26,15 @@
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-server": "1.0.0",
     "body-parser": "^1.19.0",
-    "bull-arena": "^2.6.4",
+    "bull-arena": "^2.8.1",
     "cors": "^2.8.5",
     "express": "^4.17.1"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.3",
-    "@babel/core": "^7.8.3",
-    "@babel/node": "^7.8.3",
-    "jest": "^24.9.0",
-    "typescript": "^3.7.4"
+    "@babel/cli": "^7.8.4",
+    "@babel/core": "^7.9.6",
+    "@babel/node": "^7.8.7",
+    "jest": "^26.0.1",
+    "typescript": "^3.9.3"
   }
 }
