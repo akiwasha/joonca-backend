@@ -23,16 +23,16 @@ export {createServer};
 
 //   queue.on('waiting', function(id) {
 //     // const {id, name} = job;
-//     log.info(`📦 ${queue.name} job="${id}" is waiting to be processed`);
+//     log.info(`📦 ${queue.name} job="${id}" is waiting to be processed`);
 //   });
 
 //   queue.on('active', function(job) {
 //     const {id, name: jobName} = job;
-//     log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`, +new Date());
+//     log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`, +new Date());
 //   });
 
 //   queue.on('resumed', function() {
-//     log.info(`🚚 ${queue.name} has resumed`);
+//     log.info(`🚚 ${queue.name} has resumed`);
 //   });
 
 //   queue.on('failed', (job, err: Error) => {
@@ -50,7 +50,7 @@ export {createServer};
 
 //   queue.on('stalled', function(job) {
 //     const {id, name: jobName} = job;
-//     log.warn(`🚧 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
+//     log.warn(`🚧 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
 //   });
 
 //   queue.on('completed', (job, data) => {
