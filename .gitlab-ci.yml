@@ -1,7 +1,8 @@
 # @docs https://docs.gitlab.com/ee/ci/yaml
+# @docs https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Nodejs.gitlab-ci.yml
+# cache.key: ${CI_COMMIT_REF_SLUG} ?
 
 image: node:12 # current lts
-
 
 variables:
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
@@ -21,6 +22,15 @@ stages:
   - test
   # - deploy
 
+# This folder is cached between builds
+# http://docs.gitlab.com/ce/ci/yaml/README.html#cache
+cache: &global_cache
+  key: ${CI_PROJECT_ID}
+  paths:
+    - node_modules/
+    - packages/*/node_modules
+  policy: pull
+
 install:
   stage: install
   script:
@@ -28,41 +38,13 @@ install:
     - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
   cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-      - packages/*/node_modules
+    <<: *global_cache
     policy: push
-
-# setup:
-#   stage: install
-#   image:
-#     name: mongo:4
-#     entrypoint: [""]
-#   services:
-#     - name: mongo:4
-#       alias: mongo
-#       command: ['--replSet', 'rs0']
-#   script:
-#     - "echo mongo --eval \"rs.initiate({_id: 'rs0', members: [{_id: 0, host: '${MONGO_PORT_27017_TCP_ADDR}:27017'}]});\" mongodb://${MONGO_PORT_27017_TCP_ADDR}:27017"
-#     - "mongo --eval \"rs.initiate({_id: 'rs0', members: [{_id: 0, host: '${MONGO_PORT_27017_TCP_ADDR}:27017'}]});\" mongodb://${MONGO_PORT_27017_TCP_ADDR}:27017"
 
 # lint:
 #   stage: test
 #   script:
 #     - yarn lint
-#   except:
-#     - /^gl-.*$/
-#   cache:
-#     key: '$CI_PROJECT_ID'
-#     paths:
-#       - node_modules/
-#     policy: pull
-
-# flow:
-#   stage: test
-#   script:
-#     - yarn flow --quiet
 #   except:
 #     - /^gl-.*$/
 #   cache:
@@ -84,12 +66,6 @@ jest:
     paths:
       - coverage/
     expire_in: 1 week
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-      - packages/*/node_modules
-    policy: pull
 
 # code_quality:
 #   stage: test
@@ -122,12 +98,6 @@ build:
   stage: build
   script:
     - yarn build
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-      - packages/*/node_modules
-    policy: pull
   artifacts:
     paths:
       - build/
@@ -146,12 +116,6 @@ release:
     - docker build --pull -t $BUILD_IMAGE_TAG .
     - docker run --rm $BUILD_IMAGE_TAG node --version
     - docker push $BUILD_IMAGE_TAG
-  cache:
-    key: '$CI_PROJECT_ID'
-    paths:
-      - node_modules/
-      - packages/*/node_modules
-    policy: pull
 # release:
 #   stage: release
 #   script:
