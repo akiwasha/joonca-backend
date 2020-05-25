@@ -1,7 +1,7 @@
 // @docs https://github.com/sindresorhus/got
 
 // import createError from 'http-errors';
-import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
+import log, {chalkString, chalkNumber, chalkStringArray, chalkJson} from '@joonca/utils-logger';
 import {get, map} from 'lodash';
 import got, {HTTPError} from 'got';
 import assert from 'assert';
@@ -25,21 +25,25 @@ export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
       headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
       body: reqBody
     });
-    const {Status: status} = resBody;
-    const isOk = status && [1].includes(status.code);
-    return {ok: isOk};
+    const mailjetStatusCode = resBody?.Status?.Code;
+    const isOk = mailjetStatusCode === 1;
+    if (!isOk) {
+      log.warn(`Unexpected response after sending SMS: ${chalkJson(resBody)}`);
+      throw new Error(`Invalid mailjet status code=${mailjetStatusCode}`);
+    }
+    return resBody.Status;
   } catch (err) {
     if (err instanceof HTTPError) {
       const {statusCode, statusMessage} = err;
-      log.warn(
+      log.error(
         `Failed to send SMS, HTTPError statusCode=${chalkNumber(statusCode)}, statusMessage=${chalkString(
           statusMessage
         )}`
       );
-      return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
+      throw err;
     }
-    log.warn(`Failed to send SMS with unknown error`, err);
-    return {ok: 0};
+    log.error(`Failed to send SMS with unknown error`, err);
+    throw err;
   }
 };
 
