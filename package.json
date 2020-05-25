@@ -13,10 +13,10 @@
     "test:all": "scripts/runPackages.sh --eval \"yarn test\" --bail",
     "build": "rm -rf build/*; NODE_ENV=production webpack-cli --config webpack.config.prod.js",
     "build:all": "scripts/runPackages.sh --eval \"yarn build\"",
-    "lint": "eslint --ext .js,.jsx 'packages/*/src'",
+    "lint": "eslint packages/*/src",
     "typecheck": "tsc --noEmit",
     "format:check": "prettier --list-different  'packages/*/src/**/*.js'",
-    "format": "prettier --write 'packages/*/src/**/*.js'",
+    "format": "prettier --write 'packages/*/src/**/*.{ts,js}'",
     "clean": "rm -rf node_modules; scripts/runPackages.sh --eval \"rm -rf node_modules\"",
     "clean:jest": "yarn jest --clearCache; scripts/runPackages.sh --eval \"yarn jest --clearCache\"",
     "update": "ncu -a; scripts/runPackages.sh --eval \"ncu -a\""

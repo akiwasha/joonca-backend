@@ -16,7 +16,7 @@ export const sendMessage = async (
   }
 };
 
-export const notifyAboutCreatedUser = async user => {
+export const notifyAboutCreatedUser = async (user) => {
   const {username, createdAt, role} = user;
   return sendMessage({
     icon_emoji: ':tada:',
@@ -34,7 +34,7 @@ export const notifyAboutCreatedUser = async user => {
   });
 };
 
-export const notifyAboutCreatedWorker = async worker => {
+export const notifyAboutCreatedWorker = async (worker) => {
   const {_sid: workerSid, user, createdAt} = worker;
   const {gender = '?', nationality = '?', birthdate = '?'} = worker;
   // @see https://www.webfx.com/tools/emoji-cheat-sheet/

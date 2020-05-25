@@ -23,7 +23,7 @@ export const getMission = async () => {
   return {...payload, ...overrides.mission};
 };
 
-export const __overrideMockedMission = payload => {
+export const __overrideMockedMission = (payload) => {
   Object.assign(overrides.mission, payload);
 };
 
@@ -33,7 +33,7 @@ export const getApplication = async () => {
   return {...payload, ...overrides.application};
 };
 
-export const __overrideMockedApplication = payload => {
+export const __overrideMockedApplication = (payload) => {
   Object.assign(overrides.application, payload);
 };
 

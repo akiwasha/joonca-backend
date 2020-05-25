@@ -45,7 +45,7 @@ export const debugSendNotificationToUser = async (job: Job) => {
     log.warn(`User with sid=${chalkString(userSid)} has no devices`);
     return;
   }
-  const to = devices.map(device => device.notifications.userId);
+  const to = devices.map((device) => device.notifications.userId);
   // const route = `/applications/${applicationSid}`;
   log.info(
     `Sending a new debug Notification to user with sid=${chalkString(userSid)} with subject=${chalkString(subject)}`
@@ -362,7 +362,7 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
     log.warn(`User with sid=${chalkString(userSid)} has no devices`);
     return {ok: 1};
   }
-  const to = devices.map(device => device.notifications.userId);
+  const to = devices.map((device) => device.notifications.userId);
   const route = `/applications/${applicationSid}`;
   log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
   const notifRes = await sendNotification({
@@ -421,7 +421,7 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
   if (devices.length) {
-    const to = devices.map(device => device.notifications.userId);
+    const to = devices.map((device) => device.notifications.userId);
     const route = `/applications/${applicationSid}`;
     log.info(`Sending an rejectedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
@@ -481,7 +481,7 @@ export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
   if (devices.length) {
-    const to = devices.map(device => device.notifications.userId);
+    const to = devices.map((device) => device.notifications.userId);
     const route = `/applications/${applicationSid}`;
     log.info(`Sending an terminatedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
@@ -550,7 +550,7 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
   if (devices.length) {
-    const to = devices.map(device => device.notifications.userId);
+    const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an scheduledMission notification to userIds=${chalkStringArray(to)}`);
     const route = `/applications/${applicationSid}`;
     const notifRes = await sendNotification({
@@ -620,7 +620,7 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
   if (devices.length) {
-    const to = devices.map(device => device.notifications.userId);
+    const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an rescheduledMission notification to userIds=${chalkStringArray(to)}`);
     const route = `/applications/${applicationSid}`;
     const notifRes = await sendNotification({

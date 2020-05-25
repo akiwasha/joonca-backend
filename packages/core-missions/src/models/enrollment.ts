@@ -56,5 +56,8 @@ export default class Application extends Model<EnrollmentSchema> {
   static modelName = 'Enrollment';
   static schema = schema;
   static plugins = [...defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin];
-  static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
+  static indexes = [
+    [{mission: 1, worker: 1}, {unique: true}],
+    [{provider: 1, providerId: 1}, {unique: true}]
+  ];
 }

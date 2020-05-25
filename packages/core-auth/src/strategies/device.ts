@@ -17,9 +17,7 @@ export default class DeviceStrategy extends Strategy {
     this.mongo = mongo;
   }
   authenticate(req: Request, options) {
-    this.authenticateAsync(req, options)
-      .then(this.success)
-      .catch(this.error);
+    this.authenticateAsync(req, options).then(this.success).catch(this.error);
   }
   async authenticateAsync(req: Request, options) {
     const {username, device: udid} = req.body;

@@ -131,15 +131,15 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
     }
   });
 
-  queue.on('waiting', function(id) {
+  queue.on('waiting', function (id) {
     // const {id, name} = job;
     log.info(`📦 ${queue.name} job="${id}" is waiting to be processed`);
   });
 
-  queue.on('active', function(job) {
+  queue.on('active', function (job) {
     const {id, name: jobName} = job;
     if (!IS_TEST) {
-      Sentry.configureScope(scope => {
+      Sentry.configureScope((scope) => {
         scope.setExtra('queue_name', queue.name);
         scope.setExtra('job_name', jobName);
         scope.setExtra('job_id', id);
@@ -148,7 +148,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
     log.info(`🚚 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has started`);
   });
 
-  queue.on('resumed', function() {
+  queue.on('resumed', function () {
     log.info(`🚚 ${queue.name} has resumed`);
   });
 
@@ -168,7 +168,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
     }
   });
 
-  queue.on('stalled', function(job) {
+  queue.on('stalled', function (job) {
     const {id, name: jobName} = job;
     if (!IS_TEST) {
       Sentry.captureMessage(`${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);

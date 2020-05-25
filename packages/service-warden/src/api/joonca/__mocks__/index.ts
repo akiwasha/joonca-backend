@@ -48,7 +48,7 @@ export const getTimesheet = async () => {
   return payload;
 };
 
-export const createInvoice = async invoice => {
+export const createInvoice = async (invoice) => {
   return {...invoice, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
 };
 

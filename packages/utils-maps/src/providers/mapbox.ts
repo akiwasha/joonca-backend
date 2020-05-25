@@ -16,7 +16,7 @@ interface Place {
   location: any;
 }
 
-export const getDerivedPlaceFromFeature = feature => {
+export const getDerivedPlaceFromFeature = (feature) => {
   const {address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
   const place: Place = {
     name,

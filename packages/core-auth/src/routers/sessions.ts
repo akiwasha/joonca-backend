@@ -32,9 +32,9 @@ const handleLogInError = async (err: Error, req: Request, res: Response) => {
   const {userAgent = 'n/a'} = req.headers;
   const {username = 'n/a', phoneNumber, email} = req.body;
   log.warn(
-    `Failed login attempt with username="${phoneNumber ||
-      email ||
-      username}" from ip="${remoteAddress}", userAgent="${userAgent}", got error="${err.toString()}".`
+    `Failed login attempt with username="${
+      phoneNumber || email || username
+    }" from ip="${remoteAddress}", userAgent="${userAgent}", got error="${err.toString()}".`
   );
   throw err;
 };

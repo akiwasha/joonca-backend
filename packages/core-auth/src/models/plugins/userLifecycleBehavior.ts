@@ -9,7 +9,7 @@ export default function userLifecycleBehavior<TSchema>(model: Model<TSchema>) {
   // Cascade deletion to applications
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
     const docs = await model.find(filter, {projection: {_id: 1}});
-    const ids: Array<ObjectID> = docs.map(doc => doc._id);
+    const ids: Array<ObjectID> = docs.map((doc) => doc._id);
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: ObjectID) => {
       const soFar = await promiseSoFar;
       const {result} = await model.otherModel('Worker').deleteMany({user: id});

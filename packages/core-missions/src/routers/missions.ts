@@ -23,7 +23,7 @@ export default router;
 
 // Public API
 
-const findThrottledPublicMissions = throttle(async db => {
+const findThrottledPublicMissions = throttle(async (db) => {
   const Mission = db.model('Mission') as Model<MissionSchema>;
   const missions = await Mission.find(PUBLIC_MISSIONS_FILTER(), {
     projection: PUBLIC_MISSIONS_PROJECTION,

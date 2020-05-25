@@ -11,7 +11,7 @@ import {Model} from '@mongozest/core';
 const router = createRouter();
 export default router;
 
-const findThrottledPublicPositions = throttle(async db => {
+const findThrottledPublicPositions = throttle(async (db) => {
   const Position = db.model('Position') as Model<PositionSchema>;
   const positions = await Position.find({isDraft: false}, {projection: PUBLIC_POSITIONS_PROJECTION});
   return positions;

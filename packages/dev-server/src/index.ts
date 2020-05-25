@@ -25,7 +25,7 @@ export const server = createServer(app);
 export default app;
 if (process.argv.includes('start')) {
   log.info(`⏳ Express server starting on "${NODE_HOST}:${NODE_PORT}" in "${NODE_ENV}" mode ...`);
-  Promise.all(Array.from(REVERSE_PROXY_MAP.values()).map(app => app.locals.start()))
+  Promise.all(Array.from(REVERSE_PROXY_MAP.values()).map((app) => app.locals.start()))
     .then(() => {
       server.listen(NODE_PORT, NODE_HOST, () => {
         const {address, port} = <AddressInfo>server.address();

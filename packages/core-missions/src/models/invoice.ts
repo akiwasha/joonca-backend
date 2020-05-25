@@ -124,5 +124,8 @@ export default class InvoiceModel extends Model {
   static modelName = 'Invoice';
   static schema = schema;
   static plugins = [...defaultPlugins, invoiceLifecycleBehavior];
-  static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
+  static indexes = [
+    [{mission: 1, worker: 1}, {unique: true}],
+    [{provider: 1, providerId: 1}, {unique: true}]
+  ];
 }

@@ -91,7 +91,7 @@ router.get(
       }
     ]);
     // Manual casting...
-    enrollments.forEach(enrollment => {
+    enrollments.forEach((enrollment) => {
       const {mission, timesheet} = enrollment;
       if (mission && mission.salary instanceof Decimal128) {
         enrollment.mission.salary = parseFloat(mission.salary.toString());

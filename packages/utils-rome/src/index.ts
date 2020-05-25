@@ -33,9 +33,9 @@ export const parseActivities = async () => {
     csv().fromFile(`${__dirname}/assets/unix_referentiel_competence_v337_utf8.csv`)
   ]);
 
-  const findActivity = code_ogr => find(activities, {code_ogr});
+  const findActivity = (code_ogr) => find(activities, {code_ogr});
   const lazyFindActivity = memoize(findActivity);
-  const findSkill = code_ogr => find(skills, {code_ogr});
+  const findSkill = (code_ogr) => find(skills, {code_ogr});
   const lazyFindSkill = memoize(findSkill);
 
   // if (await existAsync(`${__dirname}/../build/activities.json`))
@@ -104,7 +104,7 @@ export const parseActivities = async () => {
   const romeCodeDetails = Object.keys(linksByRomeCode).reduce((soFar, romeCode) => {
     const subLinks = linksByRomeCode[romeCode];
 
-    const skillLinks = sortBy(filter(subLinks, {code_ref_rubrique: '10'}), ['position_bloc']).map(link => {
+    const skillLinks = sortBy(filter(subLinks, {code_ref_rubrique: '10'}), ['position_bloc']).map((link) => {
       const {code_ogr} = link;
       const skill = lazyFindSkill(code_ogr);
       const parentActivity = romeCodeActivities[romeCode][link.position_bloc * 1];

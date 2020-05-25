@@ -80,7 +80,7 @@ export default function applicationbAggregationBehavior(query: {[s: string]: any
           }
         }
       ]);
-      applications.forEach(application => {
+      applications.forEach((application) => {
         const {salary} = application.mission;
         if (salary instanceof Decimal128) {
           application.mission.salary = parseInt(salary.toString(), 10);

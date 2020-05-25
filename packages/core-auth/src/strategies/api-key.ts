@@ -34,9 +34,7 @@ export default class ApiKeyStrategy extends Strategy {
     this.mongo = mongo;
   }
   authenticate(req: Request, options: AuthenticateOptions) {
-    this.authenticateAsync(req, options)
-      .then(this.success)
-      .catch(this.error);
+    this.authenticateAsync(req, options).then(this.success).catch(this.error);
   }
   async authenticateAsync(req: Request, options: AuthenticateOptions) {
     // d({options});

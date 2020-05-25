@@ -77,7 +77,7 @@ const ORDER_DEFAULTS = {
   privateDetails: ''
 };
 
-export const castIvalisOrderAsMission = async order => {
+export const castIvalisOrderAsMission = async (order) => {
   const {id, mission, request} = order;
   const {location = {}, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
@@ -150,7 +150,7 @@ export const castIvalisOrderAsMission = async order => {
 
 type WorkerDocument = {[s: string]: any};
 
-export const castWorkerAsIvalisPerson: (worker: WorkerDocument) => PersonInput = worker => {
+export const castWorkerAsIvalisPerson: (worker: WorkerDocument) => PersonInput = (worker) => {
   const {_sid: workerSid, birthDate, user, homePlace} = worker;
   const {firstName, lastName, phoneNumber, email} = user;
   const shortBirthdate = dayjs(birthDate).format('YYYY-MM-DD');
@@ -221,7 +221,7 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
   return timesheet;
 };
 
-export const stringifyWorkPeriods = workPeriods =>
+export const stringifyWorkPeriods = (workPeriods) =>
   workPeriods.map(({startDate, endDate}) => ({
     startDate: isDate(startDate) ? startDate.toISOString() : startDate,
     endDate: isDate(endDate) ? endDate.toISOString() : endDate

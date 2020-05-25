@@ -36,7 +36,7 @@ export const acknowledgeNotifications = async (list: Array<string> = []) => {
     return {ok: 1};
   }
   log.debug(`About to acknowledge${chalkNumber(list.length)} notifications`);
-  const reqBody = {notifications: {list: list.map(id => ({id}))}};
+  const reqBody = {notifications: {list: list.map((id) => ({id}))}};
   const {body: resBody} = await client.post('notification/acknowledge', {body: reqBody, json: true});
   // return resBody;
   return {ok: 1};

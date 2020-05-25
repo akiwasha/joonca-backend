@@ -81,7 +81,7 @@ router.get(
       }
     ]);
     // Manual casting...
-    timesheets.forEach(timesheet => {
+    timesheets.forEach((timesheet) => {
       if (timesheet && timesheet.workHours.total instanceof Decimal128) {
         timesheet.workHours.total = parseFloat(timesheet.workHours.total.toString());
       }

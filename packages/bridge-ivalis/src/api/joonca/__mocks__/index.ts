@@ -108,10 +108,10 @@ export const findWorker = async () => {
   return [{...payload, ...overrides.worker}];
 };
 
-export const createMission = async mission => {
+export const createMission = async (mission) => {
   return {...mission, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
 };
-export const createTimesheet = async timesheet => {
+export const createTimesheet = async (timesheet) => {
   return {...timesheet, _id: '5c4b0a45c6f65037743f94f9', _sid: '5gl0ZzoFf'};
 };
 export const updateMission = async (sid, mission) => {

@@ -215,13 +215,13 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       }
       if (sanitizedUpdate.$set) {
         sanitizedUpdate.$set = pickBy(sanitizedUpdate.$set, (_value, key) =>
-          WORKER_SET_UNSET_FIELDS.some(regExp => regExp.test(key))
+          WORKER_SET_UNSET_FIELDS.some((regExp) => regExp.test(key))
         );
         updatedKeys.push(...Object.keys(sanitizedUpdate.$set));
       }
       if (sanitizedUpdate.$unset) {
         sanitizedUpdate.$unset = pickBy(sanitizedUpdate.$unset, (_value, key) =>
-          WORKER_SET_UNSET_FIELDS.some(regExp => regExp.test(key))
+          WORKER_SET_UNSET_FIELDS.some((regExp) => regExp.test(key))
         );
         updatedKeys.push(...Object.keys(sanitizedUpdate.$unset));
       }

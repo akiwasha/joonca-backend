@@ -3,7 +3,7 @@ import client from './client';
 
 const isString = (maybeString: any) => typeof maybeString === 'string';
 const parseQueryParams = (queryParams: {[s: string]: any}) =>
-  Object.keys(queryParams).map(key => {
+  Object.keys(queryParams).map((key) => {
     const value = queryParams[key];
     return [key, isString(value) ? value : JSON.stringify(value)];
   });

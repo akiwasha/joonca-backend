@@ -12,7 +12,7 @@ export const requireAuthentication = (req: Request, res: Response, next: NextFun
   next();
 };
 
-export const requireUser = memoize(filter => (req: Request, res: Response, next: NextFunction): void => {
+export const requireUser = memoize((filter) => (req: Request, res: Response, next: NextFunction): void => {
   if (BYPASS_AUTH_CHECKS || req.bypassAuth) {
     next();
     return;
@@ -36,7 +36,7 @@ export const requireAdminUser = requireUser({role: 'admin', isVerified: true, is
 export const requireWorkerUser = requireUser({role: 'worker', isVerified: true, isBlocked: false});
 
 export const populateUserWorker = memoize(
-  projection => async (req: Request, res: Response, next: NextFunction): void => {
+  (projection) => async (req: Request, res: Response, next: NextFunction): void => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
     const worker = await Worker.findOne({user: req.user._id}, {projection});

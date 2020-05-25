@@ -92,10 +92,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
 
   const {total: quantity} = workHours;
   const {salary: amount} = mission;
-  const totalAmount = new Big(quantity)
-    .times(new Big(mission.salary))
-    .round(2)
-    .toString();
+  const totalAmount = new Big(quantity).times(new Big(mission.salary)).round(2).toString();
   const taxPercent = 0;
   const taxAmount = 0;
   const totalAmountIncludingTaxes = totalAmount;
@@ -125,9 +122,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     user: pick(user, 'firstName', 'lastName'),
     worker: pick(worker, 'bankAccount', 'legalEntity.number'),
     locals: {
-      formattedDate: dayjs(date)
-        .locale('fr')
-        .format('D MMMM YYYY') // LL
+      formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
     }
   };
 

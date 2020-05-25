@@ -67,12 +67,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
         req.url,
         err.name,
         err.message,
-        err.stack
-          ? err.stack
-              .split('\n')
-              .slice(1, 2)
-              .join('\n')
-          : ''
+        err.stack ? err.stack.split('\n').slice(1, 2).join('\n') : ''
       );
       log.trace('[%d] %s - %s: %s\n', status, req.url, err.name, err.message, err.stack);
     }

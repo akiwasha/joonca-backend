@@ -103,7 +103,7 @@ export default function fileUploadBehavior(model: Model) {
         return omit(insertedFile, ['path', 'originalPath']);
       } catch (err) {
         log.warn(`Error while processing file="${originalFileName}" at path=${originalPath}`);
-        await unlinkAsync(file.path).catch(err => {
+        await unlinkAsync(file.path).catch((err) => {
           log.warn(`Failed to unlink missing file at path="${file.path}"`);
         });
         throw err;

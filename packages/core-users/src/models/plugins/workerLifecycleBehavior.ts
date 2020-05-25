@@ -110,7 +110,7 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
   // Cascade deletion to applications, enrollments and timesheets
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
     const docs = await model.find(filter, {projection: {_id: 1}});
-    const ids: Array<ObjectID> = docs.map(doc => doc._id);
+    const ids: Array<ObjectID> = docs.map((doc) => doc._id);
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: ObjectID) => {
       const soFar = await promiseSoFar;
       const {result: applicationResult} = await model.otherModel('Application').deleteMany({worker: id});

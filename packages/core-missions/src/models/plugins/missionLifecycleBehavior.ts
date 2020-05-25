@@ -59,7 +59,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map(application => application._id);
+      const applicationIds = appplications.map((application) => application._id);
       // Then update them
       const {result: applicationsUpdateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
@@ -75,7 +75,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
       // List applications still active
       const enrollments = await Enrollment.find({mission: missionId, isClosed: false}, {projection: {_id: 1, _sid: 1}});
-      const enrollmentIds = enrollments.map(enrollment => enrollment._id);
+      const enrollmentIds = enrollments.map((enrollment) => enrollment._id);
       // Then update them
       const {result: enrollmentsUpdateResult} = await Enrollment.updateMany(
         {_id: {$in: enrollmentIds}},
@@ -144,8 +144,8 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         {mission: missionId, clientStatus: {$in: ['pending', 'reviewing', 'accepted']}},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map(application => application._id);
-      const applicationSids = appplications.map(application => application._sid);
+      const applicationIds = appplications.map((application) => application._id);
+      const applicationSids = appplications.map((application) => application._sid);
       // Then update them
       const {result: updateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
@@ -204,7 +204,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map(application => application._id);
+      const applicationIds = appplications.map((application) => application._id);
       const {result: updateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: 'terminated', updatedBy: user._id}}
@@ -326,8 +326,8 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         {mission: missionId, clientStatus: 'accepted'},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map(application => application._id);
-      const applicationSids = appplications.map(application => application._sid);
+      const applicationIds = appplications.map((application) => application._id);
+      const applicationSids = appplications.map((application) => application._sid);
       // Then update them
       const {result: updateResult} = await Application.updateMany(
         {_id: {$in: applicationIds}},
@@ -386,7 +386,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       // Grab related enrollments/applications
       const enrollments = await Enrollment.find({mission: missionId}, {projection: {}});
       const applications = await Application.find({mission: missionId}, {projection: {}});
-      const applicationSids = applications.map(application => application._sid);
+      const applicationSids = applications.map((application) => application._sid);
 
       // First process with the update
       // @TODO transaction
@@ -425,7 +425,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
   // Cascade deletion to applications & providers
   model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
-    const ids: Array<ObjectId> = docs.map(doc => doc._id);
+    const ids: Array<ObjectId> = docs.map((doc) => doc._id);
     const Application = model.otherModel('Application') as Model<ApplicationSchema>;
     const Enrollment = model.otherModel('Enrollment') as Model<EnrollmentSchema>;
     const Timesheet = model.otherModel('Timesheet') as Model<TimesheetSchema>;

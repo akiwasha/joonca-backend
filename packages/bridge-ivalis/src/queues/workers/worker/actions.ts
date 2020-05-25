@@ -177,7 +177,7 @@ export const updateTimesheetFromIvalis = async (job: Job) => {
     const ivalisCorrections = Array.isArray(ivalisTimesheet.corrections)
       ? ivalisTimesheet.corrections
       : [ivalisTimesheet.corrections];
-    const ivalisCorrection = ivalisCorrections.find(correction => correction.idExternal === timesheedSid);
+    const ivalisCorrection = ivalisCorrections.find((correction) => correction.idExternal === timesheedSid);
     if (!ivalisCorrection) {
       // Our correction was deleted/denied
       const correctionStatus = 'refused';
@@ -283,7 +283,7 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
     `Successfully created enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
   );
   // Wait one second to let the backend eventually settle
-  await new Promise(resolve => setTimeout(resolve, 1 * 1000));
+  await new Promise((resolve) => setTimeout(resolve, 1 * 1000));
   // Fetch back the enrollment to grab the acronym
   const {acronym = 'n/a'} = await getIvalisEnrollment(ivalisEnrollmentId);
   // Update joonca provider

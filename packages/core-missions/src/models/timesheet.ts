@@ -111,7 +111,10 @@ export default class TimesheetModel extends Model {
   static modelName = 'Timesheet';
   static schema = schema;
   static plugins = [...defaultPlugins, timesheetStatusPlugin, timesheetLifecycleBehavior];
-  static indexes = [[{mission: 1, worker: 1}, {unique: true}], [{provider: 1, providerId: 1}, {unique: true}]];
+  static indexes = [
+    [{mission: 1, worker: 1}, {unique: true}],
+    [{provider: 1, providerId: 1}, {unique: true}]
+  ];
 }
 
 /*

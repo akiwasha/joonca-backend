@@ -18,7 +18,7 @@ export const deviceTrackingMiddleware = (req: Request, res: Response, next: Next
   if (req.session) {
     if (userAgent) {
       const {devices = []} = req.session;
-      const currentDevice = devices.find(device => device.userAgent === userAgent);
+      const currentDevice = devices.find((device) => device.userAgent === userAgent);
       if (!currentDevice) {
         const newDevice = {
           ...getBrowserInfo(userAgent),
