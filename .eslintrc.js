@@ -21,12 +21,13 @@ module.exports = {
   },
   rules: {
     // typescript
-    '@typescript-eslint/no-non-null-assertion': 'off',
-    '@typescript-eslint/no-use-before-define': 'off',
-    '@typescript-eslint/explicit-member-accessibility': 'off',
-    '@typescript-eslint/explicit-function-return-type': 'off',
-    '@typescript-eslint/prefer-interface': 'off',
     '@typescript-eslint/array-type': 'off',
+    '@typescript-eslint/explicit-function-return-type': 'off',
+    '@typescript-eslint/explicit-member-accessibility': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'warn',
+    '@typescript-eslint/no-use-before-define': 'off',
+    '@typescript-eslint/prefer-interface': 'off',
+    '@typescript-eslint/no-unused-vars': ['warn', {args: 'none'}],
     // prettier
     'prettier/prettier': 'error'
   },
