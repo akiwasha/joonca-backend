@@ -1,39 +1,4 @@
-/*
-import nodeExternals from 'webpack-node-externals'
-
-const config = {
-  target: 'node',
-  externals: [nodeExternals()],
-  entry: {
-    'src/index': './src/index.js',
-    'test/index': './test/index.js'
-  },
-  output: {
-    path: __dirname,
-    filename: '[name].bundle.js',
-    libraryTarget: 'commonjs2'
-  },
-  module: {
-    rules: [{
-      test: /\.js$/,
-      use: {
-        loader: 'babel-loader',
-        options: {
-          presets: [
-            ['env', {
-              'targets': {
-                'node': 'current'
-              }
-            }]
-          ]
-        }
-      }
-    }]
-  }
-}
-
-export default [config]
-*/
+/* eslint-disable @typescript-eslint/no-var-requires */
 
 const webpack = require('webpack');
 const path = require('path');
@@ -44,21 +9,21 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 
-const monorepoSrcResolver = {
-  apply(resolver) {
-    const target = resolver.ensureHook('resolve');
-    resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
-      const {path: innerPath, request: innerRequest} = request;
-      if (innerRequest.startsWith('src/')) {
-        const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
-        const newRequest = {...request, request: newInnerRequest};
-        const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
-        return resolver.doResolve(target, newRequest, message, context, callback);
-      }
-      return callback();
-    });
-  }
-};
+// const monorepoSrcResolver = {
+//   apply(resolver) {
+//     const target = resolver.ensureHook('resolve');
+//     resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
+//       const {path: innerPath, request: innerRequest} = request;
+//       if (innerRequest.startsWith('src/')) {
+//         const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
+//         const newRequest = {...request, request: newInnerRequest};
+//         const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
+//         return resolver.doResolve(target, newRequest, message, context, callback);
+//       }
+//       return callback();
+//     });
+//   }
+// };
 
 module.exports = {
   mode: 'development',

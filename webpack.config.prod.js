@@ -1,26 +1,28 @@
+/* eslint-disable @typescript-eslint/no-var-requires */
+
 const webpack = require('webpack');
 const path = require('path');
 const nodeExternals = require('webpack-node-externals');
 const CopyWebpackPlugin = require('copy-webpack-plugin');
-const StartServerPlugin = require('start-server-webpack-plugin');
-const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
+// const StartServerPlugin = require('start-server-webpack-plugin');
+// const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const babelrc = require('./babel.config.js');
 
-const monorepoSrcResolver = {
-  apply(resolver) {
-    const target = resolver.ensureHook('resolve');
-    resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
-      const {path: innerPath, request: innerRequest} = request;
-      if (innerRequest.startsWith('src/')) {
-        const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
-        const newRequest = {...request, request: newInnerRequest};
-        const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
-        return resolver.doResolve(target, newRequest, message, context, callback);
-      }
-      return callback();
-    });
-  }
-};
+// const monorepoSrcResolver = {
+//   apply(resolver) {
+//     const target = resolver.ensureHook('resolve');
+//     resolver.getHook('described-resolve').tapAsync(this.constructor.name, (request, context, callback) => {
+//       const {path: innerPath, request: innerRequest} = request;
+//       if (innerRequest.startsWith('src/')) {
+//         const newInnerRequest = `${innerPath.split('src/')[0]}${innerRequest}`;
+//         const newRequest = {...request, request: newInnerRequest};
+//         const message = `aliased with mapping: '${innerRequest}' to '${newInnerRequest}'`;
+//         return resolver.doResolve(target, newRequest, message, context, callback);
+//       }
+//       return callback();
+//     });
+//   }
+// };
 
 module.exports = {
   mode: 'production',
