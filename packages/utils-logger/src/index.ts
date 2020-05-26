@@ -6,14 +6,14 @@ import {inspect as defaultInspect} from 'util';
 import {createLogger} from './bunyan';
 export {createLogger, chalk};
 
-export const chalkString = (s: string) => chalk.green(`'${s}'`);
-export const chalkStringArray = (a: Array<string>) => `[ ${a.map(chalkString).join(', ')} ]`;
-export const chalkNumber = (n: number | string) => chalk.yellow(toString(n));
-export const chalkJson = (s: unknown) => chalk.grey(JSON.stringify(s));
-export const chalkBoolean = (b: boolean) => chalk.yellow(b ? 'true' : 'false');
-export const chalkDate = (d: Date) => chalk.magenta(d.toISOString());
+export const chalkString = (s: unknown): string => chalk.green(`'${s}'`);
+export const chalkStringArray = (a: Array<unknown>): string => `[ ${a.map(chalkString).join(', ')} ]`;
+export const chalkNumber = (n: unknown): string => chalk.yellow(toString(n));
+export const chalkJson = (s: unknown): string => chalk.grey(JSON.stringify(s));
+export const chalkBoolean = (b: unknown): string => chalk.yellow(b ? 'true' : 'false');
+export const chalkDate = (d: Date): string => chalk.magenta(d.toISOString());
 
-export const inspect = (maybeObject: object) =>
+export const inspect = (maybeObject: unknown): string =>
   defaultInspect(maybeObject, {compact: true, colors: true, depth: Infinity, breakLength: Infinity});
 
 const logger: Logger = createLogger({});

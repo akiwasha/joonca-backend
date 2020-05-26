@@ -27,7 +27,7 @@ interface NotificationRequestBody {
   headings: i18nField;
   subtitle?: i18nField;
   contents: i18nField;
-  data?: string;
+  data?: {[s: string]: string};
   ttl: number;
   delayed_option: 'immediate' | 'timezone' | 'last-active';
   collapse_id?: string;
@@ -68,24 +68,21 @@ export const sendNotification = async ({
     reqBody.data = data;
   }
   try {
-    const {body: resBody}: {body: NotificationResponseBody} = await got.post(
-      'https://onesignal.com/api/v1/notifications',
-      {
-        json: true,
-        body: reqBody,
-        headers: {Authorization: `Basic ${ONESIGNAL_API_KEY}`}
-      }
-    );
+    await got.post<NotificationResponseBody>('https://onesignal.com/api/v1/notifications', {
+      responseType: 'json',
+      json: reqBody,
+      headers: {Authorization: `Basic ${ONESIGNAL_API_KEY}`}
+    });
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode, statusMessage, body} = err;
+      const {code, message, response} = err;
       log.warn(
-        `Failed to send notification via onesignal, HTTPError statusCode=${chalkNumber(
-          statusCode
-        )}, statusMessage=${chalkString(statusMessage)}, body=${JSON.stringify(body)}`
+        `Failed to send notification via onesignal, HTTPError code=${chalkNumber(code)}, message=${chalkString(
+          message
+        )}, body=${JSON.stringify(response.body)}`
       );
-      return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
+      return {ok: 0, err: {code: code, message: message}};
     }
     log.warn(`Failed to send notification via onesignal, with unknown error`, err);
     return {ok: 0};

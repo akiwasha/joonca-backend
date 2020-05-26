@@ -14,16 +14,22 @@ type SmsRequest = {
   text: string;
 };
 
+type SmsResponse = {
+  Status: {
+    Code: number;
+  };
+};
+
 // @docs https://dev.mailjet.com/guides-sms/#send-transactional-sms
 export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
   assert(!IS_TEST);
   log.info(`Sending a new SMS to=${chalkString(to)}" from=${chalkString(from)}`);
   const reqBody = {From: from, To: to, Text: text};
   try {
-    const {body: resBody} = await got.post('https://api.mailjet.com/v4/sms-send', {
-      json: true,
+    const {body: resBody} = await got.post<SmsResponse>('https://api.mailjet.com/v4/sms-send', {
+      responseType: 'json',
       headers: {Authorization: `Bearer ${MJ_SMS_TOKEN}`},
-      body: reqBody
+      json: reqBody
     });
     const mailjetStatusCode = resBody?.Status?.Code;
     const isOk = mailjetStatusCode === 1;
@@ -34,12 +40,8 @@ export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
     return resBody.Status;
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode, statusMessage} = err;
-      log.error(
-        `Failed to send SMS, HTTPError statusCode=${chalkNumber(statusCode)}, statusMessage=${chalkString(
-          statusMessage
-        )}`
-      );
+      const {code, message} = err;
+      log.error(`Failed to send SMS, HTTPError code=${chalkNumber(code)}, message=${chalkString(message)}`);
       throw err;
     }
     log.error(`Failed to send SMS with unknown error`, err);
@@ -61,9 +63,19 @@ type EmailRequest = {
   text: string;
   html?: string;
 };
-
+type EmailResponse = {
+  Messages: Array<{Status: string}>;
+};
 // @docs https://dev.mailjet.com/guides/index.html#send-api-v3-1
-export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, html}: EmailRequest) => {
+export const sendEmail = async ({
+  from,
+  to,
+  cc = [],
+  bcc = [],
+  subject,
+  text,
+  html
+}: EmailRequest): Promise<{ok: 1 | 0}> => {
   assert(!IS_TEST);
   log.info(`Sending a new email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(get(from, 'email'))}`);
   const From = {Email: from.email, Name: from.name};
@@ -77,10 +89,11 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
   }
   const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]};
   try {
-    const {body: resBody} = await got.post('https://api.mailjet.com/v3.1/send', {
-      json: true,
-      body: reqBody,
-      auth: `${MJ_API_KEY_PUBLIC}:${MJ_API_KEY_PRIVATE}`
+    const {body: resBody} = await got.post<EmailResponse>('https://api.mailjet.com/v3.1/send', {
+      responseType: 'json',
+      json: reqBody,
+      username: MJ_API_KEY_PUBLIC,
+      password: MJ_API_KEY_PRIVATE
     });
     const {Messages: messages} = resBody;
     const isOk = Array.isArray(messages) && messages.length > 0 && messages[0].Status === 'success';
@@ -92,15 +105,13 @@ export const sendEmail = async ({from, to, cc = [], bcc = [], subject, text, htm
     return {ok: isOk ? 1 : 0};
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode, statusMessage} = err;
+      const {code, message} = err;
       log.warn(
-        `Failed to send email, HTTPError statusCode=${chalkNumber(statusCode)}, statusMessage=${chalkString(
-          statusMessage
-        )}`
+        `Failed to send email, HTTPError statusCode=${chalkNumber(code)}, statusMessage=${chalkString(message)}`
       );
-      return {ok: 0, err: {code: err.statusCode, message: err.statusMessage}};
+      throw err;
     }
     log.warn(`Failed to send email with unknown error`, err);
-    return {ok: 0};
+    throw err;
   }
 };
