@@ -17,20 +17,20 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
 export const getMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/missions/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`missions/${sid}`, {searchParams});
   return body;
 };
 
 export const getApplication = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/applications/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`applications/${sid}`, {searchParams});
   return body;
 };
 
 export const getUserDevices = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/users/${sid}/devices`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`users/${sid}/devices`, {searchParams});
   return body;
 };

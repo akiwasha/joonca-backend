@@ -17,6 +17,6 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
 export const getSirenDetails = async (siren: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(siren);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/siren/${siren}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`siren/${siren}`, {searchParams});
   return body;
 };

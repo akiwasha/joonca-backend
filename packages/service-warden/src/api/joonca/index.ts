@@ -39,7 +39,7 @@ export const fetchPastMissions = async ({
 
 export const terminateMission = async (sid: string): Promise<UnknownBody> => {
   assert(sid);
-  const {body} = await client.post<UnknownBody>(`/missions/${sid}/terminate`, {json: {}});
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/terminate`, {json: {}});
   return body;
 };
 
@@ -51,27 +51,27 @@ export const fetchApplications = async (queryParams: QueryParams = {}): Promise<
 
 export const terminateApplication = async (sid: string): Promise<UnknownBody> => {
   assert(sid);
-  const {body} = await client.post<UnknownBody>(`/applications/${sid}/terminate`, {json: {}});
+  const {body} = await client.post<UnknownBody>(`applications/${sid}/terminate`, {json: {}});
   return body;
 };
 
 export const getWorker = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/workers/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`workers/${sid}`, {searchParams});
   return body;
 };
 
 export const updateWorker = async (sid: string, worker: WorkerInput): Promise<UnknownBody> => {
   assert(sid && worker);
-  const {body} = await client.patch<UnknownBody>(`/workers/${sid}`, {json: worker});
+  const {body} = await client.patch<UnknownBody>(`workers/${sid}`, {json: worker});
   return body;
 };
 
 export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/timesheets/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`timesheets/${sid}`, {searchParams});
   return body;
 };
 
@@ -84,13 +84,13 @@ export const createInvoice = async (invoice: InvoiceInput): Promise<UnknownBody>
 export const getInvoice = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/invoices/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`invoices/${sid}`, {searchParams});
   return body;
 };
 
 export const updateInvoice = async (sid: string, invoice: InvoiceInput): Promise<UnknownBody> => {
   assert(sid && invoice);
-  const {body} = await client.patch<UnknownBody>(`/invoices/${sid}`, {json: invoice});
+  const {body} = await client.patch<UnknownBody>(`invoices/${sid}`, {json: invoice});
   return body;
 };
 
@@ -103,7 +103,7 @@ export const uploadInvoice = async (
   const searchParams = parseQueryParams(queryParams);
   const formData = new FormData();
   formData.append('file', buffer, {contentType: 'application/pdf', filename});
-  const {body} = await client.post(`/files/upload`, {
+  const {body} = await client.post(`files/upload`, {
     prefixUrl: JOONCA_STORAGE_ENDPOINT,
     searchParams,
     body: formData

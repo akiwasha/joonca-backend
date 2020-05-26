@@ -34,37 +34,37 @@ export const createTimesheet = async (mission: TimesheetInput): Promise<UnknownB
 
 export const updateMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid && mission);
-  const {body} = await client.patch<UnknownBody>(`/missions/${sid}`, {json: mission});
+  const {body} = await client.patch<UnknownBody>(`missions/${sid}`, {json: mission});
   return body;
 };
 
 export const rescheduleMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid);
-  const {body} = await client.post<UnknownBody>(`/missions/${sid}/reschedule`, {json: mission});
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/reschedule`, {json: mission});
   return body;
 };
 
 export const updateTimesheet = async (sid: string, timesheet: TimesheetInput): Promise<UnknownBody> => {
   assert(sid && timesheet);
-  const {body} = await client.patch<UnknownBody>(`/timesheets/${sid}`, {json: timesheet});
+  const {body} = await client.patch<UnknownBody>(`timesheets/${sid}`, {json: timesheet});
   return body;
 };
 
 export const updateWorker = async (sid: string, worker: WorkerInput): Promise<UnknownBody> => {
   assert(sid && worker);
-  const {body} = await client.patch<UnknownBody>(`/workers/${sid}`, {json: worker});
+  const {body} = await client.patch<UnknownBody>(`workers/${sid}`, {json: worker});
   return body;
 };
 
 export const updateApplication = async (sid: string, application: ApplicationInput): Promise<UnknownBody> => {
   assert(sid && application);
-  const {body} = await client.patch<UnknownBody>(`/applications/${sid}`, {json: application});
+  const {body} = await client.patch<UnknownBody>(`applications/${sid}`, {json: application});
   return body;
 };
 
 export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput): Promise<UnknownBody> => {
   assert(sid && enrollment);
-  const {body} = await client.patch<UnknownBody>(`/enrollments/${sid}`, {json: enrollment});
+  const {body} = await client.patch<UnknownBody>(`enrollments/${sid}`, {json: enrollment});
   return body;
 };
 
@@ -101,54 +101,54 @@ export const findWorker = async (queryParams: QueryParams = {}): Promise<Unknown
 export const getMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/missions/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`missions/${sid}`, {searchParams});
   return body;
 };
 
 export const getEnrollment = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/enrollments/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`enrollments/${sid}`, {searchParams});
   return body;
 };
 
 export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/timesheets/${sid}`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`timesheets/${sid}`, {searchParams});
   return body;
 };
 
 export const cancelMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.post<UnknownBody>(`/missions/${sid}/cancel`, {searchParams});
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/cancel`, {searchParams});
   return body;
 };
 
 export const endMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.post<UnknownBody>(`/missions/${sid}/end`, {searchParams});
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/end`, {searchParams});
   return body;
 };
 
 export const scheduleMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.post<UnknownBody>(`/missions/${sid}/schedule`, {searchParams});
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/schedule`, {searchParams});
   return body;
 };
 
 export const fetchMissionApplications = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/missions/${sid}/applications`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`missions/${sid}/applications`, {searchParams});
   return body;
 };
 
 export const fetchMissions = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`/missions`, {searchParams});
+  const {body} = await client.get<UnknownBody>(`missions`, {searchParams});
   return body;
 };

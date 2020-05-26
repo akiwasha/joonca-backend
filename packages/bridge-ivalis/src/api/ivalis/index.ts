@@ -77,20 +77,20 @@ export const acknowledgeNotifications = async (list: Array<string> = []): Promis
 };
 
 export const getOrder = async (id: string): Promise<UnknownObject> => {
-  const {body} = await client.get<{order: UnknownObject}>(`/order/${id}`);
+  const {body} = await client.get<{order: UnknownObject}>(`order/${id}`);
   assert(body && body.order);
   return body.order;
 };
 
 export const getPerson = async (id: string): Promise<UnknownObject> => {
-  const {body} = await client.get<{person: UnknownObject}>(`/person/${id}`);
+  const {body} = await client.get<{person: UnknownObject}>(`person/${id}`);
   assert(body && body.person);
   return body.person;
 };
 
 export const replyOrder = async (id: string, answer: boolean, reply = {}): Promise<{ok: 1}> => {
   const searchParams = new URLSearchParams([['response', answer ? 'accept' : 'reject']]);
-  await client.post(`/order/${id}/reply`, {searchParams, json: {order: reply}});
+  await client.post(`order/${id}/reply`, {searchParams, json: {order: reply}});
   // Never reply to orders when not in production
   if (!IS_PROD) {
     return {ok: 1};
@@ -176,12 +176,12 @@ export const createEnrollment = async (enrollment: EnrollmentInput): Promise<Enr
 
 export const deleteEnrollment = async (enrollmentId: string): Promise<{ok: 1}> => {
   assert(enrollmentId, 'Missing enrollmentId');
-  await client.delete<null>(`/enrollment/${enrollmentId}`, {});
+  await client.delete<null>(`enrollment/${enrollmentId}`, {});
   return {ok: 1};
 };
 
 export const getEnrollment = async (id: string): Promise<Enrollment> => {
-  const {body: resBody} = await client.get<{enrollment: Enrollment}>(`/enrollment/${id}`);
+  const {body: resBody} = await client.get<{enrollment: Enrollment}>(`enrollment/${id}`);
   assert(
     resBody && resBody.enrollment && resBody.enrollment.id,
     `Unexpected getEnrollment HTTPResponse body for id="${id}"`
@@ -234,7 +234,7 @@ export type Timesheet = {
 };
 
 export const getTimesheet = async (id: string): Promise<Timesheet> => {
-  const {body} = await client.get<{timesheet: Timesheet}>(`/timesheet/${id}`);
+  const {body} = await client.get<{timesheet: Timesheet}>(`timesheet/${id}`);
   assert(body && body.timesheet);
   return body.timesheet;
 };
@@ -262,13 +262,13 @@ export const correctTimesheetById = async (id: string, timesheet: JooncaTimeshee
     end: endDate.slice(0, -1)
   }));
   const reqBody = {timesheet: {workPeriods: ivalisWorkPeriods, corrections}};
-  const {body: resBody} = await client.post<CorrectTimesheetResponse>(`/timesheet/${id}/correct`, {json: reqBody});
+  const {body: resBody} = await client.post<CorrectTimesheetResponse>(`timesheet/${id}/correct`, {json: reqBody});
   assert(resBody && resBody.timesheet, 'Unexpected correctTimesheetById HTTPResponse body');
   return resBody;
 };
 
 export const validateTimesheetById = async (id: string, timesheet: JooncaTimesheet): Promise<{ok: 1}> => {
   const reqBody = {timesheet: {idExternal: timesheet._sid, validationComment: ''}};
-  await client.post<null>(`/timesheet/${id}/validate`, {json: reqBody});
+  await client.post<null>(`timesheet/${id}/validate`, {json: reqBody});
   return {ok: 1};
 };
