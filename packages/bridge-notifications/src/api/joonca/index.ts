@@ -1,33 +1,36 @@
 import assert from 'assert';
 import client from './client';
+import {URLSearchParams} from 'url';
 
-const isString = (maybeString: any) => typeof maybeString === 'string';
-const parseQueryParams = (queryParams: {[s: string]: any}) =>
-  Object.keys(queryParams).map((key) => {
-    const value = queryParams[key];
-    return [key, isString(value) ? value : JSON.stringify(value)];
-  });
+type UnknownObject = Record<string, unknown>;
+type UnknownBody = UnknownObject;
+type QueryParams = UnknownObject;
+const isString = (maybeString: unknown): maybeString is string => typeof maybeString === 'string';
+const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
+  new URLSearchParams(
+    Object.keys(queryParams).map<[string, string]>((key) => {
+      const value = queryParams[key];
+      return [key, isString(value) ? value : JSON.stringify(value)];
+    })
+  );
 
-export const getMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/missions/${sid}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/missions/${sid}`, {searchParams});
   return body;
 };
 
-export const getApplication = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getApplication = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/applications/${sid}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/applications/${sid}`, {searchParams});
   return body;
 };
 
-export const getUserDevices = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getUserDevices = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/users/${sid}/devices`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/users/${sid}/devices`, {searchParams});
   return body;
 };

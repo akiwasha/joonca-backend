@@ -1,163 +1,154 @@
 import assert from 'assert';
 import client from './client';
+import {URLSearchParams} from 'url';
 
-type MissionInput = {[s: string]: any};
-type TimesheetInput = {[s: string]: any};
-type WorkerInput = {[s: string]: any};
-type ApplicationInput = {[s: string]: any};
-type EnrollmentInput = {[s: string]: any};
+type UnknownObject = Record<string, unknown>;
+type UnknownBody = UnknownObject;
+type QueryParams = UnknownObject;
+const isString = (maybeString: unknown): maybeString is string => typeof maybeString === 'string';
+const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
+  new URLSearchParams(
+    Object.keys(queryParams).map<[string, string]>((key) => {
+      const value = queryParams[key];
+      return [key, isString(value) ? value : JSON.stringify(value)];
+    })
+  );
 
-// @TODO build a queryParam plugin and use client directly?
+type MissionInput = UnknownObject;
+type TimesheetInput = UnknownObject;
+type WorkerInput = UnknownObject;
+type ApplicationInput = UnknownObject;
+type EnrollmentInput = UnknownObject;
 
-const isString = (maybeString: any) => typeof maybeString === 'string';
-const parseQueryParams = (queryParams: {[s: string]: any}) =>
-  Object.keys(queryParams).map((key) => {
-    const value = queryParams[key];
-    return [key, isString(value) ? value : JSON.stringify(value)];
-  });
-
-export const createMission = async (mission: MissionInput) => {
+export const createMission = async (mission: MissionInput): Promise<UnknownBody> => {
   assert(mission);
-  const {body} = await client.post('missions', {body: mission, json: true});
+  const {body} = await client.post<UnknownBody>('missions', {json: mission});
   return body;
 };
 
-export const createTimesheet = async (mission: TimesheetInput) => {
+export const createTimesheet = async (mission: TimesheetInput): Promise<UnknownBody> => {
   assert(mission);
-  const {body} = await client.post('timesheets', {body: mission, json: true});
+  const {body} = await client.post<UnknownBody>('timesheets', {json: mission});
   return body;
 };
 
-export const updateMission = async (sid: string, mission: MissionInput) => {
+export const updateMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid && mission);
-  const {body} = await client.patch(`/missions/${sid}`, {body: mission, json: true});
+  const {body} = await client.patch<UnknownBody>(`/missions/${sid}`, {json: mission});
   return body;
 };
 
-export const rescheduleMission = async (sid: string, mission: MissionInput) => {
+export const rescheduleMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid);
-  const {body} = await client.post(`/missions/${sid}/reschedule`, {body: mission, json: true});
+  const {body} = await client.post<UnknownBody>(`/missions/${sid}/reschedule`, {json: mission});
   return body;
 };
 
-export const updateTimesheet = async (sid: string, timesheet: TimesheetInput) => {
+export const updateTimesheet = async (sid: string, timesheet: TimesheetInput): Promise<UnknownBody> => {
   assert(sid && timesheet);
-  const {body} = await client.patch(`/timesheets/${sid}`, {body: timesheet, json: true});
+  const {body} = await client.patch<UnknownBody>(`/timesheets/${sid}`, {json: timesheet});
   return body;
 };
 
-export const updateWorker = async (sid: string, worker: WorkerInput) => {
+export const updateWorker = async (sid: string, worker: WorkerInput): Promise<UnknownBody> => {
   assert(sid && worker);
-  const {body} = await client.patch(`/workers/${sid}`, {body: worker, json: true});
+  const {body} = await client.patch<UnknownBody>(`/workers/${sid}`, {json: worker});
   return body;
 };
 
-export const updateApplication = async (sid: string, application: ApplicationInput) => {
+export const updateApplication = async (sid: string, application: ApplicationInput): Promise<UnknownBody> => {
   assert(sid && application);
-  const {body} = await client.patch(`/applications/${sid}`, {body: application, json: true});
+  const {body} = await client.patch<UnknownBody>(`/applications/${sid}`, {json: application});
   return body;
 };
 
-export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput) => {
+export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput): Promise<UnknownBody> => {
   assert(sid && enrollment);
-  const {body} = await client.patch(`/enrollments/${sid}`, {body: enrollment, json: true});
+  const {body} = await client.patch<UnknownBody>(`/enrollments/${sid}`, {json: enrollment});
   return body;
 };
 
-export const findMission = async (queryParams: {[s: string]: any} = {}) => {
+export const findMission = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('missions', {query, json: true});
+  const {body} = await client.get<UnknownBody>('missions', {searchParams});
   return body;
 };
 
-export const findApplication = async (queryParams: {[s: string]: any} = {}) => {
+export const findApplication = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('applications', {query, json: true});
+  const {body} = await client.get<UnknownBody>('applications', {searchParams});
   return body;
 };
 
-export const findEnrollment = async (queryParams: {[s: string]: any} = {}) => {
+export const findEnrollment = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('enrollments', {query, json: true});
+  const {body} = await client.get<UnknownBody>('enrollments', {searchParams});
   return body;
 };
 
-export const findTimesheet = async (queryParams: {[s: string]: any} = {}) => {
+export const findTimesheet = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('timesheets', {query, json: true});
+  const {body} = await client.get<UnknownBody>('timesheets', {searchParams});
   return body;
 };
 
-export const findWorker = async (queryParams: {[s: string]: any} = {}) => {
+export const findWorker = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get('workers', {query, json: true});
+  const {body} = await client.get<UnknownBody>('workers', {searchParams});
   return body;
 };
 
-export const getMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/missions/${sid}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/missions/${sid}`, {searchParams});
   return body;
 };
 
-export const getEnrollment = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getEnrollment = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/enrollments/${sid}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/enrollments/${sid}`, {searchParams});
   return body;
 };
 
-export const getTimesheet = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/timesheets/${sid}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/timesheets/${sid}`, {searchParams});
   return body;
 };
 
-export const cancelMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const cancelMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.post(`/missions/${sid}/cancel`, {query, json: true});
+  const {body} = await client.post<UnknownBody>(`/missions/${sid}/cancel`, {searchParams});
   return body;
 };
 
-export const endMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const endMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.post(`/missions/${sid}/end`, {query, json: true});
+  const {body} = await client.post<UnknownBody>(`/missions/${sid}/end`, {searchParams});
   return body;
 };
 
-export const scheduleMission = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const scheduleMission = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.post(`/missions/${sid}/schedule`, {query, json: true});
+  const {body} = await client.post<UnknownBody>(`/missions/${sid}/schedule`, {searchParams});
   return body;
 };
 
-export const fetchMissionApplications = async (sid: string, queryParams: {[s: string]: any} = {}) => {
+export const fetchMissionApplications = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/missions/${sid}/applications`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/missions/${sid}/applications`, {searchParams});
   return body;
 };
 
-export const fetchMissions = async (queryParams: {[s: string]: any} = {}) => {
+export const fetchMissions = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
-  const query = searchParams.length ? new URLSearchParams(searchParams) : '';
-  const {body} = await client.get(`/missions`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/missions`, {searchParams});
   return body;
 };

@@ -1,18 +1,22 @@
-// import assert from 'assert';
 import assert from 'assert';
 import client from './client';
+import {URLSearchParams} from 'url';
 
-const isString = (maybeString: any) => typeof maybeString === 'string';
-const parseQueryParams = (queryParams: {[s: string]: any}) =>
-  Object.keys(queryParams).map((key) => {
-    const value = queryParams[key];
-    return [key, isString(value) ? value : JSON.stringify(value)];
-  });
+type UnknownObject = Record<string, unknown>;
+type UnknownBody = UnknownObject;
+type QueryParams = UnknownObject;
+const isString = (maybeString: unknown): maybeString is string => typeof maybeString === 'string';
+const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
+  new URLSearchParams(
+    Object.keys(queryParams).map<[string, string]>((key) => {
+      const value = queryParams[key];
+      return [key, isString(value) ? value : JSON.stringify(value)];
+    })
+  );
 
-export const getSirenDetails = async (siren: string, queryParams: {[s: string]: any} = {}) => {
+export const getSirenDetails = async (siren: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
   assert(siren);
   const searchParams = parseQueryParams(queryParams);
-  const query = new URLSearchParams(searchParams);
-  const {body} = await client.get(`/siren/${siren}`, {query, json: true});
+  const {body} = await client.get<UnknownBody>(`/siren/${siren}`, {searchParams});
   return body;
 };
