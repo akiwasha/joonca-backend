@@ -29,5 +29,5 @@ export const IVALIS_API_KEY: string = 'e4797dda-6f32-42c0-ba53-3e2f4774b5ee';
 
 export const MINIMUM_SALARY: number = 10.03; // 2019 @see https://www.service-public.fr/particuliers/vosdroits/F2300
 
-export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
+export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-release-api.joonca';
 export const JOONCA_IVALIS_API_KEY: string = process.env.JOONCA_IVALIS_API_KEY || '';

@@ -8,8 +8,9 @@ export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 export const USER_AGENT: string = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
-export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-api';
-export const JOONCA_STORAGE_ENDPOINT: string = process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-storage';
+export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-release-api.joonca';
+export const JOONCA_STORAGE_ENDPOINT: string =
+  process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-release-storage.joonca';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
 
 export const INSEE_API_ENDPOINT: string = 'https://api.insee.fr/entreprises/sirene/V3';
