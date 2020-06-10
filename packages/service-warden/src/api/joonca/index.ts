@@ -3,6 +3,7 @@ import FormData from 'form-data';
 import client from './client';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
 import {URLSearchParams} from 'url';
+import log from 'src/utils/logger';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -108,5 +109,11 @@ export const uploadInvoice = async (
     searchParams,
     body: formData
   });
-  return JSON.parse(body);
+  try {
+    const parsed = JSON.parse(body);
+    return parsed;
+  } catch (err) {
+    log.warn(`Failed to parse JSON string="${body}"`);
+    throw err;
+  }
 };
