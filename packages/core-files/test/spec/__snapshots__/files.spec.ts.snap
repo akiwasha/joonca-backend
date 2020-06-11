@@ -52,8 +52,8 @@ Array [
   "createdBy",
   "originalKey",
   "key",
-  "_id",
   "createdAt",
   "updatedAt",
+  "_id",
 ]
 `;

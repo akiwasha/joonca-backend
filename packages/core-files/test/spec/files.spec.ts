@@ -32,6 +32,9 @@ describe('/files', () => {
     const {_id} = await insertFixture('user.fmarchal');
     insertedUserId = _id;
   });
+  afterEach(async () => {
+    await mongo.model('File').deleteMany({});
+  });
 
   describe('POST /files/upload', () => {
     it('should return 200 when `reqBody` is valid', async () => {
@@ -127,14 +130,10 @@ describe('/files', () => {
     });
 
     it('should return 200 when even if `key` is already used', async () => {
-      const {_id: existingFileId} = await insertFixture('file.existingFile', {
+      const {_id: insertedFileId} = await insertFixture('file.existingFile', {
         owner: insertedUserId,
         uri: `protected/${insertedUserId}/users/FXINIGO1p2/picture.jpg`,
         key: 'users/FXINIGO1p2/picture.jpg'
-      });
-      const {_id: insertedFileId} = await insertFixture('file.userPicture', {
-        owner: insertedUserId,
-        uri: '.tmp/foo.jpg'
       });
       const res = await fetch(`/files/${insertedFileId}/activate?id=FXINIGO1p2`, {
         method: 'post'
