@@ -25,8 +25,8 @@ const client = got.extend({
     ],
     beforeRequest: [
       (requestOptions) => {
-        const {method = '', href = ''} = requestOptions;
-        log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${href}"`)} using ${name} API`);
+        const {method = '', pathname = ''} = requestOptions;
+        log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${pathname}"`)} using ${name} API`);
       }
     ]
   }
