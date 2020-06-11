@@ -13,7 +13,7 @@ import {STORAGE_ROOT_PATH} from 'src/config/env';
 import {Model} from '@mongozest/core';
 import {FilterQuery} from 'mongodb';
 
-export default function fileUploadBehavior(model: Model) {
+export default function fileUploadBehavior(model: Model): void {
   const File = model;
   model.addStatics({
     getUri: ({key, level, owner, status, id}) => {
@@ -22,7 +22,7 @@ export default function fileUploadBehavior(model: Model) {
       return uri;
     },
     getPath: ({uri}) => `/files/${uri}`,
-    activate: async (query: FilterQuery<any>, params: {[s: string]: string}) => {
+    activate: async (query: FilterQuery<any>, params: Record<string, string>) => {
       log.info(`Activating files with query=${chalkString(JSON.stringify(query))}`);
       const pendingFile = await File.findOne(query, {
         projection: {_id: 1, _sid: 1, uri: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
@@ -87,6 +87,7 @@ export default function fileUploadBehavior(model: Model) {
           key
         };
         const existingFile = await File.findOne({uri}, {projection: {_id: 1, _sid: 1}});
+        d({existingFile});
         const insertOneResponse =
           replace && existingFile
             ? await File.replaceOne(

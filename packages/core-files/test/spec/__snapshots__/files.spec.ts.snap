@@ -37,3 +37,23 @@ Array [
   "_id",
 ]
 `;
+
+exports[`/files POST /files/upload should return 200 when \`reqBody\` is valid for replacing 1`] = `
+Array [
+  "_sid",
+  "fileName",
+  "originalFileName",
+  "mimeType",
+  "size",
+  "uri",
+  "status",
+  "level",
+  "owner",
+  "createdBy",
+  "originalKey",
+  "key",
+  "_id",
+  "createdAt",
+  "updatedAt",
+]
+`;

@@ -27,15 +27,32 @@ afterAll(async () => {
 });
 
 describe('/files', () => {
-  afterEach(async () => {
-    await mongo.model('User').deleteMany({});
+  let insertedUserId;
+  beforeAll(async () => {
+    const {_id} = await insertFixture('user.fmarchal');
+    insertedUserId = _id;
   });
 
   describe('POST /files/upload', () => {
     it('should return 200 when `reqBody` is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
       const formData = new FormData();
       formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/files/image.jpg`));
+      formData.append('key', 'profile.jpg');
+      formData.append('level', 'private');
+      const res = await fetch(`/files/upload?$user=${insertedUserId}`, {
+        method: 'post',
+        body: formData
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(ObjectId.isValid(resBody._id)).toBeTruthy();
+      expect(resBody.owner).toEqual(insertedUserId.toString());
+    });
+    it('should return 200 when `reqBody` is valid for replacing', async () => {
+      const formData = new FormData();
+      formData.append('file', fs.createReadStream(`${FIXTURES_PATH}/files/image2.jpg`));
       formData.append('key', 'profile.jpg');
       formData.append('level', 'private');
       const res = await fetch(`/files/upload?$user=${insertedUserId}`, {
@@ -72,7 +89,6 @@ describe('/files', () => {
 
   describe('GET /files/:fileId/contents', () => {
     it('should return 200 when `fileId` is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
       const {_id: insertedFileId} = await insertFixture('file.existingFile', {
         owner: insertedUserId,
         uri: `private/${insertedUserId}/foo.jpg`
@@ -97,7 +113,6 @@ describe('/files', () => {
 
   describe('POST /files/:fileId/activate', () => {
     it('should return 200 when `fileId` is valid', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
       const {_id: insertedFileId} = await insertFixture('file.userPicture', {
         owner: insertedUserId,
         uri: '.tmp/foo.jpg'
@@ -112,7 +127,6 @@ describe('/files', () => {
     });
 
     it('should return 200 when even if `key` is already used', async () => {
-      const {_id: insertedUserId} = await insertFixture('user.fmarchal');
       const {_id: existingFileId} = await insertFixture('file.existingFile', {
         owner: insertedUserId,
         uri: `protected/${insertedUserId}/users/FXINIGO1p2/picture.jpg`,
