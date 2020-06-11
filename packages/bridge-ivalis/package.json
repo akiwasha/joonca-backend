@@ -22,18 +22,18 @@
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-maps": "1.0.0",
     "@joonca/utils-queues": "1.0.0",
-    "got": "^11.1.4",
+    "got": "^11.3.0",
     "lodash": "^4.17.15"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.4",
-    "@babel/core": "^7.9.6",
-    "@types/lodash": "^4.14.152",
+    "@babel/cli": "^7.10.1",
+    "@babel/core": "^7.10.2",
+    "@types/lodash": "^4.14.155",
     "bluebird": "^3.7.2",
     "jest": "^26.0.1",
     "nock": "12.0.3",
     "node-mocks-http": "^1.8.1",
     "sinon": "^9.0.2",
-    "typescript": "^3.9.3"
+    "typescript": "^3.9.5"
   }
 }

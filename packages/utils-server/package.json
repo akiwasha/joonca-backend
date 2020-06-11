@@ -15,18 +15,18 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@mongozest/core": "^0.2.3",
-    "@sentry/node": "^5.15.5",
+    "@mongozest/core": "^0.2.4",
+    "@sentry/node": "^5.17.0",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.7.2",
-    "chalk": "^4.0.0",
+    "chalk": "^4.1.0",
     "express-error-slack": "^2.0.0",
     "redis": "^3.0.2"
   },
   "devDependencies": {
-    "@babel/cli": "^7.8.4",
-    "@babel/core": "^7.9.6",
+    "@babel/cli": "^7.10.1",
+    "@babel/core": "^7.10.2",
     "@types/bluebird": "^3.5.32",
-    "typescript": "^3.9.3"
+    "typescript": "^3.9.5"
   }
 }
