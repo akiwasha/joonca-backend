@@ -104,16 +104,10 @@ export const uploadInvoice = async (
   const searchParams = parseQueryParams(queryParams);
   const formData = new FormData();
   formData.append('file', buffer, {contentType: 'application/pdf', filename});
-  const {body} = await client.post(`files/upload`, {
+  const {body} = await client.post<UnknownBody>(`files/upload`, {
     prefixUrl: JOONCA_STORAGE_ENDPOINT,
     searchParams,
     body: formData
   });
-  try {
-    const parsed = JSON.parse(body);
-    return parsed;
-  } catch (err) {
-    log.warn(`Failed to parse JSON string="${body}"`);
-    throw err;
-  }
+  return body;
 };

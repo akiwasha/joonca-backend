@@ -87,7 +87,6 @@ export default function fileUploadBehavior(model: Model): void {
           key
         };
         const existingFile = await File.findOne({uri}, {projection: {_id: 1, _sid: 1}});
-        d({existingFile});
         const insertOneResponse =
           replace && existingFile
             ? await File.replaceOne(
@@ -96,7 +95,7 @@ export default function fileUploadBehavior(model: Model): void {
                 {upsert: true}
               )
             : await File.insertOne(fileInput);
-        const {result, ops, insertedCount, insertedId} = insertOneResponse;
+        const {ops} = insertOneResponse;
         const insertedFile = ops[0];
         // @TODO postInsert
         await safelyMove(originalPath, `${STORAGE_ROOT_PATH}${nextPath}`);

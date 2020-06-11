@@ -32,9 +32,6 @@ describe('/files', () => {
     const {_id} = await insertFixture('user.fmarchal');
     insertedUserId = _id;
   });
-  afterEach(async () => {
-    await mongo.model('File').deleteMany({});
-  });
 
   describe('POST /files/upload', () => {
     it('should return 200 when `reqBody` is valid', async () => {
@@ -115,6 +112,10 @@ describe('/files', () => {
   });
 
   describe('POST /files/:fileId/activate', () => {
+    afterEach(async () => {
+      await mongo.model('File').deleteMany({});
+    });
+
     it('should return 200 when `fileId` is valid', async () => {
       const {_id: insertedFileId} = await insertFixture('file.userPicture', {
         owner: insertedUserId,
