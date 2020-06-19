@@ -1,18 +1,17 @@
+import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import createResource from '@mongozest/resource';
-import {populateUserWorker, requireUser} from '@joonca/utils-auth';
 import {Decimal128} from 'mongodb';
-
 import {
-  WORKER_TIMESHEETS_FILTER,
-  WORKER_TIMESHEETS_PROJECTION,
-  WORKER_POSITIONS_PROJECTION,
+  WORKER_ENROLLMENTS_PROJECTION,
+  WORKER_MISSIONS_PROJECTION,
   WORKER_ORGANIZATIONS_PROJECTION,
-  WORKER_MISSIONS_PROJECTION
+  WORKER_POSITIONS_PROJECTION,
+  WORKER_TIMESHEETS_FILTER,
+  WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
-
 import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
@@ -56,10 +55,19 @@ router.get(
         }
       },
       {
+        $lookup: {
+          from: 'organizations',
+          localField: 'organization',
+          foreignField: '_id',
+          as: 'organizations'
+        }
+      },
+      {
         $addFields: {
           mission: {$arrayElemAt: ['$missions', 0]},
           position: {$arrayElemAt: ['$positions', 0]},
-          enrollment: {$arrayElemAt: ['$enrollments', 0]}
+          enrollment: {$arrayElemAt: ['$enrollments', 0]},
+          organization: {$arrayElemAt: ['$organizations', 0]}
         }
       },
       {
@@ -68,6 +76,7 @@ router.get(
           // mission: WORKER_MISSIONS_PROJECTION,
           mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
+          enrollment: WORKER_ENROLLMENTS_PROJECTION,
           enrollment: WORKER_ORGANIZATIONS_PROJECTION
         }
       },
@@ -76,7 +85,8 @@ router.get(
           ...WORKER_TIMESHEETS_PROJECTION,
           mission: {$mergeObjects: ['$mission', {position: '$position'}, , {enrollment: '$enrollment'}]},
           position: WORKER_POSITIONS_PROJECTION,
-          enrollment: WORKER_ORGANIZATIONS_PROJECTION
+          enrollment: WORKER_ENROLLMENTS_PROJECTION,
+          organization: WORKER_ORGANIZATIONS_PROJECTION
         }
       }
     ]);
@@ -125,7 +135,11 @@ router.get(
       {_sid, user: req.user._id},
       {
         projection: WORKER_TIMESHEETS_PROJECTION,
-        population: {mission: WORKER_MISSIONS_PROJECTION, position: WORKER_POSITIONS_PROJECTION}
+        population: {
+          mission: WORKER_MISSIONS_PROJECTION,
+          position: WORKER_POSITIONS_PROJECTION,
+          organization: WORKER_ORGANIZATIONS_PROJECTION
+        }
       }
     );
     if (!result) {

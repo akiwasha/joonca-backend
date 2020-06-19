@@ -65,16 +65,48 @@ export const WORKER_APPLICATIONS_PROJECTION = {
 export const WORKER_ENROLLMENTS_PROJECTION = {
   _id: 1,
   _sid: 1,
+  badgeNumber: 1,
+  createdAt: 1,
+  isClosed: 1,
   mission: 1,
-  position: 1,
   organization: 1,
+  position: 1,
+  providerBadgeNumber: 1,
   status: 1,
   statusDate: 1,
-  isClosed: 1,
-  createdAt: 1,
   timesheet: 1
 };
-export const WORKER_MISSIONS_PROJECTION = {};
+
+export const WORKER_MISSIONS_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  dateSlots: 1,
+  dayCount: 1,
+  educationLevel: 1,
+  endsAt: 1,
+  enrollmentDeadlineHours: 1,
+  estimatedDriftHours: 1,
+  experienceLevel: 1,
+  hourCount: 1,
+  languageLevels: 1,
+  meetingTimeMinutes: 1,
+  ofVariableDuration: 1,
+  organization: 1,
+  place: 1,
+  placeDetails: 1,
+  placePrivacy: 1,
+  placePublicName: 1,
+  position: 1,
+  positionDetails: 1,
+  privateDetails: 1,
+  publicDetails: 1,
+  salary: 1,
+  salaryType: 1,
+  scheduleDetails: 1,
+  startsAt: 1,
+  supportEmail: 1
+};
+
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};
 export const WORKER_POSITIONS_PROJECTION = {_sid: 1, name: 1, picture: 1};
 export const WORKER_TIMESHEETS_PROJECTION = {
