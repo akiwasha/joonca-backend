@@ -47,3 +47,16 @@ export const mission = {
   supportPhoneNumber: '+33612345678',
   supportEmail: 'help@joonca.com'
 };
+
+export const missionEndingNextDay = {
+  ...mission,
+  dateSlots: [
+    {
+      startDate: moveDate(todayDate, 7),
+      endDate: moveDate(todayDate, 7),
+      weekDays: [1, 2, 3, 4, 5, 6, 0],
+      startTime: '1970-01-01T20:35:00.000Z',
+      endTime: '1970-01-01T00:35:00.000Z'
+    }
+  ]
+};

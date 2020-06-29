@@ -55,6 +55,13 @@ Array [
 ]
 `;
 
+exports[`/missions POST /missions should properly handle a J+1 mission 1`] = `
+Object {
+  "dayCount": 1,
+  "hourCount": 4,
+}
+`;
+
 exports[`/missions POST /missions should return 200 when payload is valid 1`] = `
 Array [
   "_sid",
@@ -102,6 +109,13 @@ Array [
   "status",
   "_id",
 ]
+`;
+
+exports[`/missions POST /missions should return 200 when payload is valid 2`] = `
+Object {
+  "dayCount": 8,
+  "hourCount": 64,
+}
 `;
 
 exports[`/missions POST /missions/:_sid/cancel should return 200 when payload is valid 1`] = `

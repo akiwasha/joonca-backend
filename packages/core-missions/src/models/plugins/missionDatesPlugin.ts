@@ -1,11 +1,11 @@
 import {Model} from '@mongozest/core';
 import assert from 'assert';
-import {DateSlot} from 'src/models/schemas';
-import {FilterQuery, UpdateQuery} from 'mongodb';
-import {MISSION_DEFAULTS, MissionSchema} from '../mission';
 import dayjs from 'dayjs';
-import {combineDateTime, moveDate, getTime, asDate, getHours, isValidDate} from 'src/utils/date';
 import {isUndefined} from 'lodash';
+import {FilterQuery, UpdateQuery} from 'mongodb';
+import {DateSlot} from 'src/models/schemas';
+import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
+import {MissionSchema, MISSION_DEFAULTS} from '../mission';
 // import createError from 'http-errors';
 
 export interface MissionSchemaDatesProps {
@@ -45,9 +45,12 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot> = []) => {
         }
       }
 
-      const slotHourCount = Math.ceil(
-        endsNextDay ? 24 - getHours(startTime) + getHours(endTime) : getHours(endTime) - getHours(startTime)
+      const slotMinuteCount = Math.ceil(
+        endsNextDay
+          ? 24 * 60 - getMinutes(startTime) + getMinutes(endTime)
+          : getMinutes(endTime) - getMinutes(startTime)
       );
+      const slotHourCount = Math.ceil(slotMinuteCount / 60);
 
       soFar.dayCount += slotDayCount;
       soFar.hourCount += slotDayCount * slotHourCount;

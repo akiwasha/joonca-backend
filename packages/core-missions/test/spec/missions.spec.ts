@@ -1,11 +1,10 @@
-import {makeFetch} from 'supertest-fetch';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
-
+import {map, pick} from 'lodash';
+import {makeFetch} from 'supertest-fetch';
 import models from './../../src/models';
 import router from './../../src/routers/missions';
 import {createTestApp, getDbName} from './../utils';
-import {pick, map} from 'lodash';
 
 const DB_NAME = getDbName(__filename);
 
@@ -46,7 +45,26 @@ describe('/missions', () => {
         .expect(200)
         .expect('content-type', /^application\/json/);
       const resBody = await res.json();
+      const {dayCount, hourCount, ..._rest} = resBody;
       expect(Object.keys(resBody)).toMatchSnapshot();
+      expect({dayCount, hourCount}).toMatchSnapshot();
+    });
+
+    it('should properly handle a J+1 mission', async () => {
+      const {_id: userId} = await insertFixture('User');
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const body = {...getFixture('mission.missionEndingNextDay'), organization: organizationId, position: positionId};
+      const res = await fetch(`/missions?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      const {dayCount, hourCount, ..._rest} = resBody;
+      expect({dayCount, hourCount}).toMatchSnapshot();
     });
 
     it('should return 422 when `organization` is missing', async () => {

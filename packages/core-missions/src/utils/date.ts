@@ -10,6 +10,8 @@ export const getTime = (maybeDate: DateLike): number => asDate(maybeDate).getTim
 
 export const getHours = (maybeDate: DateLike): number => getTime(maybeDate) / 36e5;
 
+export const getMinutes = (maybeDate: DateLike): number => getTime(maybeDate) / 6e4;
+
 export const moveDate = (maybeDate: DateLike, days: number): Date => new Date(getTime(maybeDate) + days * 864e5);
 
 export const combineDateTime = (maybeDate: DateLike, maybeTime: DateLike): Date =>

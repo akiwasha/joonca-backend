@@ -1,16 +1,14 @@
 // @docs http://expressjs.com/en/4x/api.html#express
 
-import {inspect, promisify} from 'util';
-import express from 'express';
-import createError from 'http-errors';
-import {createClient as createRedis} from 'redis';
-import createMongo, {ObjectId, Model} from '@mongozest/core';
-import {Application, Request, Response, NextFunction} from 'express';
-import {upperFirst, camelCase, cloneDeep} from 'lodash';
-import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
-
-import * as fixtures from './fixtures';
+import createMongo, {Model} from '@mongozest/core';
 import assert from 'assert';
+import express, {Application, NextFunction, Request, Response} from 'express';
+import createError from 'http-errors';
+import {camelCase, cloneDeep, upperFirst} from 'lodash';
+import {createClient as createRedis} from 'redis';
+import {inspect, promisify} from 'util';
+import {AUTH_USER_PROJECTION} from './../../packages/core-auth/src/models/behaviors/userLogInBehavior';
+import * as fixtures from './fixtures';
 
 interface TestAppOptions {
   config?: (app: Application) => void;
@@ -66,7 +64,7 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
     }
     next();
   });
-  routers.forEach(router => app.use(router));
+  routers.forEach((router) => app.use(router));
   // Test breakdown middleware
   app.use(breakdownMiddleware);
 
