@@ -1,13 +1,12 @@
-import log, {chalkString} from 'src/utils/logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 import {wardenQueue} from '@joonca/service-warden';
+import {Model} from '@mongozest/core';
 // import {ObjectId} from 'mongodb';
 import assert from 'assert';
 import createError from 'http-errors';
-
-import {Timesheet} from '../timesheet';
-import {Model} from '@mongozest/core';
 import {isPlainObject} from 'lodash';
+import log, {chalkString} from 'src/utils/logger';
+import {Timesheet} from '../timesheet';
 
 export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(model: Model<TSchema>) {
   const Timesheet = model;
@@ -149,12 +148,15 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
-      const {_id: workerId} = user.worker;
+      const {_id: workerId, bankAccount} = user.worker;
       log.info(
         `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
           username
         )}) is validating timesheet=${chalkString(timesheetSid)}`
       );
+      if (!bankAccount || !bankAccount.iban) {
+        throw createError(400, 'Missing worker IBAN');
+      }
       // Fetch and check timesheet
       const timesheet = await Timesheet.findOne({_sid: timesheetSid});
       if (!timesheet) {

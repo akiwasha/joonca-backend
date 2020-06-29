@@ -153,7 +153,7 @@ router.get(
 router.post(
   '/worker/timesheets/:_sid/validate',
   requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
+  populateUserWorker({_id: 1, bankAccount: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Timesheet = db.model('Timesheet');

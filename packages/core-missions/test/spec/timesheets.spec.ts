@@ -1,8 +1,7 @@
-import {makeFetch} from 'supertest-fetch';
-import {isPlainObject} from 'lodash';
 import {models as authModels} from '@joonca/core-auth';
 import {models as userModels} from '@joonca/core-users';
-
+import {isPlainObject} from 'lodash';
+import {makeFetch} from 'supertest-fetch';
 import models from './../../src/models';
 import router from './../../src/routers/timesheets';
 import {createTestApp, getDbName} from './../utils';
