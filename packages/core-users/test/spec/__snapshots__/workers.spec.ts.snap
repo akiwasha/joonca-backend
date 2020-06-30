@@ -18,6 +18,7 @@ Array [
   "certificates",
   "licenses",
   "languages",
+  "bankAccount",
   "createdBy",
   "updatedBy",
   "createdAt",
