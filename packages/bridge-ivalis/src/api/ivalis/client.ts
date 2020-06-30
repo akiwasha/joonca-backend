@@ -1,6 +1,8 @@
-import got from 'got';
-import {USER_AGENT, IVALIS_API_ENDPOINT, IVALIS_API_KEY} from 'src/config/env';
-import log, {chalk} from 'src/utils/logger';
+import got, {Response} from 'got';
+import {IVALIS_API_ENDPOINT, IVALIS_API_KEY, USER_AGENT} from 'src/config/env';
+import log, {chalk, chalkJson} from 'src/utils/logger';
+
+type UnknownObject = Record<string, unknown>;
 
 const SUCCESS_HTTP_STATUS_CODE_REGEX = /^2[0-9]{2}$/;
 
@@ -15,10 +17,10 @@ const client = got.extend({
   hooks: {
     afterResponse: [
       (response, _retryWithMergedOptions) => {
-        const {body, statusCode} = response;
+        const {body, statusCode} = response as Response<UnknownObject>;
         if (!SUCCESS_HTTP_STATUS_CODE_REGEX.test(`${statusCode}`)) {
           log.warn(
-            `${name} API returned a non-200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
+            `${name} API returned a non-200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalkJson(body)}`
           );
         }
         // if (body && body.error) {
