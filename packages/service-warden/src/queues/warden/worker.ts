@@ -1,29 +1,29 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
-import {Job, DoneCallback} from 'bull';
-import log, {chalkString} from 'src/utils/logger';
+import assert from 'assert';
+import Big from 'big.js';
+import {DoneCallback, Job} from 'bull';
+import dayjs from 'dayjs';
+import 'dayjs/locale/fr';
+import utc from 'dayjs/plugin/utc';
+import {deburr, get, lowerCase, pick} from 'lodash';
+import puppeteer from 'puppeteer';
 import {
-  fetchApplications,
-  terminateApplication,
-  fetchPastMissions,
-  terminateMission,
-  updateWorker,
-  getWorker,
-  getTimesheet,
-  getInvoice,
   createInvoice,
-  uploadInvoice,
-  updateInvoice
+  fetchApplications,
+  fetchPastMissions,
+  getInvoice,
+  getTimesheet,
+  getWorker,
+  terminateApplication,
+  terminateMission,
+  updateInvoice,
+  updateWorker,
+  uploadInvoice
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
-import assert from 'assert';
-import {lowerCase, deburr, pick, get} from 'lodash';
-import Big from 'big.js';
-import dayjs from 'dayjs';
-import utc from 'dayjs/plugin/utc';
-import 'dayjs/locale/fr';
-import puppeteer from 'puppeteer';
-import {JOONCA_ADMIN_API_KEY, USER_AGENT, JOONCA_API_ENDPOINT} from 'src/config/env';
+import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, USER_AGENT} from 'src/config/env';
+import log, {chalkString} from 'src/utils/logger';
 
 dayjs.extend(utc);
 
@@ -225,7 +225,7 @@ export const checkWorkerLegalEntity = async (job: Job) => {
   const sirenDetails = await getSirenDetails(siren);
   job.progress(50);
 
-  if (['512550260', '448917591'].includes(siren)) {
+  if (['512550260', '448917591', '381503531'].includes(siren)) {
     log.info(`Legal verification success for worker="${workerSid}" with legalNumber="${legalNumber}"`);
     await updateWorker(workerSid, {
       'legalEntity.isVerified': true,
