@@ -6,15 +6,16 @@ export const PACKAGE_VERSION: string = version || process.env.npm_package_versio
 export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
-export const USER_AGENT: string = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
+export const USER_AGENT = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-release-api.joonca';
 export const JOONCA_STORAGE_ENDPOINT: string =
   process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-release-storage.joonca';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
+export const {CHROME_BIN = ''} = process.env;
 
-export const INSEE_API_ENDPOINT: string = 'https://api.insee.fr/entreprises/sirene/V3';
-export const INSEE_API_CONSUMER_KEY: string = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
-export const INSEE_API_CONSUMER_SECRET: string = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
-export const INSEE_API_CONSUMER_ACCESS_TOKEN: string = '43072722-3006-38d8-95d5-3f9ec91e353f';
+export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene/V3';
+export const INSEE_API_CONSUMER_KEY = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
+export const INSEE_API_CONSUMER_SECRET = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
+export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e353f';
 // curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siren/538537051'

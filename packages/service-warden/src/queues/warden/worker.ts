@@ -7,7 +7,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {deburr, get, lowerCase, pick} from 'lodash';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
   fetchApplications,
@@ -22,7 +22,7 @@ import {
   uploadInvoice
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
-import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, USER_AGENT} from 'src/config/env';
+import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, USER_AGENT, CHROME_BIN} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 
 dayjs.extend(utc);
@@ -45,6 +45,7 @@ export const generateInvoicePdf = async (job: Job) => {
   assert(invoice, `Invoice with _sid=${invoiceSid} not found`);
 
   const browser = await puppeteer.launch({
+    executablePath: CHROME_BIN,
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
   assert(browser, 'puppeteer.launch() failed silently');

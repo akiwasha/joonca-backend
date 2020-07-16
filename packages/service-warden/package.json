@@ -20,14 +20,14 @@
     "@joonca/utils-queues": "1.0.0",
     "big.js": "^5.2.2",
     "got": "^11.3.0",
-    "puppeteer": "^3.3.0"
+    "puppeteer-core": "^5.1.0"
   },
   "devDependencies": {
     "@babel/cli": "^7.10.1",
     "@babel/core": "^7.10.2",
     "@types/big.js": "^4.0.5",
     "@types/lodash": "^4.14.155",
-    "@types/puppeteer": "^3.0.0",
+    "@types/puppeteer-core": "^2.0.0",
     "bluebird": "^3.7.2",
     "jest": "^26.0.1",
     "sinon": "^9.0.2",
