@@ -2068,13 +2068,6 @@
   dependencies:
     "@types/node" "*"
 
-"@types/puppeteer@^3.0.0":
-  version "3.0.0"
-  resolved "https://registry.npmjs.org/@types/puppeteer/-/puppeteer-3.0.0.tgz#24cdcc131e319477608d893f0017e08befd70423"
-  integrity sha512-59+fkfHHXHzX5rgoXIMnZyzum7ZLx/Wc3fhsOduFThpTpKbzzdBHMZsrkKGLunimB4Ds/tI5lXTRLALK8Mmnhg==
-  dependencies:
-    "@types/node" "*"
-
 "@types/qs@*":
   version "6.9.3"
   resolved "https://registry.npmjs.org/@types/qs/-/qs-6.9.3.tgz#b755a0934564a200d3efdf88546ec93c369abd03"
