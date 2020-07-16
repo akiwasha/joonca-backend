@@ -6,14 +6,11 @@ image: node:12 # current lts
 
 variables:
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
-  BUILD_IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+  TERM: xterm-256color
+  # PATH: $HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox
 
 before_script:
-  - export PATH=$HOME/bin:/usr/local/bin:/usr/bin:/bin
-  - pwd
-  - whoami
   - date --rfc-2822
-  # - env
 
 stages:
   - install
@@ -40,6 +37,11 @@ install:
   cache:
     <<: *global_cache
     policy: push
+  rules:
+    - changes:
+        - yarn.lock
+    - when: manual
+      allow_failure: true
 
 # lint:
 #   stage: test
@@ -47,11 +49,6 @@ install:
 #     - yarn lint
 #   except:
 #     - /^gl-.*$/
-#   cache:
-#     key: '$CI_PROJECT_ID'
-#     paths:
-#       - node_modules/
-#     policy: pull
 
 jest:
   stage: test
@@ -106,21 +103,31 @@ build:
   #   - master
   #   - /^build-.*$/
 
-release:
-  stage: release
-  image: docker:stable
-  script:
-    - pwd
-    - ls -l
-    - echo $CI_JOB_TOKEN | docker login --username gitlab-ci-token --password-stdin $CI_REGISTRY
-    - docker build --pull -t $BUILD_IMAGE_TAG .
-    - docker run --rm $BUILD_IMAGE_TAG node --version
-    - docker push $BUILD_IMAGE_TAG
 # release:
 #   stage: release
+#   image: docker:stable
+#   services:
+#     - name: docker:stable-dind
+#       alias: docker-dind
+#   variables:
+#     DOCKER_HOST: tcp://docker-dind:2376
+#     DOCKER_TLS_CERTDIR: "/certs"
+#     DOCKER_DRIVER: overlay2
+#   before_script:
+#     - docker info
 #   script:
-#     - npm run compile
-#     - scripts/gitlab-ci.sh release
-#   only:
-#     - tags
-#     - /^release-.*$/
+#     - echo $CI_REGISTRY_PASSWORD | docker login --username $CI_REGISTRY_USER --password-stdin $CI_REGISTRY
+#     - docker build --pull -t $BUILD_IMAGE_TAG .
+#     - docker run --rm $BUILD_IMAGE_TAG node --version
+#     - docker push $BUILD_IMAGE_TAG
+
+release:
+  stage: release
+  image:
+    name: gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  variables:
+    IMAGE_DEST: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
+  script:
+    - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE_DEST

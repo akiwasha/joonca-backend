@@ -1,62 +1,63 @@
 export const registerPayload = {
   mission: {
-    headCount: 5,
+    headCount: 3,
     designation: '16066',
     salaryType: 'hourly',
     salary: 10.15,
-    basicActivities: ['102068', '124543'],
-    specificActivities: ['121060', '104227', '125971'],
-    datesType: 'multiple',
-    dates: ['2020-03-19T00:00:00.000Z', '2020-04-14T00:00:00.000Z'],
-    weekDaysType: 'somedays',
-    weekDays: [1, 2, 3, 4, 5],
+    basicActivities: ['123330'],
+    specificActivities: ['114765'],
+    datesType: 'single',
+    dates: '2020-07-07T00:00:00.000Z',
     hoursType: 'precise',
-    hours: [
-      [35100000, 45900000],
-      [49500000, 63900000]
-    ],
+    hours: [[52200000, 55800000]],
     location: {
-      id: 'address.853090824',
+      id: 'address.5245756904127988',
       type: 'Feature',
       place_type: ['address'],
       relevance: 1,
-      properties: {accuracy: 'point'},
-      'text_fr-FR': 'Rue Simon Le Franc',
-      'place_name_fr-FR': '14 Rue Simon Le Franc, 75004 Paris, France',
-      text: 'Rue Simon Le Franc',
-      place_name: '14 Rue Simon Le Franc, 75004 Paris, France',
-      center: [2.353133, 48.86033],
-      geometry: {type: 'Point', coordinates: [2.353133, 48.86033]},
-      address: '14',
+      properties: {
+        accuracy: 'point'
+      },
+      'text_fr-FR': 'Rue Aux Ours',
+      'place_name_fr-FR': '15 Rue Aux Ours, 75003 Paris, France',
+      text: 'Rue Aux Ours',
+      place_name: '15 Rue Aux Ours, 75003 Paris, France',
+      center: [2.351715, 48.863086],
+      geometry: {
+        type: 'Point',
+        coordinates: [2.351715, 48.863086]
+      },
+      address: '15',
       context: [
         {
-          id: 'neighborhood.10168999216602850',
-          wikidata: 'Q3413122',
-          'text_fr-FR': 'Saint-Merri',
+          id: 'neighborhood.15563757047421490',
+          'text_fr-FR': 'Sainte-Avoie',
+          text: 'Sainte-Avoie'
+        },
+        {
+          id: 'locality.11872825160275200',
+          wikidata: 'Q223140',
+          'text_fr-FR': '3e arrondissement de Paris',
           'language_fr-FR': 'fr',
-          text: 'Saint-Merri',
+          text: '3e arrondissement de Paris',
           language: 'fr'
         },
         {
-          id: 'locality.7945232714755941',
-          wikidata: 'Q230127',
-          'text_fr-FR': '4e arrondissement de Paris',
-          'language_fr-FR': 'fr',
-          text: '4e arrondissement de Paris',
-          language: 'fr'
+          id: 'postcode.11872825160389400',
+          'text_fr-FR': '75003',
+          text: '75003'
         },
-        {id: 'postcode.11392507906176320', 'text_fr-FR': '75004', text: '75004'},
         {
-          id: 'place.12421817726497330',
-          short_code: 'FR-75',
+          id: 'place.14749210607497330',
           wikidata: 'Q90',
+          short_code: 'FR-75',
           'text_fr-FR': 'Paris',
           'language_fr-FR': 'fr',
           text: 'Paris',
           language: 'fr'
         },
         {
-          id: 'country.9865485196641660',
+          id: 'country.19008108158641660',
           short_code: 'fr',
           wikidata: 'Q142',
           'text_fr-FR': 'France',
@@ -66,18 +67,27 @@ export const registerPayload = {
         }
       ]
     },
-    educationLevel: 'L4',
-    experienceLevel: 'B1',
-    languageLevels: {fr: 'B1', en: 'A2'},
-    extraLanguages: ['de'],
-    basicSkills: ['100086'],
-    specificSkills: []
+    educationLevel: 'L5',
+    experienceLevel: 'A2',
+    languageLevels: {
+      fr: 'B1',
+      en: 'A1'
+    },
+    extraLanguages: ['gf'],
+    basicSkills: ['100016'],
+    specificSkills: ['200073']
   },
-  organization: {name: 'Magenta', legal: {number: '51255026000016'}, description: 'Création de logiciels'},
+  organization: {
+    name: 'Acme',
+    legal: {
+      number: '12345678900007'
+    },
+    description: 'Acme presentation'
+  },
   user: {
     firstName: 'Olivier',
     lastName: 'Louvignes',
-    phoneNumber: '+33605226225',
+    phoneNumber: '0605226225',
     email: 'client@mgcrea.io',
     password: 'foobarbaz'
   }
