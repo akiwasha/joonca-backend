@@ -12,7 +12,7 @@ export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'h
 export const JOONCA_STORAGE_ENDPOINT: string =
   process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-release-storage.joonca';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
-export const {CHROME_BIN = ''} = process.env;
+export const {PUPPETEER_EXECUTABLE_PATH = ''} = process.env;
 
 export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene/V3';
 export const INSEE_API_CONSUMER_KEY = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
