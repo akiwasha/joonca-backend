@@ -5,12 +5,13 @@ import {addressSchema, legalEntitySchema} from './schemas';
 
 import defaultPlugins from './plugins/defaultPlugins';
 
-const isValidMobilePhone = (value: any) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
+const isValidMobilePhone = (value: unknown) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
 export default class Organization extends Model {
   static modelName = 'Organization';
   static schema = {
     name: {bsonType: 'string', required: true},
+    description: {bsonType: 'string', required: false},
     avatar: {bsonType: 'string', file: true},
     // legalName: {bsonType: 'string', required: true},
     // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},

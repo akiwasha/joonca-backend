@@ -1,17 +1,12 @@
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import {Model, ObjectId} from '@mongozest/core';
 import createError from 'http-errors';
 import {IS_DEV, IS_PROD} from 'src/config/env';
-import {notificationsQueue} from '@joonca/bridge-notifications';
-
-// @types
-import {Model, ObjectId} from '@mongozest/core';
+import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
-
 import {isTestMobilePhone} from '../user';
 
-const getRandomInt = (length: number): string =>
-  String(Math.floor(Math.random() * Math.floor(Math.pow(10, length) - 1))).padStart(length, '0');
-
-export default function signUpBehavior(model: Model) {
+export default function workerSignUpBehavior(model: Model) {
   // @TODO postInitialize
   model.addStatics({
     signUpWorker: async (userInput: object, roleName: string) => {

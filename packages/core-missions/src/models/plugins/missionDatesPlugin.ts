@@ -60,8 +60,8 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot> = []) => {
     {startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0}
   );
   // Checks
-  assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt));
-  assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt));
+  assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt), 'Invalid dateSlotsDetails.startsAt');
+  assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt), 'Invalid dateSlotsDetails.endsAt');
   return dateSlotsDetails as MissionSchemaDatesProps;
 };
 

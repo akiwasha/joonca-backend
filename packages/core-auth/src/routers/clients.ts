@@ -22,7 +22,7 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
-    const createdUser = await User.signUp(req.body, 'client');
+    const createdUser = await User.signUpClient(req.body);
     res.json(createdUser);
   })
 );

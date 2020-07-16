@@ -1,5 +1,6 @@
 import {Model} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
+import {BaseSchema} from '@mongozest/core/lib/schema';
 
 export default class Group extends Model {
   static modelName = 'Group';

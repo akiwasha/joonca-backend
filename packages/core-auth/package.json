@@ -19,6 +19,7 @@
     "@joonca/utils-auth": "1.0.0",
     "@joonca/utils-comms": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
+    "@joonca/utils-maps": "1.0.0",
     "@mongozest/core": "^0.2.4",
     "@mongozest/plugins": "^0.2.4",
     "@mongozest/resource": "^0.2.4",

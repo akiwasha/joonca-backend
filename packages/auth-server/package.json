@@ -16,6 +16,8 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/core-auth": "1.0.0",
+    "@joonca/core-files": "1.0.0",
+    "@joonca/core-missions": "1.0.0",
     "@joonca/core-users": "1.0.0",
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-server": "1.0.0"

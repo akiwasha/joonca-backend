@@ -52,6 +52,12 @@ export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaSta
   // Providers
   provider: 'joonca' | 'ivalis';
   providerId: string;
+
+  // Skills
+  basicActivities?: string[];
+  specificActivities?: string[];
+  basicSkills?: string[];
+  specificSkills?: string[];
 }
 
 export const MISSION_DEFAULTS = {
@@ -120,7 +126,13 @@ const schema: Schema<MissionSchema> = {
 
   // Source
   provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},
-  providerId: {bsonType: 'string', required: false, default: '${_sid}'}
+  providerId: {bsonType: 'string', required: false, default: '${_sid}'},
+
+  // Skills
+  basicActivities: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  specificActivities: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  basicSkills: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  specificSkills: {bsonType: 'array', items: {type: 'string'}, required: false, default: []}
 };
 
 // export default createModel('Mission', {schema, plugins, indexes});
