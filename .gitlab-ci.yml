@@ -24,6 +24,7 @@ stages:
 cache: &global_cache
   key: ${CI_PROJECT_ID}
   paths:
+    - /cache
     - node_modules/
     - packages/*/node_modules
   policy: pull
@@ -128,10 +129,6 @@ release:
     entrypoint: [""]
   variables:
     IMAGE_DEST: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
-  cache:
-    key: ${CI_PROJECT_ID}_kaniko
-    paths:
-      - /cache
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE_DEST
