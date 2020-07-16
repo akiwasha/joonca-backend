@@ -1,8 +1,6 @@
-import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mongozest/core';
 import {models as userModels} from '@joonca/core-users';
-import {values, omit} from 'lodash';
-
+import {omit, values} from 'lodash';
+import {makeFetch} from 'supertest-fetch';
 import config from '../../src/config/app';
 import models from '../../src/models';
 import routers from '../../src/routers';
@@ -35,21 +33,21 @@ describe('Client', () => {
         expect(true).toBeTruthy();
       });
     });
-    // describe('POST /clients/signUp', () => {
-    //   it('should return 200 when payload is valid', async () => {
-    //     const reqBody = getFixture('client.registerPayload');
-    //     const res = await fetch('/clients/signUp', {
-    //       method: 'post',
-    //       body: JSON.stringify(reqBody),
-    //       headers: {'Content-Type': 'application/json'}
-    //     })
-    //       .expect(200)
-    //       .expect('content-type', /^application\/json/);
-    //     const resBody = await res.json();
-    //     expect(Object.keys(resBody)).toMatchSnapshot();
-    //     expect(omit(resBody, '_id', '_sid')).toMatchSnapshot();
-    //   });
-    // });
+    describe('POST /clients/signUp', () => {
+      it('should return 200 when payload is valid', async () => {
+        const reqBody = getFixture('client.registerPayload');
+        const res = await fetch('/clients/signUp', {
+          method: 'post',
+          body: JSON.stringify(reqBody),
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(200)
+          .expect('content-type', /^application\/json/);
+        const resBody = await res.json();
+        expect(Object.keys(resBody)).toMatchSnapshot();
+        expect(omit(resBody, '_id', '_sid')).toMatchSnapshot();
+      });
+    });
     // // Then attempt a login from device
     // describe('POST /login/device', () => {
     //   it('should return 401 as user is pristine', async () => {
