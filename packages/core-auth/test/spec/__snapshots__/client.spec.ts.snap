@@ -22,19 +22,14 @@ Array [
 
 exports[`Client register POST /clients/signUp should return 200 when payload is valid 2`] = `
 Object {
-  "createdAt": "2020-07-16T18:12:47.235Z",
   "email": "client@mgcrea.io",
   "firstName": "Olivier",
-  "groups": Array [
-    "5f10989d2bfcaf9adaa6ba4b",
-  ],
   "isBlocked": false,
   "isVerified": false,
   "lastName": "Louvignes",
-  "password": "$2b$10$2U.XKrrExcutzF3FYPVwfeZ1XqrxFt.MD1jRxWbb/9kQ8HoC.UPQe",
+  "password": "$2b$10$4tKcOVa/tWeytepXmo0ci.fhaGkfrRmXkT./L8aY917J5GvjIdxRG",
   "phoneNumber": "0605226225",
   "role": "client",
-  "updatedAt": "2020-07-16T18:12:47.235Z",
   "username": "client@mgcrea.io",
   "verificationAttempts": 0,
 }
