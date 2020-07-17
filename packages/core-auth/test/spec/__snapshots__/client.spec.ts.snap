@@ -27,7 +27,6 @@ Object {
   "isBlocked": false,
   "isVerified": false,
   "lastName": "Louvignes",
-  "password": "$2b$10$4tKcOVa/tWeytepXmo0ci.fhaGkfrRmXkT./L8aY917J5GvjIdxRG",
   "phoneNumber": "0605226225",
   "role": "client",
   "username": "client@mgcrea.io",

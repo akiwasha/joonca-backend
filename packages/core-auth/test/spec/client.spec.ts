@@ -46,7 +46,7 @@ describe('Client', () => {
           .expect('content-type', /^application\/json/);
         const resBody = await res.json();
         expect(Object.keys(resBody)).toMatchSnapshot();
-        expect(omit(resBody, '_id', '_sid', 'createdAt', 'updatedAt', 'groups')).toMatchSnapshot();
+        expect(omit(resBody, '_id', '_sid', 'createdAt', 'updatedAt', 'groups', 'password')).toMatchSnapshot();
       });
     });
     // // Then attempt a login from device
