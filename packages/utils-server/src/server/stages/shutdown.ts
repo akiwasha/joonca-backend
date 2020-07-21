@@ -1,14 +1,10 @@
-import createError from 'http-errors';
-import errorToSlack from 'express-error-slack';
-import express from 'express';
-import {MongoError} from 'mongodb';
-import {chalk, inspect} from '@joonca/utils-logger';
 import * as Sentry from '@sentry/node';
-
-import {IS_TEST, SLACK_WEBHOOK_URL} from '../../config/env';
-
-import {Application, Request, Response, NextFunction, ErrorRequestHandler} from 'express';
+import express, {Application, NextFunction, Request, Response} from 'express';
+import errorToSlack from 'express-error-slack';
+import createError from 'http-errors';
+import {MongoError} from 'mongodb';
 import {AppConfig} from '..';
+import {IS_TEST, SLACK_WEBHOOK_URL} from '../../config/env';
 
 export default (app: Application, {rootDir}: AppConfig) => {
   const {log} = app.locals;

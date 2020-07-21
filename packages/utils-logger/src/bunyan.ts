@@ -3,7 +3,7 @@ import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
 import mkdirp from 'mkdirp';
 import {USE_FILE_LOGS, FILE_LOGS_PATH, USE_INFLUX_LOGS} from 'src/config/env';
-import {IS_TEST} from 'src/config/env';
+import {IS_PROD, IS_TEST} from 'src/config/env';
 import {influxSyslogStream} from './influx';
 
 interface LogObject {
@@ -87,9 +87,10 @@ export const createLogger = ({name = 'logger'}): Logger => {
       stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
         const {time, level, name, pid, msg} = chunkObj;
         const {facility = name, icon = ''} = chunkObj;
-        let message = `${chalk.gray(time.toISOString())} - [${pid}] ${icon} ${chalk.underline(
-          facility
-        )} - ${getColorizedLevelLabel(level as LogLevel)}: ${getColorizedMessageForLevel(msg, level as LogLevel)}`;
+        const prefix = IS_PROD ? `${chalk.gray(time.toISOString())} - [${pid}] ` : '';
+        let message = `${prefix}${icon} ${chalk.underline(facility)} - ${getColorizedLevelLabel(
+          level as LogLevel
+        )}: ${getColorizedMessageForLevel(msg, level as LogLevel)}`;
         if (isPristine) {
           message = `\n${chalk.white.bgBlack.bold('--- RESTART ---')}\n\n${message}`;
         }

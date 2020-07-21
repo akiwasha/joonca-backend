@@ -27,6 +27,7 @@
     "@babel/cli": "^7.10.1",
     "@babel/core": "^7.10.2",
     "@types/bluebird": "^3.5.32",
+    "@types/cors": "^2.8.6",
     "typescript": "^3.9.5"
   }
 }

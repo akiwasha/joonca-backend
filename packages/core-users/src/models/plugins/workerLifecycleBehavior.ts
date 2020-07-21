@@ -113,12 +113,12 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
     const ids: Array<ObjectID> = docs.map((doc) => doc._id);
     await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: ObjectID) => {
       const soFar = await promiseSoFar;
-      const {result: userResult} = await model.otherModel('User').deleteMany({worker: id});
+      // const {result: userResult} = await model.otherModel('User').deleteMany({worker: id}); // @NOTE infinite loop!
       const {result: applicationResult} = await model.otherModel('Application').deleteMany({worker: id});
       const {result: enrollmentResult} = await model.otherModel('Enrollment').deleteMany({worker: id});
       const {result: timesheetResult} = await model.otherModel('Timesheet').deleteMany({worker: id});
       soFar[id] = {
-        user: userResult,
+        // user: userResult,
         application: applicationResult,
         enrollment: enrollmentResult,
         timesheet: timesheetResult

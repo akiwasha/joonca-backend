@@ -1,11 +1,10 @@
+import {chalk, inspect} from '@joonca/utils-logger';
+import * as Sentry from '@sentry/node';
 import bodyParser from 'body-parser';
 import cors from 'cors';
-import * as Sentry from '@sentry/node';
-import {IS_TEST, NODE_ENV, RELEASE_NAME, EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY} from 'src/config/env';
-// @types
 import {Application} from 'express';
+import {EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY, IS_TEST, NODE_ENV, RELEASE_NAME} from 'src/config/env';
 import {AppConfig} from '..';
-import {chalk, inspect} from '@joonca/utils-logger';
 
 const IGNORED_REQUEST_URLS = ['/healthz'];
 

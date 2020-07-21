@@ -29,7 +29,7 @@ done
 
 user=${argsUser:-"mgcrea"}
 withData=${argsWithData:-"0"}
-server=${argsServer:-"beta.joonca.com"}
+server=${argsServer:-"joonca.com"}
 service="mongodb"
 dataDirectory="/var/lib/kube-storage/joonca/datadir-joonca-storage-0"
 dumpDirectory="/tmp/${server}_mongo"
