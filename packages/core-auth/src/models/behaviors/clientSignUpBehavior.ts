@@ -13,6 +13,8 @@ interface SignUpInput {
   user: Record<string, unknown>;
 }
 
+// @TODO transaction?
+
 export default function clientSignUpBehavior(model: Model<User>): void {
   const User = model;
 

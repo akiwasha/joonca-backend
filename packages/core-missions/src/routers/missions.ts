@@ -180,5 +180,15 @@ router.post(
 createResource('Mission', {
   router,
   middleware: requireAdminUser,
-  plugins: defaultPlugins
+  plugins: defaultPlugins,
+  paths: ['/missions', '/organizations/:organization/missions'],
+  params: {
+    organization: async (_sid: string, model) => {
+      const organizationId = await model.otherModel('Organization').lazyIdFromSid(_sid);
+      if (!organizationId) {
+        throw createError(404);
+      }
+      return {organization: organizationId};
+    }
+  }
 }).build();
