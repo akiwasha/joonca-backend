@@ -183,8 +183,10 @@ createResource('Mission', {
   plugins: defaultPlugins,
   paths: ['/missions', '/organizations/:organization/missions'],
   params: {
-    organization: async (_sid: string, model) => {
-      const organizationId = await model.otherModel('Organization').lazyIdFromSid(_sid);
+    organization: async (idOrSid: string, model) => {
+      const organizationId = ObjectId.isValid(idOrSid)
+        ? idOrSid
+        : await model.otherModel('Organization').lazyIdFromSid(idOrSid);
       if (!organizationId) {
         throw createError(404);
       }

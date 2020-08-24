@@ -18,7 +18,7 @@ interface SignUpInput {
 export default function clientSignUpBehavior(model: Model<User>): void {
   const User = model;
 
-  const createUserWithGroup = async (userInput: SignUpInput['user'], roleName: string) => {
+  const createUserWithGroup = async (userInput: SignUpInput['user'], roleName: string, session?: ClientSession) => {
     const username = userInput.email;
     const [findUserErr, foundUser] = await to(User.findOne({username}));
     if (findUserErr) {
@@ -35,13 +35,16 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     }
     const {_id: groupId} = group;
     const [userErr, insertResult] = await to(
-      User.insertOne({
-        ...userInput,
-        username,
-        role: roleName,
-        groups: [groupId],
-        isVerified: false
-      })
+      User.insertOne(
+        {
+          ...userInput,
+          username,
+          role: roleName,
+          groups: [groupId],
+          isVerified: false
+        },
+        {session}
+      )
     );
     if (userErr) {
       log.debug(userErr);
@@ -51,27 +54,49 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     return createdUser;
   };
 
-  const createOrganization = async (organizationInput: SignUpInput['organization'], userId: ObjectId) => {
+  const createOrganization = async (
+    organizationInput: SignUpInput['organization'],
+    userId: ObjectId,
+    session?: ClientSession
+  ) => {
     const Organization = model.otherModel('Organization');
     if (!organizationInput?.legal?.number) {
       throw createError(400);
     }
-    const {number: legalNumber} = organizationInput.legal.number;
+    const {number: legalNumber} = organizationInput.legal;
     const [findOrganizationErr, foundOrganization] = await to(Organization.findOne({'legal.number': legalNumber}));
     if (findOrganizationErr) {
       throw createError(400);
     }
     if (foundOrganization) {
-      throw createError(409);
+      if (foundOrganization.ownedBy) {
+        throw createError(409, 'Existing organization with same legalNumber');
+      } else {
+        const [updateOrganizationErr, updateResult] = await to(
+          Organization.updateById(
+            foundOrganization._id,
+            {
+              $set: {
+                ownedBy: userId
+              }
+            },
+            {session}
+          )
+        );
+        return foundOrganization;
+      }
     }
 
     const [organizationErr, insertResult] = await to(
-      Organization.insertOne({
-        ...organizationInput,
-        createdBy: userId,
-        updatedBy: userId,
-        ownedBy: userId
-      })
+      Organization.insertOne(
+        {
+          ...organizationInput,
+          createdBy: userId,
+          updatedBy: userId,
+          ownedBy: userId
+        },
+        {session}
+      )
     );
     if (organizationErr) {
       log.debug(organizationErr);
@@ -81,7 +106,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     return createdOrganization;
   };
 
-  const findOrCreatePosition = async (designation: string, userId: ObjectId) => {
+  const findOrCreatePosition = async (designation: string, userId: ObjectId, session?: ClientSession) => {
     const Position = model.otherModel('Position') as Model<Position>;
     const [findPositionErr, foundPosition] = await to(Position.findOne({designation}, {projection: {_id: 1}}));
     if (findPositionErr) {
@@ -92,15 +117,18 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     }
 
     const [insertErr, insertResult] = await to(
-      Position.insertOne({
-        name: '?',
-        category: '?',
-        isDraft: true,
-        designation,
-        createdBy: userId,
-        updatedBy: userId,
-        skills: []
-      })
+      Position.insertOne(
+        {
+          name: '?',
+          category: '?',
+          isDraft: true,
+          designation,
+          createdBy: userId,
+          updatedBy: userId,
+          skills: []
+        },
+        {session}
+      )
     );
     if (insertErr) {
       log.debug(insertErr);
@@ -110,7 +138,12 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     return createdPosition;
   };
 
-  const createMission = async (missionInput: SignUpInput['mission'], userId: ObjectId, organization: ObjectId) => {
+  const createMission = async (
+    missionInput: SignUpInput['mission'],
+    userId: ObjectId,
+    organization: ObjectId,
+    session?: ClientSession
+  ) => {
     const Mission = model.otherModel('Mission');
 
     const {
@@ -125,7 +158,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       ...otherMissionInput
     } = missionInput;
 
-    const position = await findOrCreatePosition(designation, userId);
+    const position = await findOrCreatePosition(designation, userId, session);
 
     const place = getDerivedPlaceFromFeature(location);
     let dateSlots;
@@ -158,7 +191,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       ownedBy: userId
     };
 
-    const [missionErr, insertResult] = await to(Mission.insertOne(readyToSaveMission));
+    const [missionErr, insertResult] = await to(Mission.insertOne(readyToSaveMission, {session}));
     if (missionErr) {
       console.dir({missionErr});
       log.error(missionErr);
@@ -172,16 +205,27 @@ export default function clientSignUpBehavior(model: Model<User>): void {
   model.addStatics({
     signUpClient: async (signUpInput: SignUpInput) => {
       const {user: userInput} = signUpInput;
-      const user = await createUserWithGroup(userInput, 'client');
-      const userId = user._id;
-      const {organization: organizationInput} = signUpInput;
-      const {_id: organizationId} = await createOrganization(
-        {contactEmail: userInput.email, ...organizationInput},
-        userId
-      );
-      const {mission: missionInput} = signUpInput;
-      const mission = await createMission(missionInput, userId, organizationId);
-      return user;
+      const session = model.startSession();
+      session.startTransaction();
+      try {
+        const user = await createUserWithGroup(userInput, 'client', session);
+        const userId = user._id;
+        const {organization: organizationInput} = signUpInput;
+        const {_id: organizationId} = await createOrganization(
+          {contactEmail: userInput.email, ...organizationInput},
+          userId,
+          session
+        );
+        const {mission: missionInput} = signUpInput;
+        const mission = await createMission(missionInput, userId, organizationId, session);
+        await session.commitTransaction();
+        session.endSession();
+        return user;
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
     }
   });
 }
