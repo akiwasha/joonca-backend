@@ -30,6 +30,9 @@ export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
   model.pre('insert', async (insert: T) => {
     if (insert.password) {
       const {password} = insert;
+      if (!password) {
+        throw new Error('Empty password');
+      }
       const hashedPassword = await encryptPassword(password);
       insert.password = hashedPassword;
     }

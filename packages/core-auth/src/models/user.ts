@@ -19,7 +19,7 @@ const {JOONCA_ROOT_PASSWORD = 'pocus'} = process.env;
 export default class User extends Model {
   static modelName = 'User';
   static schema = {
-    username: {bsonType: 'string', required: true, index: {unique: true}},
+    username: {bsonType: 'string', required: true, minLength: 1, index: {unique: true}},
     avatar: {bsonType: 'string', file: true},
     firstName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
     lastName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
