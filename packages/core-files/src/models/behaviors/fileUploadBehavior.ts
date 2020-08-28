@@ -1,43 +1,44 @@
 // @docs https://github.com/expressjs/multer
 // @docs https://github.com/broofa/node-mime
 
-import {basename} from 'path';
+import {basename, extname} from 'path';
 import createError from 'http-errors';
 import {omit} from 'lodash';
 import log, {chalkString} from 'src/utils/logger';
-
 import {safelyMove, unlinkAsync} from 'src/utils/file';
 import {STORAGE_ROOT_PATH} from 'src/config/env';
-
-// @types
 import {Model} from '@mongozest/core';
 import {FilterQuery} from 'mongodb';
+import mime from 'mime';
 
 export default function fileUploadBehavior(model: Model): void {
   const File = model;
   model.addStatics({
-    getUri: ({key, level, owner, status, id}) => {
+    getUri: ({key, level, owner, status, ext}) => {
       const isPending = status === 'pending';
-      const uri = [level, level !== 'public' ? owner : null, isPending ? '.tmp' : null, key].filter(Boolean).join('/');
+      const uri = [level, level !== 'public' ? owner : null, isPending ? '.tmp' : null, ext ? `${key}.${ext}` : key]
+        .filter(Boolean)
+        .join('/');
       return uri;
     },
     getPath: ({uri}) => `/files/${uri}`,
     activate: async (query: FilterQuery<any>, params: Record<string, string>) => {
       log.info(`Activating files with query=${chalkString(JSON.stringify(query))}`);
       const pendingFile = await File.findOne(query, {
-        projection: {_id: 1, _sid: 1, uri: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, createdAt: 1}
+        projection: {_id: 1, _sid: 1, uri: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, mimeType: 1, createdAt: 1}
       });
       if (!pendingFile) {
         throw createError(404);
       }
-      const {uri, path, status, key, level, owner, createdAt} = pendingFile;
+      const {uri, mimeType, path, status, key, level, owner, createdAt} = pendingFile;
       if (status === 'active') {
         // Already active
         return {uri, path, key, createdAt};
       }
       const nextStatus = 'active';
       const nextKey = key.replace(/:_?s?id/, params.id);
-      const nextUri = File.getUri({key: nextKey, level, owner, status: nextStatus});
+      const ext = mime.extension(mimeType);
+      const nextUri = File.getUri({key: nextKey, level, owner, status: nextStatus, ext});
 
       // Look for duplicates
       const existingFile = await File.findOne(
@@ -64,11 +65,10 @@ export default function fileUploadBehavior(model: Model): void {
       const {originalname: originalFileName, filename: uploadId, mimetype: mimeType, path: originalPath, size} = file;
       try {
         const {key = originalFileName, level = 'private', owner, status = 'pending', replace = true} = options; // {key, level, owner} in aws
-        // @NOTE cleanup ext?
-        // mime.getExtension('application/json');
         const fileName = basename(key);
+        const ext = mime.extension(mimeType);
         const finalKey = key.replace(/:_?s?id/, uploadId);
-        const uri = File.getUri({key: finalKey, level, owner, status, id: uploadId});
+        const uri = File.getUri({key: finalKey, level, owner, status, ext});
         const nextPath = File.getPath({uri}); // relative to STORAGE_ROOT_PATH
         log.info(`About to insert new file with uri=${chalkString(uri)} from path=${chalkString(originalPath)}`);
         const fileInput = {
