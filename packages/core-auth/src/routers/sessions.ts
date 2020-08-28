@@ -1,13 +1,11 @@
 // @docs https://github.com/expressjs/multer
 
-import {Router as createRouter, Request, Response, NextFunction} from 'express';
-import passport from 'passport';
+import {requireAdminUser, requireUser} from '@joonca/utils-auth';
+import {Request, Response, Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
-import {promisify} from 'util';
-import {requireUser} from '@joonca/utils-auth';
+import passport from 'passport';
 import log from 'src/utils/logger';
+import {promisify} from 'util';
 
 // import log from './../utils/logger';
 
@@ -110,13 +108,15 @@ router.get(
     const session = {id: sessionID};
     const user = await User.findOne(req.user._id, {projection: {password: 0}});
     log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
+    // setTimeout(() => {
     res.json({user, session});
+    // }, 5 * 1000);
   })
 );
 
 router.get(
   '/sessions',
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {sessionStore} = req.app.locals;
     // const {populate} = req.query;

@@ -6,6 +6,9 @@ import log from 'src/utils/logger';
 import User from '../user';
 import Group from '../group';
 import {getDerivedPlaceFromFeature} from '@joonca/utils-maps';
+import {IS_PROD, IS_DEV} from 'src/config/env';
+import getRandomInt from 'src/utils/getRandomInt';
+import assert from 'assert';
 
 interface SignUpInput {
   mission: Record<string, unknown>;
@@ -20,6 +23,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
 
   const createUserWithGroup = async (userInput: SignUpInput['user'], roleName: string, session?: ClientSession) => {
     const username = userInput.email;
+    assert(username, 'Missing `username`');
     const [findUserErr, foundUser] = await to(User.findOne({username}));
     if (findUserErr) {
       throw createError(400);
@@ -34,14 +38,17 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       throw createError(400);
     }
     const {_id: groupId} = group;
+
+    const verificationCode = IS_DEV ? 8888 : getRandomInt(4);
+    const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
     const [userErr, insertResult] = await to(
       User.insertOne(
         {
           ...userInput,
+          ...verificationPayload,
           username,
           role: roleName,
-          groups: [groupId],
-          isVerified: false
+          groups: [groupId]
         },
         {session}
       )
@@ -226,6 +233,43 @@ export default function clientSignUpBehavior(model: Model<User>): void {
         session.endSession();
         throw err;
       }
+    },
+    confirmSignUpClient: async (username: string, verificationCode: string) => {
+      const User = model;
+      // assert(Object.keys(filter).length > 0);
+      log.info(
+        `Client with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
+      );
+      const {value: user} = await User.findOneAndUpdate(
+        {username},
+        {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, verificationAttemptDate: 1, createdAt: 1}}
+      );
+      if (!user) {
+        throw createError(404);
+      }
+      if (IS_PROD) {
+        // Rate-limiting throttle
+        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate * 1;
+        if (elapsedTimeSinceLastVerification < 2000) {
+          throw createError(429);
+        }
+        // Rate-limiting max attempts
+        if (user.verificationAttempts > 100) {
+          throw createError(429);
+        }
+      }
+      if (user.verificationCode !== verificationCode) {
+        log.warn(
+          `User with username="${username}" failed to confirm signUp with verificationCode="${verificationCode}"`
+        );
+        throw createError(403, 'Invalid verification code');
+      }
+      log.info(`User with username="${username}" successfully confirmed signUp`);
+      const update = await User.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
+      // const {result, matchedCount, modifiedCount} = update;
+      const {ok, n, nModified} = update.result;
+      return {ok, n, nModified};
     }
   });
 }

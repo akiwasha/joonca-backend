@@ -57,7 +57,6 @@ export default class LocalStrategy extends Strategy {
       throw createError(403, 'Password expired');
     }
     const deserializedUser = await User.deserializeFromSession(user._id.toString(), req.session);
-    // @ts-ignore
     req._passport._currentStrategy = this.name;
     return deserializedUser;
   }

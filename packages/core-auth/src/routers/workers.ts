@@ -33,7 +33,7 @@ router.post(
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
     const {username, verificationCode} = req.body;
-    await User.confirmSignUp(username, verificationCode);
+    await User.confirmSignUpWorker(username, verificationCode);
     // Authenticate with device
     await authenticateDeviceAsync(req, res);
     const {sessionID, user} = req;

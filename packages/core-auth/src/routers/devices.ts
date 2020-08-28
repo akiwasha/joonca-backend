@@ -1,16 +1,10 @@
-import {Router as createRouter} from 'express';
-import assert from 'assert';
-import {pick} from 'lodash';
-import asyncHandler from 'express-async-handler';
-import {requireUser} from '@joonca/utils-auth';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
-import createResource from '@mongozest/resource';
-import defaultPlugins from './plugins/defaultPlugins';
-
-// @types
-import {Request, Response, NextFunction} from 'express';
+import {requireAdminUser} from '@joonca/utils-auth';
 import {Model} from '@mongozest/core';
+import createResource from '@mongozest/resource';
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
+import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
 export default router;
@@ -27,7 +21,7 @@ router.post(
 
 createResource('Device', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/devices', '/users/:user/devices'],
   params: {

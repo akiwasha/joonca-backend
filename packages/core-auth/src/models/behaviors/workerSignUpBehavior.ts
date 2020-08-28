@@ -26,7 +26,7 @@ export default function workerSignUpBehavior(model: Model) {
       });
       return ops[0];
     },
-    confirmSignUp: async (username: string, verificationCode: string) => {
+    confirmSignUpWorker: async (username: string, verificationCode: string) => {
       const User = model;
       // assert(Object.keys(filter).length > 0);
       log.info(

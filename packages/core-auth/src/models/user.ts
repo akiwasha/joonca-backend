@@ -9,6 +9,7 @@ import hashPasswordPlugin from './plugins/hashPasswordPlugin';
 import workerSignUpBehavior from './behaviors/workerSignUpBehavior';
 import clientSignUpBehavior from './behaviors/clientSignUpBehavior';
 import userLogInBehavior from './behaviors/userLogInBehavior';
+import userOrganizationBehavior from './behaviors/userOrganizationBehavior';
 
 export const isTestMobilePhone = (value: any) => /^(\+?33|0)93462\d{4}$/.test(value);
 
@@ -65,6 +66,7 @@ export default class User extends Model {
     clientSignUpBehavior,
     userLogInBehavior,
     userLifecyclePlugin,
+    userOrganizationBehavior,
     ...defaultPlugins
   ];
   static defaults = [

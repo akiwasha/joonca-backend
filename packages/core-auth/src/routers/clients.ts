@@ -5,7 +5,7 @@ import {promisify} from 'util';
 import passport from 'passport';
 import log from 'src/utils/logger';
 
-const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
+const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
 
 const router = createRouter();
 export default router;
@@ -33,9 +33,9 @@ router.post(
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
     const {username, verificationCode} = req.body;
-    await User.confirmSignUp(username, verificationCode);
-    // Authenticate with device
-    await authenticateDeviceAsync(req, res);
+    await User.confirmSignUpClient(username, verificationCode);
+    // Authenticate locally
+    await authenticateLocalAsync(req, res);
     const {sessionID, user} = req;
     const session = {id: sessionID};
     res.json({user, session});

@@ -1,22 +1,15 @@
-import {Router as createRouter} from 'express';
-import assert from 'assert';
-import {pick} from 'lodash';
-import asyncHandler from 'express-async-handler';
-import {requireUser} from '@joonca/utils-auth';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
+import {requireAdminUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
 import defaultPlugins from './plugins/defaultPlugins';
-
-// @types
-import {Request, Response, NextFunction} from 'express';
 
 const router = createRouter();
 export default router;
 
 router.get(
   '/users/me',
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const User = db.model('User');
@@ -27,6 +20,6 @@ router.get(
 
 createResource('User', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins
 }).build();
