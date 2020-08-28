@@ -158,7 +158,7 @@ router.get(
 // @TODO add plugin for sid param handling
 createResource('Application', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/applications', '/missions/:mission/applications', '/workers/:worker/applications'],
   params: {
@@ -224,7 +224,7 @@ router.post(
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   ['/applications/:_sid/accept', '/missions/:mission/applications/:_sid/accept'],
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
@@ -237,7 +237,7 @@ router.post(
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   ['/applications/:_sid/reject', '/missions/:mission/applications/:_sid/reject'],
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');

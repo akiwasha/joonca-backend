@@ -34,6 +34,7 @@ export const requireUser = memoize((filter) => (req: Request, res: Response, nex
 
 export const requireAdminUser = requireUser({role: 'admin', isVerified: true, isBlocked: false});
 export const requireWorkerUser = requireUser({role: 'worker', isVerified: true, isBlocked: false});
+export const requireClientUser = requireUser({role: 'client', isVerified: true, isBlocked: false});
 
 export const populateUserWorker = memoize(
   (projection) => async (req: Request, res: Response, next: NextFunction): void => {

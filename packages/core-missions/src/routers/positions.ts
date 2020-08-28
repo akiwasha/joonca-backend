@@ -1,12 +1,11 @@
+import {requireAdminUser} from '@joonca/utils-auth';
+import {Model} from '@mongozest/core';
+import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
-import createResource from '@mongozest/resource';
-import {requireUser} from '@joonca/utils-auth';
-
+import {throttle} from 'lodash';
 import {PUBLIC_POSITIONS_PROJECTION, PUBLIC_POSITIONS_THROTTLE} from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
-import {throttle} from 'lodash';
-import {Model} from '@mongozest/core';
 
 const router = createRouter();
 export default router;
@@ -28,6 +27,6 @@ router.get(
 
 createResource('Position', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins
 }).build();

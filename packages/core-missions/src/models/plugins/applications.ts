@@ -1,9 +1,8 @@
-import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireAdminUser, requireUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-
 import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
@@ -42,7 +41,7 @@ router.get(
 // @TODO add plugin for sid param handling
 createResource('Application', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/applications', '/missions/:mission/applications'],
   params: {
@@ -73,7 +72,7 @@ router.post(
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   '/missions/:mission/applications/:_sid/accept',
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
@@ -86,7 +85,7 @@ router.post(
 // @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   '/missions/:mission/applications/:_sid/reject',
-  requireUser({role: 'admin', isBlocked: false}),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');

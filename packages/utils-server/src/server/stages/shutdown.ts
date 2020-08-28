@@ -4,7 +4,7 @@ import errorToSlack from 'express-error-slack';
 import createError from 'http-errors';
 import {MongoError} from 'mongodb';
 import {AppConfig} from '..';
-import {IS_TEST, SLACK_WEBHOOK_URL} from '../../config/env';
+import {IS_TEST, SLACK_WEBHOOK_URL, IS_PROD} from '../../config/env';
 
 export default (app: Application, {rootDir}: AppConfig) => {
   const {log} = app.locals;
@@ -16,7 +16,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
   app.use((req, res, next) => {
     next(createError(404, `Cannot ${req.method} ${req.url}`));
   });
-  if (!IS_TEST) {
+  if (!IS_PROD) {
     // Enable sentry error reporting
     app.use(Sentry.Handlers.errorHandler());
   }

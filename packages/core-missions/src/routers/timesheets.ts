@@ -1,4 +1,4 @@
-import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireAdminUser, requireUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
@@ -102,7 +102,7 @@ router.get(
 
 createResource('Timesheet', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/timesheets', '/missions/:mission/timesheets', '/workers/:worker/timesheets'],
   params: {

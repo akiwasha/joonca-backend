@@ -1,11 +1,10 @@
-import {populateUserWorker, requireUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireAdminUser, requireUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {isEmpty} from 'lodash';
 import {Decimal128} from 'mongodb';
-
 import {
   WORKER_ENROLLMENTS_PROJECTION,
   WORKER_MISSIONS_PROJECTION,
@@ -107,7 +106,7 @@ router.get(
 // @TODO add plugin for sid param handling
 createResource('Enrollment', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/enrollments', '/missions/:mission/enrollments', '/workers/:worker/enrollments'],
   params: {

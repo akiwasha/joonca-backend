@@ -1,14 +1,7 @@
-import {Router as createRouter} from 'express';
-import assert from 'assert';
-import asyncHandler from 'express-async-handler';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
+import {requireAdminUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
-import {requireUser} from '@joonca/utils-auth';
+import {Router as createRouter} from 'express';
 import defaultPlugins from './plugins/defaultPlugins';
-
-// @types
-import {Request, Response, NextFunction} from 'express';
 
 const router = createRouter();
 export default router;
@@ -28,6 +21,6 @@ export default router;
 
 createResource('Organization', {
   router,
-  middleware: requireUser({role: 'admin', isBlocked: false}),
+  middleware: requireAdminUser,
   plugins: defaultPlugins
 }).build();
