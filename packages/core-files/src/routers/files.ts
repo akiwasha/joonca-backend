@@ -39,10 +39,21 @@ router.post(
     const isAdmin = req.user.role === 'admin';
     const options = {...req.body, ...req.query};
     // Allow owner override for admins
-    const owner = req.user.role === 'admin' && options.owner ? options.owner : req.user._id;
+    const owner = isAdmin && options.owner ? options.owner : req.user._id;
     // Allow public level for admins only
-    if (options.level === 'public' && !isAdmin) {
-      throw createError(403);
+    if (options.level === 'public') {
+      if (req.user.role === 'client') {
+        const {key} = options;
+        const matches = key.match(/^organizations\/[a-z0-9\-_]{7,14}$/i);
+        if (!matches) {
+          throw createError(403);
+        }
+        // @TODO check Sid
+        // const [, organizationSid] = matches;
+        // d({organizationSid});
+      } else if (!isAdmin) {
+        throw createError(403);
+      }
     }
     const createdFile = await File.uploadSingle(req.file, {
       ...options,
