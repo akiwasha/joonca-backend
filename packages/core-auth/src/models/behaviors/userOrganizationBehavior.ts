@@ -18,7 +18,7 @@ export default function userOrganizationBehavior<Tchema>(model: Model) {
       // Sanitize update
       const sanitizedUpdate = pick(update, ['$set', '$unset']);
       if (!Object.keys(update).length) {
-        throw createError(400);
+        throw createError(400, 'Invalid update operators');
       }
       const updatedKeys = [];
       if (sanitizedUpdate.$set) {
@@ -26,11 +26,11 @@ export default function userOrganizationBehavior<Tchema>(model: Model) {
         updatedKeys.push(...Object.keys(sanitizedUpdate.$set));
       }
       if (sanitizedUpdate.$unset) {
-        sanitizedUpdate.$unset = pick(sanitizedUpdate.$set, ORGANIZATION_UNSET_FIELDS);
+        sanitizedUpdate.$unset = pick(sanitizedUpdate.$unset, ORGANIZATION_UNSET_FIELDS);
         updatedKeys.push(...Object.keys(sanitizedUpdate.$unset));
       }
       if (!updatedKeys.length) {
-        throw createError(400);
+        throw createError(400, 'Invalid update keys');
       }
 
       // Filter projection to given update

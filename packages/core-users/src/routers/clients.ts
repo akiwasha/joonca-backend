@@ -1,11 +1,26 @@
-import {requireClientUser} from '@joonca/utils-auth';
+import {requireClientUser, populateUserClient} from '@joonca/utils-auth';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {ObjectId} from '@mongozest/core';
+// import {ObjectId} from '@mongozest/core';
 
 const router = createRouter();
 export default router;
+
+router.patch(
+  '/clients/me',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const updatedWorker = await Worker.updateWorker(req.body, req.user._id, req.user.worker._id);
+    res.json(updatedWorker);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.bypassAuth = true; // @TODO $or auth rules
+    // next('route');
+  })
+);
 
 router.get(
   '/clients/me/organization',

@@ -1,8 +1,17 @@
 import createError from 'http-errors';
 import {memoize, isMatch} from 'lodash';
+import assert from 'assert';
 import {BYPASS_AUTH_CHECKS} from './config/env';
 import {Request, Response, NextFunction} from 'express';
 import log from '@joonca/utils-logger';
+import {ObjectId} from 'mongodb';
+
+// eslint-disable-next-line @typescript-eslint/no-namespace
+declare namespace Express {
+  interface User {
+    _id: ObjectId;
+  }
+}
 
 export const requireAuthentication = (req: Request, res: Response, next: NextFunction): void => {
   if (!req.isAuthenticated()) {
@@ -17,14 +26,13 @@ export const requireUser = memoize((filter) => (req: Request, res: Response, nex
     next();
     return;
   }
-  if (!req.isAuthenticated()) {
+  if (!req.user || !req.isAuthenticated()) {
     const method = req.url !== '/me' ? 'warn' : 'info';
     log[method](`User is requesting url="${req.url}" without a valid auth!`);
     next(createError(401));
     return;
   }
   if (filter && !isMatch(req.user, filter)) {
-    d(req.url, req.user, filter);
     log.warn(`User with _id="${req.user._id}" is requesting url="${req.url}" with a non-matching auth!`);
     next(createError(401));
     return;
@@ -37,7 +45,8 @@ export const requireWorkerUser = requireUser({role: 'worker', isVerified: true, 
 export const requireClientUser = requireUser({role: 'client', isVerified: true, isBlocked: false});
 
 export const populateUserWorker = memoize(
-  (projection) => async (req: Request, res: Response, next: NextFunction): void => {
+  (projection) => async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    assert(req.user && req.user._id, 'Missing req.user._id');
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
     const worker = await Worker.findOne({user: req.user._id}, {projection});
@@ -46,6 +55,21 @@ export const populateUserWorker = memoize(
       return;
     }
     req.user.worker = worker;
+    next();
+  }
+);
+
+export const populateUserClient = memoize(
+  (projection) => async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    assert(req.user && req.user._id, 'Missing req.user._id');
+    const {mongo: db} = req.app.locals;
+    const Client = db.model('Client');
+    const client = await Client.findOne({user: req.user._id}, {projection});
+    if (!client) {
+      next(createError(400));
+      return;
+    }
+    req.user.client = client;
     next();
   }
 );

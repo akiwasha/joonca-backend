@@ -9,6 +9,7 @@ import {getDerivedPlaceFromFeature} from '@joonca/utils-maps';
 import {IS_PROD, IS_DEV} from 'src/config/env';
 import getRandomInt from 'src/utils/getRandomInt';
 import assert from 'assert';
+import {ClientSession} from 'mongodb';
 
 interface SignUpInput {
   mission: Record<string, unknown>;
@@ -61,6 +62,38 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     return createdUser;
   };
 
+  type CreateClientInput = {
+    user: ObjectId;
+    organization: ObjectId;
+  };
+  const createClient = async (clientInput: CreateClientInput, session?: ClientSession) => {
+    const Client = model.otherModel('Client');
+    const {user, organization} = clientInput;
+    const [findClientErr, foundClient] = await to(Client.findOne({user, organization}));
+    if (findClientErr) {
+      throw createError(400, findClientErr);
+    }
+    if (foundClient) {
+      throw createError(409, 'Existing client');
+    }
+
+    const [clientErr, insertResult] = await to(
+      Client.insertOne(
+        {
+          user,
+          organization
+        },
+        {session}
+      )
+    );
+    if (clientErr) {
+      log.debug(clientErr);
+      throw createError(400);
+    }
+    const [createdClient] = insertResult.ops;
+    return createdClient;
+  };
+
   const createOrganization = async (
     organizationInput: SignUpInput['organization'],
     userId: ObjectId,
@@ -84,6 +117,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
             foundOrganization._id,
             {
               $set: {
+                ...organizationInput,
                 ownedBy: userId
               }
             },
@@ -219,10 +253,11 @@ export default function clientSignUpBehavior(model: Model<User>): void {
         const userId = user._id;
         const {organization: organizationInput} = signUpInput;
         const {_id: organizationId} = await createOrganization(
-          {contactEmail: userInput.email, ...organizationInput},
+          {contactEmail: userInput.email, invoiceEmail: userInput.email, ...organizationInput},
           userId,
           session
         );
+        const client = await createClient({user: userId, organization: organizationId}, session);
         const {mission: missionInput} = signUpInput;
         const mission = await createMission(missionInput, userId, organizationId, session);
         await session.commitTransaction();
