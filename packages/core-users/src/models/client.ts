@@ -3,6 +3,7 @@ import {Model, ObjectId, Schema} from '@mongozest/core';
 import {isISO31661Alpha2} from 'validator';
 import defaultPlugins from './plugins/defaultPlugins';
 import {placeSchema} from './schemas';
+import clientProfileBehavior from './plugins/clientProfileBehavior';
 
 // export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
 export interface Client extends Document {
@@ -18,7 +19,7 @@ export interface Client extends Document {
 
 const schema: Schema<Client> = {
   user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
-  organization: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: false}},
+  organization: {bsonType: 'objectId', required: true, ref: 'Organization', index: {unique: false}},
   birthDate: {bsonType: 'date'},
   // birthCountry: {bsonType: String, validate: [isISO31661Alpha3, 'invalid country']},
   nationality: {
@@ -35,7 +36,7 @@ const schema: Schema<Client> = {
   hasAcceptedPrivacyAt: {bsonType: 'date', required: false}
 };
 
-const plugins = [...defaultPlugins];
+const plugins = [clientProfileBehavior, ...defaultPlugins];
 
 export default class ClientModel extends Model {
   static modelName = 'Client';

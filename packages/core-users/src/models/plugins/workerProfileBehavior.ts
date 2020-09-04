@@ -1,4 +1,4 @@
-import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
+import log, {chalkString, chalkNumber} from 'src/utils/logger';
 import {wardenQueue} from '@joonca/service-warden';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';

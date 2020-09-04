@@ -6,6 +6,24 @@ export const WORKER_USER_PROJECTION = {
   email: 1
 };
 
+export const CLIENT_USER_PROJECTION = {
+  _sid: 1,
+  avatar: 1,
+  firstName: 1,
+  lastName: 1,
+  email: 1
+};
+
+export const CLIENT_ORGANIZATION_PROJECTION = {
+  _sid: 1,
+  name: 1,
+  description: 1,
+  legal: 1,
+  address: 1,
+  contactEmail: 1,
+  invoiceEmail: 1
+};
+
 export const WORKER_PROJECTION = {
   _sid: 1,
   availableRegions: 1,
@@ -27,6 +45,23 @@ export const WORKER_PROJECTION = {
   hasAcceptedPrivacy: 1
 };
 
+export const CLIENT_PROJECTION = {
+  _sid: 1,
+  birthDate: 1,
+  gender: 1,
+  homePlace: 1,
+  nationality: 1,
+  user: 1,
+  organization: 1,
+  hasAcceptedTerms: 1,
+  hasAcceptedPrivacy: 1
+};
+
 export const WORKER_POPULATION = {
   user: WORKER_USER_PROJECTION
+};
+
+export const CLIENT_POPULATION = {
+  user: CLIENT_USER_PROJECTION,
+  organization: CLIENT_ORGANIZATION_PROJECTION
 };

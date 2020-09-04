@@ -7,6 +7,21 @@ import createError from 'http-errors';
 const router = createRouter();
 export default router;
 
+router.get(
+  '/clients/me',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Client = db.model('Client');
+    const clientProfile = await Client.getProfile(req.user._id, req.user.client._id, req.query);
+    res.json(clientProfile);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.bypassAuth = true; // @TODO $or auth rules
+    // next('route');
+  })
+);
+
 router.patch(
   '/clients/me',
   requireClientUser,
@@ -48,7 +63,6 @@ router.patch(
     }
     const User = db.model('User');
     const updateResult = await User.updateOrganization(req.body, organization._id, req.user!._id);
-    d({updateResult});
     res.json(updateResult);
   })
 );
