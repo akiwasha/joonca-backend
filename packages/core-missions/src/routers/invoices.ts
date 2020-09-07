@@ -1,13 +1,12 @@
-import {Router as createRouter} from 'express';
-// import asyncHandler from 'express-async-handler';
-import createResource, {asyncHandler} from '@mongozest/resource';
-import {requireAdminUser, requireUser, populateUserWorker, requireWorkerUser} from '@joonca/utils-auth';
-import createError from 'http-errors';
-
-import defaultPlugins from './plugins/defaultPlugins';
+import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
 import {mjml} from '@joonca/utils-comms';
+import createResource from '@mongozest/resource';
+import {Router as createRouter} from 'express';
+import createError from 'http-errors';
+import {WORKER_INVOICE_POPULATION, WORKER_INVOICE_PROJECTION} from 'src/config/api';
 import templates from 'src/templates';
-import {WORKER_INVOICE_PROJECTION, WORKER_INVOICE_POPULATION} from 'src/config/api';
+import defaultPlugins from './plugins/defaultPlugins';
+import asyncHandler from 'express-async-handler';
 
 const router = createRouter();
 export default router;

@@ -1,5 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model} from '@mongozest/core';
+import {Model, Schema} from '@mongozest/core';
+import {ObjectId} from 'mongodb';
 import {isEmail, isMobilePhone} from 'validator';
 import {addressSchema, legalEntitySchema} from './schemas';
 
@@ -7,32 +8,42 @@ import defaultPlugins from './plugins/defaultPlugins';
 
 const isValidMobilePhone = (value: unknown) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
 
-export default class Organization extends Model {
+export interface Organization extends Document {
+  name: string;
+  description: string;
+  avatar: string;
+}
+
+const schema: Schema<Organization> = {
+  name: {bsonType: 'string', required: true},
+  description: {bsonType: 'string', required: false},
+  avatar: {bsonType: 'string', file: true},
+  // legalName: {bsonType: 'string', required: true},
+  // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
+  // legalForm: {bsonType: 'string', enum: ['EURL', 'SA', 'SARL', 'SAS']},
+  // legalSector: {bsonType: 'string'},
+  // legalNumber: {bsonType: 'string'},
+  // legalRegistrationDate: {bsonType: 'date'},
+  // legalShareCapitalCents: {bsonType: 'long'},
+  // legalShareCapital: {bsonType: 'double'},
+  contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+  invoiceEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+  supportPhoneNumber: {
+    bsonType: 'string',
+    required: false,
+    pattern: '^(\\+?33|0)[1234567]\\d{8}$',
+    validate: [isValidMobilePhone, 'invalid phone number']
+  },
+  legal: legalEntitySchema, // @TODO rename
+  address: addressSchema
+};
+
+const plugins = [...defaultPlugins];
+
+export default class OrganizationModel extends Model {
   static modelName = 'Organization';
-  static schema = {
-    name: {bsonType: 'string', required: true},
-    description: {bsonType: 'string', required: false},
-    avatar: {bsonType: 'string', file: true},
-    // legalName: {bsonType: 'string', required: true},
-    // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
-    // legalForm: {bsonType: 'string', enum: ['EURL', 'SA', 'SARL', 'SAS']},
-    // legalSector: {bsonType: 'string'},
-    // legalNumber: {bsonType: 'string'},
-    // legalRegistrationDate: {bsonType: 'date'},
-    // legalShareCapitalCents: {bsonType: 'long'},
-    // legalShareCapital: {bsonType: 'double'},
-    contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
-    invoiceEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
-    supportPhoneNumber: {
-      bsonType: 'string',
-      required: false,
-      pattern: '^(\\+?33|0)[1234567]\\d{8}$',
-      validate: [isValidMobilePhone, 'invalid phone number']
-    },
-    legal: legalEntitySchema, // @TODO rename
-    address: addressSchema
-  };
-  static plugins = [...defaultPlugins];
+  static schema = schema;
+  static plugins = plugins;
 }
 
 /*

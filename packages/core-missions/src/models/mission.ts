@@ -14,7 +14,7 @@ import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugi
 // new Schema() en back avec le traversing and co
 
 export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
-  _id?: ObjectId;
+  _id: ObjectId;
   // Position
   headCount: number;
   position: ObjectId;

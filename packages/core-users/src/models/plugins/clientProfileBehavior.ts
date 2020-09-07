@@ -3,7 +3,7 @@ import {wardenQueue} from '@joonca/service-warden';
 import createError from 'http-errors';
 import {ObjectId} from 'mongodb';
 import assert from 'assert';
-import {pick, pickBy} from 'lodash';
+import {pick, pickBy, omit, update} from 'lodash';
 
 import {CLIENT_USER_PROJECTION, CLIENT_PROJECTION, CLIENT_POPULATION} from 'src/config/api';
 import {notifySlackAboutCreatedClient} from '@joonca/utils-comms';
@@ -18,6 +18,8 @@ const CLIENT_UPDATEABLE_FIELDS = [
   'hasAcceptedTerms',
   'hasAcceptedPrivacy'
 ];
+
+const CLIENT_USER_UPDATEABLE_FIELDS = ['avatar', 'firstName', 'lastName', 'email'];
 
 type UserInput = {
   firstName: string;
@@ -69,7 +71,7 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating itself`);
-      const userInput = pick(updateInput, 'avatar', 'firstName', 'lastName', 'email');
+      const userInput = pick(updateInput, ...CLIENT_USER_UPDATEABLE_FIELDS);
       if (!Object.keys(userInput).length) {
         throw createError(400);
       }
@@ -80,114 +82,57 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       );
       return updatedUser;
     },
-    createProfile: async (profileInput: object, userId: ObjectId) => {
-      const User = model.otherModel('User');
-      assert(userId, 'Missing required `userId`');
-      log.info(`User with id=${chalkString(userId.toHexString())} is creating its profile`);
-
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1, firstName: 1, lastName: 1, worker: 1}});
-      if (!user) {
-        throw createError(403);
-      }
-      // if (user.worker) {
-      //   throw createError(409, 'Existing worker');
-      // }
-
-      // First create/update the worker
-      const {gender, nationality, birthDate} = profileInput;
-      // const {firstName, lastName} = user;
-      // const legalEntity = {name: `${firstName} ${lastName}`};
-      const workerInput = {gender, nationality, birthDate, user: userId};
-      const existingClient = await Client.findOne({user: userId}, {projection: {_id: 1}});
-      const operation = existingClient // = user.worker // @NOTE ugly side-effect if 2nd request does fail!
-        ? await Client.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
-        : await Client.insertOne(workerInput);
-      const worker = existingClient ? operation.value : operation.ops[0];
-      // const {ops: insertOps} = await Client.insertOne(workerInput);
-      // const worker = insertOps[0]; // @TODO fix shitty API!
-      notifySlackAboutCreatedClient(worker);
-
-      // Then assign worker to user
-      if (!user.worker) {
-        await User.updateOne({_id: userId}, {$set: {worker: worker._id}});
-      }
-
-      return worker;
-
-      /*
-      const {avatar, firstName, lastName, email} = profileInput;
-      const userInput = {avatar, firstName, lastName, email};
-      const {result: updateResult} = await User.updateOne({_id: userId}, {$set: {...userInput, worker: worker._id}});
-      // Return populated-like result
-      const profile = {...worker, user: userInput};
-      return profile;
-      */
-    },
-    updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
+    updateProfile: async (profileInput: object, userId: ObjectId, clientId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
-      // First update the worker
-      const workerInput = pick(profileInput, CLIENT_UPDATEABLE_FIELDS);
-      if (!Object.keys(workerInput).length) {
-        throw createError(400);
-      }
-
-      // Filter projection to given update
-      const projection = Object.keys(workerInput).reduce(
-        (soFar, key) => {
-          const rootKey = key.split('.')[0];
-          assert(CLIENT_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
-          soFar[rootKey] = 1;
-          return soFar;
-        },
-        {_sid: 1}
-      );
-
-      if (workerInput.hasAcceptedTerms) {
-        workerInput.hasAcceptedTermsAt = new Date();
-      }
-      if (workerInput.hasAcceptedPrivacy) {
-        workerInput.hasAcceptedPrivacyAt = new Date();
-      }
-
-      const {value: updatedClient} = await Client.findOneAndUpdate(
-        {_id: workerId},
-        {$set: workerInput},
-        {returnOriginal: false, projection}
-      );
-      delete updatedClient._id;
-      // Then let's update the user if required
-      const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
-      if (Object.keys(userInput).length) {
-        // Check legalEntity/legalIdentity status
-        const filteredKeys = [];
-        const {legalEntity, legalIdentity} = await Client.findOne(
-          {_id: workerId},
-          {projection: {legalEntity: 1, legalIdentity: 1}}
+      const updatedProfile = {};
+      // First update the client
+      const clientInput = pick(profileInput.client, CLIENT_UPDATEABLE_FIELDS);
+      if (Object.keys(clientInput).length) {
+        // Filter projection to given update
+        const projection = Object.keys(clientInput).reduce(
+          (soFar, key) => {
+            const rootKey = key.split('.')[0];
+            assert(CLIENT_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
+            soFar[rootKey] = 1;
+            return soFar;
+          },
+          {_sid: 1}
         );
-        const hasVerifiedLegalEntity = legalEntity && legalEntity.isVerified === true;
-        if (hasVerifiedLegalEntity) {
-          filteredKeys.push('firstName', 'lastName');
+
+        if (clientInput.hasAcceptedTerms) {
+          clientInput.hasAcceptedTermsAt = new Date();
         }
-        const hasVerifiedLegalIdentity = legalIdentity && legalIdentity.isVerified === true;
-        if (hasVerifiedLegalIdentity) {
-          filteredKeys.push('gender', 'nationality');
+        if (clientInput.hasAcceptedPrivacy) {
+          clientInput.hasAcceptedPrivacyAt = new Date();
         }
+
+        const {value: updatedClient} = await Client.findOneAndUpdate(
+          {_id: clientId},
+          {$set: clientInput},
+          {returnOriginal: false, projection}
+        );
+        updatedProfile.client = omit(updatedClient, '_id');
+      }
+
+      // Then let's update the user if required
+      const userInput = pick(profileInput.user, ...CLIENT_USER_UPDATEABLE_FIELDS);
+      if (Object.keys(userInput).length) {
         const {value: updatedUser} = await User.findOneAndUpdate(
           {_id: userId},
           {$set: userInput},
           {returnOriginal: false, projection: CLIENT_USER_PROJECTION}
         );
-        updatedClient.user = updatedUser;
+        updatedProfile.user = omit(updatedUser, '_id');
       }
       // Check for related job triggers
       // @TODO plugin
-      if (workerInput.legalStatus === 'done') {
-        await wardenQueue.add('checkClientLegalEntity', {workerSid: updatedClient._sid});
-      }
+      // if (clientInput.legalStatus === 'done') {
+      //   await wardenQueue.add('checkClientLegalEntity', {workerSid: updatedClient._sid});
+      // }
 
-      return updatedClient;
+      return updatedProfile;
     }
   });
 }

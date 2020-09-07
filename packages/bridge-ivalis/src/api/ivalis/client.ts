@@ -33,8 +33,21 @@ const client = got.extend({
     ],
     beforeRequest: [
       (requestOptions) => {
-        const {method = '', href = ''} = requestOptions;
-        log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${href}"`)} using ${name} API`);
+        const {method = '?', url = '?'} = requestOptions;
+        log.debug(`${name} API is about to request "${chalk.magenta(method)}:${chalk.green(url)}"`);
+      }
+    ],
+    beforeError: [
+      (error) => {
+        const {response = {} as Response, options} = error;
+        const {method = '?', url = '?'} = options;
+        const {statusCode = '?', body = {}} = response;
+        log.warn(
+          `${name} API encountered a ${chalk.magenta(statusCode)}-code error from request "${chalk.magenta(
+            method
+          )}:${chalk.green(url)}", body=${chalkJson(body)}`
+        );
+        return error;
       }
     ]
   }

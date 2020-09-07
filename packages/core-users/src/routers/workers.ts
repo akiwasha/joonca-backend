@@ -1,29 +1,24 @@
-import {Router as createRouter} from 'express';
-import assert from 'assert';
-import asyncHandler from 'express-async-handler';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
+import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
-import {requireAdminUser, requireUser, populateUserWorker} from '@joonca/utils-auth';
-import defaultPlugins from './plugins/defaultPlugins';
-
-// @types
-import {Request, Response, NextFunction} from 'express';
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
 import {has} from 'lodash';
+import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
 export default router;
 
 router.get(
   '/workers/me',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const workerProfile = await Worker.getProfile(req.user._id, req.user.worker._id, req.query);
+    const workerProfile = await Worker.getProfile(req.user!._id, req.user!.worker!._id, req.query);
     res.json(workerProfile);
-    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
     // req.bypassAuth = true; // @TODO $or auth rules
     // next('route');
   })
@@ -31,14 +26,14 @@ router.get(
 
 router.patch(
   '/workers/me',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const updatedWorker = await Worker.updateWorker(req.body, req.user._id, req.user.worker._id);
+    const updatedWorker = await Worker.updateWorker(req.body, req.user!._id, req.user!.worker!._id);
     res.json(updatedWorker);
-    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
     // req.bypassAuth = true; // @TODO $or auth rules
     // next('route');
   })
@@ -47,34 +42,34 @@ router.patch(
 // Patch user
 router.patch(
   '/workers/me/user',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const result = await Worker.updateUser(req.body, req.user._id);
+    const result = await Worker.updateUser(req.body, req.user!._id);
     res.json(result);
   })
 );
 
 router.post(
   '/workers/createProfile',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const createdWorker = await Worker.createProfile(req.body, req.user._id);
+    const createdWorker = await Worker.createProfile(req.body, req.user!._id);
     res.json(createdWorker);
   })
 );
 
 router.post(
   '/workers/updateProfile',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    const updatedWorker = await Worker.updateProfile(req.body, req.user._id, req.user.worker._id);
+    const updatedWorker = await Worker.updateProfile(req.body, req.user!._id, req.user!.worker!._id);
     res.json(updatedWorker);
   })
 );
@@ -91,7 +86,7 @@ router.post(
 // );
 
 // @TODO
-// {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user.worker}]}
+// {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user!.worker}]}
 createResource('Worker', {
   router,
   middleware: requireAdminUser,

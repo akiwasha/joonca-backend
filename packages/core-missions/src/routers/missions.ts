@@ -68,7 +68,7 @@ router.get(
     const Mission = db.model('Mission');
     const Application = db.model('Application');
     // Filter out mission with applications
-    const missionIds = await Application.distinct('mission', {user: req.user._id});
+    const missionIds = await Application.distinct('mission', {user: req.user!._id});
     const missions = await Mission.find(
       {$and: [WORKER_MISSIONS_FILTER(), {_id: {$nin: missionIds}}]},
       {
@@ -102,6 +102,8 @@ router.post(
     }
   })
 );
+
+// Admin API
 
 router.post(
   '/missions/:_sid/cancel',
@@ -138,8 +140,6 @@ router.post(
     res.json(result);
   })
 );
-
-// Admin API
 
 router.post(
   '/missions/:_sid/terminate',
@@ -183,7 +183,7 @@ createResource('Mission', {
   plugins: defaultPlugins,
   paths: ['/missions', '/organizations/:organization/missions'],
   params: {
-    organization: async (idOrSid: string, model) => {
+    organization: async (idOrSid: string, model: Model) => {
       const organizationId = ObjectId.isValid(idOrSid)
         ? idOrSid
         : await model.otherModel('Organization').lazyIdFromSid(idOrSid);
@@ -194,3 +194,10 @@ createResource('Mission', {
     }
   }
 }).build();
+
+// createResource('Mission', {
+//   router,
+//   middleware: requireAdminUser,
+//   plugins: [clientScopePlugin, ...defaultPlugins],
+//   paths: ['/client/missions']
+// }).build();

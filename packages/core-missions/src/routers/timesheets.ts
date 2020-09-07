@@ -1,4 +1,4 @@
-import {populateUserWorker, requireAdminUser, requireUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireAdminUser, requireUser, requireWorkerUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
@@ -19,7 +19,7 @@ export default router;
 
 router.get(
   '/worker/timesheets',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
@@ -125,7 +125,7 @@ createResource('Timesheet', {
 
 router.get(
   '/worker/timesheets/:_sid',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
@@ -152,7 +152,7 @@ router.get(
 // @TODO {$or: [{role: 'admin'}]}
 router.post(
   '/worker/timesheets/:_sid/validate',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1, bankAccount: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
@@ -166,7 +166,7 @@ router.post(
 // @TODO {$or: [{role: 'admin'}]}
 router.post(
   '/worker/timesheets/:_sid/correct',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;

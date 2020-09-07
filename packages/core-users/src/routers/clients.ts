@@ -28,9 +28,9 @@ router.patch(
   populateUserClient({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Worker = db.model('Worker');
-    const updatedWorker = await Worker.updateWorker(req.body, req.user._id, req.user.worker._id);
-    res.json(updatedWorker);
+    const Client = db.model('Client');
+    const updatedClient = await Client.updateProfile(req.body, req.user._id, req.user.client._id);
+    res.json(updatedClient);
     // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
     // req.bypassAuth = true; // @TODO $or auth rules
     // next('route');
@@ -70,7 +70,7 @@ router.patch(
 /*
 router.patch(
   '/workers/me',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;

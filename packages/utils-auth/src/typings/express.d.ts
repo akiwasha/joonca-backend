@@ -1,9 +1,15 @@
-import {ObjectId} from 'mongodb';
+/* eslint-disable @typescript-eslint/no-unused-vars */
+import type {ObjectId} from 'mongodb';
 
 declare global {
   namespace Express {
     interface User {
-      _id: ObjectId
+      _id: ObjectId;
+      client?: Record<string, unknown>
+      worker?: Record<string, unknown>
+    }
+    interface Request {
+      bypassAuth?: boolean;
     }
   }
 }

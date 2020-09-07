@@ -87,11 +87,12 @@ router.post(
 
 router.post(
   '/logout',
-  requireUser({}),
   asyncHandler(async (req, res) => {
-    const {username} = req.user;
     req.logout();
-    log.info(`Successful logout from ip="${req.ip}" with username="${username}"`);
+    if (req.user) {
+      const {username} = req.user;
+      log.info(`Successful logout from ip="${req.ip}" with username="${username}"`);
+    }
     res.json({
       ok: 1
     });

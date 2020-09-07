@@ -1,15 +1,13 @@
-import {populateUserWorker, requireUser, requireAdminUser} from '@joonca/utils-auth';
+import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {Decimal128} from 'mongodb';
-
 import {
   WORKER_APPLICATIONS_PROJECTION,
-  WORKER_POSITIONS_PROJECTION,
-  WORKER_MISSIONS_PROJECTION,
-  WORKER_ORGANIZATIONS_PROJECTION
+  WORKER_ORGANIZATIONS_PROJECTION,
+  WORKER_POSITIONS_PROJECTION
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
 
@@ -18,7 +16,7 @@ export default router;
 
 router.get(
   '/worker/applications',
-  requireUser({role: 'worker', isBlocked: false}),
+  requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
@@ -155,7 +153,8 @@ router.get(
   })
 );
 
-// @TODO add plugin for sid param handling
+// Admin API
+
 createResource('Application', {
   router,
   middleware: requireAdminUser,
@@ -179,49 +178,6 @@ createResource('Application', {
   }
 }).build();
 
-// @TODO {$or: [{role: 'admin'}]}
-router.post(
-  '/worker/applications/:_sid/cancel',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.workerCancel(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'admin'}]}
-router.post(
-  '/worker/applications/:_sid/confirm',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.workerConfirm(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'admin'}]}
-router.post(
-  '/worker/applications/:_sid/archive',
-  requireUser({role: 'worker', isBlocked: false}),
-  populateUserWorker({_id: 1}),
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.workerArchive(_sid, req.user);
-    res.json(result);
-  })
-);
-
-// @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   ['/applications/:_sid/accept', '/missions/:mission/applications/:_sid/accept'],
   requireAdminUser,
@@ -234,7 +190,6 @@ router.post(
   })
 );
 
-// @TODO {$or: [{role: 'client'}]} or as client
 router.post(
   ['/applications/:_sid/reject', '/missions/:mission/applications/:_sid/reject'],
   requireAdminUser,
@@ -247,16 +202,55 @@ router.post(
   })
 );
 
-// Admin API
-
 router.post(
-  '/applications/:_sid/terminate',
+  ['/applications/:_sid/terminate', '/missions/:mission/applications/:_sid/terminate'],
   requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {_sid: applicationSid} = req.params;
     const result = await Application.terminate(applicationSid, req.user);
+    res.json(result);
+  })
+);
+
+// Worker API
+
+router.post(
+  '/worker/applications/:_sid/cancel',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.workerCancel(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/worker/applications/:_sid/confirm',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.workerConfirm(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/worker/applications/:_sid/archive',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.workerArchive(_sid, req.user);
     res.json(result);
   })
 );
