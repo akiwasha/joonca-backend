@@ -90,11 +90,11 @@ export const getPerson = async (id: string): Promise<UnknownObject> => {
 
 export const replyOrder = async (id: string, answer: boolean, reply = {}): Promise<{ok: 1}> => {
   const searchParams = new URLSearchParams([['response', answer ? 'accept' : 'reject']]);
-  await client.post(`order/${id}/reply`, {searchParams, json: {order: reply}});
   // Never reply to orders when not in production
   if (!IS_PROD) {
     return {ok: 1};
   }
+  await client.post(`order/${id}/reply`, {searchParams, json: {order: reply}});
   return {ok: 1};
 };
 

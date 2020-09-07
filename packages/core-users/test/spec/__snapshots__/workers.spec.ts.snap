@@ -60,15 +60,7 @@ Array [
 ]
 `;
 
-exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
-Array [
-  "_sid",
-  "gender",
-  "birthDate",
-  "nationality",
-  "user",
-]
-`;
+exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `Array []`;
 
 exports[`registration Available Regions: POST /workers/updateProfile should return 200 1`] = `
 Array [

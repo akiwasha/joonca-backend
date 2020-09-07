@@ -138,17 +138,17 @@ Object {
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
-    "locality": "Rambouillet",
+    "locality": "Anet",
     "location": Object {
       "coordinates": Array [
-        1.860192,
-        48.652811,
+        1.437646,
+        48.853125,
       ],
       "type": "Point",
     },
     "name": "ZAC DU DEBUCHER, 28260 ANET, FRANCE",
-    "postalCode": "78120",
-    "route": "Rue Du Débuché",
+    "postalCode": "28260",
+    "route": "Anet",
     "streetNumber": undefined,
   },
   "placeDetails": "",
