@@ -10,6 +10,7 @@ import baseLog from '@joonca/utils-logger';
 import chalk from 'chalk';
 import {parse} from 'url';
 import createMongo, {ObjectId} from '@mongozest/core';
+export * from './api/defaultHooks';
 
 import {
   RELEASE_NAME,

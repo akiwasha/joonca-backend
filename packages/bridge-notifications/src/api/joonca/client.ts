@@ -1,6 +1,7 @@
+import {getDefaultHooks} from '@joonca/utils-queues';
 import got from 'got';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, USER_AGENT} from 'src/config/env';
-import log, {chalk} from 'src/utils/logger';
+import log from 'src/utils/logger';
 
 const name = 'Joonca';
 const client = got.extend({
@@ -11,24 +12,7 @@ const client = got.extend({
     'User-Agent': USER_AGENT
   },
   hooks: {
-    afterResponse: [
-      (response, _retryWithMergedOptions) => {
-        const {body, statusCode} = response;
-        if (statusCode !== 200) {
-          log.warn(
-            `${name} API returned a non 200 statusCode=${chalk.yellow(`${statusCode}`)} with body=${chalk.green(body)}`
-          );
-        }
-        // No changes otherwise
-        return response;
-      }
-    ],
-    beforeRequest: [
-      (requestOptions) => {
-        const {method = '', href = ''} = requestOptions;
-        log.debug(`About to ${chalk.magenta(method)} request to=${chalk.green(`"${href}"`)} using ${name} API`);
-      }
-    ]
+    ...getDefaultHooks({name, log})
   }
 });
 
