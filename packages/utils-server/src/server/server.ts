@@ -4,13 +4,24 @@ import express, {Application, Handler, Router} from 'express';
 import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
 import {promisify} from 'util';
-import {DB_NAME, IS_PROD, MONGODB_ROOT_PASSWORD, MONGODB_URI, REDIS_PASSWORD, REDIS_URI} from './../config/env';
+import {
+  APP_COMMIT,
+  APP_NAME,
+  APP_VERSION,
+  DB_NAME,
+  IS_PROD,
+  MONGODB_ROOT_PASSWORD,
+  MONGODB_URI,
+  REDIS_PASSWORD,
+  REDIS_URI
+} from './../config/env';
 import applyShutdownMiddlewares from './stages/shutdown';
 import applyStartupMiddlewares from './stages/startup';
 
 export interface AppConfig {
-  name: string;
-  version: string;
+  name?: string;
+  version?: string;
+  commit?: string;
   rootDir: string;
   routers?: {[s: string]: Router};
   models?: {[s: string]: any};
@@ -61,7 +72,7 @@ export default class App {
     // External startup middlewares
     if (stages.startup) {
       Object.keys(stages.startup).forEach((key) => {
-        stages.startup[key](app, cfg);
+        stages.startup![key](app, cfg);
       });
     }
     // App routers
@@ -73,7 +84,7 @@ export default class App {
     applyShutdownMiddlewares(app, cfg);
   }
 
-  public async start({dbName = DB_NAME, dropDatabase = false} = {}) {
+  public async start({dbName = DB_NAME, dropDatabase = false} = {}): Promise<void> {
     const {app, cfg} = this;
     const {mongo, redis, log} = app.locals;
     const {models} = cfg;
@@ -94,9 +105,9 @@ export default class App {
   }
 
   private get router() {
-    const {name, version} = this.cfg;
+    const {name = APP_NAME, version = APP_VERSION, commit = APP_COMMIT} = this.cfg;
     const router = express.Router();
-    router.get('/', (req, res) => {
+    router.get('/', (_req, res) => {
       res.json({name, endpoints: {healthz: '/healthz', version: '/version'}});
     });
     router.get('/healthz', async (req, res) => {
@@ -105,13 +116,13 @@ export default class App {
       res.status(ok === 1 ? 200 : 500);
       res.json({ok});
     });
-    router.get('/version', (req, res) => {
-      res.json({name, version});
+    router.get('/version', (_req, res) => {
+      res.json({name, version, commit});
     });
-    router.get('/404', (req, res) => {
+    router.get('/404', (_req, _res) => {
       throw createError(404);
     });
-    router.get('/500', (req, res) => {
+    router.get('/500', (_req, _res) => {
       throw createError(500);
     });
     return router;

@@ -16,6 +16,14 @@ export const IS_PROD: boolean = NODE_ENV === 'production';
 
 export const IS_TEST: boolean = NODE_ENV === 'test';
 
+// Webpack
+
+export const APP_NAME = global.__APP_NAME__ || '?';
+
+export const APP_VERSION = global.__APP_VERSION__ || '?';
+
+export const APP_COMMIT = global.__APP_COMMIT__ || '?';
+
 // Databases
 
 export const DB_NAME = process.env.DB_NAME || 'joonca';

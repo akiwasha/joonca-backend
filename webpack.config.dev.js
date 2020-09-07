@@ -8,6 +8,8 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
+const {name, version} = require('./package.json');
+let commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
 
 // const monorepoSrcResolver = {
 //   apply(resolver) {
@@ -71,6 +73,11 @@ module.exports = {
     ]
   },
   plugins: [
+    new webpack.DefinePlugin({
+      'global.__APP_NAME__': JSON.stringify(name),
+      'global.__APP_VERSION__': JSON.stringify(version),
+      'global.__APP_COMMIT__': JSON.stringify(commit)
+    }),
     // new StartServerPlugin({
     //   name: `packages/dev-server/build/index.js`,
     //   args: [`.build/packages/dev-server/build`, 'start', '--dev'],
