@@ -1,23 +1,14 @@
 import createError from 'http-errors';
 import MapboxClient from '@mapbox/mapbox-sdk';
-import geocodingServiceFactory from '@mapbox/mapbox-sdk/services/geocoding';
+import geocodingServiceFactory, {GeocodeFeature} from '@mapbox/mapbox-sdk/services/geocoding';
 import {MAPBOX_API_TOKEN} from './../config/env';
+import type {Place, GeoPoint} from '@joonca/core-missions/src/models/schemas';
 
 export const client: MapboxClient = new MapboxClient({accessToken: MAPBOX_API_TOKEN});
 export const geocodingService = geocodingServiceFactory(client);
 
-interface Place {
-  name: string;
-  streetNumber: string | number;
-  route: string;
-  postalCode: string;
-  locality: string;
-  country: string;
-  location: any;
-}
-
-export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: string) => {
-  const {id, address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
+export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: string): Place => {
+  const {id, address: streetNumber, place_name: name, context = [], geometry, text: route} = feature;
   const place: Place = {
     id,
     name,
@@ -26,10 +17,10 @@ export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: st
     postalCode: '',
     locality: '',
     country: '',
-    location,
+    location: geometry as GeoPoint,
     provider
   };
-  return context.reduce((soFar: Place, value) => {
+  return context.reduce<Place>((soFar: Place, value) => {
     const {id, text} = value;
     if (id.startsWith('country.')) {
       soFar.country = text; // eslint-disable-line no-param-reassign
@@ -42,7 +33,7 @@ export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: st
   }, place);
 };
 
-export const forwardGeocode = async (query: string, options = {}) => {
+export const forwardGeocode = async (query: string, options = {}): Promise<{features: GeocodeFeature[]}> => {
   const proximity = [2.349014, 48.864716]; // Paris
   const request = geocodingService.forwardGeocode({
     query,
@@ -60,7 +51,7 @@ export const forwardGeocode = async (query: string, options = {}) => {
   return body;
 };
 
-export const forwardGeocodePlace = async (query: string, options = {}) => {
+export const forwardGeocodePlace = async (query: string, options = {}): Promise<Place | null> => {
   const {features = []} = await forwardGeocode(query, options);
   if (!features.length) {
     return null;

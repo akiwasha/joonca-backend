@@ -22,7 +22,7 @@ export const mobilePhoneNumberSchema = {
 };
 
 export interface GeoPoint {
-  type: 'Point';
+  type: string;
   coordinates: [number, number];
   interpolated?: boolean;
   omitted?: boolean;
