@@ -1,11 +1,14 @@
-import {requireClientUser, populateUserClient} from '@joonca/utils-auth';
+import {requireClientUser, populateUserClient, requireAdminUser} from '@joonca/utils-auth';
+import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-// import {ObjectId} from '@mongozest/core';
+import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
 export default router;
+
+// Client API
 
 router.get(
   '/clients/me',
@@ -14,9 +17,9 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Client = db.model('Client');
-    const clientProfile = await Client.getProfile(req.user._id, req.user.client._id, req.query);
+    const clientProfile = await Client.getProfile(req.user!._id, req.user!.client!._id, req.query);
     res.json(clientProfile);
-    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
     // req.bypassAuth = true; // @TODO $or auth rules
     // next('route');
   })
@@ -29,9 +32,9 @@ router.patch(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Client = db.model('Client');
-    const updatedClient = await Client.updateProfile(req.body, req.user._id, req.user.client._id);
+    const updatedClient = await Client.updateProfile(req.body, req.user!._id, req.user!.client!._id);
     res.json(updatedClient);
-    // req.url = req.url.replace('/workers/me', `/workers/${req.user.worker}`);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
     // req.bypassAuth = true; // @TODO $or auth rules
     // next('route');
   })
@@ -66,6 +69,14 @@ router.patch(
     res.json(updateResult);
   })
 );
+
+// Admin API
+
+createResource('Client', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins
+}).build();
 
 /*
 router.patch(

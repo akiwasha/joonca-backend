@@ -9,6 +9,14 @@ module.exports = {
   testEnvironment: 'node',
   // testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],
   // transform: {'^.+\\.(j|t)sx?$': 'babel-jest'},
+  // transform: {
+  //   '^.+\\.(t|j)sx?$': [
+  //     '@swc-node/jest',
+  //     {
+  //       dynamicImport: true
+  //     }
+  //   ]
+  // },
   moduleNameMapper: {
     '^src/(.*)$': '<rootDir>/src/$1',
     '^@joonca/([^/]+)$': '<rootDir>/../$1/src',

@@ -1,4 +1,11 @@
-import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
+import {
+  populateUserWorker,
+  requireAdminUser,
+  requireWorkerUser,
+  requireClientUser,
+  populateUserClient,
+  scopeToClientOrganization
+} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
@@ -10,6 +17,8 @@ import {
   WORKER_POSITIONS_PROJECTION
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
+import {Model} from '@mongozest/core';
+import {compose} from 'compose-middleware';
 
 const router = createRouter();
 export default router;
@@ -153,67 +162,6 @@ router.get(
   })
 );
 
-// Admin API
-
-createResource('Application', {
-  router,
-  middleware: requireAdminUser,
-  plugins: defaultPlugins,
-  paths: ['/applications', '/missions/:mission/applications', '/workers/:worker/applications'],
-  params: {
-    mission: async (_sid: string, model) => {
-      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
-      if (!missionId) {
-        throw createError(404);
-      }
-      return {mission: missionId};
-    },
-    worker: async (_sid: string, model) => {
-      const workerSid = await model.otherModel('Worker').lazyIdFromSid(_sid);
-      if (!workerSid) {
-        throw createError(404);
-      }
-      return {worker: workerSid};
-    }
-  }
-}).build();
-
-router.post(
-  ['/applications/:_sid/accept', '/missions/:mission/applications/:_sid/accept'],
-  requireAdminUser,
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.clientAccept(_sid, req.user);
-    res.json(result);
-  })
-);
-
-router.post(
-  ['/applications/:_sid/reject', '/missions/:mission/applications/:_sid/reject'],
-  requireAdminUser,
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid} = req.params;
-    const result = await Application.clientReject(_sid, req.user);
-    res.json(result);
-  })
-);
-
-router.post(
-  ['/applications/:_sid/terminate', '/missions/:mission/applications/:_sid/terminate'],
-  requireAdminUser,
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Application = db.model('Application');
-    const {_sid: applicationSid} = req.params;
-    const result = await Application.terminate(applicationSid, req.user);
-    res.json(result);
-  })
-);
-
 // Worker API
 
 router.post(
@@ -254,3 +202,75 @@ router.post(
     res.json(result);
   })
 );
+
+// Admin API
+
+router.post(
+  ['/applications/:_sid/accept', '/missions/:mission/applications/:_sid/accept'],
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.clientAccept(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  ['/applications/:_sid/reject', '/missions/:mission/applications/:_sid/reject'],
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.clientReject(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  ['/applications/:_sid/terminate', '/missions/:mission/applications/:_sid/terminate'],
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid: applicationSid} = req.params;
+    const result = await Application.terminate(applicationSid, req.user);
+    res.json(result);
+  })
+);
+
+// Client resource
+
+createResource('Application', {
+  router,
+  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
+  plugins: defaultPlugins,
+  paths: ['/client/applications', '/client/missions/:mission/applications']
+}).build();
+
+// Admin resource
+
+createResource('Application', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins,
+  paths: ['/applications', '/missions/:mission/applications', '/workers/:worker/applications'],
+  params: {
+    mission: async (_sid: string, model: Model) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    },
+    worker: async (_sid: string, model: Model) => {
+      const workerSid = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerSid) {
+        throw createError(404);
+      }
+      return {worker: workerSid};
+    }
+  }
+}).build();

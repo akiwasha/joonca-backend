@@ -1,10 +1,18 @@
-import {Router as createRouter} from 'express';
+import {Router as createRouter, NextFunction, RequestHandler} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {Model, ObjectId} from '@mongozest/core';
 import createResource from '@mongozest/resource';
+import {compose} from 'compose-middleware';
 
-import {requireAdminUser, requireWorkerUser, populateUserWorker} from '@joonca/utils-auth';
+import {
+  requireAdminUser,
+  requireWorkerUser,
+  populateUserWorker,
+  populateUserClient,
+  requireClientUser,
+  scopeToClientOrganization
+} from '@joonca/utils-auth';
 import {MissionSchema} from 'src/models/mission';
 import {
   PUBLIC_MISSIONS_PROJECTION,
@@ -177,6 +185,17 @@ router.post(
   })
 );
 
+// Client resource
+
+createResource('Mission', {
+  router,
+  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
+  plugins: defaultPlugins,
+  paths: ['/client/missions']
+}).build();
+
+// Admin resource
+
 createResource('Mission', {
   router,
   middleware: requireAdminUser,
@@ -194,10 +213,3 @@ createResource('Mission', {
     }
   }
 }).build();
-
-// createResource('Mission', {
-//   router,
-//   middleware: requireAdminUser,
-//   plugins: [clientScopePlugin, ...defaultPlugins],
-//   paths: ['/client/missions']
-// }).build();

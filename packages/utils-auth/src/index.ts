@@ -5,6 +5,7 @@ import {NextFunction, Request, RequestHandler, Response} from 'express';
 import createError from 'http-errors';
 import {isMatch, memoize} from 'lodash';
 import {BYPASS_AUTH_CHECKS} from './config/env';
+import {ObjectId} from 'mongodb';
 
 type UnknownObject = Record<string, unknown>;
 
@@ -29,6 +30,7 @@ export const requireUser = memoize(
       return;
     }
     if (filter && !isMatch(req.user, filter)) {
+      // d({url: req.url, filter, user: req.user});
       log.warn(`User with _id="${req.user._id}" is requesting url="${req.url}" with a non-matching auth!`);
       next(createError(401));
       return;
@@ -78,3 +80,13 @@ export const populateUserClient = memoize(
     next();
   }
 );
+
+export const scopeToClientOrganization: RequestHandler = (req, _res, next) => {
+  const {client} = req.user!;
+  if (!client!.organization) {
+    next(createError(403));
+    return;
+  }
+  req.extraParams = {organization: (client!.organization as ObjectId).toString()};
+  next();
+};

@@ -35,5 +35,6 @@ exports[`queue-server GET /version should return 200 with a valid json 1`] = `
 Array [
   "name",
   "version",
+  "commit",
 ]
 `;

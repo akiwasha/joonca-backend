@@ -9,7 +9,8 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 const {name, version} = require('./package.json');
-let commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const {HOME} = process.env;
 
 // const monorepoSrcResolver = {
 //   apply(resolver) {
@@ -46,8 +47,13 @@ module.exports = {
   resolve: {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules'],
-    mainFields: ['module', 'main']
-    // plugins: [monorepoSrcResolver]
+    mainFields: ['module', 'main'],
+    alias: {
+      // config.resolve.alias[pkgName] = `${modulesPath}/${pkgName}`;
+      '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
+      '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
+      '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
+    }
   },
   externals: [
     nodeExternals({

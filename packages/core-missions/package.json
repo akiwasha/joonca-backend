@@ -26,6 +26,7 @@
     "@mongozest/plugins": "^0.2.4",
     "@mongozest/resource": "^0.2.4",
     "bcrypt": "^5.0.0",
+    "compose-middleware": "^5.0.1",
     "dayjs": "^1.8.28",
     "express": "^4.17.1",
     "express-async-handler": "^1.1.4",

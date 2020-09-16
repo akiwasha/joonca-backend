@@ -17,5 +17,3 @@ const client = got.extend({
 });
 
 export default client;
-
-//foo

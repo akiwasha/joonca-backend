@@ -49,6 +49,7 @@ export const geoPointSchema: JsonSchema<GeoPoint> = {
 };
 
 export interface Place {
+  id?: string;
   name: string;
   streetNumber?: string;
   route?: string;
@@ -56,19 +57,22 @@ export interface Place {
   locality: string;
   country: string;
   location: GeoPoint;
+  provider?: string;
 }
 
 export const placeSchema: JsonSchema<Place> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
+    id: {bsonType: 'string', required: false},
     name: {bsonType: 'string', required: true},
     streetNumber: {bsonType: 'string', required: false},
     route: {bsonType: 'string', required: false},
     postalCode: {bsonType: 'string', required: true},
     locality: {bsonType: 'string', required: true},
     country: {bsonType: 'string', required: true},
-    location: {...geoPointSchema, required: true}
+    location: {...geoPointSchema, required: true},
+    provider: {bsonType: 'string', required: true, default: 'mapbox'}
   }
 };
 

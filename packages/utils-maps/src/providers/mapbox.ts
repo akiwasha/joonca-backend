@@ -16,16 +16,18 @@ interface Place {
   location: any;
 }
 
-export const getDerivedPlaceFromFeature = (feature) => {
-  const {address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
+export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: string) => {
+  const {id, address: streetNumber, place_name: name, context = {}, geometry: location, text: route} = feature;
   const place: Place = {
+    id,
     name,
     streetNumber,
     route,
     postalCode: '',
     locality: '',
     country: '',
-    location
+    location,
+    provider
   };
   return context.reduce((soFar: Place, value) => {
     const {id, text} = value;
@@ -63,5 +65,5 @@ export const forwardGeocodePlace = async (query: string, options = {}) => {
   if (!features.length) {
     return null;
   }
-  return getDerivedPlaceFromFeature(features[0]);
+  return getDerivedPlaceFromFeature(features[0], 'mapbox');
 };

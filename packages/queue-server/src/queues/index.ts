@@ -27,9 +27,9 @@ export const start = async () => {
   }
   // ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
   // ivalisOrdersQueues.add('rebuildMissionDetailsFromIvalis', {});
-  if (IS_DEV) {
-    ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
-  }
+  // if (IS_DEV) {
+  //   ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
+  // }
 
   await wardenQueue.cleanRepeatableJobs();
   if (!IS_DEV) {

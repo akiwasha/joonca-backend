@@ -17,7 +17,7 @@ export interface Organization extends Document {
 const schema: Schema<Organization> = {
   name: {bsonType: 'string', required: true},
   description: {bsonType: 'string', required: false},
-  avatar: {bsonType: 'string', file: true},
+  avatar: {bsonType: 'string', file: true, required: false},
   // legalName: {bsonType: 'string', required: true},
   // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   // legalForm: {bsonType: 'string', enum: ['EURL', 'SA', 'SARL', 'SAS']},
@@ -27,7 +27,8 @@ const schema: Schema<Organization> = {
   // legalShareCapitalCents: {bsonType: 'long'},
   // legalShareCapital: {bsonType: 'double'},
   contactEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
-  invoiceEmail: {bsonType: 'string', required: true, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+  supportEmail: {bsonType: 'string', required: false, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
+  invoiceEmail: {bsonType: 'string', required: false, pattern: '^.+@.+$', validate: [isEmail, 'invalid email']},
   supportPhoneNumber: {
     bsonType: 'string',
     required: false,
