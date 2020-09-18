@@ -11,6 +11,7 @@ export interface ApplicationSchema extends ApplicationSchemaStatusProps, Created
   organization: ObjectId;
   worker: ObjectId;
   user: ObjectId;
+  enrollment?: ObjectId;
   isArchivedByWorker: boolean;
   isArchivedByClient: boolean;
   provider: 'joonca' | 'ivalis';
@@ -23,6 +24,7 @@ const schema: SchemaProperties<ApplicationSchema> = {
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
+  enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: false},
   isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
   isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
   // Source

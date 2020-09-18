@@ -1,3 +1,5 @@
+// const {HOME} = process.env;
+
 module.exports = {
   presets: [
     ['@babel/preset-typescript', {allExtensions: true}],
@@ -17,6 +19,7 @@ module.exports = {
       {
         moduleNameMapper: {
           '^src/(.*)': '<pkgDir>/src/$1'
+          // '^@mongozest/([^/]+)$': `${HOME}/Projects/github/mongozest/packages/$1/src`
         }
       }
     ],

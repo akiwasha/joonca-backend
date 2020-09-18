@@ -87,6 +87,6 @@ export const scopeToClientOrganization: RequestHandler = (req, _res, next) => {
     next(createError(403));
     return;
   }
-  req.extraParams = {organization: (client!.organization as ObjectId).toString()};
+  req.extraParams = {organization: client!.organization as ObjectId};
   next();
 };

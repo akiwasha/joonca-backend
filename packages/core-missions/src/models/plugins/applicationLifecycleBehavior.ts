@@ -9,6 +9,7 @@ import {ObjectId} from 'mongodb';
 import {createUTCDate} from 'src/utils/date';
 
 import {MissionSchema} from '../mission';
+import {ApplicationSchema} from '../application';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -65,7 +66,7 @@ export default function applicationLifecycleBehavior(model: Model) {
     return mission;
   };
 
-  const checkApplicationBySid = async (applicationSid: string) => {
+  const checkApplicationBySid = async (applicationSid: string): Promise<ApplicationSchema> => {
     const application = await Application.findOne(
       {_sid: applicationSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
@@ -77,19 +78,23 @@ export default function applicationLifecycleBehavior(model: Model) {
     return application;
   };
 
-  const setWorkerStatus = async (query: object, status: string, userId: ObjectId) => {
+  const setWorkerStatus = async (
+    query: {_id: ObjectId},
+    status: string,
+    extraUpdate: Partial<ApplicationSchema> = {}
+  ) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
     return await Application.updateOne(
       query,
       {
-        $set: {workerStatus: status, workerStatusDate: date, updatedBy: userId}
+        $set: {workerStatus: status, workerStatusDate: date, ...extraUpdate}
       },
       {returnOriginal: false}
     );
   };
 
-  const setClientStatus = async (query: object, status: string, userId: ObjectId) => {
+  const setClientStatus = async (query: {_id: ObjectId}, status: string, userId: ObjectId) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
     return await Application.updateOne(
@@ -219,7 +224,10 @@ export default function applicationLifecycleBehavior(model: Model) {
       const enrollment = ops[0];
 
       // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', userId);
+      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', {
+        updatedBy: userId,
+        enrollment: enrollment._id
+      });
       if (!result.n) {
         throw createError(412);
       }
