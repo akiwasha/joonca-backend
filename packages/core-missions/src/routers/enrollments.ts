@@ -91,7 +91,7 @@ router.get(
       {
         $project: {
           ...WORKER_ENROLLMENTS_PROJECTION,
-          mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
+          mission: {$mergeObjects: ['$mission', {position: '$position'}, {organization: '$organization'}]},
           position: WORKER_POSITIONS_PROJECTION,
           organization: WORKER_ORGANIZATIONS_PROJECTION,
           timesheet: WORKER_TIMESHEETS_PROJECTION
@@ -175,6 +175,20 @@ router.get(
         }
       }
     );
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/enrollments/:_sid/cancel',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  scopeToClientOrganization,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Enrollment = db.model('Enrollment');
+    const {_sid} = req.params;
+    const result = await Enrollment.clientCancel(_sid, req.user);
     res.json(result);
   })
 );

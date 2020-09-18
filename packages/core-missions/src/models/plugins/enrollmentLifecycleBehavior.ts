@@ -109,6 +109,46 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
 
       return {ok: 1, n: 1};
     },
+    clientCancel: async (enrollmentSid: string, user: {[s: string]: any}): Promise<{ok: 1; n: 1}> => {
+      assert(enrollmentSid, 'Missing required `enrollmentSid`');
+      const {_id: userId, username} = user;
+      assert(user.worker, 'Missing required `user.client`');
+      const {_id: clientId} = user.client;
+      log.info(
+        `Client with id=${chalkString(clientId)} (user.username=${chalkString(
+          username
+        )}) is cancelling enrollment=${chalkString(enrollmentSid)}`
+      );
+      // Fetch and check enrollment
+      const enrollment = await checkEnrollmentBySid(enrollmentSid);
+      const {status} = enrollment;
+      // Check required statuses
+      if (status !== 'confirmed') {
+        throw createError(412, `Unhandled status="${status}"`);
+      }
+
+      // Perform operation
+      const {result} = await Enrollment.updateOne(
+        {_sid: enrollmentSid, status: 'confirmed'},
+        {
+          $set: {status: 'cancelled', updatedBy: userId}
+        },
+        {returnOriginal: false}
+      );
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Client with id=${chalkString(clientId)} (user.username=${chalkString(
+          username
+        )}) has aborted its enrollment=${chalkString(enrollmentSid)}`
+      );
+
+      // Notify worker
+      // @TODO
+
+      return {ok: 1, n: 1};
+    },
     getTimesheet: async (enrollmentSid: string, user: {[s: string]: any}) => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId} = user;
