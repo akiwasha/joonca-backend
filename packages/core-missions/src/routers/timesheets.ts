@@ -1,5 +1,15 @@
-import {populateUserWorker, requireAdminUser, requireUser, requireWorkerUser} from '@joonca/utils-auth';
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireUser,
+  requireWorkerUser,
+  scopeToClientOrganization
+} from '@joonca/utils-auth';
+import {Model} from '@mongozest/core';
 import createResource from '@mongozest/resource';
+import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
@@ -100,29 +110,6 @@ router.get(
   })
 );
 
-createResource('Timesheet', {
-  router,
-  middleware: requireAdminUser,
-  plugins: defaultPlugins,
-  paths: ['/timesheets', '/missions/:mission/timesheets', '/workers/:worker/timesheets'],
-  params: {
-    mission: async (_sid: string, model) => {
-      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
-      if (!missionId) {
-        throw createError(404);
-      }
-      return {mission: missionId};
-    },
-    worker: async (_sid: string, model) => {
-      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
-      if (!workerId) {
-        throw createError(404);
-      }
-      return {worker: workerId};
-    }
-  }
-}).build();
-
 router.get(
   '/worker/timesheets/:_sid',
   requireWorkerUser,
@@ -176,3 +163,37 @@ router.post(
     res.json(result);
   })
 );
+
+// Client resource
+
+createResource('Timesheet', {
+  router,
+  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
+  plugins: defaultPlugins,
+  paths: ['/client/timesheets', '/client/missions/:mission/timesheets']
+}).build();
+
+// Admin resource
+
+createResource('Timesheet', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins,
+  paths: ['/timesheets', '/missions/:mission/timesheets', '/workers/:worker/timesheets'],
+  params: {
+    mission: async (_sid: string, model: Model) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    },
+    worker: async (_sid: string, model: Model) => {
+      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerId) {
+        throw createError(404);
+      }
+      return {worker: workerId};
+    }
+  }
+}).build();
