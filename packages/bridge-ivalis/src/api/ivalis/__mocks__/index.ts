@@ -10,6 +10,7 @@ const readFile = promisify(fs.readFile);
 // const writeFile = promisify(fs.writeFile);
 
 const fixtures = {
+  account: 'account.json',
   notifications: 'notifications_1.json',
   timesheet: 'timesheet_1.json',
   person: 'person_1.json',
@@ -31,8 +32,10 @@ export const __overrideMockedOrder = (payload = {}) => {
 };
 
 export const fetchApiAccount = async () => {
-  const {body} = await client.get('apiaccount');
-  // await writeFile(`${__dirname}/out.json`, JSON.stringify({body}, null, 2));
+  // const {body} = await client.get('apiaccount');
+  // await writeFile(`${__dirname}/out.json`, JSON.stringify({body}, null, 2));d
+  const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.account}`);
+  const {body} = JSON.parse(buffer.toString('utf8'));
   return body;
 };
 

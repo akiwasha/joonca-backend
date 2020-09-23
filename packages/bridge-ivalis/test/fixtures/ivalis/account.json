@@ -1,0 +1,14 @@
+{
+  "body": {
+    "apiAccount": {
+      "environment": "production",
+      "hrProviderId": "0011p000026ChpAAAS",
+      "name": "JOONCA - France",
+      "quota": {
+        "limit": 10000,
+        "usage": 0
+      },
+      "subsidiary": "FRANCE"
+    }
+  }
+}
