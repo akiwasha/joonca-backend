@@ -16,7 +16,7 @@ export default (app: Application, {rootDir}: AppConfig) => {
   app.use((req, res, next) => {
     next(createError(404, `Cannot ${req.method} ${req.url}`));
   });
-  if (!IS_PROD) {
+  if (IS_PROD) {
     // Enable sentry error reporting
     app.use(Sentry.Handlers.errorHandler());
   }
