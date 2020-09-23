@@ -57,7 +57,6 @@ router.post(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Worker = db.model('Worker');
-    d({Worker: Object.keys(Worker)});
     const createdWorker = await Worker.createProfile(req.body, req.user!._id);
     res.json(createdWorker);
   })

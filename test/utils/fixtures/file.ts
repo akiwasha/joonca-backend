@@ -1,7 +1,7 @@
 export const path = __dirname;
 
 export const file_userPicture = {
-  key: 'users/:_sid/picture.jpg',
+  key: 'users/:_sid/picture',
   fileName: 'picture.jpg',
   mimeType: 'image/jpeg',
   originalFileName: 'portrait.jpg',
@@ -14,7 +14,7 @@ export const file_userPicture = {
 };
 
 export const file_existingFile = {
-  key: 'foo.jpg',
+  key: 'foo',
   fileName: 'foo.jpg',
   originalFileName: 'bar.jpg',
   mimeType: 'image/jpeg',

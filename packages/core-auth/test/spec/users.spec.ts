@@ -10,7 +10,16 @@ import {createTestApp, getDbName} from '../../test/utils';
 import config from './../../src/config/app';
 
 const DB_NAME = getDbName(__filename);
-const app = createTestApp({config, routers: [router]});
+const app = createTestApp({
+  config: (app) => {
+    app.use((req, res, next) => {
+      req.bypassAuth = true;
+      next();
+    });
+    config(app);
+  },
+  routers: [router]
+});
 const {mongo, redis, insertFixture, getFixture} = app.locals;
 const fetch = makeFetch(app);
 
@@ -51,7 +60,7 @@ describe('/users', () => {
       const tmpFileName = tmp.fileSync({tmpdir: '/tmp'}).name;
       const {uri, createdAt} = await insertFixture('File', {
         owner: userId,
-        uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture.jpg`,
+        uri: `protected/${userId}/.tmp/workers/384a42652609635222c7c30321ae2528/picture`,
         path: tmpFileName.replace(/^\/tmp/, '')
       });
       const reqBody = {
@@ -67,7 +76,7 @@ describe('/users', () => {
       const resBody = await res.json();
       expect(Object.keys(resBody)).toMatchSnapshot();
       expect(resBody.avatar).toEqual(
-        `protected/${userId}/users/${resBody._sid}/picture.jpg?t=${new Date(createdAt).getTime()}`
+        `protected/${userId}/users/${resBody._sid}/picture.jpeg?t=${new Date(createdAt).getTime()}`
       );
     });
   });

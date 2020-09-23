@@ -33,7 +33,5 @@ Object {
   "role": "client",
   "username": "client@mgcrea.io",
   "verificationAttempts": 0,
-  "verificationCode": "9265",
-  "verificationCodeDate": "2020-09-09T20:59:28.940Z",
 }
 `;

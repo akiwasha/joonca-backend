@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`utils castIvalisOrderAsMission should properly cast an order #1 1`] = `
+exports[`utils castIvalisOrderAsMission should properly cast an order n°190117 1`] = `
 Object {
   "dateSlots": Array [
     Object {
@@ -58,7 +58,7 @@ Object {
 }
 `;
 
-exports[`utils castIvalisOrderAsMission should properly cast an order #2 1`] = `
+exports[`utils castIvalisOrderAsMission should properly cast an order n°190625 1`] = `
 Object {
   "dateSlots": Array [
     Object {
@@ -116,7 +116,7 @@ Object {
 }
 `;
 
-exports[`utils castIvalisOrderAsMission should properly cast an order #2 2`] = `
+exports[`utils castIvalisOrderAsMission should properly cast an order n°190902 1`] = `
 Object {
   "dateSlots": Array [
     Object {
