@@ -26,6 +26,7 @@ Object {
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
+    "id": "address.3625406588640380",
     "locality": "Saint-Malo",
     "location": Object {
       "coordinates": Array [
@@ -36,6 +37,7 @@ Object {
     },
     "name": "C.C. Carrefour La Madeleine - avenue de la Flaudais, 35400 SAINT-MALO, FRANCE",
     "postalCode": "35400",
+    "provider": "mapbox",
     "route": "Avenue De La Flaudais",
     "streetNumber": undefined,
   },
@@ -82,6 +84,7 @@ Object {
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
+    "id": "address.4727621705320068",
     "locality": "Colmar",
     "location": Object {
       "coordinates": Array [
@@ -92,6 +95,7 @@ Object {
     },
     "name": "27, RUE DES BOULANGERS, 68000 COLMAR, FRANCE",
     "postalCode": "68000",
+    "provider": "mapbox",
     "route": "Rue Des Boulangers",
     "streetNumber": "27",
   },
@@ -138,6 +142,7 @@ Object {
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
+    "id": "address.3977772967813334",
     "locality": "Anet",
     "location": Object {
       "coordinates": Array [
@@ -148,6 +153,7 @@ Object {
     },
     "name": "ZAC DU DEBUCHER, 28260 ANET, FRANCE",
     "postalCode": "28260",
+    "provider": "mapbox",
     "route": "Anet",
     "streetNumber": undefined,
   },

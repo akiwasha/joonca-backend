@@ -10,6 +10,7 @@ import createError from 'http-errors';
 import {RedisOptions} from 'ioredis';
 import {IS_PROD, REDIS_PASSWORD, REDIS_URI} from 'src/config/env';
 import {parse} from 'url';
+import Bull from 'bull';
 
 const {hostname: host, port, pathname} = parse(REDIS_URI);
 // Add support for a separate password input
@@ -22,6 +23,7 @@ const REDIS_OPTIONS: RedisOptions = {
 
 const arena = Arena(
   {
+    Bull,
     queues: [
       {
         name: 'bridge-notifications/notifications',

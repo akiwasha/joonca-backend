@@ -9,7 +9,7 @@
   "private": true,
   "scripts": {
     "start": "rm -rf .build/*; NODE_ENV=development webpack-cli --config webpack.config.dev.js --info-verbosity verbose",
-    "test": "jest",
+    "test": "NODE_ENV=test jest",
     "test:all": "scripts/runPackages.sh --eval \"yarn test\" --bail",
     "build": "rm -rf build/*; NODE_ENV=production webpack-cli --config webpack.config.prod.js",
     "build:all": "scripts/runPackages.sh --eval \"yarn build\"",

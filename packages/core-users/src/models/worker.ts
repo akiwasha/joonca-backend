@@ -4,7 +4,7 @@ import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 
 
 import defaultPlugins from './plugins/defaultPlugins';
 import workerLifecycleBehavior from './plugins/workerLifecycleBehavior';
-import workerProfileBehavior from './plugins/clientProfileBehavior';
+import workerProfileBehavior from './plugins/workerProfileBehavior';
 import {
   bankAccountSchema,
   certificateSchema,
