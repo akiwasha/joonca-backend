@@ -1,10 +1,9 @@
-import {Model, JsonSchema, Schema, ObjectId} from '@mongozest/core';
+import {Model, JsonSchema, Schema} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
-import timesheetStatusPlugin, {TimesheetStatusProps} from './plugins/timesheetStatusPlugin';
-import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
-import timesheetLifecycleBehavior from './plugins/timesheetLifecycleBehavior';
+import {timesheetStatusPlugin, timesheetLifecycleBehavior} from './plugins';
+import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
 
-export const workPeriodSchema: JsonSchema<any> = {
+export const workPeriodSchema: JsonSchema<TimesheetWorkPeriod> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -12,41 +11,6 @@ export const workPeriodSchema: JsonSchema<any> = {
     endDate: {bsonType: 'date', required: true} // utc!
   }
 };
-
-export interface Timesheet extends TimesheetStatusProps, CreatedByPluginProps {
-  _id?: ObjectId;
-
-  enrollment: ObjectId;
-  mission: ObjectId;
-  organization: ObjectId;
-  position: ObjectId;
-  user: ObjectId;
-  worker: ObjectId;
-
-  workHours: {
-    day: number;
-    night: number;
-    total: number;
-  };
-
-  workPeriods: Array<any>;
-  correctedWorkPeriods: Array<any>;
-  workBlames: {
-    wasLateArrival: boolean;
-    wasEarlyDeparture: boolean;
-    wasBlacklisted: boolean;
-  };
-  correction: {
-    workPeriods: Array<any>;
-    comment: string;
-    status: 'pending' | 'accepted' | 'refused';
-    reply: string;
-    date: Date;
-  };
-
-  provider: 'joonca' | 'ivalis';
-  providerId: string;
-}
 
 const schema: Schema<Timesheet> = {
   enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
@@ -71,16 +35,9 @@ const schema: Schema<Timesheet> = {
     minItems: 1,
     items: workPeriodSchema
   },
-  workBlames: {
-    bsonType: 'object',
-    additionalProperties: false,
-    properties: {
-      wasLateArrival: {bsonType: 'bool', default: false},
-      wasEarlyDeparture: {bsonType: 'bool', default: false},
-      wasBlacklisted: {bsonType: 'bool', default: false}
-    }
-  },
-
+  workBlames: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  wasFullfilled: {bsonType: 'bool', default: false},
+  wasBlacklisted: {bsonType: 'bool', default: false},
   correction: {
     bsonType: 'object',
     additionalProperties: false,

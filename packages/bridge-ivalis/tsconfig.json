@@ -4,6 +4,8 @@
     "baseUrl": "./",
     "paths": {
       "src/*": ["./src/*"]
+      // "@joonca/core-missions": ["./../core-missions/src"],
+      // "@joonca/core-missions/*": ["./../core-missions/src/*"]
     }
   },
   "include": ["package.json", "src/"]

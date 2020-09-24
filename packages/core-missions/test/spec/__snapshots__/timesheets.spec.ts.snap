@@ -27,6 +27,8 @@ Array [
   "workHours",
   "workPeriods",
   "workBlames",
+  "wasFullfilled",
+  "wasBlacklisted",
   "provider",
   "providerId",
   "createdBy",

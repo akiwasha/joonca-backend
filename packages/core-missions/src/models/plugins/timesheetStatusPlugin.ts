@@ -1,17 +1,15 @@
-// import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
-import {FilterQuery, UpdateQuery} from 'mongodb';
-import {Timesheet} from '../timesheet';
+import type {FilterQuery, UpdateQuery} from 'mongodb';
+import type {Timesheet} from 'src/typings';
 import assert from 'assert';
 
 // Status
 
-type TimesheetOpenStatus = 'created' | 'corrected' | 'updated' | 'reverted';
+type TimesheetOpenedStatus = 'created' | 'corrected' | 'updated' | 'reverted';
 type TimesheetClosedStatus = 'validated';
-type TimesheetStatus = TimesheetOpenStatus | TimesheetClosedStatus;
+export type TimesheetStatus = TimesheetOpenedStatus | TimesheetClosedStatus;
 
-const TIMESHEET_OPEN_STATUS_ENUM: Array<TimesheetOpenStatus> = [
+const TIMESHEET_OPENED_STATUS_ENUM: Array<TimesheetOpenedStatus> = [
   'created', // créée
   'corrected', // corrigée
   'updated', // modifiée
@@ -24,19 +22,19 @@ const TIMESHEET_CLOSED_STATUS_ENUM: Array<TimesheetClosedStatus> = [
 // Status defaults
 
 export const TIMESHEET_STATUS_ENUM: Array<TimesheetStatus> = [
-  ...TIMESHEET_OPEN_STATUS_ENUM,
+  ...TIMESHEET_OPENED_STATUS_ENUM,
   ...TIMESHEET_CLOSED_STATUS_ENUM
 ];
 export const TIMESHEET_DEFAULT_STATUS: TimesheetStatus = 'created';
 
 // Status history schema
 
-export interface TimesheetStatusHistoryItem {
+export type TimesheetStatusHistoryItem = {
   status: TimesheetStatus;
   date: Date;
   role: 'client' | 'worker';
   user: ObjectId;
-}
+};
 
 export const timesheetStatusHistoryItemSchema: JsonSchema<TimesheetStatusHistoryItem> = {
   bsonType: 'object',
@@ -51,20 +49,19 @@ export const timesheetStatusHistoryItemSchema: JsonSchema<TimesheetStatusHistory
 
 // Actual plugin schema
 
-export interface TimesheetStatusProps {
+export type TimesheetStatusPluginProps = {
   status: TimesheetStatus;
   statusDate: Date;
   statusRole: 'client' | 'worker';
   statusBy: ObjectId;
-  statusHistory: Array<TimesheetStatusHistoryItem>;
+  statusHistory: TimesheetStatusHistoryItem[];
   createdByRole: 'client' | 'worker';
-
   isClosed: boolean;
   isValidated: boolean;
   validatedAt: Date;
-}
+};
 
-const schemaProps: SchemaProperties<TimesheetStatusProps> = {
+const schemaProps: SchemaProperties<Timesheet> = {
   status: {bsonType: 'string', required: true, enum: TIMESHEET_STATUS_ENUM, default: TIMESHEET_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
@@ -77,7 +74,7 @@ const schemaProps: SchemaProperties<TimesheetStatusProps> = {
   validatedAt: {bsonType: 'date'}
 };
 
-export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: Model<TSchema>) {
+export const timesheetStatusPlugin = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: TimesheetStatus) => {
@@ -85,7 +82,7 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
     if (TIMESHEET_CLOSED_STATUS_ENUM.includes(status as TimesheetClosedStatus)) {
       return {isClosed: true};
     }
-    if (TIMESHEET_OPEN_STATUS_ENUM.includes(status as TimesheetOpenStatus)) {
+    if (TIMESHEET_OPENED_STATUS_ENUM.includes(status as TimesheetOpenedStatus)) {
       return {isClosed: false};
     }
   };
@@ -110,7 +107,7 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
         update.$push = {};
       }
       const updateDate = new Date();
-      update.$push.statusHistory = {status, date: updateDate, role: statusRole, user: updatedBy};
+      Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
       Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status));
       if (status === 'validated') {
@@ -118,4 +115,4 @@ export default function timesheetStatusPlugin<TSchema extends Timesheet>(model: 
       }
     }
   });
-}
+};

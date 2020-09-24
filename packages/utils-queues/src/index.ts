@@ -53,7 +53,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
   const finalRedisOptions: RedisOptions = {
     host: host || '127.0.0.1',
     port: parseInt(port || '6379', 10),
-    db: parseInt((pathname || '/0').slice(1), 10),
+    db: IS_TEST ? 11 : parseInt((pathname || '/0').slice(1), 10),
     password: REDIS_PASSWORD,
     ...redisOptions
   };

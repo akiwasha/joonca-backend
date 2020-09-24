@@ -21,11 +21,9 @@ export const timesheet_ivalis = {
       endDate: '2019-04-29T19:57:00.000Z'
     }
   ],
-  workBlames: {
-    wasLateArrival: false,
-    wasEarlyDeparture: false,
-    wasBlacklisted: false
-  },
+  workBlames: [],
+  wasFullfilled: true,
+  wasBlacklisted: false,
   provider: 'ivalis',
   providerId: 'a0U1l000000i5oLEAQ'
 };
@@ -53,11 +51,9 @@ export const timesheet_created = {
       endDate: '2019-04-29T17:27:00.000Z'
     }
   ],
-  workBlames: {
-    wasLateArrival: false,
-    wasEarlyDeparture: false,
-    wasBlacklisted: false
-  },
+  workBlames: [],
+  wasFullfilled: true,
+  wasBlacklisted: false,
   provider: 'ivalis',
   providerId: 'a0U1l000000i5oLEAQ',
   status: 'created'
@@ -86,11 +82,9 @@ export const timesheet_validated = {
       endDate: '2019-04-29T17:27:00.000Z'
     }
   ],
-  workBlames: {
-    wasLateArrival: false,
-    wasEarlyDeparture: false,
-    wasBlacklisted: false
-  },
+  workBlames: [],
+  wasFullfilled: true,
+  wasBlacklisted: false,
   provider: 'ivalis',
   providerId: 'a0U1l000000i5oLEAQ',
   status: 'validated'
@@ -134,11 +128,9 @@ export const timesheet_corrected = {
     status: 'pending',
     date: new Date()
   },
-  workBlames: {
-    wasLateArrival: false,
-    wasEarlyDeparture: false,
-    wasBlacklisted: false
-  },
+  workBlames: [],
+  wasFullfilled: true,
+  wasBlacklisted: false,
   provider: 'ivalis',
   providerId: 'a0U1l000000i5oLEAQ',
   status: 'corrected'

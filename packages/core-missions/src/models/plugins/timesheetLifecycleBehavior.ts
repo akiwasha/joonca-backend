@@ -6,76 +6,14 @@ import assert from 'assert';
 import createError from 'http-errors';
 import {isPlainObject} from 'lodash';
 import log, {chalkString} from 'src/utils/logger';
-import {Timesheet} from '../timesheet';
+import type {ShortId, Timesheet, TimesheetCorrection, User} from 'src/typings';
 
-export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(model: Model<TSchema>) {
-  const Timesheet = model;
-
-  // const validateMission = (mission: MissionSchema, {checkEnrollmentDate = false} = {}): void => {
-  //   // Missing?
-  //   if (!mission) {
-  //     throw createError(404, 'Mission not found');
-  //   }
-  //   // Closed?
-  //   const {isClosed} = mission;
-  //   if (isClosed) {
-  //     throw createError(400, 'Mission is closed');
-  //   }
-  //   // Deadline?
-  //   const {enrollmentDeadline} = mission;
-  //   const currentDate = createUTCDate();
-  //   if (currentDate.getTime() > enrollmentDeadline.getTime()) {
-  //     throw createError(400, 'Enrollment deadline passed');
-  //   }
-  // };
-
-  // const validateEnrollment = (enrollment: EnrollmentSchema): void => {
-  //   // Missing?
-  //   if (!enrollment) {
-  //     throw createError(404, 'Application not found');
-  //   }
-  //   // Closed?
-  //   const {isClosed} = enrollment;
-  //   if (isClosed) {
-  //     throw createError(400, 'Application is terminated');
-  //   }
-  // };
-
-  // const checkEnrollmentBySid = async (enrollmentSid: string) => {
-  //   const enrollment = await Enrollment.findOne(
-  //     {_sid: enrollmentSid},
-  //     {population: {mission: MISSION_QUERY_PROJECTION}}
-  //   );
-  //   validateEnrollment(enrollment);
-  //   validateMission(enrollment.mission);
-  //   return enrollment;
-  // };
-
-  // const getTimesheetByEnrollmentSidForUser = async (enrollmentSid: string, user: {[s: string]: any}) => {
-  //   assert(enrollmentSid, 'Missing required `enrollmentSid`');
-  //   const {_id: userId} = user;
-  //   assert(userId, 'Missing required `userId`');
-  //   // Fetch and check enrollment
-  //   const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {_id: 1, timesheet: 1, user: 1}});
-  //   const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment;
-  //   if (!timesheetId) {
-  //     throw createError(404);
-  //   }
-  //   if (!userId.equals(enrollmentUserId)) {
-  //     throw createError(403);
-  //   }
-  //   // Perform operation
-  //   const Timesheet = Enrollment.otherModel('Timesheet');
-  //   const timesheet = await Timesheet.findOne({enrollment: enrollmentId}, {projection: WORKER_TIMESHEETS_PROJECTION});
-  //   if (!timesheet) {
-  //     throw createError(412);
-  //   }
-  //   return timesheet;
-  // };
+export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {
+  const TimesheetModel = model;
 
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
-    workerCorrect: async (timesheetSid: string, user: {[s: string]: any}, correction: Partial<Timesheet>) => {
+    workerCorrect: async (timesheetSid: ShortId, user: User, correction: Partial<TimesheetCorrection>) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -100,7 +38,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
         endDate: /Z$/.test(endDate) ? endDate : `${endDate}Z`
       }));
       // Fetch and check timesheet
-      const timesheet = await Timesheet.findOne({_sid: timesheetSid});
+      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
       if (!timesheet) {
         throw createError(404);
       }
@@ -115,7 +53,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       }
 
       // Perform operation
-      const {result} = await Timesheet.updateOne(
+      const {result} = await TimesheetModel.updateOne(
         {_sid: timesheetSid},
         {
           $set: {
@@ -144,7 +82,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    workerValidate: async (timesheetSid: string, user: {[s: string]: any}) => {
+    workerValidate: async (timesheetSid: ShortId, user: User) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -158,7 +96,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
         throw createError(400, 'Missing worker IBAN');
       }
       // Fetch and check timesheet
-      const timesheet = await Timesheet.findOne({_sid: timesheetSid});
+      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
       if (!timesheet) {
         throw createError(404);
       }
@@ -169,7 +107,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       }
 
       // Perform operation
-      const {result} = await Timesheet.updateOne(
+      const {result} = await TimesheetModel.updateOne(
         {_sid: timesheetSid},
         {
           $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId}
@@ -185,7 +123,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       );
 
       // Close enrollment
-      const Enrollment = Timesheet.otherModel('Enrollment');
+      const Enrollment = TimesheetModel.otherModel('Enrollment');
       const {result: enrollmentResult} = await Enrollment.updateOne(
         {_id: enrollmentId},
         {
@@ -208,7 +146,7 @@ export default function timesheetLifecycleBehavior<TSchema extends Timesheet>(mo
       return {ok: 1, n: 1};
     }
   });
-}
+};
 
 /*
 

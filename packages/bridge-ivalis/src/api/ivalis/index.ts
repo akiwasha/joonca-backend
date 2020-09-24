@@ -6,6 +6,7 @@ import {isPlainObject, has} from 'lodash';
 import {IS_PROD} from 'src/config/env';
 import log, {chalkNumber} from 'src/utils/logger';
 import {URLSearchParams} from 'url';
+import {IvalisTimesheet, IvalisTimesheetCorrection} from 'src/typings';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -192,56 +193,15 @@ export const getEnrollment = async (id: string): Promise<Enrollment> => {
 // Timesheets
 //
 
-export type TimesheetWorkHours = {
-  total: number;
-  day: number;
-  night: number;
-};
-
-export type TimesheetCorrection = {
-  id: SalesforceId;
-  idExternal: string;
-  pending: boolean;
-  hrProviderComment: string;
-  ivalisComment: string;
-  initiatedByIvalis: boolean;
-  timestamp: string;
-};
-
-export type TimesheetWorkPeriod = {
-  start: string;
-  end: string;
-};
-
-export type Timesheet = {
-  id: SalesforceId;
-  idExternal: string;
-  subsidiary: string;
-  personId: SalesforceId;
-  orderId: SalesforceId;
-  enrollmentId: SalesforceId;
-  acronym: string;
-  role: string;
-  level: string;
-  workHours: TimesheetWorkHours;
-  workPeriods: TimesheetWorkPeriod[];
-  corrections: TimesheetCorrection[];
-  earlyDeparture: boolean;
-  blacklisted: boolean;
-  validated: boolean;
-  validationComment: string;
-  timestamp: string;
-};
-
-export const getTimesheet = async (id: string): Promise<Timesheet> => {
-  const {body} = await client.get<{timesheet: Timesheet}>(`timesheet/${id}`);
+export const getTimesheet = async (id: string): Promise<IvalisTimesheet> => {
+  const {body} = await client.get<{timesheet: IvalisTimesheet}>(`timesheet/${id}`);
   assert(body && body.timesheet);
   return body.timesheet;
 };
 
 type CorrectTimesheetResponse = {
   timesheet: {
-    corrections: Pick<TimesheetCorrection, 'id'>[];
+    corrections: Pick<IvalisTimesheetCorrection, 'id'>[];
   };
 };
 

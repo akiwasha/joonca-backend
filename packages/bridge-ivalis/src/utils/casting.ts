@@ -7,6 +7,7 @@ import {PersonInput} from 'src/api/ivalis';
 import {IVALIS_CONTACT_EMAIL, IVALIS_CONTACT_NUMBER, IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID} from 'src/config/env';
 import log from 'src/utils/logger';
 import * as Sentry from '@sentry/node';
+import type {IvalisTimesheet, TimesheetWorkPeriod, Timesheet, ISODate} from 'src/typings';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -180,8 +181,10 @@ export const castWorkerAsIvalisPerson: (worker: WorkerDocument) => PersonInput =
   return person;
 };
 
-type TimesheetInput = {[s: string]: any};
-export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherProps: {[s: string]: any} = {}) => {
+export const castIvalisTimesheet = (
+  ivalisTimesheet: IvalisTimesheet,
+  otherProps: Partial<Timesheet> = {}
+): Timesheet => {
   const {
     id: providerId,
     validated: isValidated,
@@ -199,19 +202,21 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
     endDate: new Date(`${end}Z`)
   }));
 
-  const timesheet: TimesheetInput = {
+  const timesheet: Timesheet = {
     ...otherProps,
 
     isValidated,
     validatedAt: isValidated ? new Date() : undefined,
+    wasFullfilled: true,
 
     workHours,
     workPeriods,
     workBlames: {
       wasLateArrival: false,
       wasEarlyDeparture,
-      wasBlacklisted: isBlacklisted
+      wasExcluded: isBlacklisted
     },
+    wasBlacklisted: isBlacklisted,
 
     // Source
     provider: 'ivalis',
@@ -221,7 +226,7 @@ export const castIvalisTimesheet = (ivalisTimesheet: {[s: string]: any}, otherPr
   return timesheet;
 };
 
-export const stringifyWorkPeriods = (workPeriods) =>
+export const stringifyWorkPeriods = (workPeriods: TimesheetWorkPeriod<Date>): TimesheetWorkPeriod<ISODate> =>
   workPeriods.map(({startDate, endDate}) => ({
     startDate: isDate(startDate) ? startDate.toISOString() : startDate,
     endDate: isDate(endDate) ? endDate.toISOString() : endDate
