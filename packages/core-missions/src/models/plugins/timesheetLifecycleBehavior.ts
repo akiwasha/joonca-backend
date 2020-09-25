@@ -13,7 +13,11 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
 
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
-    workerCorrect: async (timesheetSid: ShortId, user: User, correction: Partial<TimesheetCorrection>) => {
+    workerCorrect: async (
+      timesheetSid: ShortId,
+      user: Pick<User, '_id' | 'username' | 'worker'>,
+      correction: Partial<TimesheetCorrection>
+    ) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -82,7 +86,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    workerValidate: async (timesheetSid: ShortId, user: User) => {
+    workerValidate: async (timesheetSid: ShortId, user: Pick<User, '_id' | 'username' | 'worker'>) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -146,14 +150,14 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       return {ok: 1, n: 1};
     },
     // @NOTE A client is creating a new timesheet
-    clientCreate: async (user: User, body: Partial<Timesheet>) => {
+    clientCreate: async (user: Pick<User, '_id' | 'username' | 'client'>, body: Partial<Timesheet>) => {
       const {_id: userId, username} = user;
       assert(user.client, 'Missing required `user.client`');
       const {_id: clientId} = user.client;
       log.info(
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is creating a new timesheet`
       );
-      const {enrollment: enrollmentSid, ...otherProps} = body;
+      const {enrollment: enrollmentSid, wasFullfilled, ...otherProps} = body;
       const enrollment = await TimesheetModel.otherModel('Enrollment').findOne(
         {_sid: enrollmentSid},
         {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1}}
@@ -165,16 +169,38 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       if (status !== 'confirmed') {
         throw createError(412, `Unhandled status="${status}"`);
       }
-      d({otherProps, user});
-      // Perform operation
-      const {ops} = await TimesheetModel.insertOne({
-        ...otherProps,
-        ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
-        enrollment: enrollment._id,
-        user: user._id
-      });
-      const timesheet = ops[0];
-      d({timesheet});
+      const session = model.startSession();
+      session.startTransaction();
+      try {
+        d({otherProps, user});
+        // Insert new timesheet
+        const {ops} = await TimesheetModel.insertOne(
+          {
+            blames: [],
+            wasFullfilled,
+            ...otherProps,
+            ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
+            enrollment: enrollment._id,
+            user: user._id
+          },
+          {session}
+        );
+        const timesheet = ops[0];
+        // Update enrollment
+        const {result: updateResult} = await TimesheetModel.updateOne(
+          {_id: enrollment._id},
+          {
+            $set: {status: wasFullfilled ? 'performed' : 'deserted', updatedBy: userId}
+          }
+        );
+
+        d({timesheet, updateResult});
+        throw new Error('wip');
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
       // if (!bankAccount || !bankAccount.iban) {
       //   throw createError(400, 'Missing worker IBAN');
       // }

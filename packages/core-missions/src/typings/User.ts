@@ -1,7 +1,7 @@
 import type {ObjectId} from 'mongodb';
-import type {Document, ISODate} from './';
+import type {Document, ISODate, Worker} from './';
 
 export type User = Document & {
   username: string;
-  worker: ObjectId;
+  worker: Worker;
 };

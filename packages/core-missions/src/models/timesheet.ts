@@ -35,7 +35,7 @@ const schema: Schema<Timesheet> = {
     minItems: 1,
     items: workPeriodSchema
   },
-  workBlames: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  blames: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
   wasFullfilled: {bsonType: 'bool', default: false},
   wasBlacklisted: {bsonType: 'bool', default: false},
   correction: {

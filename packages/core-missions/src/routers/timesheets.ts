@@ -12,7 +12,7 @@ import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {isEmpty, isPlainObject, isUndefined} from 'lodash';
+import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {Decimal128, UpdateQuery} from 'mongodb';
 import {
   WORKER_ENROLLMENTS_PROJECTION,
@@ -104,8 +104,8 @@ router.get(
     ]);
     // Manual casting...
     timesheets.forEach((timesheet) => {
-      if (timesheet && timesheet.workHours.total instanceof Decimal128) {
-        timesheet.workHours.total = parseFloat(timesheet.workHours.total.toString());
+      if (timesheet && timesheet.hourCount instanceof Decimal128) {
+        timesheet.hourCount = parseFloat(timesheet.hourCount.toString());
       }
     });
     res.json(timesheets);
@@ -221,8 +221,7 @@ router.post(
     const results = (await TimesheetModel.find({})) as Timesheet[];
     const updates = await results.reduce(async (asyncSoFar, timesheet) => {
       const soFar = await asyncSoFar;
-      const update: UpdateQuery<Timesheet> = {$set: {}, $unset: {}};
-      const {workBlames} = timesheet;
+      const update: UpdateQuery<Timesheet> = {$set: {}, $unset: {}, $rename: {}};
       // Check migrations
       if (isUndefined(timesheet.wasFullfilled)) {
         Object.assign(update.$set, {wasFullfilled: true});
@@ -233,26 +232,30 @@ router.post(
         Object.assign(update.$unset, {workHours: 1});
       }
       if (timesheet.workBlames && isPlainObject(timesheet.workBlames)) {
-        const prevWorkBlames = (workBlames as unknown) as Record<string, boolean>;
-        const nextWorkBlames = Object.keys(prevWorkBlames).reduce<string[]>((soFar, key) => {
-          if (prevWorkBlames[key]) {
+        const prevBlames = (timesheet.workBlames as unknown) as Record<string, boolean>;
+        const nextBlames = Object.keys(prevBlames).reduce<string[]>((soFar, key) => {
+          if (prevBlames[key]) {
             return soFar.concat(key);
           }
           return soFar;
         }, []);
-        Object.assign(update.$set, {workBlames: nextWorkBlames, wasBlacklisted: !!prevWorkBlames.wasBlacklisted});
+        Object.assign(update.$set, {workBlames: nextBlames, wasBlacklisted: !!prevBlames.wasBlacklisted});
+      }
+      if (timesheet.workBlames && isArray(timesheet.workBlames)) {
+        Object.assign(update.$rename, {workBlames: 'blames'});
       }
       // Apply update
-      if (isEmpty(update.$unset)) {
-        delete update.$unset;
-      }
-      if (isEmpty(update.$set)) {
-        delete update.$set;
-      }
-      if (isEmpty(update)) {
+      const cleanUpdate = Object.keys(update).reduce<UpdateQuery<Timesheet>>((soFar, key) => {
+        const op = key as keyof UpdateQuery<Timesheet>;
+        if (!isEmpty(update[op])) {
+          soFar[op] = update[op];
+        }
+        return soFar;
+      }, {} as UpdateQuery<Timesheet>);
+      if (isEmpty(cleanUpdate)) {
         return soFar;
       }
-      return soFar.concat(await TimesheetModel.updateOne({_id: timesheet._id}, update));
+      return soFar.concat(await TimesheetModel.updateOne({_id: timesheet._id}, cleanUpdate));
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
   })

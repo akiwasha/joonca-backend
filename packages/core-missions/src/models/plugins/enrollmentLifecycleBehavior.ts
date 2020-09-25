@@ -5,9 +5,9 @@ import createError from 'http-errors';
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 import {createUTCDate} from 'src/utils/date';
 import log, {chalkString} from 'src/utils/logger';
-import {EnrollmentSchema} from '../enrollment';
 import {MissionSchema} from '../mission';
 import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
+import type {Enrollment, ShortId, User} from 'src/typings';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -21,8 +21,8 @@ const MISSION_QUERY_PROJECTION = {
   isClosed: 1
 };
 
-export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
-  const Enrollment = model;
+export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollment>(model: Model<TSchema>): void => {
+  const EnrollmentModel = model;
 
   const validateMission = (mission: MissionSchema): void => {
     // Missing?
@@ -42,7 +42,7 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
     }
   };
 
-  const validateEnrollment = (enrollment: EnrollmentSchema): void => {
+  const validateEnrollment = (enrollment: Enrollment): void => {
     // Missing?
     if (!enrollment) {
       throw createError(404, 'Enrollment not found');
@@ -54,8 +54,8 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
     }
   };
 
-  const checkEnrollmentBySid = async (enrollmentSid: string) => {
-    const enrollment = await Enrollment.findOne(
+  const checkEnrollmentBySid = async (enrollmentSid: ShortId) => {
+    const enrollment = await EnrollmentModel.findOne(
       {_sid: enrollmentSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
     );
@@ -66,7 +66,7 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
 
   model.addStatics({
     // @NOTE A worker is cancelling an existing enrollment for a mission
-    workerAbort: async (enrollmentSid: string, user: {[s: string]: any}) => {
+    workerAbort: async (enrollmentSid: ShortId, user: Pick<User, '_id' | 'username' | 'worker'>) => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -85,7 +85,7 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
       }
 
       // Perform operation
-      const {result} = await Enrollment.updateOne(
+      const {result} = await EnrollmentModel.updateOne(
         {_sid: enrollmentSid, status: 'confirmed'},
         {
           $set: {status: 'aborted', updatedBy: userId}
@@ -109,10 +109,13 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
 
       return {ok: 1, n: 1};
     },
-    clientCancel: async (enrollmentSid: string, user: {[s: string]: any}): Promise<{ok: 1; n: 1}> => {
+    clientCancel: async (
+      enrollmentSid: ShortId,
+      user: Pick<User, '_id' | 'username' | 'client'>
+    ): Promise<{ok: 1; n: 1}> => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId, username} = user;
-      assert(user.worker, 'Missing required `user.client`');
+      assert(user.client, 'Missing required `user.client`');
       const {_id: clientId} = user.client;
       log.info(
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(
@@ -128,7 +131,7 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
       }
 
       // Perform operation
-      const {result} = await Enrollment.updateOne(
+      const {result} = await EnrollmentModel.updateOne(
         {_sid: enrollmentSid, status: 'confirmed'},
         {
           $set: {status: 'cancelled', updatedBy: userId}
@@ -149,12 +152,15 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
 
       return {ok: 1, n: 1};
     },
-    getTimesheet: async (enrollmentSid: string, user: {[s: string]: any}) => {
+    getTimesheet: async (enrollmentSid: string, user: Pick<User, '_id'>) => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId} = user;
       assert(userId, 'Missing required `userId`');
       // Fetch and check enrollment
-      const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {_id: 1, timesheet: 1, user: 1}});
+      const enrollment = await EnrollmentModel.findOne(
+        {_sid: enrollmentSid},
+        {projection: {_id: 1, timesheet: 1, user: 1}}
+      );
       const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment;
       if (!timesheetId) {
         throw createError(404);
@@ -163,7 +169,7 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
         throw createError(403);
       }
       // Perform operation
-      const Timesheet = Enrollment.otherModel('Timesheet');
+      const Timesheet = EnrollmentModel.otherModel('Timesheet');
       const timesheet = await Timesheet.findOne({enrollment: enrollmentId}, {projection: WORKER_TIMESHEETS_PROJECTION});
       if (!timesheet) {
         throw createError(412);
@@ -209,4 +215,4 @@ export default function enrollmentLifecycleBehavior<TSchema extends EnrollmentSc
       return soFar;
     }, Promise.resolve({}));
   });
-}
+};

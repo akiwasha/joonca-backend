@@ -1,6 +1,8 @@
 import type {ObjectId} from 'mongodb';
-import type {TimesheetStatusPluginProps} from 'src/models/plugins';
-import type {Document, DateLike, ISODate} from './';
+import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/models/plugins';
+import type {DateLike, Document, ISODate} from './';
+
+export type TimesheetBlame = 'wasLateArrival' | 'wasEarlyDeparture' | 'wasExcluded';
 
 export type TimesheetWorkPeriod<T extends DateLike = ISODate> = {
   startDate: T;
@@ -16,6 +18,7 @@ export type TimesheetCorrection = {
 };
 
 export type Timesheet = Document &
+  TimesheetHoursPluginProps &
   TimesheetStatusPluginProps & {
     enrollment: ObjectId;
     mission: ObjectId;
@@ -25,20 +28,22 @@ export type Timesheet = Document &
     worker: ObjectId;
 
     workPeriods: TimesheetWorkPeriod[];
-    wasBlacklisted: boolean;
-    wasFullfilled: boolean;
-    // workBlames: {
-    //   wasLateArrival: boolean;
-    //   wasEarlyDeparture: boolean;
-    //   wasExcluded: boolean;
-    // };
-    workBlames: string[];
-
-    workHours: {
-      day: number;
-      night: number;
-      total: number;
-    };
     correctedWorkPeriods: TimesheetWorkPeriod[];
     correction: TimesheetCorrection;
+
+    blames: TimesheetBlame[];
+    wasBlacklisted: boolean;
+    wasFullfilled: boolean;
+    privateComment?: string;
   };
+
+// workBlames: {
+//   wasLateArrival: boolean;
+//   wasEarlyDeparture: boolean;
+//   wasExcluded: boolean;
+// };
+// workHours: {
+//   day: number;
+//   night: number;
+//   total: number;
+// };

@@ -6,11 +6,6 @@ export const timesheet_ivalis = {
   worker: null,
   user: null,
   isValidated: false,
-  workHours: {
-    day: 7.84,
-    night: 0,
-    total: 7.84
-  },
   workPeriods: [
     {
       startDate: '2019-04-29T12:02:00.000Z',
@@ -21,7 +16,7 @@ export const timesheet_ivalis = {
       endDate: '2019-04-29T19:57:00.000Z'
     }
   ],
-  workBlames: [],
+  blames: [],
   wasFullfilled: true,
   wasBlacklisted: false,
   provider: 'ivalis',
@@ -36,11 +31,6 @@ export const timesheet_created = {
   worker: null,
   user: null,
   isValidated: false,
-  workHours: {
-    day: 7.34,
-    night: 0,
-    total: 7.34
-  },
   workPeriods: [
     {
       startDate: '2019-04-29T10:02:00.000Z',
@@ -51,7 +41,7 @@ export const timesheet_created = {
       endDate: '2019-04-29T17:27:00.000Z'
     }
   ],
-  workBlames: [],
+  blames: [],
   wasFullfilled: true,
   wasBlacklisted: false,
   provider: 'ivalis',
@@ -67,11 +57,6 @@ export const timesheet_validated = {
   worker: null,
   user: null,
   isValidated: false,
-  workHours: {
-    day: 7.34,
-    night: 0,
-    total: 7.34
-  },
   workPeriods: [
     {
       startDate: '2019-04-29T10:02:00.000Z',
@@ -82,7 +67,7 @@ export const timesheet_validated = {
       endDate: '2019-04-29T17:27:00.000Z'
     }
   ],
-  workBlames: [],
+  blames: [],
   wasFullfilled: true,
   wasBlacklisted: false,
   provider: 'ivalis',
@@ -98,11 +83,6 @@ export const timesheet_corrected = {
   worker: null,
   user: null,
   isValidated: false,
-  workHours: {
-    day: 7.34,
-    night: 0,
-    total: 7.34
-  },
   workPeriods: [
     {
       startDate: '2019-04-29T10:02:00.000Z',
@@ -128,7 +108,7 @@ export const timesheet_corrected = {
     status: 'pending',
     date: new Date()
   },
-  workBlames: [],
+  blames: [],
   wasFullfilled: true,
   wasBlacklisted: false,
   provider: 'ivalis',

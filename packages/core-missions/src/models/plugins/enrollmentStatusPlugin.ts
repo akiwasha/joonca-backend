@@ -2,15 +2,15 @@
 import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
-import {EnrollmentSchema} from '../enrollment';
+import type {Enrollment} from 'src/typings';
 
 // Status
 
-type EnrollmentOpenStatus = 'confirmed' | 'performed';
+type EnrollmentOpenedStatus = 'confirmed' | 'performed';
 type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'terminated' | 'completed';
-type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
+type EnrollmentStatus = EnrollmentOpenedStatus | EnrollmentClosedStatus;
 
-const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenStatus> = [
+const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenedStatus> = [
   'confirmed', // confirmée
   'performed' // mission effectuée et timesheet disponible
 ];
@@ -32,11 +32,11 @@ export const ENROLLMENT_DEFAULT_STATUS: EnrollmentStatus = 'confirmed';
 
 // Status history schema
 
-export interface EnrollmentStatusHistoryItem {
+export type EnrollmentStatusHistoryItem = {
   status: EnrollmentStatus;
   date: Date;
   user: ObjectId;
-}
+};
 
 export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHistoryItem> = {
   bsonType: 'object',
@@ -50,14 +50,14 @@ export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHisto
 
 // Actual plugin schema
 
-export interface EnrollmentSchemaStatusProps {
+export type EnrollmentStatusPluginProps = {
   status: EnrollmentStatus;
   statusDate: Date;
-  statusHistory: Array<EnrollmentStatusHistoryItem>;
+  statusHistory: EnrollmentStatusHistoryItem[];
   isClosed: boolean;
-}
+};
 
-const schemaProps: SchemaProperties<EnrollmentSchemaStatusProps> = {
+const schemaProps: SchemaProperties<EnrollmentStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: ENROLLMENT_STATUS_ENUM, default: ENROLLMENT_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusHistory: {bsonType: 'array', required: true, items: enrollmentStatusHistoryItemSchema, default: []},
@@ -65,7 +65,7 @@ const schemaProps: SchemaProperties<EnrollmentSchemaStatusProps> = {
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>(model: Model<TSchema>) {
+export const enrollmentStatusPlugin = <TSchema extends Enrollment = Enrollment>(model: Model<TSchema>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: EnrollmentStatus) => {
@@ -105,9 +105,9 @@ export default function enrollmentStatusPlugin<TSchema extends EnrollmentSchema>
         update.$push = {};
       }
       const updateDate = new Date();
-      update.$push.statusHistory = {status, date: updateDate, user: updatedBy};
+      Object.assign(update.$push, {statusHistory: {status, date: updateDate, user: updatedBy}});
       Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });
-}
+};

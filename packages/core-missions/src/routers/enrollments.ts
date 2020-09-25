@@ -104,8 +104,8 @@ router.get(
       if (mission && mission.salary instanceof Decimal128) {
         enrollment.mission.salary = parseFloat(mission.salary.toString());
       }
-      if (timesheet && timesheet.workHours.total instanceof Decimal128) {
-        timesheet.workHours.total = parseFloat(timesheet.workHours.total.toString());
+      if (timesheet && timesheet.hourCount instanceof Decimal128) {
+        timesheet.hourCount = parseFloat(timesheet.hourCount.toString());
       }
     });
     res.json(enrollments);

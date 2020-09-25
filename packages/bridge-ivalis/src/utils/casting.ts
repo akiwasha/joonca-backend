@@ -190,7 +190,7 @@ export const castIvalisTimesheet = (
     validated: isValidated,
     blacklisted: isBlacklisted,
     earlyDeparture: wasEarlyDeparture,
-    workHours,
+    // workHours,
     workPeriods: ivalisWorkPeriods = []
   } = ivalisTimesheet;
 
@@ -202,6 +202,8 @@ export const castIvalisTimesheet = (
     endDate: new Date(`${end}Z`)
   }));
 
+  const blames: Timesheet['blames'] = wasEarlyDeparture ? ['wasEarlyDeparture'] : [];
+
   const timesheet: Timesheet = {
     ...otherProps,
 
@@ -209,13 +211,9 @@ export const castIvalisTimesheet = (
     validatedAt: isValidated ? new Date() : undefined,
     wasFullfilled: true,
 
-    workHours,
+    // workHours,
     workPeriods,
-    workBlames: {
-      wasLateArrival: false,
-      wasEarlyDeparture,
-      wasExcluded: isBlacklisted
-    },
+    blames: blames,
     wasBlacklisted: isBlacklisted,
 
     // Source

@@ -1,20 +1,20 @@
 import type {Model} from '@mongozest/core';
 import assert from 'assert';
+import {Decimal128 as Decimal} from 'mongodb';
 import type {FilterQuery, UpdateQuery} from 'mongodb';
 import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
 import {asDate, getMinutes, getTime, isValidDate} from 'src/utils/date';
-import TimesheetModel from '../timesheet';
 
 export type TimesheetHoursPluginProps = {
   startsAt: Date;
   endsAt: Date;
-  hourCount: number;
+  hourCount: Decimal;
   minuteCount: number;
 };
 
 export const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): TimesheetHoursPluginProps => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
-  const {startsAt, endsAt, minuteCount} = workPeriods.reduce<TimesheetHoursPluginProps>(
+  const {startsAt, endsAt, minuteCount} = workPeriods.reduce<Omit<TimesheetHoursPluginProps, 'hourCount'>>(
     (soFar, workPeriod) => {
       const {startDate, endDate} = workPeriod;
       assert(startDate && endDate, 'Invalid workPeriod');
@@ -36,9 +36,9 @@ export const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): Ti
       soFar.minuteCount += slotMinuteCount;
       return soFar;
     },
-    {startsAt: new Date(12e12), endsAt: new Date(0), minuteCount: 0, hourCount: 0}
+    {startsAt: new Date(12e12), endsAt: new Date(0), minuteCount: 0}
   );
-  const hourCount = minuteCount / 60;
+  const hourCount = Decimal.fromString(`${minuteCount / 60}`);
   // Checks
   assert(startsAt && isValidDate(startsAt), 'Invalid workPeriodsDetails.startsAt');
   assert(endsAt && isValidDate(endsAt), 'Invalid workPeriodsDetails.endsAt');

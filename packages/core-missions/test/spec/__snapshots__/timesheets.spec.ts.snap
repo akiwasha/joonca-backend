@@ -24,9 +24,8 @@ Array [
   "worker",
   "user",
   "isValidated",
-  "workHours",
   "workPeriods",
-  "workBlames",
+  "blames",
   "wasFullfilled",
   "wasBlacklisted",
   "provider",
@@ -42,6 +41,10 @@ Array [
   "statusHistory",
   "createdByRole",
   "isClosed",
+  "startsAt",
+  "endsAt",
+  "minuteCount",
+  "hourCount",
   "_id",
 ]
 `;

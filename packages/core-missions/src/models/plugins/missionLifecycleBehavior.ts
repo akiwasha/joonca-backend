@@ -79,7 +79,10 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       // Then update them
       const {result: enrollmentsUpdateResult} = await Enrollment.updateMany(
         {_id: {$in: enrollmentIds}},
-        {$set: {status: nextStatus, updatedBy: user._id, 'blames.wasLateCancelled': wasLateCancelled}}
+        {
+          $set: {status: nextStatus, updatedBy: user._id},
+          ...(wasLateCancelled ? {$addToSet: {blames: 'wasLateCancelled'}} : {})
+        }
       );
       log.info(
         `${chalkNumber(enrollmentsUpdateResult.nModified)} enrollments have been cancelled along mission=${chalkString(

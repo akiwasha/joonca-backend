@@ -52,16 +52,16 @@ export const timesheetStatusHistoryItemSchema: JsonSchema<TimesheetStatusHistory
 export type TimesheetStatusPluginProps = {
   status: TimesheetStatus;
   statusDate: Date;
+  statusHistory: TimesheetStatusHistoryItem[];
   statusRole: 'client' | 'worker';
   statusBy: ObjectId;
-  statusHistory: TimesheetStatusHistoryItem[];
   createdByRole: 'client' | 'worker';
   isClosed: boolean;
   isValidated: boolean;
   validatedAt: Date;
 };
 
-const schemaProps: SchemaProperties<Timesheet> = {
+const schemaProps: SchemaProperties<TimesheetStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: TIMESHEET_STATUS_ENUM, default: TIMESHEET_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
