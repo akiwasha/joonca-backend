@@ -3,7 +3,6 @@ import {
   populateUserWorker,
   requireAdminUser,
   requireClientUser,
-  requireUser,
   requireWorkerUser,
   scopeToClientOrganization
 } from '@joonca/utils-auth';
@@ -13,7 +12,8 @@ import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {Decimal128} from 'mongodb';
+import {isEmpty, isPlainObject, isUndefined} from 'lodash';
+import {Decimal128, UpdateQuery} from 'mongodb';
 import {
   WORKER_ENROLLMENTS_PROJECTION,
   WORKER_MISSIONS_PROJECTION,
@@ -22,6 +22,8 @@ import {
   WORKER_TIMESHEETS_FILTER,
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
+import {reduceWorkPeriodsDetails} from 'src/models/plugins';
+import type {Timesheet} from 'src/typings';
 import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();
@@ -209,3 +211,49 @@ createResource('Timesheet', {
     }
   }
 }).build();
+
+router.post(
+  '/admin/timesheets/migration/1',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const TimesheetModel = db.model('Timesheet');
+    const results = (await TimesheetModel.find({})) as Timesheet[];
+    const updates = await results.reduce(async (asyncSoFar, timesheet) => {
+      const soFar = await asyncSoFar;
+      const update: UpdateQuery<Timesheet> = {$set: {}, $unset: {}};
+      const {workBlames} = timesheet;
+      // Check migrations
+      if (isUndefined(timesheet.wasFullfilled)) {
+        Object.assign(update.$set, {wasFullfilled: true});
+      }
+      if (timesheet.workHours) {
+        const details = reduceWorkPeriodsDetails(timesheet.workPeriods);
+        Object.assign(update.$set, details);
+        Object.assign(update.$unset, {workHours: 1});
+      }
+      if (timesheet.workBlames && isPlainObject(timesheet.workBlames)) {
+        const prevWorkBlames = (workBlames as unknown) as Record<string, boolean>;
+        const nextWorkBlames = Object.keys(prevWorkBlames).reduce<string[]>((soFar, key) => {
+          if (prevWorkBlames[key]) {
+            return soFar.concat(key);
+          }
+          return soFar;
+        }, []);
+        Object.assign(update.$set, {workBlames: nextWorkBlames, wasBlacklisted: !!prevWorkBlames.wasBlacklisted});
+      }
+      // Apply update
+      if (isEmpty(update.$unset)) {
+        delete update.$unset;
+      }
+      if (isEmpty(update.$set)) {
+        delete update.$set;
+      }
+      if (isEmpty(update)) {
+        return soFar;
+      }
+      return soFar.concat(await TimesheetModel.updateOne({_id: timesheet._id}, update));
+    }, Promise.resolve([]));
+    res.json({ok: 1, n: updates.length});
+  })
+);

@@ -167,13 +167,14 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       }
       d({otherProps, user});
       // Perform operation
-      const result = await TimesheetModel.insertOne({
+      const {ops} = await TimesheetModel.insertOne({
         ...otherProps,
         ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
         enrollment: enrollment._id,
         user: user._id
       });
-      d({result});
+      const timesheet = ops[0];
+      d({timesheet});
       // if (!bankAccount || !bankAccount.iban) {
       //   throw createError(400, 'Missing worker IBAN');
       // }

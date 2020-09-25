@@ -3,6 +3,7 @@ import assert from 'assert';
 import type {FilterQuery, UpdateQuery} from 'mongodb';
 import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
 import {asDate, getMinutes, getTime, isValidDate} from 'src/utils/date';
+import TimesheetModel from '../timesheet';
 
 export type TimesheetHoursPluginProps = {
   startsAt: Date;
@@ -53,8 +54,8 @@ export const timesheetHoursPlugin = <TSchema extends Timesheet>(model: Model<TSc
   model.addSchemaProperties({
     startsAt: {bsonType: 'date', required: true},
     endsAt: {bsonType: 'date', required: true},
-    dayCount: {bsonType: 'int', required: true},
-    hourCount: {bsonType: 'double', required: true}
+    hourCount: {bsonType: 'decimal', required: true},
+    minuteCount: {bsonType: 'int', required: true}
   });
 
   model.pre('insert', async (insert: TSchema) => {

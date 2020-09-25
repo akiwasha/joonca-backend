@@ -20,15 +20,15 @@ const schema: Schema<Timesheet> = {
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
 
-  workHours: {
-    bsonType: 'object',
-    additionalProperties: false,
-    properties: {
-      day: {bsonType: 'decimal', required: true},
-      night: {bsonType: 'decimal', required: true},
-      total: {bsonType: 'decimal', required: true}
-    }
-  },
+  // workHours: {
+  //   bsonType: 'object',
+  //   additionalProperties: false,
+  //   properties: {
+  //     day: {bsonType: 'decimal', required: true},
+  //     night: {bsonType: 'decimal', required: true},
+  //     total: {bsonType: 'decimal', required: true}
+  //   }
+  // },
   workPeriods: {
     bsonType: 'array',
     required: true,

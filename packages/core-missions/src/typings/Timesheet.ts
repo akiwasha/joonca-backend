@@ -27,11 +27,12 @@ export type Timesheet = Document &
     workPeriods: TimesheetWorkPeriod[];
     wasBlacklisted: boolean;
     wasFullfilled: boolean;
-    workBlames: {
-      wasLateArrival: boolean;
-      wasEarlyDeparture: boolean;
-      wasExcluded: boolean;
-    };
+    // workBlames: {
+    //   wasLateArrival: boolean;
+    //   wasEarlyDeparture: boolean;
+    //   wasExcluded: boolean;
+    // };
+    workBlames: string[];
 
     workHours: {
       day: number;
