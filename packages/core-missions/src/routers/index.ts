@@ -4,5 +4,6 @@ import invoices from './invoices';
 import missions from './missions';
 import positions from './positions';
 import timesheets from './timesheets';
+import migrations from './migrations';
 
-export default {applications, enrollments, missions, positions, timesheets, invoices};
+export default {applications, enrollments, missions, positions, timesheets, invoices, migrations};

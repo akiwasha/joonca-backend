@@ -157,102 +157,56 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       log.info(
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is creating a new timesheet`
       );
-      const {enrollment: enrollmentSid, wasFullfilled, ...otherProps} = body;
+      const {enrollment: enrollmentSid, wasFullfilled, wasBlacklisted, ...otherProps} = body;
       const enrollment = await TimesheetModel.otherModel('Enrollment').findOne(
         {_sid: enrollmentSid},
-        {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1}}
+        {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1}}
       );
       if (!enrollment) {
         throw createError(404);
       }
       const {status} = enrollment;
-      if (status !== 'confirmed') {
-        throw createError(412, `Unhandled status="${status}"`);
-      }
+      // if (status !== 'confirmed') {
+      //   throw createError(412, `Unhandled status="${status}"`);
+      // }
       const session = model.startSession();
       session.startTransaction();
+      let timesheetSid: ShortId | null = null;
       try {
-        d({otherProps, user});
-        // Insert new timesheet
-        const {ops} = await TimesheetModel.insertOne(
-          {
-            blames: [],
-            wasFullfilled,
-            ...otherProps,
-            ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
-            enrollment: enrollment._id,
-            user: user._id
-          },
-          {session}
-        );
-        const timesheet = ops[0];
+        if (wasFullfilled) {
+          // Insert new timesheet
+          const {ops} = await TimesheetModel.insertOne(
+            {
+              blames: [],
+              wasFullfilled,
+              wasBlacklisted,
+              ...otherProps,
+              ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
+              status: 'draft',
+              enrollment: enrollment._id,
+              worker: enrollment.worker,
+              user: enrollment.user
+            },
+            {session}
+          );
+          const timesheet = ops[0];
+          timesheetSid = timesheet._sid;
+        }
         // Update enrollment
-        const {result: updateResult} = await TimesheetModel.updateOne(
+        const {result: updateEnrollmentResult} = await TimesheetModel.otherModel('Enrollment').updateOne(
           {_id: enrollment._id},
           {
-            $set: {status: wasFullfilled ? 'performed' : 'deserted', updatedBy: userId}
+            $set: {status: wasFullfilled ? 'performed' : 'deserted', wasFullfilled, wasBlacklisted, updatedBy: userId}
           }
         );
-
-        d({timesheet, updateResult});
-        throw new Error('wip');
+        await session.commitTransaction();
+        session.endSession();
       } catch (err) {
         await session.abortTransaction();
         session.endSession();
         throw err;
       }
-      // if (!bankAccount || !bankAccount.iban) {
-      //   throw createError(400, 'Missing worker IBAN');
-      // }
-      // // Fetch and check timesheet
-      // const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
-      // if (!timesheet) {
-      //   throw createError(404);
-      // }
-      // const {status, enrollment: enrollmentId} = timesheet;
-      // // Check required statuses
-      // if (status !== 'created') {
-      //   throw createError(412, `Unhandled status="${status}"`);
-      // }
-
-      // // Perform operation
-      // const {result} = await TimesheetModel.updateOne(
-      //   {_sid: timesheetSid},
-      //   {
-      //     $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId}
-      //   }
-      // );
-      // if (!result.n) {
-      //   throw createError(412);
-      // }
-      // log.info(
-      //   `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
-      //     username
-      //   )}) has validated its timesheet=${chalkString(timesheetSid)}`
-      // );
-
-      // // Close enrollment
-      // const Enrollment = TimesheetModel.otherModel('Enrollment');
-      // const {result: enrollmentResult} = await Enrollment.updateOne(
-      //   {_id: enrollmentId},
-      //   {
-      //     $set: {status: 'completed', updatedBy: userId}
-      //   }
-      // );
-      // if (!enrollmentResult.n) {
-      //   throw createError(412);
-      // }
-
-      // // Create invoice
-      // await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid});
-
-      // // Notify providers
-      // const {provider} = timesheet;
-      // if (provider === 'ivalis') {
-      //   await ivalisWorkersQueue.add('validateIvalisTimesheet', {timesheetSid});
-      // }
-
-      return {ok: 1, n: 1};
+      return {ok: 1, n: 1, timesheet: timesheetSid};
     }
   });
 };

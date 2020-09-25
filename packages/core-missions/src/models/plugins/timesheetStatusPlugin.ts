@@ -5,11 +5,12 @@ import assert from 'assert';
 
 // Status
 
-type TimesheetOpenedStatus = 'created' | 'corrected' | 'updated' | 'reverted';
+type TimesheetOpenedStatus = 'draft' | 'created' | 'corrected' | 'updated' | 'reverted';
 type TimesheetClosedStatus = 'validated';
 export type TimesheetStatus = TimesheetOpenedStatus | TimesheetClosedStatus;
 
 const TIMESHEET_OPENED_STATUS_ENUM: Array<TimesheetOpenedStatus> = [
+  'draft', // brouillon
   'created', // créée
   'corrected', // corrigée
   'updated', // modifiée
