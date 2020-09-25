@@ -166,6 +166,18 @@ router.post(
 
 // Client resource
 
+router.post(
+  '/client/timesheets',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const result = await Timesheet.clientCreate(req.user, req.body);
+    res.json(result);
+  })
+);
+
 createResource('Timesheet', {
   router,
   middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),

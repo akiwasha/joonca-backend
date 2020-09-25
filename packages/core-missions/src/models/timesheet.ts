@@ -1,7 +1,7 @@
-import {Model, JsonSchema, Schema} from '@mongozest/core';
-import defaultPlugins from './plugins/defaultPlugins';
-import {timesheetStatusPlugin, timesheetLifecycleBehavior} from './plugins';
+import {JsonSchema, Model, Schema} from '@mongozest/core';
 import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
+import {timesheetHoursPlugin, timesheetLifecycleBehavior, timesheetStatusPlugin} from './plugins';
+import defaultPlugins from './plugins/defaultPlugins';
 
 export const workPeriodSchema: JsonSchema<TimesheetWorkPeriod> = {
   bsonType: 'object',
@@ -67,7 +67,7 @@ const schema: Schema<Timesheet> = {
 export default class TimesheetModel extends Model {
   static modelName = 'Timesheet';
   static schema = schema;
-  static plugins = [...defaultPlugins, timesheetStatusPlugin, timesheetLifecycleBehavior];
+  static plugins = [...defaultPlugins, timesheetStatusPlugin, timesheetLifecycleBehavior, timesheetHoursPlugin];
   static indexes = [
     [{mission: 1, worker: 1}, {unique: true}],
     [{provider: 1, providerId: 1}, {unique: true}]

@@ -23,7 +23,7 @@ import {
   MONGODB_ROOT_PASSWORD
 } from 'src/config/env';
 
-if (!IS_TEST) {
+if (IS_PROD) {
   Sentry.init({
     release: RELEASE_NAME,
     environment: NODE_ENV,
