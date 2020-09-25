@@ -171,7 +171,8 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       // }
       const session = model.startSession();
       session.startTransaction();
-      let timesheetSid: ShortId | null = null;
+      let timesheetId: Timesheet['_id'] | null = null;
+      let timesheetSid: Timesheet['_sid'] | null = null;
       try {
         if (wasFullfilled) {
           // Insert new timesheet
@@ -190,13 +191,20 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
             {session}
           );
           const timesheet = ops[0];
+          timesheetId = timesheet._id;
           timesheetSid = timesheet._sid;
         }
         // Update enrollment
         const {result: updateEnrollmentResult} = await TimesheetModel.otherModel('Enrollment').updateOne(
           {_id: enrollment._id},
           {
-            $set: {status: wasFullfilled ? 'performed' : 'deserted', wasFullfilled, wasBlacklisted, updatedBy: userId}
+            $set: {
+              ...(timesheetId ? {timesheet: timesheetId} : {}),
+              status: wasFullfilled ? 'performed' : 'deserted',
+              wasFullfilled,
+              wasBlacklisted,
+              updatedBy: userId
+            }
           }
         );
         await session.commitTransaction();
