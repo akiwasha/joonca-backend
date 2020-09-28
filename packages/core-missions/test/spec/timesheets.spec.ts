@@ -80,6 +80,50 @@ describe('/enrollments', () => {
     });
   });
 
+  describe('/client', () => {
+    describe('POST /client/timesheets', () => {
+      it.only('should return 200 when payload is valid', async () => {
+        const {_id: userId} = await insertFixture('User.worker');
+        const {_id: clientUserId} = await insertFixture('User.client');
+        const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+        const {_id: positionId} = await insertFixture('Position');
+        const {_id: organizationId} = await insertFixture('Organization.magenta', {ownedBy: clientUserId});
+        await insertFixture('Client.cmocquery', {user: clientUserId, organization: organizationId});
+        const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+          position: positionId,
+          organization: organizationId
+        });
+        const {_id: applicationId} = await insertFixture('Application', {
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId
+        });
+        const {_sid: enrollmentSid} = await insertFixture('Enrollment.confirmed', {
+          application: applicationId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId
+        });
+        const body = await getFixture('Timesheet.clientForm', {
+          enrollment: enrollmentSid
+        });
+        const res = await fetch(`/client/timesheets?$user=${clientUserId}`, {
+          method: 'post',
+          body: JSON.stringify(body),
+          headers: {'Content-Type': 'application/json'}
+        })
+          .expect(200)
+          .expect('content-type', /^application\/json/);
+        const resBody = await res.json();
+        expect(Object.keys(resBody)).toMatchSnapshot();
+      });
+    });
+  });
+
   describe('/worker', () => {
     describe('GET /worker/timesheets', () => {
       it('should return 200 when payload is valid', async () => {

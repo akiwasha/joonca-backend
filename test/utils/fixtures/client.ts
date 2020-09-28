@@ -92,3 +92,10 @@ export const registerPayload = {
     password: 'foobarbaz'
   }
 };
+
+export const client_cmocquery = {
+  user: null,
+  organization: null,
+  nationality: 'fr',
+  gender: 'female'
+};

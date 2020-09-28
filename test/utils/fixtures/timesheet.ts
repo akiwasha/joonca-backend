@@ -115,3 +115,24 @@ export const timesheet_corrected = {
   providerId: 'a0U1l000000i5oLEAQ',
   status: 'corrected'
 };
+
+export const timesheet_clientForm = {
+  enrollment: 'n_9EoNq2',
+  wasFullfilled: true,
+  wasBlacklisted: false,
+  blames: ['wasLateArrival'],
+  workPeriods: [
+    {
+      startDate: '2019-10-21T12:45:00Z',
+      endDate: '2019-10-21T13:30:00Z'
+    },
+    {
+      startDate: '2019-10-21T16:30:00Z',
+      endDate: '2019-10-21T17:00:00Z'
+    },
+    {
+      startDate: '2019-10-22T08:30:00Z',
+      endDate: '2019-10-22T11:30:00Z'
+    }
+  ]
+};

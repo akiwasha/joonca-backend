@@ -41,6 +41,7 @@ const schema: Schema<Timesheet> = {
   correction: {
     bsonType: 'object',
     additionalProperties: false,
+    required: false,
     properties: {
       workPeriods: {
         bsonType: 'array',

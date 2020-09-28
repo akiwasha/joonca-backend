@@ -54,7 +54,7 @@ export const populateUserWorker = memoize(
     const Worker = db.model('Worker');
     const worker = await Worker.findOne({user: req.user!._id}, {projection});
     if (!worker) {
-      next(createError(400));
+      next(createError(500, `Worker with user="${req.user!._id}" not found!`));
       return;
     }
     req.user!.worker = worker;
@@ -73,7 +73,7 @@ export const populateUserClient = memoize(
     const Client = db.model('Client');
     const client = await Client.findOne({user: req.user!._id}, {projection});
     if (!client) {
-      next(createError(400));
+      next(createError(500, `Client with user="${req.user!._id}" not found!`));
       return;
     }
     req.user!.client = client;

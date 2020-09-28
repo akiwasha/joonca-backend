@@ -1,5 +1,13 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`/enrollments /client POST /client/timesheets should return 200 when payload is valid 1`] = `
+Array [
+  "ok",
+  "n",
+  "timesheet",
+]
+`;
+
 exports[`/enrollments /worker POST /worker/timesheets/:_sid/correct should return 200 when payload is valid 1`] = `
 Object {
   "n": 1,
