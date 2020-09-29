@@ -150,7 +150,7 @@ describe('/enrollments', () => {
           user: userId,
           worker: workerId
         });
-        const {_id: timesheetId} = await insertFixture('Timesheet.created', {
+        const {_id: timesheetId} = await insertFixture('Timesheet.submitted', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
@@ -196,7 +196,7 @@ describe('/enrollments', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.created', {
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
@@ -285,7 +285,7 @@ describe('/enrollments', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.created', {
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
@@ -346,7 +346,7 @@ describe('/enrollments', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.created', {
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,

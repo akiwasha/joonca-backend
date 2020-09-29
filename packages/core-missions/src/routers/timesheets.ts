@@ -180,6 +180,19 @@ router.post(
   })
 );
 
+router.post(
+  '/client/timesheets/:_sid/send',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Timesheet');
+    const {_sid} = req.params;
+    const result = await Timesheet.clientSend(_sid, req.user, req.body);
+    res.json(result);
+  })
+);
+
 createResource('Timesheet', {
   router,
   middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),

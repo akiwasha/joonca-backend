@@ -7,6 +7,7 @@ import createError from 'http-errors';
 import {isPlainObject, pick} from 'lodash';
 import log, {chalkString} from 'src/utils/logger';
 import type {ShortId, Timesheet, TimesheetCorrection, User} from 'src/typings';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 
 export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {
   const TimesheetModel = model;
@@ -48,7 +49,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       }
       const {status, workPeriods: existingWorkPeriods} = timesheet;
       // Check required statuses
-      if (status !== 'created') {
+      if (status !== 'submitted') {
         throw createError(412, `Unhandled status="${status}"`);
       }
       // Check strict equality
@@ -106,7 +107,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       }
       const {status, enrollment: enrollmentId} = timesheet;
       // Check required statuses
-      if (status !== 'created') {
+      if (status !== 'submitted') {
         throw createError(412, `Unhandled status="${status}"`);
       }
 
@@ -145,6 +146,73 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       const {provider} = timesheet;
       if (provider === 'ivalis') {
         await ivalisWorkersQueue.add('validateIvalisTimesheet', {timesheetSid});
+      }
+
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A worker is validating an existing timesheet
+    clientSend: async (timesheetSid: ShortId, user: Pick<User, '_id' | 'username' | 'client'>) => {
+      const {_id: userId, username} = user;
+      assert(user.client, 'Missing required `user.client`');
+      const {_id: clientId} = user.client;
+      log.info(
+        `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is sending a new timesheet`
+      );
+      // Fetch and check timesheet
+      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
+      if (!timesheet) {
+        throw createError(404);
+      }
+      const {status, enrollment: enrollmentId} = timesheet;
+      // Check required statuses
+      if (status !== 'draft') {
+        throw createError(412, `Unhandled status="${status}"`);
+      }
+
+      const nextStatus = 'submitted';
+      const session = model.startSession();
+      session.startTransaction();
+
+      try {
+        // Perform operation
+        const {result} = await TimesheetModel.updateOne(
+          {_sid: timesheetSid},
+          {
+            $set: {status: nextStatus, statusRole: 'client', updatedBy: userId}
+          },
+          {session}
+        );
+        if (!result.n) {
+          throw createError(412);
+        }
+        log.info(
+          `Client with id=${chalkString(clientId)} (user.username=${chalkString(
+            username
+          )}) has submitted its timesheet=${chalkString(timesheetSid)}`
+        );
+
+        // Update enrollment
+        const Enrollment = TimesheetModel.otherModel('Enrollment');
+        const {result: enrollmentResult} = await Enrollment.updateOne(
+          {_id: enrollmentId},
+          {
+            $set: {status: 'performed', updatedBy: userId}
+          },
+          {session}
+        );
+        if (!enrollmentResult.n) {
+          throw createError(412);
+        }
+        await session.commitTransaction();
+        session.endSession();
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
+
+      if (nextStatus === 'submitted') {
+        await notificationsQueue.add('notifyWorkerAboutSubmittedTimesheet', {timesheetSid});
       }
 
       return {ok: 1, n: 1};
@@ -205,7 +273,8 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
               wasBlacklisted,
               updatedBy: userId
             }
-          }
+          },
+          {session}
         );
         await session.commitTransaction();
         session.endSession();

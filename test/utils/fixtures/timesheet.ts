@@ -23,7 +23,7 @@ export const timesheet_ivalis = {
   providerId: 'a0U1l000000i5oLEAQ'
 };
 
-export const timesheet_created = {
+export const timesheet_submitted = {
   enrollment: null,
   mission: null,
   position: null,
@@ -46,7 +46,7 @@ export const timesheet_created = {
   wasBlacklisted: false,
   provider: 'ivalis',
   providerId: 'a0U1l000000i5oLEAQ',
-  status: 'created'
+  status: 'submitted'
 };
 
 export const timesheet_validated = {

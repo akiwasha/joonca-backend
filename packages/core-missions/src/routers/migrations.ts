@@ -46,6 +46,7 @@ router.post(
           return soFar;
         }, []);
         Object.assign(update.$set, {blames: nextBlames, wasBlacklisted: !!prevBlames.wasBlacklisted});
+        Object.assign(update.$unset, {workBlames: 1});
       }
       if (timesheet.workBlames && isArray(timesheet.workBlames)) {
         Object.assign(update.$rename, {workBlames: 'blames'});
