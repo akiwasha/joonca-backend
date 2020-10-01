@@ -662,7 +662,7 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = "⏰ Relevé d'heures disponible!";
-  const text = `Votre relevé d'heures concernant la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} vous a été envoyé!`;
+  const text = `Ton relevé d'heures concernant la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a a été envoyé!`;
 
   const templateOutput = templates.worker.submittedTimesheet({
     timesheetSid,

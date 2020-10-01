@@ -1,64 +1,17 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 
-import {Model, Schema, ObjectId} from '@mongozest/core';
-import missionApplicationBehavior from './plugins/missionApplicationBehavior';
-import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
-import missionDatesPlugin, {MissionSchemaDatesProps} from './plugins/missionDatesPlugin';
-import missionStatusPlugin, {MissionSchemaStatusProps} from './plugins/missionStatusPlugin';
+import {languagesSchema} from '@joonca/core-users/src/models/schemas';
+import {Model, Schema} from '@mongozest/core';
+import {Mission} from 'src/typings';
 import defaultPlugins from './plugins/defaultPlugins';
-import {phoneNumberSchema, dateSlotSchema, DateSlot, placeSchema, Place, emailSchema} from './schemas';
-import {languagesSchema, LanguageLevels, ExperienceLevel, EducationLevel} from '@joonca/core-users/src/models/schemas';
-import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
+import missionApplicationBehavior from './plugins/missionApplicationBehavior';
+import missionDatesPlugin from './plugins/missionDatesPlugin';
+import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
+import missionStatusPlugin from './plugins/missionStatusPlugin';
+import {dateSlotSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
 
 // createModel(schema, {plugins, indexes, virtuals})
 // new Schema() en back avec le traversing and co
-
-export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
-  _id: ObjectId;
-  // Position
-  headCount: number;
-  position: ObjectId;
-  positionDetails?: string;
-  // - Experience
-  experienceLevel: ExperienceLevel;
-  educationLevel: EducationLevel;
-  languageLevels: LanguageLevels;
-  // - Salary
-  salary: number;
-  salaryType: 'hourly' | 'monthly' | 'yearly';
-
-  // Dates
-  dateSlots: Array<DateSlot>;
-  scheduleDetails?: string;
-  enrollmentDeadlineHours: number;
-  meetingTimeMinutes: number;
-
-  // Place
-  place: Place;
-  placeDetails?: string;
-  placePublicName: string;
-  placePrivacy: 'public' | 'private';
-
-  // Infos
-  organization: ObjectId;
-  internalTitle?: string;
-  internalReference?: string;
-  internalDetails?: string;
-  privateDetails?: string;
-  publicDetails?: string;
-  // Contact
-  supportEmail?: string;
-  supportPhoneNumber?: string;
-  // Providers
-  provider: 'joonca' | 'ivalis';
-  providerId: string;
-
-  // Skills
-  basicActivities?: string[];
-  specificActivities?: string[];
-  basicSkills?: string[];
-  specificSkills?: string[];
-}
 
 export const MISSION_DEFAULTS = {
   experienceLevel: 'A1',
@@ -67,13 +20,13 @@ export const MISSION_DEFAULTS = {
   meetingTimeMinutes: 15
 };
 
-const schema: Schema<MissionSchema> = {
+const schema: Schema<Mission> = {
   // Position
   headCount: {bsonType: 'int', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   positionDetails: {bsonType: 'string'},
-  // category: {bsonType: 'string', required: true},
-  // designation: {bsonType: 'string', required: true},
+  category: {bsonType: 'string', required: false},
+  designation: {bsonType: 'string', required: false},
   // - Experience
   experienceLevel: {
     bsonType: 'string',
@@ -101,6 +54,7 @@ const schema: Schema<MissionSchema> = {
     maxItems: 9,
     items: dateSlotSchema
   },
+  ofMultipleDates: {bsonType: 'bool', required: true, default: false},
   scheduleDetails: {bsonType: 'string'},
   enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
   meetingTimeMinutes: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.meetingTimeMinutes},
@@ -137,7 +91,7 @@ const schema: Schema<MissionSchema> = {
 
 // export default createModel('Mission', {schema, plugins, indexes});
 // @TODO move-me to standalone package
-export default class Mission extends Model<MissionSchema> {
+export default class MissionModel extends Model<Mission> {
   static modelName = 'Mission';
   static schema = schema;
   static plugins = [

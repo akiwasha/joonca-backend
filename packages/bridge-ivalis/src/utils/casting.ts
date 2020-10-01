@@ -67,7 +67,7 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
   assert(meetingTimeMinutes >= 0, `Invalid meetingTimeMinutes=${meetingTimeMinutes}`);
   const enrollmentDeadlineHours = (scheduleStartDate.getTime() - enrollmentDeadlineDate.getTime()) / 36e5;
   assert(enrollmentDeadlineHours > 0, `Invalid enrollmentDeadlineHours=${enrollmentDeadlineHours}`);
-  return {dateSlots: [dateSlot], enrollmentDeadlineHours, meetingTimeMinutes};
+  return {dateSlots: [dateSlot], ofMultipleDates: false, enrollmentDeadlineHours, meetingTimeMinutes};
 };
 
 const ORDER_DEFAULTS = {

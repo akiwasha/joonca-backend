@@ -1,5 +1,4 @@
-import {Model, lastModifiedPlugin, schemaIndexesPlugin, collectionDefaultsPlugin} from '@mongozest/core';
-import {isURL} from 'validator';
+import {Model} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
 
 export default class Position extends Model {
@@ -8,7 +7,7 @@ export default class Position extends Model {
     name: {bsonType: 'string', required: true, index: {unique: true}},
     description: {bsonType: 'string', required: false},
     category: {bsonType: 'string', required: true},
-    designation: {bsonType: 'string', required: true},
+    designation: {bsonType: 'string', required: true, index: {unique: true}},
     skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
     isDraft: {bsonType: 'bool', default: false},
     picture: {bsonType: 'string', file: true}

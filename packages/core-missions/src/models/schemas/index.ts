@@ -72,7 +72,7 @@ export const placeSchema: JsonSchema<Place> = {
     locality: {bsonType: 'string', required: true},
     country: {bsonType: 'string', required: true},
     location: {...geoPointSchema, required: true},
-    provider: {bsonType: 'string', required: true, default: 'mapbox'}
+    provider: {bsonType: 'string', required: false, default: 'mapbox'}
   }
 };
 

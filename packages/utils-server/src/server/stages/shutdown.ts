@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/node';
 import express, {Application, NextFunction, Request, Response} from 'express';
 import errorToSlack from 'express-error-slack';
+import type {ErrorRequestHandler} from 'express-serve-static-core';
 import createError from 'http-errors';
 import {MongoError} from 'mongodb';
 import {AppConfig} from '..';
@@ -51,7 +52,8 @@ export default (app: Application, {rootDir}: AppConfig) => {
     }
     next(err);
   });
-  app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+
+  app.use((err, req, res, next) => {
     const status = err.status || 500;
     const message = err.message || 'Error';
     if (status === 500) {

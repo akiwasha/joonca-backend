@@ -4,7 +4,7 @@ import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Enrollment, Timesheet} from 'src/typings';
+import type {Enrollment, Timesheet, Position} from 'src/typings';
 
 const router = createRouter();
 export default router;
@@ -100,3 +100,28 @@ router.post(
     res.json({ok: 1, n: updates.length});
   })
 );
+
+// router.post(
+//   '/admin/positions/migration/1',
+//   requireAdminUser,
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const PositionModel = db.model('Position');
+//     const results = (await PositionModel.find({})) as Position[];
+//     const updates = await results.reduce(async (asyncSoFar, position) => {
+//       const soFar = await asyncSoFar;
+//       const update: UpdateQuery<Position> = {$set: {}, $unset: {}, $rename: {}};
+//       // Check migrations
+//       if (isUndefined(position.designation)) {
+//         Object.assign(update.$set, {designation: 'foo'});
+//       }
+//       // Apply update
+//       const cleanUpdate = cleanUpdateQuery<Position>(update);
+//       if (isEmpty(cleanUpdate)) {
+//         return soFar;
+//       }
+//       return soFar.concat(await PositionModel.updateOne({_id: position._id}, cleanUpdate));
+//     }, Promise.resolve([]));
+//     res.json({ok: 1, n: updates.length});
+//   })
+// );
