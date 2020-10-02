@@ -2,14 +2,16 @@
 import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
-import {MissionSchema} from '../mission';
 import {IS_TEST} from 'src/config/env';
+import {
+  Mission,
+  MissionOpenStatus,
+  MissionClosedStatus,
+  MissionStatus,
+  MissionStatusHistoryItem
+} from '@joonca/typings';
 
 // Status
-
-type MissionOpenStatus = 'draft' | 'published' | 'scheduled' | 'started';
-type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
-type MissionStatus = MissionOpenStatus | MissionClosedStatus;
 
 const MISSION_OPEN_STATUS_ENUM: Array<MissionOpenStatus> = [
   'draft', // mission en brouillon
@@ -29,12 +31,6 @@ export const MISSION_STATUS_ENUM: Array<MissionStatus> = [...MISSION_OPEN_STATUS
 export const MISSION_DEFAULT_STATUS: MissionStatus = 'draft';
 
 // Status history
-
-export interface MissionStatusHistoryItem {
-  status: MissionStatus;
-  date: Date;
-  user: ObjectId;
-}
 
 export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem> = {
   bsonType: 'object',
@@ -70,7 +66,7 @@ const schemaProps: SchemaProperties<MissionSchemaStatusProps> = {
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
+export default function missionStatusPlugin<TSchema extends Mission = Mission>(model: Model<TSchema>) {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: MissionStatus) => {
