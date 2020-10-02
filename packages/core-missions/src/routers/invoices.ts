@@ -1,38 +1,23 @@
-import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireWorkerUser,
+  scopeToClientOrganization
+} from '@joonca/utils-auth';
 import {mjml} from '@joonca/utils-comms';
 import createResource from '@mongozest/resource';
-import {Router as createRouter} from 'express';
+import {compose} from 'compose-middleware';
+import {Router as createRouter, Router} from 'express';
+import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {WORKER_INVOICE_POPULATION, WORKER_INVOICE_PROJECTION} from 'src/config/api';
 import templates from 'src/templates';
 import defaultPlugins from './plugins/defaultPlugins';
-import asyncHandler from 'express-async-handler';
 
-const router = createRouter();
+const router: Router = createRouter();
 export default router;
-
-createResource('Invoice', {
-  router,
-  middleware: requireAdminUser,
-  plugins: defaultPlugins,
-  paths: ['/invoices', '/missions/:mission/invoices', '/workers/:worker/invoices'],
-  params: {
-    mission: async (_sid: string, model) => {
-      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
-      if (!missionId) {
-        throw createError(404);
-      }
-      return {mission: missionId};
-    },
-    worker: async (_sid: string, model) => {
-      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
-      if (!workerId) {
-        throw createError(404);
-      }
-      return {worker: workerId};
-    }
-  }
-}).build();
 
 router.get(
   '/invoices/:_sid/view',
@@ -129,7 +114,36 @@ router.get(
   })
 );
 
-/*
-import mjml2html from 'mjml'
-import { registerComponent } from 'mjml-core'
-*/
+// Client resource
+
+createResource('Invoice', {
+  router,
+  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
+  plugins: defaultPlugins,
+  paths: ['/client/invoices', '/client/missions/:mission/invoices']
+}).build();
+
+// Admin resource
+
+createResource('Invoice', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins,
+  paths: ['/invoices', '/missions/:mission/invoices', '/workers/:worker/invoices'],
+  params: {
+    mission: async (_sid: string, model) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    },
+    worker: async (_sid: string, model) => {
+      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerId) {
+        throw createError(404);
+      }
+      return {worker: workerId};
+    }
+  }
+}).build();
