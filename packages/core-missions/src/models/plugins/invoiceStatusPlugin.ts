@@ -36,7 +36,7 @@ export const invoiceStatusHistoryItemSchema: JsonSchema<InvoiceStatusHistoryItem
   properties: {
     status: {bsonType: 'string', enum: INVOICE_STATUS_ENUM, required: true},
     date: {bsonType: 'date', default: Date.now, required: true},
-    role: {bsonType: 'string', enum: ['worker', 'client'], required: true},
+    role: {bsonType: 'string', enum: ['worker', 'client', 'admin'], required: true},
     user: {bsonType: 'objectId', ref: 'User', required: true}
   }
 };
@@ -46,14 +46,14 @@ export const invoiceStatusHistoryItemSchema: JsonSchema<InvoiceStatusHistoryItem
 const schemaProps: SchemaProperties<InvoiceStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: INVOICE_STATUS_ENUM, default: INVOICE_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: Date.now},
-  statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
+  statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'client'}, // usually created by a client
   statusBy: {bsonType: 'objectId', ref: 'User', required: true, default: '${user}'},
   statusHistory: {bsonType: 'array', required: true, items: invoiceStatusHistoryItemSchema, default: []},
   // createdByRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
   isPaid: {bsonType: 'bool', default: false},
-  paidAt: {bsonType: 'date'}
+  paidAt: {bsonType: 'date', required: false}
 };
 
 export const invoiceStatusPlugin = <TSchema extends Invoice = Invoice>(model: Model<TSchema>): void => {
@@ -93,7 +93,8 @@ export const invoiceStatusPlugin = <TSchema extends Invoice = Invoice>(model: Mo
       }
       const updateDate = new Date();
       Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
-      Object.assign(update.$set, {statusDate: updateDate});
+      // Object.assign(update.$set, {statusHistory: [{status, date: updateDate, role: statusRole, user: updatedBy}]});
+      Object.assign(update.$set, {statusDate: updateDate, statusBy: updatedBy});
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
     }
   });

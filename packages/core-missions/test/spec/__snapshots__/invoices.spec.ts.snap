@@ -29,6 +29,12 @@ Array [
   "updatedAt",
   "provider",
   "providerId",
+  "status",
+  "statusDate",
+  "statusRole",
+  "statusBy",
+  "statusHistory",
+  "isClosed",
   "_id",
 ]
 `;

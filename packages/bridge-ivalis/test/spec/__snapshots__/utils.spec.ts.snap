@@ -23,6 +23,7 @@ Object {
     "fr": "C1",
   },
   "meetingTimeMinutes": 10,
+  "ofMultipleDates": false,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
@@ -81,6 +82,7 @@ Object {
     "fr": "C1",
   },
   "meetingTimeMinutes": 10,
+  "ofMultipleDates": false,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",
@@ -139,6 +141,7 @@ Object {
     "fr": "C1",
   },
   "meetingTimeMinutes": 20,
+  "ofMultipleDates": false,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
     "country": "France",

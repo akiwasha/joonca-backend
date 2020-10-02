@@ -26,9 +26,6 @@ const schema: Schema<Invoice> = {
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: true},
 
-  isDraft: {bsonType: 'bool', default: false},
-  isPaid: {bsonType: 'bool', default: false},
-
   number: {bsonType: 'string', required: true},
   date: {bsonType: 'date', required: true},
   amount: {bsonType: 'decimal', required: true},
@@ -37,7 +34,6 @@ const schema: Schema<Invoice> = {
   taxAmount: {bsonType: 'decimal', required: true},
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},
-  paidAt: {bsonType: 'date', required: false},
   description: {bsonType: 'string', required: false},
 
   items: {

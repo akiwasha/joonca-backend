@@ -4,7 +4,7 @@ import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Enrollment, Timesheet, Position} from '@joonca/typings';
+import type {Enrollment, Timesheet, Position, Invoice} from '@joonca/typings';
 
 const router = createRouter();
 export default router;
@@ -96,6 +96,37 @@ router.post(
         return soFar;
       }
       return soFar.concat(await EnrollmentModel.updateOne({_id: enrollment._id}, cleanUpdate));
+    }, Promise.resolve([]));
+    res.json({ok: 1, n: updates.length});
+  })
+);
+
+router.post(
+  '/admin/invoices/migration/1',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const InvoiceModel = db.model('Invoice');
+    const results = (await InvoiceModel.find({})) as Invoice[];
+    const updates = await results.reduce(async (asyncSoFar, invoice) => {
+      const soFar = await asyncSoFar;
+      const update: UpdateQuery<Invoice> = {$set: {}, $unset: {}, $rename: {}};
+      // Check migrations
+      if (isUndefined(invoice.status)) {
+        Object.assign(update.$set, {status: 'submitted', statusRole: 'admin', updatedBy: invoice.createdBy});
+        // Object.assign(update.$set, {status: 'submitted', statusRole: 'admin', updatedBy: invoice.createdBy});
+      }
+
+      if (!isUndefined(invoice.isDraft)) {
+        Object.assign(update.$unset, {isDraft: 1});
+        // Object.assign(update.$set, {status: 'submitted', statusRole: 'admin', updatedBy: invoice.createdBy});
+      }
+      // Apply update
+      const cleanUpdate = cleanUpdateQuery<Invoice>(update);
+      if (isEmpty(cleanUpdate)) {
+        return soFar;
+      }
+      return soFar.concat(await InvoiceModel.updateOne({_id: invoice._id}, cleanUpdate));
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
   })
