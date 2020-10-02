@@ -1,0 +1,22 @@
+import type {User} from 'src/app';
+import type {ForeignRef} from 'src/utils';
+
+export type MissionOpenStatus = 'draft' | 'published' | 'scheduled' | 'started';
+export type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
+export type MissionStatus = MissionOpenStatus | MissionClosedStatus;
+
+export type MissionStatusHistoryItem = {
+  status: MissionStatus;
+  date: Date;
+  user: ForeignRef<User>;
+};
+
+export type MissionStatusPluginProps = {
+  status: MissionStatus;
+  statusDate: Date;
+  statusHistory: Array<MissionStatusHistoryItem>;
+  isDraft: boolean;
+  isPublished: boolean;
+  isScheduled: boolean;
+  isClosed: boolean;
+};
