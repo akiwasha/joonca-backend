@@ -10,8 +10,6 @@ Array [
   "user",
   "worker",
   "timesheet",
-  "isDraft",
-  "isPaid",
   "number",
   "date",
   "amount",
@@ -35,6 +33,7 @@ Array [
   "statusBy",
   "statusHistory",
   "isClosed",
+  "isPaid",
   "_id",
 ]
 `;

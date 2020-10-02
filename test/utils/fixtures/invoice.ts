@@ -6,8 +6,6 @@ export const invoice = {
   user: null,
   worker: null,
   timesheet: null,
-  isDraft: false,
-  isPaid: false,
   number: '',
   date: '2019-07-13T00:00:00.000Z',
   amount: 79.58,
