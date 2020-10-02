@@ -1,7 +1,8 @@
 import type {Document, DateLike} from 'src/utils';
-// import type {Place} from 'src/app';
+import type {Place} from 'src/app';
 
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'C1' | 'C2';
+export type LanguageLevels = Record<string, LanguageLevel>;
 export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2';
 export type EducationLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'L6';
 
@@ -27,11 +28,11 @@ export type Worker = Document & {
   nationality: string;
   gender: 'male' | 'female';
   birthDate?: DateLike;
-  homePlace: any;
+  homePlace: Place;
   experiences: WorkerExperience[];
   certificates: WorkerCertificate[];
   licenses: {[s in WorkerLicense]?: number};
-  languages: Record<string, LanguageLevel>;
+  languages: LanguageLevels;
   legalEntity: {[s: string]: string};
   legalIdentity: {[s: string]: string};
   bankAccount: {[s: string]: string};

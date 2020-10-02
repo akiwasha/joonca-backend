@@ -8,4 +8,17 @@ export type Organization = Document & {
   supportEmail: string;
   invoiceEmail: string;
   supportPhoneNumber: string;
+  legal: {
+    name: string;
+    form: string;
+    number: string;
+    sector: string;
+  };
+  address: {
+    firstLine: string;
+    secondLine: string;
+    postalCode: string;
+    locality: string;
+    country: string;
+  };
 };

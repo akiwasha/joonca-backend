@@ -1,4 +1,4 @@
-import type {Document} from 'src/utils';
+import type {Document, File} from 'src/utils';
 
 export type Position = Document & {
   name: string;
@@ -7,5 +7,5 @@ export type Position = Document & {
   designation: string;
   skills: string[];
   isDraft: boolean;
-  picture: string;
+  picture: File;
 };

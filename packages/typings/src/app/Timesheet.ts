@@ -1,5 +1,6 @@
-import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/models/plugins';
-import type {DateLike, Document, ISODate, ObjectId} from 'src/utils';
+import {Enrollment, Mission, Organization, Position, User, Worker} from 'src/app';
+import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/app/plugins';
+import type {DateLike, Document, ForeignRef, ISODate} from 'src/utils';
 
 export type TimesheetBlame = 'wasLateArrival' | 'wasEarlyDeparture' | 'wasExcluded';
 
@@ -19,21 +20,20 @@ export type TimesheetCorrection = {
 export type Timesheet = Document &
   TimesheetHoursPluginProps &
   TimesheetStatusPluginProps & {
-    enrollment: ObjectId;
-    mission: ObjectId;
-    organization: ObjectId;
-    position: ObjectId;
-    user: ObjectId;
-    worker: ObjectId;
-
-    workPeriods: TimesheetWorkPeriod[];
-    correctedWorkPeriods: TimesheetWorkPeriod[];
-    correction: TimesheetCorrection;
+    enrollment: ForeignRef<Enrollment>;
+    mission: ForeignRef<Mission>;
+    organization: ForeignRef<Organization>;
+    position: ForeignRef<Position>;
+    user: ForeignRef<User>;
+    worker: ForeignRef<Worker>;
 
     blames: TimesheetBlame[];
+    correctedWorkPeriods: TimesheetWorkPeriod[];
+    correction: TimesheetCorrection;
+    privateComment?: string;
     wasBlacklisted: boolean;
     wasFullfilled: boolean;
-    privateComment?: string;
+    workPeriods: TimesheetWorkPeriod[];
   };
 
 // workBlames: {

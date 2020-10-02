@@ -20,5 +20,4 @@ export type InvoiceStatusPluginProps = {
   statusBy: ForeignRef<User>;
   isClosed: boolean;
   isPaid: boolean;
-  validatedAt: Date;
 };

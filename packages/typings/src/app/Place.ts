@@ -1,0 +1,17 @@
+export type GeoPoint = {
+  type: string;
+  coordinates: [number, number];
+  interpolated?: boolean;
+  omitted?: boolean;
+};
+export type Place = {
+  id?: string;
+  name: string;
+  streetNumber?: string;
+  route?: string;
+  postalCode: string;
+  locality: string;
+  country: string;
+  location: GeoPoint;
+  provider?: string;
+};

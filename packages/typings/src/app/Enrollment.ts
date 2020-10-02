@@ -1,8 +1,6 @@
-import {Organization} from 'src/app';
-import type {Application, Mission, Position, Timesheet} from 'src/app';
-import type {EnrollmentStatusPluginProps} from 'src/models/plugins';
+import type {Application, Mission, Organization, Position, Timesheet, User, Worker} from 'src/app';
 import type {Document, ForeignRef} from 'src/utils';
-import type {Worker, User} from 'src/app';
+import type {EnrollmentStatusPluginProps} from './plugins';
 
 export type EnrollmentBlame = 'wasLateCancelled' | 'wasLateAborted';
 
@@ -16,16 +14,13 @@ export type Enrollment = Document &
     user: ForeignRef<User>;
     timesheet?: ForeignRef<Timesheet>;
 
-    blames: EnrollmentBlame[];
-    wasBlacklisted?: boolean;
-    wasFullfilled?: boolean;
-    privateComment?: string;
-
     badgeNumber: string;
-    isArchivedByWorker?: boolean;
+    blames: EnrollmentBlame[];
     isArchivedByClient?: boolean;
-
+    isArchivedByWorker?: boolean;
+    privateComment?: string;
     provider: 'joonca' | 'ivalis';
     providerId: string;
-    // providerBadgeNumber: string; // @deprecated
+    wasBlacklisted?: boolean;
+    wasFullfilled?: boolean;
   };
