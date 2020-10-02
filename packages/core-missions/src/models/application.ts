@@ -1,24 +1,10 @@
-import {Model, ObjectId, SchemaProperties} from '@mongozest/core';
-import defaultPlugins from './plugins/defaultPlugins';
+import {Model, SchemaProperties} from '@mongozest/core';
+import type {Application} from 'src/typings';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
-import applicationStatusPlugin, {ApplicationSchemaStatusProps} from './plugins/applicationStatusPlugin';
-import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
+import applicationStatusPlugin from './plugins/applicationStatusPlugin';
+import defaultPlugins from './plugins/defaultPlugins';
 
-export interface ApplicationSchema extends ApplicationSchemaStatusProps, CreatedByPluginProps {
-  _id?: ObjectId;
-  mission: ObjectId;
-  position: ObjectId;
-  organization: ObjectId;
-  worker: ObjectId;
-  user: ObjectId;
-  enrollment?: ObjectId;
-  isArchivedByWorker: boolean;
-  isArchivedByClient: boolean;
-  provider: 'joonca' | 'ivalis';
-  providerId: string;
-}
-
-const schema: SchemaProperties<ApplicationSchema> = {
+const schema: SchemaProperties<Application> = {
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
@@ -32,7 +18,7 @@ const schema: SchemaProperties<ApplicationSchema> = {
   providerId: {bsonType: 'string', required: false, default: '${_sid}'}
 };
 
-export default class Application extends Model<ApplicationSchema> {
+export default class ApplicationModel extends Model<Application> {
   static modelName = 'Application';
   static schema = schema;
   static plugins = [...defaultPlugins, applicationStatusPlugin, applicationLifecycleBehavior];

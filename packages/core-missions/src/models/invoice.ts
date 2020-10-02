@@ -1,21 +1,9 @@
-import {Model, JsonSchema, Schema, ObjectId} from '@mongozest/core';
+import {JsonSchema, Model, Schema} from '@mongozest/core';
+import type {Invoice, InvoiceItem} from 'src/typings';
 import defaultPlugins from './plugins/defaultPlugins';
-// import invoiceStatusPlugin, {InvoiceStatusProps} from './plugins/invoiceStatusPlugin';
-import {CreatedByPluginProps} from '@mgcrea/mongozest/src/plugins/createdByPlugin';
 import invoiceLifecycleBehavior from './plugins/invoiceLifecycleBehavior';
 
-export interface BillableItem {
-  amount: number;
-  description: string;
-  fullDescription: string;
-  isDraft: boolean;
-  quantity: number;
-  taxPercent: number;
-  totalAmount: number;
-  totalAmountIncludingTaxes: number;
-}
-
-export const billableItemSchema: JsonSchema<BillableItem> = {
+export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -29,48 +17,6 @@ export const billableItemSchema: JsonSchema<BillableItem> = {
     totalAmountIncludingTaxes: {bsonType: 'decimal', required: true}
   }
 };
-
-export interface InvoiceData {
-  enrollment: {[s: string]: any};
-  mission: {[s: string]: any};
-  organization: {[s: string]: any};
-  user: {[s: string]: any};
-  worker: {[s: string]: any};
-  locals: {[s: string]: any};
-}
-
-export interface Invoice extends InvoiceStatusProps, CreatedByPluginProps {
-  _id?: ObjectId;
-
-  enrollment: ObjectId;
-  mission: ObjectId;
-  organization: ObjectId;
-  position: ObjectId;
-  user: ObjectId;
-  worker: ObjectId;
-  timesheet: ObjectId;
-
-  isDraft: boolean;
-  isPaid: boolean;
-
-  number: string;
-  date: Date;
-  amount: number;
-  amountExcludingTaxes: number;
-  taxPercent: number;
-  taxAmount: number;
-  periodStartAt?: Date;
-  periodEndAt?: Date;
-  paidAt?: Date;
-  description: string;
-
-  items: Array<BillableItem>;
-  data: InvoiceData;
-  file?: string;
-
-  provider: 'joonca' | 'ivalis';
-  providerId: string;
-}
 
 const schema: Schema<Invoice> = {
   enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
@@ -99,7 +45,7 @@ const schema: Schema<Invoice> = {
     bsonType: 'array',
     required: true,
     minItems: 1,
-    items: billableItemSchema
+    items: invoiceItemSchema
   },
   data: {
     bsonType: 'object',

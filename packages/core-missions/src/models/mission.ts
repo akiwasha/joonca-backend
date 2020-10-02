@@ -10,9 +10,6 @@ import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
 import missionStatusPlugin from './plugins/missionStatusPlugin';
 import {dateSlotSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
 
-// createModel(schema, {plugins, indexes, virtuals})
-// new Schema() en back avec le traversing and co
-
 export const MISSION_DEFAULTS = {
   experienceLevel: 'A1',
   educationLevel: 'L6',

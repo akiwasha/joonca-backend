@@ -1,6 +1,5 @@
-import type {ObjectId} from 'mongodb';
 import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/models/plugins';
-import type {DateLike, Document, ISODate} from './';
+import type {DateLike, Document, ISODate, ObjectId} from 'src/typings/utils';
 
 export type TimesheetBlame = 'wasLateArrival' | 'wasEarlyDeparture' | 'wasExcluded';
 

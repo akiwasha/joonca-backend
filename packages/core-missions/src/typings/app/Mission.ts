@@ -1,9 +1,18 @@
+import {EducationLevel, ExperienceLevel, LanguageLevels, Place} from '@joonca/core-users/src/models/schemas';
 import type {ObjectId} from 'mongodb';
-// import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/models/plugins';
-import type {DateLike, Document, ISODate} from './';
-import {LanguageLevels, ExperienceLevel, EducationLevel, Place} from '@joonca/core-users/src/models/schemas';
+import type {Document, DateLike} from 'src/typings/utils';
 
 // extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps
+
+export type MissionDateSlot = {
+  startDate: DateLike;
+  endDate: DateLike;
+  startTime: DateLike;
+  endTime: DateLike;
+  weekDays: Array<number>;
+  ofVariableDuration: boolean;
+  estimatedDriftHours?: number;
+};
 
 export type Mission = Document & {
   // Position
@@ -19,7 +28,7 @@ export type Mission = Document & {
   salaryType: 'hourly' | 'monthly' | 'yearly';
 
   // Dates
-  dateSlots: Array<DateSlot>;
+  dateSlots: MissionDateSlot[];
   scheduleDetails?: string;
   enrollmentDeadlineHours: number;
   meetingTimeMinutes: number;
