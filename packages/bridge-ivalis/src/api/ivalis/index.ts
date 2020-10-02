@@ -6,7 +6,7 @@ import {isPlainObject, has} from 'lodash';
 import {IS_PROD} from 'src/config/env';
 import log, {chalkNumber} from 'src/utils/logger';
 import {URLSearchParams} from 'url';
-import {IvalisTimesheet, IvalisTimesheetCorrection} from 'src/typings';
+import {IvalisTimesheet, IvalisTimesheetCorrection} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;

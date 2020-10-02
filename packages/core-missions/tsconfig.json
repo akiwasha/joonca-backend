@@ -3,11 +3,10 @@
   "compilerOptions": {
     "baseUrl": "./",
     "paths": {
-      "src/*": ["./src/*"]
-      // "@mongozest/core": ["~/Projects/github/mongozest/packages/core/src"],
-      // "@mongozest/resource": ["~/Projects/github/mongozest/packages/resource/src"],
-      // "@mongozest/plugins": ["~/Projects/github/mongozest/packages/plugins/src"]
+      "src/*": ["./src/*"],
+      "@joonca/typings": ["./../typings/src"]
     }
   },
-  "include": ["package.json", "src/"]
+  "include": ["src/"],
+  "references": [{"path": "../typings"}]
 }

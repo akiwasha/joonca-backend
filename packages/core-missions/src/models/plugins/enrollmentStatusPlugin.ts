@@ -2,7 +2,7 @@
 import createError from 'http-errors';
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import {FilterQuery, UpdateQuery} from 'mongodb';
-import type {Enrollment} from 'src/typings';
+import type {Enrollment} from '@joonca/typings';
 
 // Status
 

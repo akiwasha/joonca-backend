@@ -2,7 +2,7 @@ import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import {Decimal128 as Decimal} from 'mongodb';
 import type {FilterQuery, UpdateQuery} from 'mongodb';
-import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
+import type {Timesheet, TimesheetWorkPeriod} from '@joonca/typings';
 import {asDate, getMinutes, getTime, isValidDate} from 'src/utils/date';
 
 export type TimesheetHoursPluginProps = {

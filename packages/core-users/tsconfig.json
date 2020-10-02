@@ -4,7 +4,9 @@
     "baseUrl": "./",
     "paths": {
       "src/*": ["./src/*"],
+      "@joonca/typings": ["./../typings/src"]
     }
   },
-  "include": ["package.json", "src/"]
+  "include": ["src/"],
+  "references": [{"path": "../typings"}]
 }

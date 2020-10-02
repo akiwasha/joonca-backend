@@ -1,8 +1,8 @@
-import {Organization} from '@joonca/core-users/src/typings';
-import type {Application, Mission, Position, Timesheet} from 'src/typings';
+import {Organization} from 'src/app';
+import type {Application, Mission, Position, Timesheet} from 'src/app';
 import type {EnrollmentStatusPluginProps} from 'src/models/plugins';
-import type {Document, ForeignRef} from 'src/typings/utils';
-import type {Worker, User} from '@joonca/core-users/src/typings';
+import type {Document, ForeignRef} from 'src/utils';
+import type {Worker, User} from 'src/app';
 
 export type EnrollmentBlame = 'wasLateCancelled' | 'wasLateAborted';
 

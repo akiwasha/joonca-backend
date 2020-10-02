@@ -1,6 +1,6 @@
 import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
 import type {FilterQuery, UpdateQuery} from 'mongodb';
-import type {Timesheet} from 'src/typings';
+import type {Timesheet} from '@joonca/typings';
 import assert from 'assert';
 
 // Status

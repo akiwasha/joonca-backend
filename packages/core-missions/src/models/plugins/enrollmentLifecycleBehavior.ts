@@ -1,13 +1,12 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import type {Enrollment, Mission, ShortId, User} from '@joonca/typings';
 import {Model, OperationMap} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
+import {CommonOptions, FilterQuery} from 'mongodb';
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 import {createUTCDate} from 'src/utils/date';
 import log, {chalkString} from 'src/utils/logger';
-import {MissionSchema} from '../mission';
-import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
-import type {Enrollment, ShortId, User} from 'src/typings';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -24,7 +23,7 @@ const MISSION_QUERY_PROJECTION = {
 export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollment>(model: Model<TSchema>): void => {
   const EnrollmentModel = model;
 
-  const validateMission = (mission: MissionSchema): void => {
+  const validateMission = (mission: Mission): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');

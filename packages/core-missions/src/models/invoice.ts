@@ -1,7 +1,6 @@
+import type {Invoice, InvoiceItem} from '@joonca/typings';
 import {JsonSchema, Model, Schema} from '@mongozest/core';
-import type {Invoice, InvoiceItem} from 'src/typings';
-import defaultPlugins from './plugins/defaultPlugins';
-import invoiceLifecycleBehavior from './plugins/invoiceLifecycleBehavior';
+import {defaultPlugins, invoiceLifecycleBehavior, invoiceStatusPlugin} from './plugins';
 
 export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
   bsonType: 'object',
@@ -69,7 +68,7 @@ const schema: Schema<Invoice> = {
 export default class InvoiceModel extends Model {
   static modelName = 'Invoice';
   static schema = schema;
-  static plugins = [...defaultPlugins, invoiceLifecycleBehavior];
+  static plugins = [...defaultPlugins, invoiceStatusPlugin, invoiceLifecycleBehavior];
   static indexes = [
     [{mission: 1, worker: 1}, {unique: true}],
     [{provider: 1, providerId: 1}, {unique: true}]

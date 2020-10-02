@@ -1,6 +1,5 @@
-import type {Document, ForeignRef} from 'src/typings/utils';
-import type {Mission, Position, Enrollment} from 'src/typings';
-import type {Worker, User, Organization} from '@joonca/core-users/src/typings';
+import type {Enrollment, Mission, Organization, Position, User, Worker} from 'src/app';
+import type {Document, ForeignRef} from 'src/utils';
 
 // export interface ApplicationSchema extends ApplicationSchemaStatusProps, CreatedByPluginProps {
 

@@ -1,6 +1,6 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, Schema} from '@mongozest/core';
-import type {Organization} from 'src/typings';
+import type {Organization} from '@joonca/typings';
 import {isEmail, isMobilePhone} from 'validator';
 import defaultPlugins from './plugins/defaultPlugins';
 import {addressSchema, legalEntitySchema} from './schemas';

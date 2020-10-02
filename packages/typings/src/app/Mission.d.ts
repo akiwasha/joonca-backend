@@ -1,6 +1,6 @@
 import {EducationLevel, ExperienceLevel, LanguageLevels, Place} from '@joonca/core-users/src/models/schemas';
 import type {ObjectId} from 'mongodb';
-import type {Document, DateLike} from 'src/typings/utils';
+import type {Document, DateLike} from 'src/utils';
 
 // extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps
 

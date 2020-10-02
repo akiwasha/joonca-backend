@@ -23,7 +23,7 @@ import {
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Timesheet} from 'src/typings';
+import type {Timesheet} from '@joonca/typings';
 import defaultPlugins from './plugins/defaultPlugins';
 
 const router = createRouter();

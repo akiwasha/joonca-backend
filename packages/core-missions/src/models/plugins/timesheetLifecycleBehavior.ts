@@ -6,7 +6,7 @@ import assert from 'assert';
 import createError from 'http-errors';
 import {isPlainObject, pick} from 'lodash';
 import log, {chalkString} from 'src/utils/logger';
-import type {ShortId, Timesheet, TimesheetCorrection, User} from 'src/typings';
+import type {ShortId, Timesheet, TimesheetCorrection, User} from '@joonca/typings';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 
 export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {

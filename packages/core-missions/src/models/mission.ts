@@ -2,7 +2,7 @@
 
 import {languagesSchema} from '@joonca/core-users/src/models/schemas';
 import {Model, Schema} from '@mongozest/core';
-import {Mission} from 'src/typings';
+import {Mission} from '@joonca/typings';
 import defaultPlugins from './plugins/defaultPlugins';
 import missionApplicationBehavior from './plugins/missionApplicationBehavior';
 import missionDatesPlugin from './plugins/missionDatesPlugin';

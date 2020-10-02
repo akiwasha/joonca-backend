@@ -1,5 +1,5 @@
 import {JsonSchema, Model, Schema} from '@mongozest/core';
-import type {Timesheet, TimesheetWorkPeriod} from 'src/typings';
+import type {Timesheet, TimesheetWorkPeriod} from '@joonca/typings';
 import {timesheetHoursPlugin, timesheetLifecycleBehavior, timesheetStatusPlugin} from './plugins';
 import defaultPlugins from './plugins/defaultPlugins';
 

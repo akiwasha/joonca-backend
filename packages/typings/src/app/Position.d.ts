@@ -1,4 +1,4 @@
-import type {Document} from 'src/typings/utils';
+import type {Document} from 'src/utils';
 
 export type Position = Document & {
   name: string;

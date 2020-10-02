@@ -1,10 +1,11 @@
 import {wardenQueue} from '@joonca/service-warden';
+import type {Invoice, User} from '@joonca/typings';
 import assert from 'assert';
-
-import log, {chalkString} from 'src/utils/logger';
 import createError from 'http-errors';
+import log, {chalkString} from 'src/utils/logger';
+import {Model} from '@mongozest/core';
 
-export default function invoiceLifecycleBehavior<TSchema>(model: Model) {
+export const invoiceLifecycleBehavior = <TSchema extends Invoice = Invoice>(model: Model<TSchema>) => {
   const Invoice = model;
   model.post('insert', async (doc: TSchema) => {
     const {_sid: invoiceSid} = doc;
@@ -12,7 +13,7 @@ export default function invoiceLifecycleBehavior<TSchema>(model: Model) {
   });
 
   model.addStatics({
-    toHtml: async (invoiceSid: string, user: {[s: string]: any}) => {
+    toHtml: async (invoiceSid: string, user: User) => {
       assert(invoiceSid, 'Missing required `invoiceSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -26,8 +27,9 @@ export default function invoiceLifecycleBehavior<TSchema>(model: Model) {
       if (!invoice) {
         throw createError(404);
       }
+      // @TODO
       d({invoice});
       return '<html><body><div>Hello World</div></body></html>';
     }
   });
-}
+};

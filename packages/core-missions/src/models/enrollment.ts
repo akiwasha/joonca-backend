@@ -1,6 +1,6 @@
 import {Model, Schema} from '@mongozest/core';
 import shortid from 'shortid';
-import type {Enrollment} from 'src/typings';
+import type {Enrollment} from '@joonca/typings';
 import defaultPlugins from './plugins/defaultPlugins';
 import {enrollmentStatusPlugin, enrollmentLifecycleBehavior} from './plugins';
 

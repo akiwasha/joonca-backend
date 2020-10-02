@@ -1,6 +1,6 @@
 import {Model, Schema} from '@mongozest/core';
 import defaultPlugins from './plugins/defaultPlugins';
-import type {Position} from 'src/typings';
+import type {Position} from '@joonca/typings';
 
 const schema: Schema<Position> = {
   name: {bsonType: 'string', required: true, index: {unique: true}},

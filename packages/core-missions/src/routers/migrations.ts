@@ -4,7 +4,7 @@ import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Enrollment, Timesheet, Position} from 'src/typings';
+import type {Enrollment, Timesheet, Position} from '@joonca/typings';
 
 const router = createRouter();
 export default router;

@@ -1,5 +1,5 @@
 import {Model, SchemaProperties} from '@mongozest/core';
-import type {Application} from 'src/typings';
+import type {Application} from '@joonca/typings';
 import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
 import applicationStatusPlugin from './plugins/applicationStatusPlugin';
 import defaultPlugins from './plugins/defaultPlugins';
