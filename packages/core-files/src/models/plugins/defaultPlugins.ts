@@ -10,7 +10,7 @@ import {
   shortIdPlugin
 } from '@mongozest/plugins';
 
-export default [
+export const defaultPlugins = [
   createdByPlugin,
   lastModifiedPlugin,
   shortIdPlugin,

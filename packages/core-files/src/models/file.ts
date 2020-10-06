@@ -1,30 +1,11 @@
-// https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, ObjectId} from '@mongozest/core';
-import {lastModifiedPlugin, shortIdPlugin} from '@mongozest/plugins';
-import defaultPlugins from './plugins/defaultPlugins';
-// import {isEmail, isMobilePhone} from 'validator';
+import {File} from '@joonca/typings';
+import {Model, Schema} from '@mongozest/core';
+import {fileLifecycleBehavior, fileUploadBehavior} from './behaviors';
+import {defaultPlugins} from './plugins';
 
-import fileUploadBehavior from './behaviors/fileUploadBehavior';
-import fileLifecycleBehavior from './behaviors/fileLifecycleBehavior';
-
-interface FileSchema {
-  fileName: string;
-  originalFileName?: string;
-  mimeType: string;
-  size: number;
-  path: string;
-  originalPath: string;
-  status: 'pending' | 'active' | 'deleted';
-  // s3-like storage
-  uri: string; // `${level}/${owner}/${key}`
-  level: 'public' | 'protected' | 'private';
-  owner: ObjectId;
-  key: string;
-}
-
-export default class File extends Model<FileSchema> {
+export default class FileModel extends Model<File> {
   static modelName = 'File';
-  static schema = {
+  static schema: Schema<File> = {
     fileName: {bsonType: 'string', required: true},
     originalFileName: {bsonType: 'string'},
     mimeType: {bsonType: 'string', required: true},

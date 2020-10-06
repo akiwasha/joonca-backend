@@ -1,24 +1,22 @@
-import {Model} from '@mongozest/core';
-import {has, get, set, isString, isUndefined} from 'lodash';
-import {FilterQuery, UpdateQuery} from 'mongodb';
+import type {File} from '@joonca/typings';
+import {DefaultSchema, Model} from '@mongozest/core';
 import createError from 'http-errors';
+import {get, has, isString, isUndefined, set} from 'lodash';
+import {UpdateQuery} from 'mongodb';
 
-// Handle schema defaults
-export default function schemaFilePlugin<TSchema>(model: Model<TSchema>) {
-  // const {collectionName} = model;
-  const propsWithFile: Map<string, any> = new Map();
-  model.post('initialize:property', (prop: {[s: string]: any} | string, path: string) => {
+export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSchema>): void => {
+  const fileModel = model.otherModel<File>('File');
+
+  const propsWithFile: Map<string, boolean> = new Map();
+  model.post('initialize:property', (prop, path: string) => {
     if (isString(prop) || isUndefined(prop.file)) {
       return;
     }
     propsWithFile.set(path, prop.file);
-    // would require preHooks zIndexes (to execute after)
-    // prop.bsonType = 'boolean';
-    // prop.validate = [isURL, 'invalid url'];
   });
 
   // Handle document insertion
-  model.post('insert', async (insert: TSchema, options, operation) => {
+  model.post('insert', async (operation, insert) => {
     if (!propsWithFile.size) {
       return;
     }
@@ -28,58 +26,59 @@ export default function schemaFilePlugin<TSchema>(model: Model<TSchema>) {
     const propsWithFileArray = Array.from(propsWithFile.entries());
     await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
       const soFar = await promiseSoFar;
-      const [path, options] = entry;
+      const [path, _options] = entry;
       if (has(insert, path)) {
-        const uri = get(insert, path).split('?')[0];
-        const File = model.otherModel('File');
+        const uri = (get(insert, path as keyof TSchema) as string).split('?')[0];
         // Activate pending file
         // @TODO http request to storage service!
-        const {uri: nextUri, createdAt} = await File.activate({uri}, {id: _sid});
+        // @ts-expect-error requires proper model extension
+        const {uri: nextUri, createdAt} = await fileModel.activate({uri}, {id: _sid});
         // Update local uri ref accordingly (@TODO use populated _ids?)
         const docUri = `${nextUri}?t=${createdAt.getTime()}`;
-        await model.updateOne({_id}, {$set: {[path]: docUri}});
+        await fileModel.updateOne({_id}, {$set: {[path]: docUri}});
         set(inserted, path, docUri);
       }
       return soFar;
     }, Promise.resolve());
   });
 
-  model.post(
-    'updateOne',
-    async (filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema> | TSchema, options, operation) => {
-      if (!propsWithFile.size) {
-        return;
-      }
-      const result = operation.get('result');
-      const propsWithFileArray = Array.from(propsWithFile.entries());
-      await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
-        const soFar = await promiseSoFar;
-        const [path, options] = entry;
-        if (has(update.$set, path)) {
-          const uri = get(update.$set, path).split('?')[0];
-          const File = model.otherModel('File');
-          // Activate pending file
-          const foundFile = await model.findOne(filter, {
-            projection: {_sid: 1, [path]: 1}
-          });
-          if (!foundFile) {
-            throw createError(404);
-          }
-          const {_sid, ...doc} = foundFile;
-          const currentDocUri = get(doc, path);
-          const activatedFile = await File.activate({uri}, {id: _sid});
-          const {uri: nextUri, createdAt} = activatedFile;
-          const nextDocUri = `${nextUri}?t=${createdAt.getTime()}`;
-          // Do not loop endlessly processing updates
-          if (nextDocUri === currentDocUri) {
-            return;
-          }
-          // Update local uri ref accordingly (@TODO use populated _ids?)
-          await model.updateOne(filter, {$set: {[path]: nextDocUri}});
+  model.post('update', async (operation, filter, update) => {
+    if (!propsWithFile.size) {
+      return;
+    }
+    const result = operation.get('result');
+    const method = operation.get('method');
+    const propsWithFileArray = Array.from(propsWithFile.entries());
+    await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
+      const soFar = await promiseSoFar;
+      const [path, _options] = entry;
+      if (has(update.$set, path)) {
+        const uri = (get(update.$set, path as keyof TSchema) as string).split('?')[0];
+        // Activate pending file
+        const foundFile = await model.findOne(filter, {
+          projection: {_sid: 1, [path]: 1}
+        });
+        if (!foundFile) {
+          throw createError(404);
+        }
+        const {_sid, ...doc} = foundFile;
+        const currentDocUri = get(doc, path);
+        // @ts-expect-error requires proper model extension
+        const activatedFile = await fileModel.activate({uri}, {id: _sid});
+        const {uri: nextUri, createdAt} = activatedFile;
+        const nextDocUri = `${nextUri}?t=${createdAt.getTime()}`;
+        // Do not loop endlessly processing updates
+        if (nextDocUri === currentDocUri) {
+          return;
+        }
+        // Update local uri ref accordingly (@TODO use populated _ids?)
+        await model.updateOne(filter, {$set: {[path]: nextDocUri}} as UpdateQuery<TSchema>);
+        if (method === 'findOneAndUpdate') {
+          // @ts-expect-error requires fixed FindAndModifyWriteOpResultObject
           set(result.value, path, nextDocUri);
         }
-        return soFar;
-      }, Promise.resolve());
-    }
-  );
-}
+      }
+      return soFar;
+    }, Promise.resolve());
+  });
+};
