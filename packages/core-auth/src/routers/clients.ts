@@ -1,9 +1,7 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
-import createError from 'http-errors';
-import {promisify} from 'util';
 import passport from 'passport';
-import log from 'src/utils/logger';
+import {promisify} from 'util';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
 

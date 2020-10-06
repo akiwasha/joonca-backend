@@ -1,12 +1,9 @@
-// https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model} from '@mongozest/core';
-import {isEmail, isMobilePhone} from 'validator';
+import {Device, DeviceApplication, DeviceNotification, DeviceSystem} from '@joonca/typings';
+import {JsonSchema, Model, Schema} from '@mongozest/core';
+import {deviceCheckInBehavior} from './behaviors';
+import {defaultPlugins, deviceUserAgentPlugin} from './plugins';
 
-import deviceCheckInBehavior from './behaviors/deviceCheckInBehavior';
-import userAgentPlugin from './plugins/userAgentPlugin';
-import defaultPlugins from './plugins/defaultPlugins';
-
-const systemSchema = {
+const deviceSystemSchema: JsonSchema<DeviceSystem> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -17,7 +14,7 @@ const systemSchema = {
   }
 };
 
-const applicationSchema = {
+const deviceApplicationSchema: JsonSchema<DeviceApplication> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -28,7 +25,7 @@ const applicationSchema = {
   }
 };
 
-const notificationsSchema = {
+const deviceNotificationsSchema: JsonSchema<DeviceNotification> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -39,9 +36,9 @@ const notificationsSchema = {
   }
 };
 
-export default class Device extends Model {
+export default class DeviceModel extends Model<Device> {
   static modelName = 'Device';
-  static schema = {
+  static schema: Schema<Device> = {
     udid: {bsonType: 'string', required: true, index: {unique: true}},
     name: {bsonType: 'string'},
     brand: {bsonType: 'string'},
@@ -50,11 +47,11 @@ export default class Device extends Model {
     isEmulator: {bsonType: 'bool'},
     isTablet: {bsonType: 'bool'},
     hasNotch: {bsonType: 'bool'},
-    lastSeenAt: {bsonType: 'date', default: Date.now},
-    system: systemSchema,
-    application: applicationSchema,
-    notifications: notificationsSchema,
+    lastSeenAt: {bsonType: 'date', default: (): Date => new Date()},
+    system: deviceSystemSchema,
+    application: deviceApplicationSchema,
+    notifications: deviceNotificationsSchema,
     isBlocked: {bsonType: 'bool', default: false}
   };
-  static plugins = [userAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
+  static plugins = [deviceUserAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
 }

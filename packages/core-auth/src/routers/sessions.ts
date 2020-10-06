@@ -1,7 +1,7 @@
 // @docs https://github.com/expressjs/multer
 
 import {requireAdminUser, requireUser} from '@joonca/utils-auth';
-import {Request, Response, Router as createRouter} from 'express';
+import {ErrorRequestHandler, Request, Response, Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import passport from 'passport';
 import log from 'src/utils/logger';
@@ -25,7 +25,7 @@ export default router;
 //   res.json({user, session});
 // };
 
-const handleLogInError = async (err: Error, req: Request, res: Response) => {
+const handleLogInError = async (err: Error, req: Request) => {
   const remoteAddress = req.ip;
   const {userAgent = 'n/a'} = req.headers;
   const {username = 'n/a', phoneNumber, email} = req.body;
@@ -49,7 +49,7 @@ router.post(
       const session = {id: sessionID};
       res.json({user, session});
     } catch (err) {
-      await handleLogInError(err, req, res);
+      await handleLogInError(err, req);
     }
     // @NOTE does not call req.logIn
     // passport.authenticate('local', (err, user) => {
@@ -72,7 +72,7 @@ router.post(
       const session = {id: sessionID};
       res.json({user, session});
     } catch (err) {
-      await handleLogInError(err, req, res);
+      await handleLogInError(err, req);
     }
     // @NOTE does not call req.logIn
     // passport.authenticate('local', (err, user) => {
@@ -107,7 +107,7 @@ router.get(
     const User = db.model('User');
     const {sessionID} = req;
     const session = {id: sessionID};
-    const user = await User.findOne(req.user._id, {projection: {password: 0}});
+    const user = await User.findOne(req.user!._id, {projection: {password: 0}});
     log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
     // setTimeout(() => {
     res.json({user, session});

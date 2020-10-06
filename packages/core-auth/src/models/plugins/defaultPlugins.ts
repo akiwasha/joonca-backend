@@ -1,8 +1,9 @@
+import {schemaFilePlugin} from '@joonca/core-files';
 import {
   collectionDefaultsPlugin,
   createdByPlugin,
   lastModifiedPlugin,
-  populatePlugin,
+  populationPlugin,
   schemaCastingPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
@@ -12,9 +13,7 @@ import {
   trimPlugin
 } from '@mongozest/plugins';
 
-import {schemaFilePlugin} from '@joonca/core-files';
-
-export default [
+export const defaultPlugins = [
   createdByPlugin,
   lastModifiedPlugin,
   shortIdPlugin,
@@ -24,7 +23,7 @@ export default [
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
   schemaFilePlugin,
-  populatePlugin,
-  [schemaCastingPlugin, {castDecimalsAsFloats: true}],
+  populationPlugin,
+  schemaCastingPlugin,
   trimPlugin
 ];

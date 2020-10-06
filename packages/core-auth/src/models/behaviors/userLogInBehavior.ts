@@ -1,10 +1,6 @@
+import {User} from '@joonca/typings';
+import {Model, WithId} from '@mongozest/core';
 import createError from 'http-errors';
-import {Request} from 'express';
-// import {Session} from 'express-session';
-// import {Long, Decimal128 as Decimal} from 'mongodb';
-
-// const randomBytesAsync = promisify(randomBytes);
-// d((await randomBytesAsync(2)).readInt16LE());
 
 export const AUTH_USER_PROJECTION = {
   _id: 1,
@@ -17,21 +13,25 @@ export const AUTH_USER_PROJECTION = {
   worker: 1
 };
 
-export default function userLogInBehavior(model) {
+export const userLogInBehavior = (model: Model<User>): void => {
   const User = model;
   model.addStatics({
-    serializeIntoSession: (user: object) => user._id.toString(),
-    deserializeFromSession: async (serializedUser: string, session?: Request.Session) => {
+    serializeIntoSession: (user: WithId<User>) => user._id.toString(),
+    deserializeFromSession: async (serializedUser: string, session?: Express.Session) => {
       const user = await User.findById(serializedUser, {
         projection: AUTH_USER_PROJECTION
       });
       if (!user) {
         if (session) {
-          session.destroy();
+          await new Promise((resolve, reject) => {
+            session.destroy((err) => {
+              err ? reject(err) : resolve();
+            });
+          });
         }
         throw createError(440, `Failed to deserialize user ${serializedUser} from session`);
       }
       return user;
     }
   });
-}
+};

@@ -3,8 +3,12 @@
   "compilerOptions": {
     "baseUrl": "./",
     "paths": {
-      "src/*": ["./src/*"]
+      "src/*": ["./src/*"],
+      "@joonca/typings": ["./../typings/src"],
+      // "@mongozest/core": ["/Users/olivier/Projects/github/mongozest/packages/core/src"],
+      // "@mongozest/plugins": ["/Users/olivier/Projects/github/mongozest/packages/plugins/src"]
     }
   },
-  "include": ["package.json", "src/"]
+  "include": ["src/"],
+  "references": [{"path": "../typings"}]
 }

@@ -1,3 +1,4 @@
+import type {Device} from '@joonca/typings';
 import {requireAdminUser} from '@joonca/utils-auth';
 import {Model} from '@mongozest/core';
 import createResource from '@mongozest/resource';
@@ -19,13 +20,13 @@ router.post(
   })
 );
 
-createResource('Device', {
+createResource<Device>('Device', {
   router,
   middleware: requireAdminUser,
   plugins: defaultPlugins,
   paths: ['/devices', '/users/:user/devices'],
   params: {
-    user: async (_sid: string, model: Model<DeviceSchema>) => {
+    user: async (_sid: string, model: Model<Device>) => {
       const userId = await model.otherModel('User').lazyIdFromSid(_sid);
       if (!userId) {
         throw createError(404);

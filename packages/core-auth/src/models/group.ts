@@ -1,10 +1,10 @@
-import {Model} from '@mongozest/core';
-import defaultPlugins from './plugins/defaultPlugins';
-import {BaseSchema} from '@mongozest/core/lib/schema';
+import {Group} from '@joonca/typings';
+import {Model, Schema} from '@mongozest/core';
+import {defaultPlugins} from './plugins';
 
-export default class Group extends Model {
+export default class GroupModel extends Model<Group> {
   static modelName = 'Group';
-  static schema = {
+  static schema: Schema<Group> = {
     name: {bsonType: 'string', trim: true, required: true, index: {unique: true}}
   };
   static plugins = [...defaultPlugins];

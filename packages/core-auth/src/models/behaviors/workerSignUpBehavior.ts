@@ -1,38 +1,38 @@
 import {notificationsQueue} from '@joonca/bridge-notifications';
+import type {Device, Group, User, UserRole, Worker} from '@joonca/typings';
 import {Model, ObjectId} from '@mongozest/core';
+import to from 'await-to-js';
 import createError from 'http-errors';
 import {IS_DEV, IS_PROD} from 'src/config/env';
 import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
 import {isTestMobilePhone} from '../user';
 
-export default function workerSignUpBehavior(model: Model) {
-  // @TODO postInitialize
+export const workerSignUpBehavior = (model: Model<Worker>): void => {
+  const userModel = model.otherModel<User>('User');
+  const groupModel = model.otherModel<Group>('Group');
+  const deviceModel = model.otherModel<Device>('Device');
   model.addStatics({
-    signUpWorker: async (userInput: object, roleName: string) => {
-      const User = model;
-      const Group = model.otherModel('Group');
+    signUpWorker: async (userInput: User, roleName: UserRole) => {
       // const {User, Group} = model.allModels();
-      const group = await Group.findOne({name: `${roleName}s`}, {projection: {_id: 1}});
+      const group = await groupModel.findOne({name: `${roleName}s`}, {projection: {_id: 1}});
       if (!group) {
         throw createError(404);
       }
       const {_id: groupId} = group;
-      const {ops} = await User.insertOne({
+      const {ops} = await userModel.insertOne({
         ...userInput,
         role: roleName,
-        groups: [groupId],
+        groups: [groupId!],
         isVerified: false
       });
       return ops[0];
     },
     confirmSignUpWorker: async (username: string, verificationCode: string) => {
-      const User = model;
-      // assert(Object.keys(filter).length > 0);
       log.info(
         `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
       );
-      const {value: user} = await User.findOneAndUpdate(
+      const {value: user} = await userModel.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
         {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, verificationAttemptDate: 1, createdAt: 1}}
@@ -42,12 +42,13 @@ export default function workerSignUpBehavior(model: Model) {
       }
       if (IS_PROD) {
         // Rate-limiting throttle
-        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate * 1;
+        // @WTF? probably never happens
+        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate!.getTime();
         if (elapsedTimeSinceLastVerification < 2000) {
           throw createError(429);
         }
         // Rate-limiting max attempts
-        if (user.verificationAttempts > 100) {
+        if (user.verificationAttempts! > 100) {
           throw createError(429);
         }
       }
@@ -58,34 +59,35 @@ export default function workerSignUpBehavior(model: Model) {
         throw createError(403, 'Invalid verification code');
       }
       log.info(`User with username="${username}" successfully confirmed signUp`);
-      const update = await User.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
-      // const {result, matchedCount, modifiedCount} = update;
+      const update = await userModel.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
     },
-    attachDevice: async (userId: ObjectId, deviceId: ObjectId, roleName: string) => {
-      const User = model;
-      const Device = model.otherModel('Device');
-      const {phoneNumber: userPhoneNumber} = await User.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}});
-      const isTestPhoneNumber = IS_DEV || isTestMobilePhone(userPhoneNumber);
-      const verificationCode = isTestPhoneNumber ? userPhoneNumber.slice(-4) : getRandomInt(4);
+    attachDevice: async (userId: ObjectId, deviceId: ObjectId) => {
+      const [err, foundUser] = await to(userModel.findOne({_id: userId}, {projection: {_id: 1, phoneNumber: 1}}));
+      if (err) {
+        throw err;
+      }
+      const {phoneNumber: userPhoneNumber} = foundUser!;
+      const isTestPhoneNumber = IS_DEV || isTestMobilePhone(userPhoneNumber!);
+      const verificationCode = isTestPhoneNumber ? userPhoneNumber!.slice(-4) : getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
       // Transaction
       let result;
       const session = model.startSession();
       session.startTransaction();
       try {
-        const {result: userResult} = await User.updateOne(
+        const {result: userResult} = await userModel.updateOne(
           {_id: userId},
           {$push: {devices: deviceId}, $set: {...verificationPayload}},
           {session}
         );
-        const {result: deviceResult} = await Device.updateOne(
+        const {result: deviceResult} = await deviceModel.updateOne(
           {_id: deviceId},
           {$set: {updatedBy: userId, ownedBy: userId}},
           {session}
         );
-        const foo = await session.commitTransaction();
+        await session.commitTransaction();
         session.endSession();
         result = userResult;
       } catch (err) {
@@ -104,4 +106,4 @@ export default function workerSignUpBehavior(model: Model) {
       return result;
     }
   });
-}
+};

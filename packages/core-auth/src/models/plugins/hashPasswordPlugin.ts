@@ -1,21 +1,20 @@
-import bcrypt from 'bcrypt';
 import {Model} from '@mongozest/core';
-import {FilterQuery, UpdateQuery} from 'mongodb';
+import bcrypt from 'bcrypt';
 
 const DEFAULT_SALT_WORK_FACTOR = 10;
 
-export interface PasswordPluginProps {
+export type PasswordPluginSchema = {
   password: string;
-}
+};
 
-export interface PasswordPluginOptions {
+export type PasswordPluginOptions = {
   rounds?: number;
-}
+};
 
-export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
+export const hashPasswordPlugin = <TSchema extends PasswordPluginSchema>(
   model: Model<TSchema>,
   {rounds = DEFAULT_SALT_WORK_FACTOR}: PasswordPluginOptions = {}
-) {
+): void => {
   const pattern = `^\\$2[ayb]\\$${rounds < 10 ? `0${rounds}` : rounds}\\$.{53}$`;
 
   model.addSchemaProperties({
@@ -27,7 +26,7 @@ export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
     return bcrypt.hash(password, salt);
   };
 
-  model.pre('insert', async (insert: T) => {
+  model.pre('insert', async (_op, insert) => {
     if (insert.password) {
       const {password} = insert;
       if (!password) {
@@ -37,11 +36,12 @@ export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
       insert.password = hashedPassword;
     }
   });
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
-    if (update.$set && update.$set.password) {
-      const {password} = update.$set;
+  model.pre('update', async (_op, _filter, update) => {
+    const setUpdate = update.$set;
+    if (setUpdate && setUpdate.password) {
+      const {password} = setUpdate;
       const hashedPassword = await encryptPassword(password);
-      update.$set.password = hashedPassword;
+      setUpdate.password = hashedPassword;
     }
   });
 
@@ -50,4 +50,4 @@ export default function hashPasswordPlugin<TSchema extends PasswordPluginProps>(
       return bcrypt.compare(actual, expected);
     }
   });
-}
+};

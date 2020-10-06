@@ -1,17 +1,22 @@
+import type {Organization} from '@joonca/typings';
 import log, {chalkString} from '@joonca/utils-logger';
+import {Model, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
+import to from 'await-to-js';
 import createError from 'http-errors';
 import {pick} from 'lodash';
-import {ObjectId} from 'mongodb';
+import {FindOneAndReplaceOption, ObjectId} from 'mongodb';
 
 const ORGANIZATION_SET_FIELDS = ['avatar', 'name', 'legal', 'address', 'contactEmail', 'invoiceEmail'];
 const ORGANIZATION_UNSET_FIELDS = ['avatar'];
 
-export default function userOrganizationBehavior<Tchema>(model: Model) {
-  const User = model;
-
+export const userOrganizationBehavior = (model: Model<Organization>): void => {
   model.addStatics({
-    updateOrganization: async (update: UpdateQuery<TSchema>, organizationId: ObjectId, userId: ObjectId) => {
+    updateOrganization: async (
+      update: WriteableUpdateQuery<Organization>,
+      organizationId: ObjectId,
+      userId: ObjectId
+    ) => {
       const Organization = model.otherModel('Organization');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its organization`);
@@ -34,34 +39,27 @@ export default function userOrganizationBehavior<Tchema>(model: Model) {
       }
 
       // Filter projection to given update
-      const projection = updatedKeys.reduce(
+      const projection = updatedKeys.reduce<NonNullable<FindOneAndReplaceOption<Organization>['projection']>>(
         (soFar, key) => {
           soFar[key] = 1;
           return soFar;
         },
         {_sid: 1}
       );
-      // const projection = updatedKeys.reduce(
-      //   (soFar, key) => {
-      //     const rootKey = key.split('.')[0];
-      //     assert(WORKER_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
-      //     soFar[rootKey] = 1;
-      //     return soFar;
-      //   },
-      //   {_sid: 1}
-      // );
 
-      const {value: updatedOrganization} = await Organization.findOneAndUpdate(
-        {_id: organizationId, ownedBy: userId},
-        sanitizedUpdate,
-        {
+      const [err, result] = await to(
+        Organization.findOneAndUpdate({_id: organizationId, ownedBy: userId}, sanitizedUpdate, {
           returnOriginal: false,
           projection
-        }
+        })
       );
-      delete updatedOrganization._id;
-      // d({updatedOrganization});
-      return updatedOrganization;
+      if (err) {
+        log.debug(err);
+        throw createError(400);
+      }
+
+      delete result!.value!._id;
+      return result!.value!;
     }
   });
-}
+};

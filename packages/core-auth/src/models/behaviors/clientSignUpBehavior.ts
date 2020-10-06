@@ -1,31 +1,37 @@
-// @types
+import type {
+  Client,
+  GeocodeFeature,
+  Group,
+  Mission,
+  MissionDateSlot,
+  MissionStatus,
+  Organization,
+  Position,
+  User,
+  UserRole
+} from '@joonca/typings';
+import {getDerivedPlaceFromFeature} from '@joonca/utils-maps';
 import {Model, ObjectId} from '@mongozest/core';
+import assert from 'assert';
 import to from 'await-to-js';
 import createError from 'http-errors';
-import log from 'src/utils/logger';
-import User from '../user';
-import Group from '../group';
-import {getDerivedPlaceFromFeature} from '@joonca/utils-maps';
-import {IS_PROD, IS_DEV} from 'src/config/env';
-import getRandomInt from 'src/utils/getRandomInt';
-import assert from 'assert';
 import {ClientSession} from 'mongodb';
+import {IS_DEV, IS_PROD} from 'src/config/env';
+import getRandomInt from 'src/utils/getRandomInt';
+import log from 'src/utils/logger';
 
-interface SignUpInput {
-  mission: Record<string, unknown>;
-  organization: Record<string, unknown>;
-  user: Record<string, unknown>;
-}
+export const clientSignUpBehavior = (model: Model<Client>): void => {
+  const clientModel = model;
+  const userModel = clientModel.otherModel<User>('User');
+  const groupModel = clientModel.otherModel<Group>('Group');
+  const organizationModel = clientModel.otherModel<Organization>('Organization');
+  const positionModel = clientModel.otherModel<Position>('Position');
+  const missionModel = clientModel.otherModel<Mission>('Mission');
 
-// @TODO transaction?
-
-export default function clientSignUpBehavior(model: Model<User>): void {
-  const User = model;
-
-  const createUserWithGroup = async (userInput: SignUpInput['user'], roleName: string, session?: ClientSession) => {
-    const username = userInput.email;
+  const createUserWithGroup = async (userInput: User, roleName: UserRole, session?: ClientSession) => {
+    const username = userInput.email as string;
     assert(username, 'Missing `username`');
-    const [findUserErr, foundUser] = await to(User.findOne({username}));
+    const [findUserErr, foundUser] = await to(clientModel.findOne({username}));
     if (findUserErr) {
       throw createError(400);
     }
@@ -33,23 +39,22 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       throw createError(409);
     }
 
-    const Group = model.otherModel('Group') as Model<Group>;
-    const [findGroupErr, group] = await to(Group.findOne({name: `${roleName}s`}, {projection: {_id: 1}}));
+    const [findGroupErr, group] = await to(groupModel.findOne({name: `${roleName}s`}, {projection: {_id: 1}}));
     if (findGroupErr || !group) {
       throw createError(400);
     }
     const {_id: groupId} = group;
 
-    const verificationCode = IS_DEV ? 8888 : getRandomInt(4);
+    const verificationCode = `${IS_DEV ? 8888 : getRandomInt(4)}`;
     const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
     const [userErr, insertResult] = await to(
-      User.insertOne(
+      userModel.insertOne(
         {
           ...userInput,
           ...verificationPayload,
           username,
           role: roleName,
-          groups: [groupId]
+          groups: [groupId!]
         },
         {session}
       )
@@ -58,18 +63,13 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       log.debug(userErr);
       throw createError(400);
     }
-    const [createdUser] = insertResult.ops;
+    const [createdUser] = insertResult!.ops;
     return createdUser;
   };
 
-  type CreateClientInput = {
-    user: ObjectId;
-    organization: ObjectId;
-  };
-  const createClient = async (clientInput: CreateClientInput, session?: ClientSession) => {
-    const Client = model.otherModel('Client');
+  const createClient = async (clientInput: Client, session?: ClientSession) => {
     const {user, organization} = clientInput;
-    const [findClientErr, foundClient] = await to(Client.findOne({user, organization}));
+    const [findClientErr, foundClient] = await to(clientModel.findOne({user, organization}));
     if (findClientErr) {
       throw createError(400, findClientErr);
     }
@@ -78,7 +78,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     }
 
     const [clientErr, insertResult] = await to(
-      Client.insertOne(
+      clientModel.insertOne(
         {
           user,
           organization
@@ -90,21 +90,16 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       log.debug(clientErr);
       throw createError(400);
     }
-    const [createdClient] = insertResult.ops;
+    const [createdClient] = insertResult!.ops;
     return createdClient;
   };
 
-  const createOrganization = async (
-    organizationInput: SignUpInput['organization'],
-    userId: ObjectId,
-    session?: ClientSession
-  ) => {
-    const Organization = model.otherModel('Organization');
+  const createOrganization = async (organizationInput: Organization, userId: ObjectId, session?: ClientSession) => {
     if (!organizationInput?.legal?.number) {
       throw createError(400);
     }
     const {number: legalNumber} = organizationInput.legal;
-    const [findOrganizationErr, foundOrganization] = await to(Organization.findOne({'legal.number': legalNumber}));
+    const [findOrganizationErr, foundOrganization] = await to(organizationModel.findOne({'legal.number': legalNumber}));
     if (findOrganizationErr) {
       throw createError(400);
     }
@@ -112,9 +107,9 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       if (foundOrganization.ownedBy) {
         throw createError(409, 'Existing organization with same legalNumber');
       } else {
-        const [updateOrganizationErr, updateResult] = await to(
-          Organization.updateById(
-            foundOrganization._id,
+        await to(
+          organizationModel.updateById(
+            foundOrganization._id!,
             {
               $set: {
                 ...organizationInput,
@@ -129,7 +124,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     }
 
     const [organizationErr, insertResult] = await to(
-      Organization.insertOne(
+      organizationModel.insertOne(
         {
           ...organizationInput,
           createdBy: userId,
@@ -143,13 +138,12 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       log.debug(organizationErr);
       throw createError(400);
     }
-    const [createdOrganization] = insertResult.ops;
+    const [createdOrganization] = insertResult!.ops;
     return createdOrganization;
   };
 
   const findOrCreatePosition = async (designation: string, userId: ObjectId, session?: ClientSession) => {
-    const Position = model.otherModel('Position') as Model<Position>;
-    const [findPositionErr, foundPosition] = await to(Position.findOne({designation}, {projection: {_id: 1}}));
+    const [findPositionErr, foundPosition] = await to(positionModel.findOne({designation}, {projection: {_id: 1}}));
     if (findPositionErr) {
       throw createError(400);
     }
@@ -158,7 +152,7 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     }
 
     const [insertErr, insertResult] = await to(
-      Position.insertOne(
+      positionModel.insertOne(
         {
           name: '?',
           category: '?',
@@ -175,24 +169,30 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       log.debug(insertErr);
       throw createError(400);
     }
-    const [createdPosition] = insertResult.ops;
+    const [createdPosition] = insertResult!.ops;
     return createdPosition;
   };
 
+  type MissionInput = Mission & {
+    designation: string;
+    location: GeocodeFeature;
+    hours: [number, number][];
+    extraLanguages: string[];
+    dates: Date; // @WTF?
+  };
+
   const createMission = async (
-    missionInput: SignUpInput['mission'],
+    missionInput: MissionInput,
     userId: ObjectId,
-    organization: ObjectId,
+    organizationId: ObjectId,
     session?: ClientSession
   ) => {
-    const Mission = model.otherModel('Mission');
-
     const {
       designation,
       location,
       datesType,
       dates,
-      hoursType,
+      // hoursType,
       hours,
       languageLevels,
       extraLanguages,
@@ -202,17 +202,19 @@ export default function clientSignUpBehavior(model: Model<User>): void {
     const position = await findOrCreatePosition(designation, userId, session);
 
     const place = getDerivedPlaceFromFeature(location);
-    let dateSlots;
-    if (datesType === 'single') {
-      dateSlots = hours.map((hoursSlot) => ({
-        startDate: dates,
-        endDate: dates,
-        startTime: new Date(hoursSlot[0]),
-        endTime: new Date(hoursSlot[1]),
-        ofVariableDuration: false,
-        estimatedDriftHours: 0
-      }));
+
+    if (datesType !== 'single') {
+      throw new Error('@TODO');
     }
+
+    const dateSlots: MissionDateSlot[] = hours.map((hoursSlot) => ({
+      startDate: dates,
+      endDate: dates,
+      startTime: new Date(hoursSlot[0]),
+      endTime: new Date(hoursSlot[1]),
+      ofVariableDuration: false,
+      estimatedDriftHours: 0
+    }));
 
     const allLanguageLevels = {
       ...extraLanguages.reduce((soFar, language) => ({...soFar, [language]: 'B1'}), {}),
@@ -224,22 +226,27 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       dateSlots,
       place,
       languageLevels: allLanguageLevels,
-      status: 'draft',
-      position: position._id,
-      organization,
+      status: 'draft' as MissionStatus,
+      position: position._id!,
+      organization: organizationId,
       createdBy: userId,
       updatedBy: userId,
       ownedBy: userId
     };
 
-    const [missionErr, insertResult] = await to(Mission.insertOne(readyToSaveMission, {session}));
+    const [missionErr, insertResult] = await to(missionModel.insertOne(readyToSaveMission, {session}));
     if (missionErr) {
-      console.dir({missionErr});
       log.error(missionErr);
       throw createError(400);
     }
-    const [createdMission] = insertResult.ops;
+    const [createdMission] = insertResult!.ops;
     return createdMission;
+  };
+
+  type SignUpInput = {
+    user: User;
+    organization: Organization;
+    mission: MissionInput;
   };
 
   // @TODO postInitialize
@@ -249,17 +256,17 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       const session = model.startSession();
       session.startTransaction();
       try {
-        const user = await createUserWithGroup(userInput, 'client', session);
+        const user = await createUserWithGroup(userInput, 'client' as UserRole, session);
         const userId = user._id;
         const {organization: organizationInput} = signUpInput;
         const {_id: organizationId} = await createOrganization(
-          {contactEmail: userInput.email, invoiceEmail: userInput.email, ...organizationInput},
+          Object.assign({contactEmail: userInput.email, invoiceEmail: userInput.email}, organizationInput),
           userId,
           session
         );
         const client = await createClient({user: userId, organization: organizationId}, session);
         const {mission: missionInput} = signUpInput;
-        const mission = await createMission(missionInput, userId, organizationId, session);
+        const mission = await createMission(missionInput, userId, organizationId!, session);
         await session.commitTransaction();
         session.endSession();
         return user;
@@ -270,12 +277,10 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       }
     },
     confirmSignUpClient: async (username: string, verificationCode: string) => {
-      const User = model;
-      // assert(Object.keys(filter).length > 0);
       log.info(
         `Client with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
       );
-      const {value: user} = await User.findOneAndUpdate(
+      const {value: user} = await userModel.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
         {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, verificationAttemptDate: 1, createdAt: 1}}
@@ -285,12 +290,12 @@ export default function clientSignUpBehavior(model: Model<User>): void {
       }
       if (IS_PROD) {
         // Rate-limiting throttle
-        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate * 1;
+        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate!.getTime();
         if (elapsedTimeSinceLastVerification < 2000) {
           throw createError(429);
         }
         // Rate-limiting max attempts
-        if (user.verificationAttempts > 100) {
+        if (user.verificationAttempts! > 100) {
           throw createError(429);
         }
       }
@@ -301,10 +306,10 @@ export default function clientSignUpBehavior(model: Model<User>): void {
         throw createError(403, 'Invalid verification code');
       }
       log.info(`User with username="${username}" successfully confirmed signUp`);
-      const update = await User.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
+      const update = await userModel.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
       // const {result, matchedCount, modifiedCount} = update;
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
     }
   });
-}
+};
