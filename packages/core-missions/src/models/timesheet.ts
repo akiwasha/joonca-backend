@@ -1,7 +1,6 @@
 import {JsonSchema, Model, Schema} from '@mongozest/core';
 import type {Timesheet, TimesheetWorkPeriod} from '@joonca/typings';
-import {timesheetHoursPlugin, timesheetLifecycleBehavior, timesheetStatusPlugin} from './plugins';
-import defaultPlugins from './plugins/defaultPlugins';
+import {defaultPlugins, timesheetHoursPlugin, timesheetLifecycleBehavior, timesheetStatusPlugin} from './plugins';
 
 export const workPeriodSchema: JsonSchema<TimesheetWorkPeriod> = {
   bsonType: 'object',
@@ -35,7 +34,7 @@ const schema: Schema<Timesheet> = {
     minItems: 1,
     items: workPeriodSchema
   },
-  blames: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  blames: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
   wasFullfilled: {bsonType: 'bool', default: false},
   wasBlacklisted: {bsonType: 'bool', default: false},
   correction: {

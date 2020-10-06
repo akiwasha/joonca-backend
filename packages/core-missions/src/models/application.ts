@@ -1,10 +1,8 @@
-import {Model, SchemaProperties} from '@mongozest/core';
 import type {Application} from '@joonca/typings';
-import applicationLifecycleBehavior from './plugins/applicationLifecycleBehavior';
-import applicationStatusPlugin from './plugins/applicationStatusPlugin';
-import defaultPlugins from './plugins/defaultPlugins';
+import {Model, Schema} from '@mongozest/core';
+import {applicationLifecycleBehavior, applicationStatusPlugin, defaultPlugins} from './plugins';
 
-const schema: SchemaProperties<Application> = {
+const schema: Schema<Application> = {
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},

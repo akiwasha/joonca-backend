@@ -2,7 +2,7 @@ import {
   collectionDefaultsPlugin,
   createdByPlugin,
   lastModifiedPlugin,
-  populatePlugin,
+  populationPlugin,
   schemaCastingPlugin,
   schemaDefaultsPlugin,
   schemaIndexesPlugin,
@@ -14,7 +14,7 @@ import {
 
 import {schemaFilePlugin} from '@joonca/core-files';
 
-export default [
+export const defaultPlugins = [
   createdByPlugin,
   lastModifiedPlugin,
   shortIdPlugin,
@@ -24,7 +24,7 @@ export default [
   schemaIndexesPlugin,
   collectionDefaultsPlugin,
   schemaFilePlugin,
-  populatePlugin,
+  populationPlugin,
   [schemaCastingPlugin, {castDecimalsAsFloats: true}],
   trimPlugin
 ];

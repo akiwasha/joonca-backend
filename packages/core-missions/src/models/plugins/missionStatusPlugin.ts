@@ -1,15 +1,13 @@
-// import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import createError from 'http-errors';
-import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
-import {FilterQuery, UpdateQuery} from 'mongodb';
-import {IS_TEST} from 'src/config/env';
 import {
   Mission,
-  MissionOpenStatus,
   MissionClosedStatus,
+  MissionOpenStatus,
   MissionStatus,
   MissionStatusHistoryItem
 } from '@joonca/typings';
+import {JsonSchema, JsonSchemaProperties, Model, ObjectId} from '@mongozest/core';
+import createError from 'http-errors';
+import {IS_TEST} from 'src/config/env';
 
 // Status
 
@@ -25,12 +23,8 @@ const MISSION_CLOSED_STATUS_ENUM: Array<MissionClosedStatus> = [
   'ended' // mission terminée
 ];
 
-// Status defaults
-
 export const MISSION_STATUS_ENUM: Array<MissionStatus> = [...MISSION_OPEN_STATUS_ENUM, ...MISSION_CLOSED_STATUS_ENUM];
 export const MISSION_DEFAULT_STATUS: MissionStatus = 'draft';
-
-// Status history
 
 export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem> = {
   bsonType: 'object',
@@ -54,9 +48,9 @@ export interface MissionSchemaStatusProps {
   isClosed: boolean;
 }
 
-const schemaProps: SchemaProperties<MissionSchemaStatusProps> = {
+const schemaProps: JsonSchemaProperties<MissionSchemaStatusProps> = {
   status: {bsonType: 'string', required: true, enum: MISSION_STATUS_ENUM, default: MISSION_DEFAULT_STATUS},
-  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusDate: {bsonType: 'date', required: true, default: () => new Date()},
   statusHistory: {bsonType: 'array', required: true, items: missionStatusHistoryItemSchema, default: []},
   // Pseudo-Virtuals
   isDraft: {bsonType: 'bool', default: true},
@@ -66,7 +60,7 @@ const schemaProps: SchemaProperties<MissionSchemaStatusProps> = {
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export default function missionStatusPlugin<TSchema extends Mission = Mission>(model: Model<TSchema>) {
+export const missionStatusPlugin = (model: Model<Mission>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: MissionStatus) => {
@@ -96,16 +90,16 @@ export default function missionStatusPlugin<TSchema extends Mission = Mission>(m
   };
 
   // React to status
-  model.pre('insert', async (doc: TSchema) => {
+  model.pre('insert', async (_operation, doc) => {
     const {status = MISSION_DEFAULT_STATUS, statusDate = new Date(), createdBy} = doc;
     Object.assign(doc, {...getVirtualsForStatus(status), statusDate});
     // Relax createdBy constraint during tests
-    const user = IS_TEST && !createdBy ? new ObjectId() : createdBy;
+    const user = IS_TEST && !createdBy ? new ObjectId() : createdBy!;
     doc.statusHistory = [{status, date: statusDate, user}];
   });
 
   // React to status updates
-  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set && update.$set.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {
@@ -116,7 +110,7 @@ export default function missionStatusPlugin<TSchema extends Mission = Mission>(m
       if (!update.$push) {
         update.$push = {};
       }
-      update.$push.statusHistory = {status, date: statusDate, user: updatedBy};
+      update.$push.statusHistory = {status, date: statusDate, user: updatedBy!};
     }
   });
-}
+};

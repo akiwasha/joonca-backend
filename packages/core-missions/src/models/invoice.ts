@@ -1,5 +1,5 @@
 import type {Invoice, InvoiceItem} from '@joonca/typings';
-import {JsonSchema, Model, Schema} from '@mongozest/core';
+import {JsonSchema, Schema, Model} from '@mongozest/core';
 import {defaultPlugins, invoiceLifecycleBehavior, invoiceStatusPlugin} from './plugins';
 
 export const invoiceItemSchema: JsonSchema<InvoiceItem> = {

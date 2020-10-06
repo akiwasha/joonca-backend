@@ -1,5 +1,5 @@
 import {Model, Schema} from '@mongozest/core';
-import defaultPlugins from './plugins/defaultPlugins';
+import {defaultPlugins} from './plugins';
 import type {Position} from '@joonca/typings';
 
 const schema: Schema<Position> = {

@@ -1,18 +1,19 @@
-import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import {notificationsQueue} from '@joonca/bridge-notifications';
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
-import createError from 'http-errors';
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import type {Application, Enrollment, Mission, Timesheet, User} from '@joonca/typings';
+import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
+import {Model, WithId} from '@mongozest/core';
 import assert from 'assert';
-import {Model, OperationMap} from '@mongozest/core';
-import {FilterQuery, CommonOptions, ObjectId} from 'mongodb';
-import {MissionSchema} from '../mission';
-import {ApplicationSchema} from '../application';
-import {EnrollmentSchema} from '../enrollment';
+import createError from 'http-errors';
 
-export default function missionApplicationBehavior<TSchema extends MissionSchema>(model: Model<TSchema>) {
-  const Mission = model;
+export const missionLifecycleBehavior = (model: Model<Mission>): void => {
+  const missionModel = model;
+  const applicationModel = missionModel.otherModel<Application>('Application');
+  const enrollmentModel = missionModel.otherModel<Enrollment>('Enrollment');
+  const timesheetModel = missionModel.otherModel<Timesheet>('Timesheet');
+
   model.addStatics({
-    cancel: async (missionSid: string, user: {[s: string]: any}) => {
+    cancel: async (missionSid: string, user: User) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -22,7 +23,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}) is cancelling mission=${chalkString(missionSid)}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
@@ -38,9 +39,9 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
 
       const nextStatus = 'cancelled';
-      const wasLateCancelled = startsAt.getTime() < new Date().getTime() - 864e5;
+      const wasLateCancelled = startsAt!.getTime() < new Date().getTime() - 864e5;
       // First let's cancel the mission.
-      const {value: updatedValue} = await Mission.findOneAndUpdate(
+      const {value: updatedValue} = await missionModel.findOneAndUpdate(
         {_sid: missionSid},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -53,15 +54,14 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       await notificationsQueue.add('notifyClientAboutCancelledMission', {missionSid});
 
       // Then cancel related applications
-      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       // List applications still active
-      const appplications = await Application.find(
+      const appplications = await applicationModel.find(
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map((application) => application._id);
+      const applicationIds = appplications.map((application) => application._id!);
       // Then update them
-      const {result: applicationsUpdateResult} = await Application.updateMany(
+      const {result: applicationsUpdateResult} = await applicationModel.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: nextStatus, updatedBy: user._id}}
       );
@@ -72,12 +72,14 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       );
 
       // Then cancel related enrollments
-      const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
       // List applications still active
-      const enrollments = await Enrollment.find({mission: missionId, isClosed: false}, {projection: {_id: 1, _sid: 1}});
+      const enrollments = await enrollmentModel.find(
+        {mission: missionId, isClosed: false},
+        {projection: {_id: 1, _sid: 1}}
+      );
       const enrollmentIds = enrollments.map((enrollment) => enrollment._id);
       // Then update them
-      const {result: enrollmentsUpdateResult} = await Enrollment.updateMany(
+      const {result: enrollmentsUpdateResult} = await enrollmentModel.updateMany(
         {_id: {$in: enrollmentIds}},
         {
           $set: {status: nextStatus, updatedBy: user._id},
@@ -97,7 +99,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       return {ok: 1, n: 1};
     },
     // Mission is terminated due to being unscheduled and past
-    terminate: async (missionSid: string, user: {[s: string]: any}) => {
+    terminate: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -107,7 +109,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}) is terminating mission=${chalkString(missionSid)}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
       );
@@ -126,7 +128,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
       const nextStatus = 'terminated';
       // First let's terminate the mission.
-      const {value: updatedValue} = await Mission.findOneAndUpdate(
+      const {value: updatedValue} = await missionModel.findOneAndUpdate(
         {_sid: missionSid, isDraft: false, isClosed: false, status: 'published'},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -140,17 +142,16 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       // await notificationsQueue.add('notifyClientAboutTerminatedMission', {missionSid});
 
       // Then terminate related applications
-      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       const {_id: missionId} = mission;
       // List applications still active // @NOTE boolean flag?
-      const appplications = await Application.find(
-        {mission: missionId, clientStatus: {$in: ['pending', 'reviewing', 'accepted']}},
+      const appplications = await applicationModel.find(
+        {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map((application) => application._id);
-      const applicationSids = appplications.map((application) => application._sid);
+      const applicationIds = appplications.map((application) => application._id!);
+      // const applicationSids = appplications.map((application) => application._sid);
       // Then update them
-      const {result: updateResult} = await Application.updateMany(
+      const {result: updateResult} = await applicationModel.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: nextStatus, updatedBy: user._id}}
       );
@@ -163,7 +164,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       return {ok: 1, n: 1};
     },
     // Mission is closed due to being ended sucessfully
-    end: async (missionSid: string, user: {[s: string]: any}) => {
+    end: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -173,7 +174,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1}}
       );
@@ -189,7 +190,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
       const nextStatus = 'ended';
       // First let's end the mission.
-      const {value: updatedValue} = await Mission.findOneAndUpdate(
+      const {value: updatedValue} = await missionModel.findOneAndUpdate(
         {_sid: missionSid, isClosed: false, status: 'scheduled'},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -202,13 +203,12 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       await notificationsQueue.add('notifyClientAboutEndedMission', {missionSid});
 
       // Then terminate any non-closed applications
-      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
-      const appplications = await Application.find(
+      const appplications = await applicationModel.find(
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
       const applicationIds = appplications.map((application) => application._id);
-      const {result: updateResult} = await Application.updateMany(
+      const {result: updateResult} = await applicationModel.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: 'terminated', updatedBy: user._id}}
       );
@@ -220,7 +220,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       // and close any non-confirmed enrollments
       // @NOTE Can't find a valid scenario where this might be needed!
-      // const Enrollment = Mission.otherModel('Enrollment') as Model<EnrollmentSchema>;
+      // const Enrollment = missionModel.otherModel('Enrollment') as Model<EnrollmentSchema>;
       // const enrollments = await Enrollment.find(
       //   {mission: missionId, status: {$ne: 'confirmed'}},
       //   {projection: {_id: 1, _sid: 1}}
@@ -238,7 +238,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       return {ok: 1, n: 1};
     },
-    publish: async (missionSid: string, user: {[s: string]: any}) => {
+    publish: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -248,7 +248,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}) is publishing mission=${chalkString(missionSid)}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
@@ -263,12 +263,12 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         throw createError(400, 'Mission is already published');
       }
       const {startsAt} = mission;
-      if (startsAt < new Date()) {
+      if (startsAt! < new Date()) {
         throw createError(400, 'Mission startDate is in the past');
       }
 
       // First let's publish the mission.
-      const {value: updatedValue} = await Mission.findOneAndUpdate(
+      const {value: updatedValue} = await missionModel.findOneAndUpdate(
         {_sid: missionSid, isClosed: false},
         {$set: {status: 'published', updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -288,7 +288,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       return {ok: 1, n: 1};
     },
-    schedule: async (missionSid: string, user: {[s: string]: any}) => {
+    schedule: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -298,7 +298,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
         )}) is scheduling mission=${chalkString(missionSid)}`
       );
       // @TODO Use session?
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isClosed: 1, provider: 1}}
       );
@@ -311,7 +311,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
 
       // First let's schedule the mission.
-      const {value: updatedValue} = await Mission.findOneAndUpdate(
+      const {value: updatedValue} = await missionModel.findOneAndUpdate(
         {_sid: missionSid, isClosed: false},
         {$set: {status: 'scheduled', updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -322,17 +322,17 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       log.info(`mission=${chalkString(missionSid)} has been scheduled`);
 
       // Then schedule related applications
-      const Application = Mission.otherModel('Application') as Model<ApplicationSchema>;
       const {_id: missionId} = mission;
       // First list them
-      const appplications = await Application.find(
+      const appplications = await applicationModel.find<WithId<Application[]>>(
         {mission: missionId, clientStatus: 'accepted'},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map((application) => application._id);
-      const applicationSids = appplications.map((application) => application._sid);
+      const applicationIds = appplications.map((application) => application._id!);
+      // @ts-expect-error wtf:_sid?
+      const applicationSids = appplications.map((application) => application._sid!);
       // Then update them
-      const {result: updateResult} = await Application.updateMany(
+      const {result: updateResult} = await applicationModel.updateMany(
         {_id: {$in: applicationIds}},
         {$set: {clientStatus: 'scheduled', updatedBy: user._id}}
       );
@@ -348,7 +348,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       // }
 
       // Notify workers
-      await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
+      await applicationSids.reduce<Promise<Record<string, unknown>>>(async (promiseSoFar, sid) => {
         const soFar = await promiseSoFar;
         soFar[sid] = await notificationsQueue.add('notifyWorkerAboutScheduledMission', {applicationSid: sid});
         return soFar;
@@ -356,18 +356,20 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
 
       return {ok: 1, n: 1};
     },
-    reschedule: async (missionSid: string, missionUpdate: MissionInput = {}, user: {[s: string]: any}) => {
+    reschedule: async (
+      missionSid: string,
+      missionUpdate: Partial<Mission> = {},
+      user: Pick<User, '_id' | 'username'>
+    ) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
-      const Enrollment = Mission.otherModel('Enrollment');
-      const Application = Mission.otherModel('Application');
       const {_id: userId, username} = user;
       log.info(
         `User with id=${chalkString(userId)} (user.username=${chalkString(
           username
         )}) is rescheduling mission=${chalkString(missionSid)}`
       );
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, dateSlots: 1}}
       );
@@ -387,13 +389,13 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       }
 
       // Grab related enrollments/applications
-      const enrollments = await Enrollment.find({mission: missionId}, {projection: {}});
-      const applications = await Application.find({mission: missionId}, {projection: {}});
-      const applicationSids = applications.map((application) => application._sid);
+      const enrollments = await enrollmentModel.find({mission: missionId}, {projection: {}});
+      const applications = await applicationModel.find({mission: missionId}, {projection: {}});
+      const applicationSids = applications.map((application) => application._sid!);
 
       // First process with the update
       // @TODO transaction
-      await Mission.updateOne({_id: missionId}, {$set: missionUpdate});
+      await missionModel.updateOne({_id: missionId}, {$set: missionUpdate});
 
       if (enrollments.length) {
         // Drop enrollments
@@ -402,9 +404,9 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
             enrollments.length
           )} enrollment(s) have been rescheduled and dropped along mission=${chalkString(missionSid)}`
         );
-        await Enrollment.deleteMany({mission: missionId});
+        await enrollmentModel.deleteMany({mission: missionId});
         // Revert applications to a scheduled status and re-open
-        const {result: updateResult} = await Application.updateMany(
+        const {result: updateResult} = await applicationModel.updateMany(
           {mission: missionId, status: 'confirmed'},
           {$set: {workerStatus: 'applying', status: 'scheduled', isClosed: false}}
         );
@@ -414,7 +416,7 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
           )}`
         );
         // Notify workers about the reschedule
-        await applicationSids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, sid: string) => {
+        await applicationSids.reduce<Promise<Record<string, unknown>>>(async (promiseSoFar, sid) => {
           const soFar = await promiseSoFar;
           soFar[sid] = await notificationsQueue.add('notifyWorkerAboutRescheduledMission', {applicationSid: sid});
           return soFar;
@@ -426,23 +428,20 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
   });
 
   // Cascade deletion to applications & providers
-  model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
+  model.pre('delete', async (_operation, filter) => {
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
-    const ids: Array<ObjectId> = docs.map((doc) => doc._id);
-    const Application = model.otherModel('Application') as Model<ApplicationSchema>;
-    const Enrollment = model.otherModel('Enrollment') as Model<EnrollmentSchema>;
-    const Timesheet = model.otherModel('Timesheet') as Model<TimesheetSchema>;
+    const ids = docs.map((doc) => doc._id!);
     // Cascade deletion to children models
-    await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: string) => {
+    await ids.reduce(async (promiseSoFar: Promise<Record<string, unknown>>, id) => {
       const soFar = await promiseSoFar;
-      const {result: applications} = await Application.deleteMany({mission: id});
-      const {result: enrollments} = await Enrollment.deleteMany({mission: id});
-      const {result: timesheets} = await Timesheet.deleteMany({mission: id});
-      soFar[id] = {applications, enrollments, timesheets};
+      const {result: applications} = await applicationModel.deleteMany({mission: id});
+      const {result: enrollments} = await enrollmentModel.deleteMany({mission: id});
+      const {result: timesheets} = await timesheetModel.deleteMany({mission: id});
+      soFar[id.toHexString()] = {applications, enrollments, timesheets};
       return soFar;
     }, Promise.resolve({}));
     // Cascade deletion to providers
-    await docs.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, doc: TSchema) => {
+    await docs.reduce(async (promiseSoFar: Promise<Record<string, unknown>>, doc) => {
       const soFar = await promiseSoFar;
       if (doc.provider === 'ivalis') {
         if (doc.status === 'scheduled') {
@@ -454,4 +453,4 @@ export default function missionApplicationBehavior<TSchema extends MissionSchema
       return soFar;
     }, Promise.resolve({}));
   });
-}
+};

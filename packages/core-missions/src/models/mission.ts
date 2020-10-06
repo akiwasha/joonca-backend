@@ -1,13 +1,15 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 
 import {languagesSchema} from '@joonca/core-users/src/models/schemas';
-import {Model, Schema} from '@mongozest/core';
 import {Mission} from '@joonca/typings';
-import defaultPlugins from './plugins/defaultPlugins';
-import missionApplicationBehavior from './plugins/missionApplicationBehavior';
-import missionDatesPlugin from './plugins/missionDatesPlugin';
-import missionLifecycleBehavior from './plugins/missionLifecycleBehavior';
-import missionStatusPlugin from './plugins/missionStatusPlugin';
+import {Model, Schema} from '@mongozest/core';
+import {
+  defaultPlugins,
+  missionApplicationBehavior,
+  missionDatesPlugin,
+  missionLifecycleBehavior,
+  missionStatusPlugin
+} from './plugins';
 import {dateSlotSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
 
 export const MISSION_DEFAULTS = {
@@ -80,10 +82,10 @@ const schema: Schema<Mission> = {
   providerId: {bsonType: 'string', required: false, default: '${_sid}'},
 
   // Skills
-  basicActivities: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
-  specificActivities: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
-  basicSkills: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
-  specificSkills: {bsonType: 'array', items: {type: 'string'}, required: false, default: []}
+  basicActivities: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
+  specificActivities: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
+  basicSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
+  specificSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []}
 };
 
 // export default createModel('Mission', {schema, plugins, indexes});

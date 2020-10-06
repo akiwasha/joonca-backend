@@ -1,26 +1,16 @@
+import type {Mission, MissionDateSlot, MissionDateSlotsVirtuals, MissionOtherVirtuals} from '@joonca/typings';
 import {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs from 'dayjs';
 import {isUndefined} from 'lodash';
-import {FilterQuery, UpdateQuery} from 'mongodb';
-import {DateSlot} from 'src/models/schemas';
 import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
-import {MissionSchema, MISSION_DEFAULTS} from '../mission';
-// import createError from 'http-errors';
+import {MISSION_DEFAULTS} from '../mission';
 
-export interface MissionSchemaDatesProps {
-  startsAt: Date;
-  endsAt: Date;
-  dayCount: number;
-  hourCount: number;
-  enrollmentDeadline: Date;
-  meetingTime: Date;
-}
-
-export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot> = []) => {
+export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Required<MissionDateSlotsVirtuals> => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
-  const dateSlotsDetails = dateSlots.reduce(
-    (soFar: {[s: string]: any}, dateSlot: DateSlot) => {
+  assert(dateSlots.length > 0, 'Invalid dateSlots.length === 0');
+  const dateSlotsDetails = dateSlots.reduce<Required<MissionDateSlotsVirtuals>>(
+    (soFar, dateSlot) => {
       const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
       assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
 
@@ -57,12 +47,14 @@ export const reduceDateSlotsDetails = (dateSlots: Array<DateSlot> = []) => {
 
       return soFar;
     },
-    {startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0}
+    ({startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0} as unknown) as Required<
+      MissionDateSlotsVirtuals
+    >
   );
   // Checks
   assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt), 'Invalid dateSlotsDetails.startsAt');
   assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt), 'Invalid dateSlotsDetails.endsAt');
-  return dateSlotsDetails as MissionSchemaDatesProps;
+  return dateSlotsDetails;
 };
 
 const reduceOtherVirtuals = ({
@@ -70,17 +62,21 @@ const reduceOtherVirtuals = ({
   dateSlots,
   enrollmentDeadlineHours,
   meetingTimeMinutes
-}: Partial<MissionSchema>) => {
+}: Required<Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>>): Required<
+  MissionOtherVirtuals
+> => {
   const enrollmentDeadline = dayjs(startsAt)
     .subtract(enrollmentDeadlineHours || 0, 'hour')
     .toDate();
-  const meetingTime = dayjs(startsAt).subtract(meetingTimeMinutes || 0, 'minute');
+  const meetingTime = dayjs(startsAt)
+    .subtract(meetingTimeMinutes || 0, 'minute')
+    .toDate();
   const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
   const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
   return {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours};
 };
 
-export default function missionDatesPlugin<TSchema extends MissionSchema>(model: Model<TSchema>) {
+export const missionDatesPlugin = (model: Model<Mission>): void => {
   model.addSchemaProperties({
     startsAt: {bsonType: 'date', required: true},
     endsAt: {bsonType: 'date', required: true},
@@ -92,7 +88,7 @@ export default function missionDatesPlugin<TSchema extends MissionSchema>(model:
     meetingTime: {bsonType: 'date', required: true}
   });
 
-  model.pre('insert', async (insert: TSchema) => {
+  model.pre('insert', async (_operation, insert) => {
     const {
       dateSlots,
       enrollmentDeadlineHours = MISSION_DEFAULTS.enrollmentDeadlineHours,
@@ -117,7 +113,7 @@ export default function missionDatesPlugin<TSchema extends MissionSchema>(model:
     });
   });
 
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('update', async (_op, _filter, update) => {
     if (update.$set && update.$set.dateSlots) {
       const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = update.$set;
       const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
@@ -141,4 +137,4 @@ export default function missionDatesPlugin<TSchema extends MissionSchema>(model:
       });
     }
   });
-}
+};

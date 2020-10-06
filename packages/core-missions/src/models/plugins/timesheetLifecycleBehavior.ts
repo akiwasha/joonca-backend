@@ -1,22 +1,22 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
-import {Model} from '@mongozest/core';
-// import {ObjectId} from 'mongodb';
+import {Enrollment, ShortId, Timesheet, TimesheetCorrection, User} from '@joonca/typings';
+import {Input, Model, Populated, Vacated} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import {isPlainObject, pick} from 'lodash';
 import log, {chalkString} from 'src/utils/logger';
-import type {ShortId, Timesheet, TimesheetCorrection, User} from '@joonca/typings';
-import {notificationsQueue} from '@joonca/bridge-notifications';
 
-export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {
-  const TimesheetModel = model;
+export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
+  const timesheetModel = model;
+  const enrollmentModel = model.otherModel<Enrollment>('Enrollment');
 
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
     workerCorrect: async (
       timesheetSid: ShortId,
-      user: Pick<User, '_id' | 'username' | 'worker'>,
+      user: Pick<Populated<User>, '_id' | 'username' | 'worker'>,
       correction: Partial<TimesheetCorrection>
     ) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
@@ -43,7 +43,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
         endDate: /Z$/.test(endDate) ? endDate : `${endDate}Z`
       }));
       // Fetch and check timesheet
-      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
+      const timesheet = await timesheetModel.findOne({_sid: timesheetSid});
       if (!timesheet) {
         throw createError(404);
       }
@@ -58,7 +58,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       }
 
       // Perform operation
-      const {result} = await TimesheetModel.updateOne(
+      const {result} = await timesheetModel.updateOne(
         {_sid: timesheetSid},
         {
           $set: {
@@ -87,7 +87,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    workerValidate: async (timesheetSid: ShortId, user: Pick<User, '_id' | 'username' | 'worker'>) => {
+    workerValidate: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'worker'>) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -101,7 +101,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
         throw createError(400, 'Missing worker IBAN');
       }
       // Fetch and check timesheet
-      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
+      const timesheet = await timesheetModel.findOne<Vacated<Timesheet>>({_sid: timesheetSid});
       if (!timesheet) {
         throw createError(404);
       }
@@ -112,7 +112,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       }
 
       // Perform operation
-      const {result} = await TimesheetModel.updateOne(
+      const {result} = await timesheetModel.updateOne(
         {_sid: timesheetSid},
         {
           $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId}
@@ -128,8 +128,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       );
 
       // Close enrollment
-      const Enrollment = TimesheetModel.otherModel('Enrollment');
-      const {result: enrollmentResult} = await Enrollment.updateOne(
+      const {result: enrollmentResult} = await enrollmentModel.updateOne(
         {_id: enrollmentId},
         {
           $set: {status: 'completed', updatedBy: userId}
@@ -151,7 +150,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    clientSend: async (timesheetSid: ShortId, user: Pick<User, '_id' | 'username' | 'client'>) => {
+    clientSend: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'client'>) => {
       const {_id: userId, username} = user;
       assert(user.client, 'Missing required `user.client`');
       const {_id: clientId} = user.client;
@@ -159,7 +158,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is sending a new timesheet`
       );
       // Fetch and check timesheet
-      const timesheet = await TimesheetModel.findOne({_sid: timesheetSid});
+      const timesheet = await timesheetModel.findOne<Vacated<Timesheet>>({_sid: timesheetSid});
       if (!timesheet) {
         throw createError(404);
       }
@@ -175,7 +174,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
 
       try {
         // Perform operation
-        const {result} = await TimesheetModel.updateOne(
+        const {result} = await timesheetModel.updateOne(
           {_sid: timesheetSid},
           {
             $set: {status: nextStatus, statusRole: 'client', updatedBy: userId}
@@ -192,7 +191,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
         );
 
         // Update enrollment
-        const Enrollment = TimesheetModel.otherModel('Enrollment');
+        const Enrollment = timesheetModel.otherModel('Enrollment');
         const {result: enrollmentResult} = await Enrollment.updateOne(
           {_id: enrollmentId},
           {
@@ -218,7 +217,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       return {ok: 1, n: 1};
     },
     // @NOTE A client is creating a new timesheet
-    clientCreate: async (user: Pick<User, '_id' | 'username' | 'client'>, body: Partial<Timesheet>) => {
+    clientCreate: async (user: Pick<Populated<User>, '_id' | 'username' | 'client'>, body: Input<Timesheet>) => {
       const {_id: userId, username} = user;
       assert(user.client, 'Missing required `user.client`');
       const {_id: clientId} = user.client;
@@ -226,14 +225,16 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is creating a new timesheet`
       );
       const {enrollment: enrollmentSid, wasFullfilled, wasBlacklisted, ...otherProps} = body;
-      const enrollment = await TimesheetModel.otherModel('Enrollment').findOne(
-        {_sid: enrollmentSid},
-        {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1}}
-      );
+      const enrollment = await timesheetModel
+        .otherModel('Enrollment')
+        .findOne<Vacated<Enrollment>>(
+          {_sid: enrollmentSid},
+          {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1}}
+        );
       if (!enrollment) {
         throw createError(404);
       }
-      const {status} = enrollment;
+      // const {status} = enrollment;
       // if (status !== 'confirmed') {
       //   throw createError(412, `Unhandled status="${status}"`);
       // }
@@ -244,15 +245,14 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
       try {
         if (wasFullfilled) {
           // Insert new timesheet
-          const {ops} = await TimesheetModel.insertOne(
+          const {ops} = await timesheetModel.insertOne(
             {
-              blames: [],
               wasFullfilled,
               wasBlacklisted,
               ...otherProps,
               ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
               status: 'draft',
-              enrollment: enrollment._id,
+              enrollment: enrollment._id!,
               worker: enrollment.worker,
               user: enrollment.user
             },
@@ -263,7 +263,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
           timesheetSid = timesheet._sid;
         }
         // Update enrollment
-        const {result: updateEnrollmentResult} = await TimesheetModel.otherModel('Enrollment').updateOne(
+        const {result: updateEnrollmentResult} = await timesheetModel.otherModel('Enrollment').updateOne(
           {_id: enrollment._id},
           {
             $set: {
@@ -289,7 +289,7 @@ export const timesheetLifecycleBehavior = <TSchema extends Timesheet = Timesheet
 };
 
 /*
-
+IVALIS
 correction acceptée -> "pending": true à "pending": false -> validate
 correction supprimée -> plus d'idExternal dans la liste
 correction modifiée -> "pending": false -> mais différente

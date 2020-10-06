@@ -1,15 +1,19 @@
-import {notificationsQueue} from '@joonca/bridge-notifications';
-import log, {chalkString} from 'src/utils/logger';
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
-// import {ObjectId} from 'mongodb';
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import {
+  Application,
+  ApplicationClientStatus,
+  ApplicationWorkerStatus,
+  Enrollment,
+  Mission,
+  ObjectId,
+  User
+} from '@joonca/typings';
+import {FilterQuery, Model, Populated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
-
 import {createUTCDate} from 'src/utils/date';
-
-import {MissionSchema} from '../mission';
-import {ApplicationSchema} from '../application';
+import log, {chalkString} from 'src/utils/logger';
 
 const MISSION_QUERY_PROJECTION = {
   _id: 1,
@@ -26,10 +30,12 @@ const MISSION_QUERY_PROJECTION = {
   providerId: 1
 };
 
-export default function applicationLifecycleBehavior(model: Model) {
-  const Application = model;
+export const applicationLifecycleBehavior = (model: Model<Application>): void => {
+  const applicationModel = model;
+  const missionModel = applicationModel.otherModel<Mission>('Mission');
+  const enrollmentModel = applicationModel.otherModel<Enrollment>('Enrollment');
 
-  const validateMission = (mission: MissionSchema, {checkEnrollmentDate = false} = {}): void => {
+  const validateMission = (mission: Mission | null, {checkEnrollmentDate = false} = {}): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');
@@ -42,12 +48,12 @@ export default function applicationLifecycleBehavior(model: Model) {
     // Deadline?
     const {enrollmentDeadline} = mission;
     const currentDate = createUTCDate();
-    if (currentDate.getTime() > enrollmentDeadline.getTime()) {
+    if (enrollmentDeadline && currentDate.getTime() > enrollmentDeadline.getTime()) {
       throw createError(400, 'Enrollment deadline passed');
     }
   };
 
-  const validateApplication = (application: object): void => {
+  const validateApplication = (application: Populated<Application> | null): void => {
     // Missing?
     if (!application) {
       throw createError(404, 'Application not found');
@@ -59,56 +65,47 @@ export default function applicationLifecycleBehavior(model: Model) {
     }
   };
 
-  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDate = false} = {}) => {
-    const Mission = Application.otherModel('Mission');
-    const mission = await Mission.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
+  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDate = false} = {}): Promise<Mission> => {
+    const mission = await missionModel.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
     validateMission(mission, {checkEnrollmentDate});
-    return mission;
+    return mission!;
   };
 
-  const checkApplicationBySid = async (applicationSid: string): Promise<ApplicationSchema> => {
-    const application = await Application.findOne(
+  const checkApplicationBySid = async (applicationSid: string): Promise<Populated<Application>> => {
+    const application = await applicationModel.findOne<Populated<Application>>(
       {_sid: applicationSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
     );
     // Check if not missing nor closed
     validateApplication(application);
     // Check if not missing nor closed nor deadline passed
-    validateMission(application.mission);
-    return application;
+    validateMission(application!.mission);
+    return application!;
   };
 
   const setWorkerStatus = async (
-    query: {_id: ObjectId},
-    status: string,
-    extraUpdate: Partial<ApplicationSchema> = {}
+    query: FilterQuery<Application>,
+    status: ApplicationWorkerStatus,
+    extraUpdate: Partial<Application> = {}
   ) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
-    return await Application.updateOne(
-      query,
-      {
-        $set: {workerStatus: status, workerStatusDate: date, ...extraUpdate}
-      },
-      {returnOriginal: false}
-    );
+    return await applicationModel.updateOne(query, {
+      $set: {workerStatus: status, workerStatusDate: date, ...extraUpdate}
+    });
   };
 
-  const setClientStatus = async (query: {_id: ObjectId}, status: string, userId: ObjectId) => {
+  const setClientStatus = async (query: FilterQuery<Application>, status: string, userId: ObjectId) => {
     const date = new Date();
     assert(query && query._id, 'Required identifying query');
-    return await Application.updateOne(
-      query,
-      {
-        $set: {clientStatus: status, clientStatusDate: date, updatedBy: userId}
-      },
-      {returnOriginal: false}
-    );
+    return await applicationModel.updateOne(query, {
+      $set: {clientStatus: status as ApplicationClientStatus, clientStatusDate: date, updatedBy: userId}
+    });
   };
 
   model.addStatics({
     // @NOTE A worker is posting a new application for a mission
-    workerApply: async (missionSid: string, user: {[s: string]: any}) => {
+    workerApply: async (missionSid: string, user: Populated<User>) => {
       assert(missionSid, 'Missing required `missionSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -123,26 +120,27 @@ export default function applicationLifecycleBehavior(model: Model) {
       // @TODO handle errors gracefully
       const Worker = model.otherModel('Worker');
       // Check if able to apply
+      // @ts-expect-error requires model declaration merging
       await Worker.checkIfAllowedToApply(workerId);
 
-      const {ops} = await Application.insertOne({
-        mission: missionId,
+      const {ops} = await applicationModel.insertOne({
+        mission: missionId!,
         position,
         organization,
-        worker: workerId,
-        statusHistory: [{status: 'applying', role: 'worker', date}],
+        worker: workerId!,
+        statusHistory: [{status: 'applying', role: 'worker', date, user: userId!}],
         workerStatusDate: date,
         workerStatus: 'applying',
         clientStatusDate: date,
         clientStatus: 'pending',
-        user: userId
-      });
+        user: userId!
+      } as Application);
       const application = ops[0];
       await notificationsQueue.add('notifyClientAboutNewApplication', {applicationSid: application._sid});
       return {ok: 1, application: application._sid};
     },
     // @NOTE A worker is cancelling an existing application for a mission
-    workerCancel: async (applicationSid: string, user: {[s: string]: any}) => {
+    workerCancel: async (applicationSid: string, user: Populated<User>) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -156,13 +154,13 @@ export default function applicationLifecycleBehavior(model: Model) {
       const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
       // Check required statuses
-      if (!['applying', 'confirmed'].includes(workerStatus)) {
+      if (!['applying', 'confirmed'].includes(workerStatus!)) {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
       // Perform operation
       // @NOTE auto-terminate application client-side
       const date = new Date();
-      const {result} = await Application.updateOne(
+      const {result} = await applicationModel.updateOne(
         {_id: applicationId, clientStatus, workerStatus},
         {
           $set: {
@@ -172,8 +170,7 @@ export default function applicationLifecycleBehavior(model: Model) {
             clientStatusDate: date,
             updatedBy: userId
           }
-        },
-        {returnOriginal: false}
+        }
       );
       if (!result.n) {
         throw createError(412);
@@ -187,7 +184,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is confirming an accepted application for a mission
-    workerConfirm: async (applicationSid: string, user: {[s: string]: any}) => {
+    workerConfirm: async (applicationSid: string, user: Populated<User>) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -201,7 +198,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, clientStatus, workerStatus} = application;
       // Check required statuses
-      if (!['scheduled'].includes(clientStatus)) {
+      if (!['scheduled'].includes(clientStatus!)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       if (workerStatus === 'confirmed') {
@@ -211,23 +208,26 @@ export default function applicationLifecycleBehavior(model: Model) {
       // Create actual enrollment
       // @NOTE This step can fail in case of conflicting enrollment (hence the order)
       const {mission, position, organization} = application;
-      const {_id: missionId, _sid: missionSid} = mission;
-      const Enrollment = Application.otherModel('Enrollment');
-      const {ops} = await Enrollment.insertOne({
+      const {_id: missionId} = mission;
+      const {ops} = await enrollmentModel.insertOne({
         application: applicationId,
-        mission: missionId,
+        mission: missionId!,
         position,
         organization,
-        worker: workerId,
+        worker: workerId!,
         user: userId
       });
       const enrollment = ops[0];
 
       // Perform operation
-      const {result} = await setWorkerStatus({_id: applicationId, clientStatus, workerStatus}, 'confirmed', {
-        updatedBy: userId,
-        enrollment: enrollment._id
-      });
+      const {result} = await setWorkerStatus(
+        {_id: applicationId, clientStatus, workerStatus} as FilterQuery<Application>,
+        'confirmed',
+        {
+          updatedBy: userId,
+          enrollment: enrollment._id
+        }
+      );
       if (!result.n) {
         throw createError(412);
       }
@@ -246,9 +246,9 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is archiving a closed application for a mission
-    workerArchive: async (applicationSid: string, user: {[s: string]: any}) => {
+    workerArchive: async (applicationSid: string, user: Populated<User>) => {
       assert(applicationSid, 'Missing required `applicationSid`');
-      const {_id: userId, username} = user;
+      const {username} = user;
       assert(user.worker, 'Missing required `user.worker`');
       const {_id: workerId} = user.worker;
       log.info(
@@ -257,22 +257,24 @@ export default function applicationLifecycleBehavior(model: Model) {
         )}) is archiving application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
-      const application = await Application.findOne(
+      const application = await applicationModel.findOne(
         {_sid: applicationSid},
         {population: {mission: MISSION_QUERY_PROJECTION}}
       );
+      if (!application) {
+        throw createError(404);
+      }
       const {_id: applicationId, isClosed} = application;
       // Check required statuses
       if (!isClosed) {
         throw createError(412, `Can't archive an open application`);
       }
       // Perform operation
-      const {result} = await Application.updateOne(
+      const {result} = await applicationModel.updateOne(
         {_id: applicationId, isClosed: true},
         {
           $set: {isArchivedByWorker: true}
-        },
-        {returnOriginal: false}
+        }
       );
       if (!result.n) {
         throw createError(412);
@@ -285,7 +287,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     // @NOTE A client is accepting an existing application from a worker
-    clientAccept: async (applicationSid: string, user: {[s: string]: any}) => {
+    clientAccept: async (applicationSid: string, user: WithId<User>) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
       log.info(
@@ -301,11 +303,11 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      if (!['pending', 'reviewing', 'rejected'].includes(clientStatus)) {
+      if (!['pending', 'reviewing', 'rejected'].includes(clientStatus!)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       // Determine next status
-      const existingAcceptedApplicationsCount = await Application.countDocuments({
+      const existingAcceptedApplicationsCount = await applicationModel.countDocuments({
         mission: missionId,
         clientStatus: {$in: ['accepted', 'scheduled']}
       });
@@ -333,7 +335,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     // @NOTE A client is rejecting an existing application from a worker
-    clientReject: async (applicationSid: string, user: {[s: string]: any}) => {
+    clientReject: async (applicationSid: string, user: WithId<User>) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       const {_id: userId, username} = user;
       log.info(
@@ -348,12 +350,12 @@ export default function applicationLifecycleBehavior(model: Model) {
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      if (!['pending', 'reviewing', 'accepted'].includes(clientStatus)) {
+      if (!['pending', 'reviewing', 'accepted'].includes(clientStatus!)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       const nextStatus = 'rejected';
       // Perform operation
-      const {result} = await setClientStatus({_id: applicationId, clientStatus, workerStatus}, nextStatus, userId);
+      const {result} = await setClientStatus({_id: applicationId!, clientStatus, workerStatus}, nextStatus, userId);
       if (!result.n) {
         throw createError(412);
       }
@@ -366,7 +368,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     },
     // Application is terminated due to being unscheduled and past
-    terminate: async (applicationSid: string, user: {[s: string]: any}) => {
+    terminate: async (applicationSid: string, user: User) => {
       assert(applicationSid, 'Missing required `applicationSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -376,7 +378,7 @@ export default function applicationLifecycleBehavior(model: Model) {
         )}) is terminating application=${chalkString(applicationSid)}`
       );
       // @TODO Use session?
-      const application = await Application.findOne(
+      const application = await applicationModel.findOne(
         {_sid: applicationSid},
         {projection: {_id: 1, status: 1, isClosed: 1}}
       );
@@ -389,7 +391,7 @@ export default function applicationLifecycleBehavior(model: Model) {
       }
       const nextStatus = 'terminated';
       // First let's terminate the mission.
-      const {value: updatedValue} = await Application.findOneAndUpdate(
+      const {value: updatedValue} = await applicationModel.findOneAndUpdate(
         {_sid: applicationSid, isClosed: false},
         {$set: {clientStatus: nextStatus, updatedBy: userId}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
@@ -405,4 +407,4 @@ export default function applicationLifecycleBehavior(model: Model) {
       return {ok: 1, n: 1};
     }
   });
-}
+};

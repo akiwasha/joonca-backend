@@ -1,13 +1,14 @@
-import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
-import type {FilterQuery, UpdateQuery} from 'mongodb';
-import type {Timesheet} from '@joonca/typings';
+import type {
+  Timesheet,
+  TimesheetClosedStatus,
+  TimesheetOpenedStatus,
+  TimesheetStatus,
+  TimesheetStatusHistoryItem
+} from '@joonca/typings';
+import {JsonSchema, JsonSchemaProperties, Model, ObjectId} from '@mongozest/core';
 import assert from 'assert';
 
 // Status
-
-type TimesheetOpenedStatus = 'draft' | 'submitted' | 'corrected' | 'updated' | 'reverted';
-type TimesheetClosedStatus = 'validated';
-export type TimesheetStatus = TimesheetOpenedStatus | TimesheetClosedStatus;
 
 const TIMESHEET_OPENED_STATUS_ENUM: Array<TimesheetOpenedStatus> = [
   'draft', // brouillon
@@ -20,22 +21,11 @@ const TIMESHEET_CLOSED_STATUS_ENUM: Array<TimesheetClosedStatus> = [
   'validated' // validée
 ];
 
-// Status defaults
-
 export const TIMESHEET_STATUS_ENUM: Array<TimesheetStatus> = [
   ...TIMESHEET_OPENED_STATUS_ENUM,
   ...TIMESHEET_CLOSED_STATUS_ENUM
 ];
 export const TIMESHEET_DEFAULT_STATUS: TimesheetStatus = 'draft';
-
-// Status history schema
-
-export type TimesheetStatusHistoryItem = {
-  status: TimesheetStatus;
-  date: Date;
-  role: 'client' | 'worker';
-  user: ObjectId;
-};
 
 export const timesheetStatusHistoryItemSchema: JsonSchema<TimesheetStatusHistoryItem> = {
   bsonType: 'object',
@@ -62,9 +52,9 @@ export type TimesheetStatusPluginProps = {
   validatedAt: Date;
 };
 
-const schemaProps: SchemaProperties<TimesheetStatusPluginProps> = {
+const schemaProps: JsonSchemaProperties<TimesheetStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: TIMESHEET_STATUS_ENUM, default: TIMESHEET_DEFAULT_STATUS},
-  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusDate: {bsonType: 'date', required: true, default: () => new Date()},
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   statusBy: {bsonType: 'objectId', ref: 'User', required: true, default: '${user}'},
   statusHistory: {bsonType: 'array', required: true, items: timesheetStatusHistoryItemSchema, default: []},
@@ -75,7 +65,7 @@ const schemaProps: SchemaProperties<TimesheetStatusPluginProps> = {
   validatedAt: {bsonType: 'date'}
 };
 
-export const timesheetStatusPlugin = <TSchema extends Timesheet = Timesheet>(model: Model<TSchema>): void => {
+export const timesheetStatusPlugin = (model: Model<Timesheet>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: TimesheetStatus) => {
@@ -89,15 +79,15 @@ export const timesheetStatusPlugin = <TSchema extends Timesheet = Timesheet>(mod
   };
 
   // Insertion virtuals
-  model.pre('insert', async (doc: TSchema) => {
+  model.pre('insert', async (_operation, doc) => {
     const {status = TIMESHEET_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = doc;
     Object.assign(doc, getVirtualsForStatus(status));
-    doc.statusHistory = [{status, role: statusRole, date: statusDate, user}];
-    doc.createdByRole = statusRole;
+    doc.statusHistory = [{status, role: statusRole!, date: statusDate, user}];
+    // doc.createdByRole = statusRole;
   });
 
   // Update virtuals
-  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set && update.$set.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {

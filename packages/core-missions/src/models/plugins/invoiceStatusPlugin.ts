@@ -1,6 +1,3 @@
-import {Model, JsonSchema, SchemaProperties} from '@mongozest/core';
-import type {FilterQuery, UpdateQuery} from 'mongodb';
-// import type {Invoice} from '@joonca/typings';
 import type {
   Invoice,
   InvoiceClosedStatus,
@@ -9,9 +6,8 @@ import type {
   InvoiceStatusHistoryItem,
   InvoiceStatusPluginProps
 } from '@joonca/typings';
+import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 import assert from 'assert';
-
-// Status
 
 const INVOICE_OPENED_STATUS_ENUM: Array<InvoiceOpenedStatus> = [
   'draft', // brouillon
@@ -23,12 +19,8 @@ const INVOICE_CLOSED_STATUS_ENUM: Array<InvoiceClosedStatus> = [
   'cancelled' // supprimé / avoir?
 ];
 
-// Status defaults
-
 export const INVOICE_STATUS_ENUM: Array<InvoiceStatus> = [...INVOICE_OPENED_STATUS_ENUM, ...INVOICE_CLOSED_STATUS_ENUM];
 export const INVOICE_DEFAULT_STATUS: InvoiceStatus = 'draft';
-
-// Status history schema
 
 export const invoiceStatusHistoryItemSchema: JsonSchema<InvoiceStatusHistoryItem> = {
   bsonType: 'object',
@@ -43,9 +35,9 @@ export const invoiceStatusHistoryItemSchema: JsonSchema<InvoiceStatusHistoryItem
 
 // Actual plugin schema
 
-const schemaProps: SchemaProperties<InvoiceStatusPluginProps> = {
+const schemaProps: JsonSchemaProperties<InvoiceStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: INVOICE_STATUS_ENUM, default: INVOICE_DEFAULT_STATUS},
-  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusDate: {bsonType: 'date', required: true, default: () => new Date()},
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'client'}, // usually created by a client
   statusBy: {bsonType: 'objectId', ref: 'User', required: true, default: '${user}'},
   statusHistory: {bsonType: 'array', required: true, items: invoiceStatusHistoryItemSchema, default: []},
@@ -56,7 +48,7 @@ const schemaProps: SchemaProperties<InvoiceStatusPluginProps> = {
   paidAt: {bsonType: 'date', required: false}
 };
 
-export const invoiceStatusPlugin = <TSchema extends Invoice = Invoice>(model: Model<TSchema>): void => {
+export const invoiceStatusPlugin = (model: Model<Invoice>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: InvoiceStatus, statusDate: Date) => {
@@ -73,15 +65,14 @@ export const invoiceStatusPlugin = <TSchema extends Invoice = Invoice>(model: Mo
   };
 
   // Insertion virtuals
-  model.pre('insert', async (doc: TSchema) => {
-    const {status = INVOICE_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = doc;
-    Object.assign(doc, getVirtualsForStatus(status, statusDate));
-    doc.statusHistory = [{status, role: statusRole, date: statusDate, user}];
-    // doc.createdByRole = statusRole;
+  model.pre('insert', async (_operation, document) => {
+    const {status = INVOICE_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = document;
+    Object.assign(document, getVirtualsForStatus(status, statusDate));
+    document.statusHistory = [{status, role: statusRole, date: statusDate, user}];
   });
 
   // Update virtuals
-  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set && update.$set.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {

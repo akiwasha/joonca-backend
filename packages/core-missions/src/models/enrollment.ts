@@ -1,8 +1,7 @@
+import type {Enrollment} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
 import shortid from 'shortid';
-import type {Enrollment} from '@joonca/typings';
-import defaultPlugins from './plugins/defaultPlugins';
-import {enrollmentStatusPlugin, enrollmentLifecycleBehavior} from './plugins';
+import {defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin} from './plugins';
 
 const schema: Schema<Enrollment> = {
   application: {bsonType: 'objectId', ref: 'Application', required: true},
@@ -13,7 +12,7 @@ const schema: Schema<Enrollment> = {
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
 
-  blames: {bsonType: 'array', items: {type: 'string'}, required: false, default: []},
+  blames: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
   wasFullfilled: {bsonType: 'bool', default: false},
   wasBlacklisted: {bsonType: 'bool', default: false},
 

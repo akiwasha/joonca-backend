@@ -1,21 +1,13 @@
 // import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-import {Model, ObjectId, JsonSchema, SchemaProperties} from '@mongozest/core';
-import {FilterQuery, UpdateQuery} from 'mongodb';
-import {ApplicationSchema} from '../application';
-
-// Status
-
-type ApplicationStatusRole = 'client' | 'worker';
-type ApplicationWorkerStatus = 'applying' | 'withdrawn' | 'confirmed';
-type ApplicationClientStatus =
-  | 'pending'
-  | 'rejected'
-  | 'queued'
-  | 'accepted'
-  | 'cancelled'
-  | 'terminated'
-  | 'scheduled';
-type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
+import {
+  Application,
+  ApplicationClientStatus,
+  ApplicationStatus,
+  ApplicationStatusHistoryItem,
+  ApplicationWorkerStatus,
+  UserRole
+} from '@joonca/typings';
+import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature créée
@@ -38,20 +30,9 @@ const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
   ...APPLICATION_CLIENT_STATUS_ENUM
 ];
 
-// Status defaults
-
 export const APPLICATION_WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
 export const APPLICATION_CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
 export const APPLICATION_DEFAULT_STATUS: ApplicationStatus = APPLICATION_WORKER_DEFAULT_STATUS;
-
-// Status history
-
-export interface ApplicationStatusHistoryItem {
-  status: ApplicationStatus;
-  role: ApplicationStatusRole;
-  date: Date;
-  user: ObjectId;
-}
 
 export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHistoryItem> = {
   bsonType: 'object',
@@ -66,11 +47,11 @@ export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHis
 
 // Actual plugin schema
 
-export interface ApplicationSchemaStatusProps {
+export type ApplicationSchemaStatusProps = {
   // Global status
   status: ApplicationStatus;
   statusDate: Date;
-  statusRole: ApplicationStatusRole;
+  statusRole: UserRole;
   statusHistory: Array<ApplicationStatusHistoryItem>;
   // Worker status
   workerStatus: ApplicationWorkerStatus;
@@ -80,12 +61,12 @@ export interface ApplicationSchemaStatusProps {
   clientStatusDate: Date;
   // Pseudo-Virtuals
   isClosed: boolean;
-}
+};
 
-const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
+const schemaProps: JsonSchemaProperties<ApplicationSchemaStatusProps> = {
   // Global status
   status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: APPLICATION_DEFAULT_STATUS},
-  statusDate: {bsonType: 'date', required: true, default: Date.now},
+  statusDate: {bsonType: 'date', required: true, default: () => new Date()},
   statusRole: {bsonType: 'string', enum: ['worker', 'client']},
   statusHistory: {bsonType: 'array', required: true, items: applicationStatusHistoryItemSchema, default: []},
   // Worker status
@@ -95,7 +76,7 @@ const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
     enum: APPLICATION_WORKER_STATUS_ENUM,
     default: APPLICATION_WORKER_DEFAULT_STATUS
   },
-  workerStatusDate: {bsonType: 'date', required: true, default: Date.now},
+  workerStatusDate: {bsonType: 'date', required: true, default: () => new Date()},
   // Client status
   clientStatus: {
     bsonType: 'string',
@@ -103,15 +84,15 @@ const schemaProps: SchemaProperties<ApplicationSchemaStatusProps> = {
     enum: APPLICATION_CLIENT_STATUS_ENUM,
     default: APPLICATION_CLIENT_DEFAULT_STATUS
   },
-  clientStatusDate: {bsonType: 'date', required: true, default: Date.now},
+  clientStatusDate: {bsonType: 'date', required: true, default: () => new Date()},
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export default function applicationStatusPlugin<TSchema extends ApplicationSchema>(model: Model<TSchema>) {
+export const applicationStatusPlugin = (model: Model<Application>): void => {
   model.addSchemaProperties(schemaProps);
 
-  const getVirtualsForClientStatus = (status: string) => {
+  const getVirtualsForClientStatus = (status: ApplicationClientStatus) => {
     switch (status) {
       case 'rejected':
       case 'cancelled':
@@ -124,13 +105,11 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
     }
   };
 
-  const getVirtualsForWorkerStatus = (status: string) => {
+  const getVirtualsForWorkerStatus = (status: ApplicationWorkerStatus) => {
     switch (status) {
       case 'withdrawn':
-      case 'aborted':
-      case 'deserted':
-      case 'vanished':
-      case 'confirmed': {
+      case 'confirmed':
+      case 'terminated': {
         return {isClosed: true};
       }
       default: {
@@ -140,14 +119,15 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
   };
 
   // Insertion virtuals
-  model.pre('insert', async (doc: TSchema) => {
-    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), user} = doc;
-    Object.assign(doc, getVirtualsForWorkerStatus(status));
-    doc.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
+  model.pre('insert', async (_operation, document) => {
+    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), user} = document;
+    // @ts-expect-error wtf
+    Object.assign(document, getVirtualsForWorkerStatus(status));
+    document.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
   });
 
   // Update virtuals
-  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_operation, _filter, update) => {
     // clientStatus
     if (update.$set && update.$set.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
@@ -156,7 +136,7 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
         update.$push = {};
       }
       const date = new Date();
-      update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy};
+      update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';
@@ -169,10 +149,10 @@ export default function applicationStatusPlugin<TSchema extends ApplicationSchem
         update.$push = {};
       }
       const date = new Date();
-      update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy};
+      update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy!};
       update.$set.status = workerStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'worker';
     }
   });
-}
+};

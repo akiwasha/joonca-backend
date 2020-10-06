@@ -1,9 +1,8 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 import type {Enrollment, Mission, ShortId, User} from '@joonca/typings';
-import {Model, OperationMap} from '@mongozest/core';
+import {Input, Model, Populated} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {CommonOptions, FilterQuery} from 'mongodb';
 import {WORKER_TIMESHEETS_PROJECTION} from 'src/config/api';
 import {createUTCDate} from 'src/utils/date';
 import log, {chalkString} from 'src/utils/logger';
@@ -20,10 +19,11 @@ const MISSION_QUERY_PROJECTION = {
   isClosed: 1
 };
 
-export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollment>(model: Model<TSchema>): void => {
-  const EnrollmentModel = model;
+export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
+  const enrollmentModel = model;
+  const missionModel = enrollmentModel.otherModel<Mission>('Mission');
 
-  const validateMission = (mission: Mission): void => {
+  const validateMission = (mission: Mission | null): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');
@@ -36,12 +36,12 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
     // Deadline?
     const {enrollmentDeadline} = mission;
     const currentDate = createUTCDate();
-    if (currentDate.getTime() > enrollmentDeadline.getTime()) {
+    if (currentDate.getTime() > enrollmentDeadline!.getTime()) {
       throw createError(400, 'Enrollment deadline passed');
     }
   };
 
-  const validateEnrollment = (enrollment: Enrollment): void => {
+  const validateEnrollment = (enrollment: Populated<Enrollment> | null): void => {
     // Missing?
     if (!enrollment) {
       throw createError(404, 'Enrollment not found');
@@ -53,19 +53,19 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
     }
   };
 
-  const checkEnrollmentBySid = async (enrollmentSid: ShortId) => {
-    const enrollment = await EnrollmentModel.findOne(
+  const checkEnrollmentBySid = async (enrollmentSid: ShortId): Promise<Populated<Enrollment>> => {
+    const enrollment = await enrollmentModel.findOne<Populated<Enrollment>>(
       {_sid: enrollmentSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
     );
     validateEnrollment(enrollment);
-    validateMission(enrollment.mission);
-    return enrollment;
+    validateMission(enrollment!.mission);
+    return enrollment!;
   };
 
   model.addStatics({
     // @NOTE A worker is cancelling an existing enrollment for a mission
-    workerAbort: async (enrollmentSid: ShortId, user: Pick<User, '_id' | 'username' | 'worker'>) => {
+    workerAbort: async (enrollmentSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'worker'>) => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -84,12 +84,11 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
       }
 
       // Perform operation
-      const {result} = await EnrollmentModel.updateOne(
+      const {result} = await enrollmentModel.updateOne(
         {_sid: enrollmentSid, status: 'confirmed'},
         {
           $set: {status: 'aborted', updatedBy: userId}
-        },
-        {returnOriginal: false}
+        }
       );
       if (!result.n) {
         throw createError(412);
@@ -110,7 +109,7 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
     },
     clientCancel: async (
       enrollmentSid: ShortId,
-      user: Pick<User, '_id' | 'username' | 'client'>
+      user: Pick<Populated<User>, '_id' | 'username' | 'client'>
     ): Promise<{ok: 1; n: 1}> => {
       assert(enrollmentSid, 'Missing required `enrollmentSid`');
       const {_id: userId, username} = user;
@@ -130,12 +129,11 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
       }
 
       // Perform operation
-      const {result} = await EnrollmentModel.updateOne(
+      const {result} = await enrollmentModel.updateOne(
         {_sid: enrollmentSid, status: 'confirmed'},
         {
           $set: {status: 'cancelled', updatedBy: userId}
-        },
-        {returnOriginal: false}
+        }
       );
       if (!result.n) {
         throw createError(412);
@@ -156,11 +154,14 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
       const {_id: userId} = user;
       assert(userId, 'Missing required `userId`');
       // Fetch and check enrollment
-      const enrollment = await EnrollmentModel.findOne(
+      const enrollment = await enrollmentModel.findOne(
         {_sid: enrollmentSid},
         {projection: {_id: 1, timesheet: 1, user: 1}}
       );
-      const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment;
+      if (!enrollment) {
+        throw createError(404);
+      }
+      const {_id: enrollmentId, timesheet: timesheetId, user: enrollmentUserId} = enrollment as Input<Enrollment>;
       if (!timesheetId) {
         throw createError(404);
       }
@@ -168,7 +169,7 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
         throw createError(403);
       }
       // Perform operation
-      const Timesheet = EnrollmentModel.otherModel('Timesheet');
+      const Timesheet = enrollmentModel.otherModel('Timesheet');
       const timesheet = await Timesheet.findOne({enrollment: enrollmentId}, {projection: WORKER_TIMESHEETS_PROJECTION});
       if (!timesheet) {
         throw createError(412);
@@ -178,19 +179,20 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
   });
 
   // Forbid conflicting enrollments
-  model.pre('insert', async (doc: TSchema) => {
-    const {worker: workerId, mission: missionId} = doc;
-    const currentMission = await model
-      .otherModel('Mission')
-      .findById(missionId, {projection: {startsAt: 1, endsAt: 1}});
-    const existingWorkerEnrollments = await model.find(
+  model.pre('insert', async (_op, doc) => {
+    const {worker: workerId, mission: missionId} = doc as Input<Enrollment>;
+    const currentMission = await missionModel.findById(missionId, {projection: {startsAt: 1, endsAt: 1}});
+    if (!currentMission) {
+      throw createError(400);
+    }
+    const existingWorkerEnrollments = await enrollmentModel.find<Populated<Enrollment>>(
       {worker: workerId, isClosed: false},
       {projection: {_sid: 1}, population: {mission: {startsAt: 1, endsAt: 1}}}
     );
     const hasConflictingEnrollment = existingWorkerEnrollments.some(({mission}) => {
       // const isOutOfBonds = mission.startsAt > currentMission.endsAt || mission.endsAt < currentMission.startsAt;
       const hasOverlapingBounds =
-        mission.startsAt <= currentMission.endsAt && mission.endsAt >= currentMission.startsAt;
+        mission.startsAt! <= currentMission.endsAt! && mission.endsAt! >= currentMission.startsAt!;
       return hasOverlapingBounds;
     });
     if (hasConflictingEnrollment) {
@@ -199,10 +201,10 @@ export const enrollmentLifecycleBehavior = <TSchema extends Enrollment = Enrollm
   });
 
   // Cascade deletion to applications & providers
-  model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
+  model.pre('delete', async (_operation, filter) => {
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
     // Cascade deletion to providers
-    await docs.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, doc: TSchema) => {
+    await docs.reduce(async (promiseSoFar: Promise<Record<string, void>>, doc) => {
       const soFar = await promiseSoFar;
       if (doc.provider === 'ivalis') {
         if (doc.status === 'confirmed') {

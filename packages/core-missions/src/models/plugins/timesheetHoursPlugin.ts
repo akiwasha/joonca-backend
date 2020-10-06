@@ -1,8 +1,7 @@
+import type {Timesheet, TimesheetWorkPeriod} from '@joonca/typings';
 import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import {Decimal128 as Decimal} from 'mongodb';
-import type {FilterQuery, UpdateQuery} from 'mongodb';
-import type {Timesheet, TimesheetWorkPeriod} from '@joonca/typings';
 import {asDate, getMinutes, getTime, isValidDate} from 'src/utils/date';
 
 export type TimesheetHoursPluginProps = {
@@ -50,7 +49,7 @@ export const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): Ti
   };
 };
 
-export const timesheetHoursPlugin = <TSchema extends Timesheet>(model: Model<TSchema>): void => {
+export const timesheetHoursPlugin = (model: Model<Timesheet>): void => {
   model.addSchemaProperties({
     startsAt: {bsonType: 'date', required: true},
     endsAt: {bsonType: 'date', required: true},
@@ -58,7 +57,7 @@ export const timesheetHoursPlugin = <TSchema extends Timesheet>(model: Model<TSc
     minuteCount: {bsonType: 'int', required: true}
   });
 
-  model.pre('insert', async (insert: TSchema) => {
+  model.pre('insert', async (_operation, insert) => {
     const {workPeriods} = insert;
     const {startsAt, endsAt, minuteCount, hourCount} = reduceWorkPeriodsDetails(workPeriods);
 
@@ -70,7 +69,7 @@ export const timesheetHoursPlugin = <TSchema extends Timesheet>(model: Model<TSc
     });
   });
 
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('update', async (_operation, _filter, update) => {
     if (update.$set && update.$set.workPeriods) {
       const {workPeriods} = update.$set;
       const {startsAt, endsAt, minuteCount, hourCount} = reduceWorkPeriodsDetails(workPeriods);

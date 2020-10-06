@@ -1,13 +1,14 @@
-import log, {chalkString} from 'src/utils/logger';
-import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
+import type {Application, Mission, User} from '@joonca/typings';
+import {Model, Populated} from '@mongozest/core';
 import assert from 'assert';
-import {pick} from 'lodash';
+import createError from 'http-errors';
+import log, {chalkString} from 'src/utils/logger';
 
-export default function missionApplicationBehavior(model: Model) {
-  const Mission = model;
+export const missionApplicationBehavior = (model: Model<Mission>): void => {
+  const missionModel = model;
+  const applicationModel = model.otherModel<Application>('Application');
   model.addStatics({
-    createApplication: async (missionSid: string, user: {[s: string]: any}) => {
+    createApplication: async (missionSid: string, user: Populated<User>) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user.worker && user.worker._id, 'Missing required `user.worker._id`');
       const {_id: userId, username} = user;
@@ -17,7 +18,7 @@ export default function missionApplicationBehavior(model: Model) {
           username
         )}) is applying to mission=${chalkString(missionSid)}`
       );
-      const mission = await Mission.findOne(
+      const mission = await missionModel.findOne(
         {_sid: missionSid},
         {projection: {_id: 1, position: 1, organization: 1, isClosed: 1}}
       );
@@ -28,9 +29,8 @@ export default function missionApplicationBehavior(model: Model) {
       if (isClosed) {
         throw createError(400, 'Mission is closed');
       }
-      const Application = model.otherModel('Application');
-      const {ops} = await Application.insertOne({
-        mission: missionId,
+      const {ops} = await applicationModel.insertOne({
+        mission: missionId!,
         position,
         organization,
         worker: workerId,
@@ -40,4 +40,4 @@ export default function missionApplicationBehavior(model: Model) {
       return {ok: 1, application: application._sid};
     }
   });
-}
+};
