@@ -21,7 +21,7 @@ interface ConnectedExpress extends express.Express {
 
 export const breakdownMiddleware = (err: any, req: Request, res: Response, next: NextFunction) => {
   if (!err.status || err.status === 500) {
-    console.log(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
+    console.error(inspect(err, {compact: true, colors: true, depth: Infinity, breakLength: Infinity}));
   }
   if (err.name === 'MongoError' && err.code === 121) {
     res.status(422).end();

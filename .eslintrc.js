@@ -29,7 +29,8 @@ module.exports = {
     '@typescript-eslint/prefer-interface': 'off',
     '@typescript-eslint/no-unused-vars': ['warn', {args: 'none'}],
     // prettier
-    'prettier/prettier': 'error'
+    'prettier/prettier': 'error',
+    'jest/expect-expect': 'off'
   },
   overrides: [
     {

@@ -8,7 +8,7 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
-const {name, version} = require('./package.json');
+const {name, version, icon} = require('./package.json');
 const commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
 const {HOME} = process.env;
 
@@ -50,14 +50,14 @@ module.exports = {
     mainFields: ['module', 'main'],
     alias: {
       // config.resolve.alias[pkgName] = `${modulesPath}/${pkgName}`;
-      '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
-      '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
-      '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
+      // '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
+      // '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
+      // '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
     }
   },
   externals: [
     nodeExternals({
-      whitelist: ['webpack/hot/poll?1000', /^@mgcrea\//, /^@mongozest\//, /^@joonca\//]
+      allowlist: ['webpack/hot/poll?1000', /^@mgcrea\//, /^@mongozest\//, /^@joonca\//]
     })
     // nodeExternals({
     //   modulesDir: path.resolve(__dirname, '../../node_modules')
@@ -80,9 +80,10 @@ module.exports = {
   },
   plugins: [
     new webpack.DefinePlugin({
-      'global.__APP_NAME__': JSON.stringify(name),
-      'global.__APP_VERSION__': JSON.stringify(version),
-      'global.__APP_COMMIT__': JSON.stringify(commit)
+      'global.__PACKAGE_NAME__': JSON.stringify(name),
+      'global.__PACKAGE_VERSION__': JSON.stringify(version),
+      'global.__PACKAGE_COMMIT__': JSON.stringify(commit),
+      'global.__PACKAGE_ICON__': JSON.stringify(icon)
     }),
     // new StartServerPlugin({
     //   name: `packages/dev-server/build/index.js`,

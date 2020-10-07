@@ -1187,41 +1187,41 @@
   dependencies:
     meow "^6.1.1"
 
-"@mongozest/core@0.4.0", "@mongozest/core@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.npmjs.org/@mongozest/core/-/core-0.4.0.tgz#8e1a074374a1ba2f5cd0c904a18aa466fa552f17"
-  integrity sha512-snG6uYZY6ZPnsTL3EJPjkotl+wUe03v2P8j0rvLzBw8h3kziseG6ZgO2YOrgTYTLV4XQgoKR/aSKE1RNHks+qg==
+"@mongozest/core@0.5.1", "@mongozest/core@^0.5.1":
+  version "0.5.1"
+  resolved "https://registry.npmjs.org/@mongozest/core/-/core-0.5.1.tgz#4279ff11ed8fe6a3297041589747de4b24c8921f"
+  integrity sha512-fDpAFppxOxAZ3HLDsCGqcYOxaAts9f1mK9jWo4A3HGQsizvN8Lu1G49QeumYLOTnGW40OVQz2lx588wfsqWFkA==
   dependencies:
-    "@mongozest/hooks" "0.4.0"
+    "@mongozest/hooks" "0.5.1"
     chalk "^4.1.0"
     lodash "^4.17.20"
     mongodb "^3.6.2"
     pluralize "^8.0.0"
 
-"@mongozest/hooks@0.4.0":
-  version "0.4.0"
-  resolved "https://registry.npmjs.org/@mongozest/hooks/-/hooks-0.4.0.tgz#ce2723b8f802189b71d367982a7997f8d1841d42"
-  integrity sha512-p8g7yGyikGRsOLfekpYi79T/UfHyW/uAe5KjFDttz95daaXc1J6OFC3ic7q5tThEr6HOfGQ8WzOy5V6CPXnJ7g==
+"@mongozest/hooks@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.npmjs.org/@mongozest/hooks/-/hooks-0.5.1.tgz#4b1f998241929d0c78215d395a5b88f6ba26c5c9"
+  integrity sha512-/E22pX+tnfNlyNhuLiJmvk3JGccfJIQa5k6vccCvAim40mvqfMEhjaAgO2Yx+pb1qI0TMKKYLs9uzgrMbhVPCw==
 
-"@mongozest/plugins@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.npmjs.org/@mongozest/plugins/-/plugins-0.4.0.tgz#93fdc40c45db25b3016f1cc9b7ff1c01b3967a29"
-  integrity sha512-20p9tQgRGKZ/vrDDHGMy/ZwsP3YcMudcqb09/sxxo6gyUkb9rhW8gxGXIiwDP8Ab40Z3tcr+vKmExpE/NoZxiQ==
+"@mongozest/plugins@^0.5.1":
+  version "0.5.1"
+  resolved "https://registry.npmjs.org/@mongozest/plugins/-/plugins-0.5.1.tgz#dacc9ed57cd707e47e96bdb758c245b482711286"
+  integrity sha512-TFVrqOMJ6urWfQCTmvcnxLNdOLTlwqL9Y4b5cpVsm3D2WjKWDDJEtPzIaF/bLCNWp6sH07RIRn8q+51+FGyFFQ==
   dependencies:
-    "@mongozest/core" "0.4.0"
+    "@mongozest/core" "0.5.1"
     chalk "^4.1.0"
     faker "^5.1.0"
     lodash "^4.17.20"
     pluralize "^8.0.0"
     shortid "^2.2.15"
 
-"@mongozest/resource@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.npmjs.org/@mongozest/resource/-/resource-0.4.0.tgz#22c7cbf93087f2acf63acef33a62cf47b045b149"
-  integrity sha512-tqV7hhun6hlyT2TMQcnSibn9T0YAmIdz4Lu4cZiyWOf9+qt0MzgynOIyZwTrJy7FFPGudMH0MiI3OyfQyO6XHg==
+"@mongozest/resource@^0.5.1":
+  version "0.5.1"
+  resolved "https://registry.npmjs.org/@mongozest/resource/-/resource-0.5.1.tgz#7862425206c58f6fafed6a598d5b7b3bde9bf29d"
+  integrity sha512-VrGwitmNf8n55F9O1Mo7cVd+5mB0/p5Vkl57oD0p8EHoQxiBdlk/qWzbtNfHSO9eeLmh1A03j3MEaSzG2kgGaw==
   dependencies:
-    "@mongozest/core" "0.4.0"
-    "@mongozest/hooks" "0.4.0"
+    "@mongozest/core" "0.5.1"
+    "@mongozest/hooks" "0.5.1"
     express-async-handler "^1.1.4"
     http-errors "^1.8.0"
     json5 "^2.1.3"
@@ -1338,7 +1338,7 @@
   resolved "https://registry.npmjs.org/@sindresorhus/is/-/is-3.1.2.tgz#548650de521b344e3781fbdb0ece4aa6f729afb8"
   integrity sha512-JiX9vxoKMmu8Y3Zr2RVathBL1Cdu4Nt4MuNWemt1Nc06A0RAin9c5FArkhGsyMBWfCu4zj+9b+GxtjAnE4qqLQ==
 
-"@sinonjs/commons@^1", "@sinonjs/commons@^1.6.0", "@sinonjs/commons@^1.7.0", "@sinonjs/commons@^1.7.2":
+"@sinonjs/commons@^1", "@sinonjs/commons@^1.6.0", "@sinonjs/commons@^1.7.0", "@sinonjs/commons@^1.8.1":
   version "1.8.1"
   resolved "https://registry.npmjs.org/@sinonjs/commons/-/commons-1.8.1.tgz#e7df00f98a203324f6dc7cc606cad9d4a8ab2217"
   integrity sha512-892K+kWUUi3cl+LlqEWIDrhvLgdL79tECi8JZUyq6IviKy/DNhuzCRlbHUjxK89f4ypPMMaFnFuR9Ie6DoIMsw==
@@ -1360,10 +1360,10 @@
     "@sinonjs/commons" "^1"
     "@sinonjs/samsam" "^5.0.2"
 
-"@sinonjs/samsam@^5.0.2", "@sinonjs/samsam@^5.1.0":
-  version "5.1.0"
-  resolved "https://registry.npmjs.org/@sinonjs/samsam/-/samsam-5.1.0.tgz#3afe719232b541bb6cf3411a4c399a188de21ec0"
-  integrity sha512-42nyaQOVunX5Pm6GRJobmzbS7iLI+fhERITnETXzzwDZh+TtDr/Au3yAvXVjFmZ4wEUaE4Y3NFZfKv0bV0cbtg==
+"@sinonjs/samsam@^5.0.2", "@sinonjs/samsam@^5.2.0":
+  version "5.2.0"
+  resolved "https://registry.npmjs.org/@sinonjs/samsam/-/samsam-5.2.0.tgz#fcff83ab86f83b5498f4a967869c079408d9b5eb"
+  integrity sha512-CaIcyX5cDsjcW/ab7HposFWzV1kC++4HNsfnEdFJa7cP1QIuILAKV+BgfeqRXhcnSAc76r/Rh/O5C+300BwUIw==
   dependencies:
     "@sinonjs/commons" "^1.6.0"
     lodash.get "^4.4.2"
@@ -1406,6 +1406,11 @@
   integrity sha512-PyRA9sm1Yayuj5OIoJ1hGt2YISX45w9WcFbh6ddT0Z/0yaFxOtGLInr4jUfU1EAFVs0Yfyfev4RNwBlUaHdlDQ==
   dependencies:
     defer-to-connect "^2.0.0"
+
+"@tsconfig/node12@^1.0.7":
+  version "1.0.7"
+  resolved "https://registry.npmjs.org/@tsconfig/node12/-/node12-1.0.7.tgz#677bd9117e8164dc319987dd6ff5fc1ba6fbf18b"
+  integrity sha512-dgasobK/Y0wVMswcipr3k0HpevxFJLijN03A8mYfEPvWvOs14v0ZlYTR4kIgMx8g4+fTyTFv8/jLCIfRqLDJ4A==
 
 "@types/babel__core@^7.0.0", "@types/babel__core@^7.1.7":
   version "7.1.10"
@@ -3686,7 +3691,7 @@ copy-descriptor@^0.1.0:
   resolved "https://registry.npmjs.org/copy-descriptor/-/copy-descriptor-0.1.1.tgz#676f6eb3c39997c2ee1ac3a924fd6124748f578d"
   integrity sha1-Z29us8OZl8LuGsOpJP1hJHSPV40=
 
-copy-webpack-plugin@~6.2.0:
+copy-webpack-plugin@^6.2.0:
   version "6.2.0"
   resolved "https://registry.npmjs.org/copy-webpack-plugin/-/copy-webpack-plugin-6.2.0.tgz#dacd3f9b6e51e82132a12fa37410af35ecef0c9e"
   integrity sha512-1s/VbhIX73FBFBYF4D0KdeBLkjEnAlCQn0Ufo2a/IyJ41jHpQ9ZzM4JAfbE7yTOhbmwRFkARErJ/XIiLceja6Q==
@@ -4294,19 +4299,24 @@ dot-prop@^5.2.0:
   dependencies:
     is-obj "^2.0.0"
 
-dotenv-defaults@^2.0.1:
-  version "2.0.1"
-  resolved "https://registry.npmjs.org/dotenv-defaults/-/dotenv-defaults-2.0.1.tgz#ea6f9632b3b5cc55e48b736760def5561f1cb7c0"
-  integrity sha512-ugFCyBF7ILuwpmznduHPQZBMucHHJ8T4OBManTEVjemxCm2+nqifSuW2lD2SNKdiKSH1E324kZSdJ8M04b4I/A==
+dotenv-defaults@^1.0.2:
+  version "1.1.1"
+  resolved "https://registry.npmjs.org/dotenv-defaults/-/dotenv-defaults-1.1.1.tgz#032c024f4b5906d9990eb06d722dc74cc60ec1bd"
+  integrity sha512-6fPRo9o/3MxKvmRZBD3oNFdxODdhJtIy1zcJeUSCs6HCy4tarUpd+G67UTU9tF6OWXeSPqsm4fPAB+2eY9Rt9Q==
   dependencies:
-    dotenv "^8.2.0"
+    dotenv "^6.2.0"
 
-dotenv-webpack@^3.0.0:
-  version "3.0.0"
-  resolved "https://registry.npmjs.org/dotenv-webpack/-/dotenv-webpack-3.0.0.tgz#ff4af756f0f85c858d4d381a767b33e717b568ed"
-  integrity sha512-HsBTgVbh9E71IdC6QcQTnAuVt11niA5QMKblcBqhVBxP975XPGMqxf21pqgVBPyRKn2GqPh5kSHMgjxeR/HEAA==
+dotenv-webpack@~1.8.0:
+  version "1.8.0"
+  resolved "https://registry.npmjs.org/dotenv-webpack/-/dotenv-webpack-1.8.0.tgz#7ca79cef2497dd4079d43e81e0796bc9d0f68a5e"
+  integrity sha512-o8pq6NLBehtrqA8Jv8jFQNtG9nhRtVqmoD4yWbgUyoU3+9WBlPe+c2EAiaJok9RB28QvrWvdWLZGeTT5aATDMg==
   dependencies:
-    dotenv-defaults "^2.0.1"
+    dotenv-defaults "^1.0.2"
+
+dotenv@^6.2.0:
+  version "6.2.0"
+  resolved "https://registry.npmjs.org/dotenv/-/dotenv-6.2.0.tgz#941c0410535d942c8becf28d3f357dbd9d476064"
+  integrity sha512-HygQCKUBSFl8wKQZBSemMywRWcEDNidvNbjGVyZu3nbZ8qq9ubiPoGLMdRDpfSrpkkm9BXYFkpKxxFX38o/76w==
 
 dotenv@^8.2.0:
   version "8.2.0"
@@ -4364,9 +4374,9 @@ ee-first@1.1.1:
   integrity sha1-WQxhFWsK4vTwJVcyoViyZrxWsh0=
 
 electron-to-chromium@^1.3.571:
-  version "1.3.577"
-  resolved "https://registry.npmjs.org/electron-to-chromium/-/electron-to-chromium-1.3.577.tgz#9885f3f72c6e3367010b461ff6f2d9624a929720"
-  integrity sha512-dSb64JQSFif/pD8mpVAgSFkbVi6YHbK6JeEziwNNmXlr/Ne2rZtseFK5SM7JoWSLf6gP0gVvRGi4/2ZRhSX/rA==
+  version "1.3.578"
+  resolved "https://registry.npmjs.org/electron-to-chromium/-/electron-to-chromium-1.3.578.tgz#e6671936f4571a874eb26e2e833aa0b2c0b776e0"
+  integrity sha512-z4gU6dA1CbBJsAErW5swTGAaU2TBzc2mPAonJb00zqW1rOraDo2zfBMDRvaz9cVic+0JEZiYbHWPw/fTaZlG2Q==
 
 elliptic@^6.5.3:
   version "6.5.3"
@@ -10167,15 +10177,15 @@ signal-exit@^3.0.0, signal-exit@^3.0.2:
   resolved "https://registry.npmjs.org/signal-exit/-/signal-exit-3.0.3.tgz#a1410c2edd8f077b08b4e253c8eacfcaf057461c"
   integrity sha512-VUJ49FC8U1OxwZLxIbTTrDvLnf/6TDgxZcK8wxR8zs13xpx7xbG60ndBlhNrFi2EMuFRoeDoJO7wthSLq42EjA==
 
-sinon@^9.1.0:
-  version "9.1.0"
-  resolved "https://registry.npmjs.org/sinon/-/sinon-9.1.0.tgz#4afc90707c8e360fe051398eed2d3b197980ffc3"
-  integrity sha512-9zQShgaeylYH6qtsnNXlTvv0FGTTckuDfHBi+qhgj5PvW2r2WslHZpgc3uy3e/ZAoPkqaOASPi+juU6EdYRYxA==
+sinon@^9.2.0:
+  version "9.2.0"
+  resolved "https://registry.npmjs.org/sinon/-/sinon-9.2.0.tgz#1d333967e30023609f7347351ebc0dc964c0f3c9"
+  integrity sha512-eSNXz1XMcGEMHw08NJXSyTHIu6qTCOiN8x9ODACmZpNQpr0aXTBXBnI4xTzQzR+TEpOmLiKowGf9flCuKIzsbw==
   dependencies:
-    "@sinonjs/commons" "^1.7.2"
+    "@sinonjs/commons" "^1.8.1"
     "@sinonjs/fake-timers" "^6.0.1"
     "@sinonjs/formatio" "^5.0.1"
-    "@sinonjs/samsam" "^5.1.0"
+    "@sinonjs/samsam" "^5.2.0"
     diff "^4.0.2"
     nise "^4.0.4"
     supports-color "^7.1.0"
@@ -10958,9 +10968,9 @@ trim-newlines@^3.0.0:
   integrity sha512-C4+gOpvmxaSMKuEf9Qc134F1ZuOHVXKRbtEflf4NTtuuJDEIJ9p5PXsalL8SkeRw+qit1Mo+yuvMPAKwWg/1hA==
 
 tslib@^1.8.1, tslib@^1.9.0, tslib@^1.9.3:
-  version "1.13.0"
-  resolved "https://registry.npmjs.org/tslib/-/tslib-1.13.0.tgz#c881e13cc7015894ed914862d276436fa9a47043"
-  integrity sha512-i/6DQjL8Xf3be4K/E6Wgpekn5Qasl1usyw++dAA35Ue5orEn65VIxOA+YvNNl9HV3qv70T7CNwjODHZrLwvd1Q==
+  version "1.14.0"
+  resolved "https://registry.npmjs.org/tslib/-/tslib-1.14.0.tgz#d624983f3e2c5e0b55307c3dd6c86acd737622c6"
+  integrity sha512-+Zw5lu0D9tvBMjGP8LpvMb0u2WW2QV3y+D8mO6J+cNzCYIN4sVy43Bf9vl92nqFahutN0I8zHa7cc4vihIshnw==
 
 tsutils@^3.17.1:
   version "3.17.1"
