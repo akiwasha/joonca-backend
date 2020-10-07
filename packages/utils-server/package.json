@@ -15,7 +15,7 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@mongozest/core": "^0.4.0",
+    "@mongozest/core": "^0.5.1",
     "@sentry/node": "^5.25.0",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.7.2",
