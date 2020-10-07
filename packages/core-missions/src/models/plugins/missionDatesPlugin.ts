@@ -1,10 +1,10 @@
 import type {Mission, MissionDateSlot, MissionDateSlotsVirtuals, MissionOtherVirtuals} from '@joonca/typings';
-import {Model} from '@mongozest/core';
+import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs from 'dayjs';
 import {isUndefined} from 'lodash';
 import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
-import {MISSION_DEFAULTS} from '../mission';
+import {MISSION_DEFAULTS} from '../defaults';
 
 export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Required<MissionDateSlotsVirtuals> => {
   // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server

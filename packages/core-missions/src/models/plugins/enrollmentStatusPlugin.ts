@@ -36,6 +36,7 @@ export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHisto
     status: {bsonType: 'string', enum: ENROLLMENT_STATUS_ENUM},
     date: {bsonType: 'date', default: Date.now},
     user: {bsonType: 'objectId', ref: 'User'}
+    // role: {bsonType: 'string', enum: ['admin' | 'client' | 'worker']}
   }
 };
 
@@ -44,12 +45,12 @@ export const enrollmentStatusHistoryItemSchema: JsonSchema<EnrollmentStatusHisto
 const schemaProps: JsonSchemaProperties<EnrollmentStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: ENROLLMENT_STATUS_ENUM, default: ENROLLMENT_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: () => new Date()},
-  statusHistory: {bsonType: 'array', required: true, items: enrollmentStatusHistoryItemSchema, default: []},
+  statusHistory: {bsonType: 'array', required: false, items: enrollmentStatusHistoryItemSchema, default: []},
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
-export const enrollmentStatusPlugin = <TSchema extends Enrollment = Enrollment>(model: Model<TSchema>): void => {
+export const enrollmentStatusPlugin = (model: Model<Enrollment>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForStatus = (status: EnrollmentStatus): {isClosed: boolean} => {
@@ -74,11 +75,11 @@ export const enrollmentStatusPlugin = <TSchema extends Enrollment = Enrollment>(
   model.pre('insert', async (_operation, document) => {
     const {status = ENROLLMENT_DEFAULT_STATUS, statusDate = new Date(), user} = document;
     Object.assign(document, getVirtualsForStatus(status));
-    document.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
+    document.statusHistory = [{status, date: statusDate, user /*, role: 'worker'*/}];
   });
 
   // Update virtuals
-  model.pre('updateOne', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set && update.$set.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {
@@ -91,7 +92,6 @@ export const enrollmentStatusPlugin = <TSchema extends Enrollment = Enrollment>(
       const updateDate = new Date();
       Object.assign(update.$push, {statusHistory: {status, date: updateDate, user: updatedBy}});
       Object.assign(update.$set, {statusDate: updateDate});
-      // @ts-expect-error wtf?
       Object.assign(update.$set, getVirtualsForStatus(status));
     }
   });

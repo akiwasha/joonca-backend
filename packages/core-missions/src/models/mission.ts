@@ -3,6 +3,7 @@
 import {languagesSchema} from '@joonca/core-users/src/models/schemas';
 import {Mission} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
+import {MISSION_DEFAULTS} from './defaults';
 import {
   defaultPlugins,
   missionApplicationBehavior,
@@ -11,13 +12,6 @@ import {
   missionStatusPlugin
 } from './plugins';
 import {dateSlotSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
-
-export const MISSION_DEFAULTS = {
-  experienceLevel: 'A1',
-  educationLevel: 'L6',
-  enrollmentDeadlineHours: 2,
-  meetingTimeMinutes: 15
-};
 
 const schema: Schema<Mission> = {
   // Position
@@ -88,17 +82,19 @@ const schema: Schema<Mission> = {
   specificSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []}
 };
 
+const plugins = [
+  missionDatesPlugin,
+  missionStatusPlugin,
+  missionApplicationBehavior,
+  missionLifecycleBehavior,
+  ...defaultPlugins
+];
+
 // export default createModel('Mission', {schema, plugins, indexes});
 // @TODO move-me to standalone package
 export default class MissionModel extends Model<Mission> {
   static modelName = 'Mission';
   static schema = schema;
-  static plugins = [
-    missionDatesPlugin,
-    missionStatusPlugin,
-    missionApplicationBehavior,
-    missionLifecycleBehavior,
-    ...defaultPlugins
-  ];
+  static plugins = plugins;
   static indexes = [[{provider: 1, providerId: 1}, {unique: true}], [{isPublished: 1, enrollmentDeadline: 1}]];
 }

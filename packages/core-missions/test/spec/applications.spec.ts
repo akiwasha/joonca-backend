@@ -1,12 +1,8 @@
-import {makeFetch} from 'supertest-fetch';
 import {isPlainObject, map, pick} from 'lodash';
-import {models as authModels} from '@joonca/core-auth';
-import {models as userModels} from '@joonca/core-users';
-
-import models from './../../src/models';
-import missionsRouter from './../../src/routers/missions';
+import {makeFetch} from 'supertest-fetch';
 import router from './../../src/routers/applications';
-import {createTestApp, getDbName} from './../utils';
+import missionsRouter from './../../src/routers/missions';
+import {createTestApp, getDbName, models} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 
@@ -17,7 +13,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...models, ...authModels, ...userModels});
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {
