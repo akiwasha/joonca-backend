@@ -5,7 +5,7 @@ import {PACKAGE_NAME, PACKAGE_VERSION, NODE_HOST, NODE_PORT, NODE_ENV, SHOULD_ST
 import log from './utils/logger';
 import {AddressInfo} from 'net';
 
-import models from './models';
+import {models} from './models';
 import routers from './routers';
 import stages from './stages';
 

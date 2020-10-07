@@ -79,7 +79,7 @@ describe('/enrollments', () => {
 
   describe('/client', () => {
     describe('POST /client/timesheets', () => {
-      it.only('should return 200 when payload is valid', async () => {
+      it('should return 200 when payload is valid', async () => {
         const {_id: userId} = await insertFixture('User.worker');
         const {_id: clientUserId} = await insertFixture('User.client');
         const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});

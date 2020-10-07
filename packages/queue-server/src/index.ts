@@ -6,7 +6,7 @@ import {name, version} from './../package.json';
 import log from './utils/logger';
 
 import {start as startQueues, stop as stopQueues} from './queues';
-import models from './models';
+import {models} from './models';
 import routers from './routers';
 import stages from './stages';
 
