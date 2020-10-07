@@ -1,9 +1,8 @@
-// https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, JsonSchema} from '@mongozest/core';
-import validator from 'validator';
-import {placeSchema} from './schemas';
 import type {Client} from '@joonca/typings';
-import {defaultPlugins, clientProfileBehavior} from './plugins';
+import {JsonSchema, Model} from '@mongozest/core';
+import validator from 'validator';
+import {clientProfileBehavior, defaultPlugins} from './plugins';
+import {placeSchema} from './schemas';
 
 const {isISO31661Alpha2} = validator;
 

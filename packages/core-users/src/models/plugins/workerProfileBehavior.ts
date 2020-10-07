@@ -154,7 +154,8 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         {$set: workerInput},
         {returnOriginal: false, projection}
       );
-      updatedProfile.worker = omit(updatedWorker, '_id');
+      // updatedProfile.worker = omit(updatedWorker, '_id');
+      Object.assign(updatedProfile, omit(updatedWorker, '_id'));
 
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
