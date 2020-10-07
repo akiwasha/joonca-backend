@@ -8,7 +8,9 @@ export type ApplicationClientStatus =
   | 'rejected'
   | 'scheduled'
   | 'queued'
+  | 'cancelled'
   | 'terminated';
+export type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
 
 export type ApplicationStatusHistoryItem = {
   status: ApplicationWorkerStatus | ApplicationClientStatus;
@@ -17,11 +19,14 @@ export type ApplicationStatusHistoryItem = {
   user: ForeignRef<User>;
 };
 
-export interface ApplicationStatusPluginProps {
-  clientStatus: ApplicationClientStatus;
-  clientStatusDate: DateLike;
-  workerStatus: ApplicationWorkerStatus;
-  workerStatusDate: DateLike;
-  statusHistory: ApplicationStatusHistoryItem[];
-  isClosed: boolean;
-}
+export type ApplicationStatusPluginProps = {
+  status?: ApplicationStatus;
+  statusDate?: Date;
+  statusRole?: UserRole;
+  clientStatus?: ApplicationClientStatus;
+  clientStatusDate?: DateLike;
+  workerStatus?: ApplicationWorkerStatus;
+  workerStatusDate?: DateLike;
+  statusHistory?: ApplicationStatusHistoryItem[];
+  isClosed?: boolean;
+};

@@ -1,3 +1,5 @@
+export {GeocodeFeature} from '@mapbox/mapbox-sdk/services/geocoding';
+
 export type GeoPoint = {
   type: string;
   coordinates: [number, number];

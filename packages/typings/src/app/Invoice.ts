@@ -1,4 +1,13 @@
-import type {Enrollment, Mission, Organization, Position, Timesheet, User, Worker} from 'src/app';
+import type {
+  Enrollment,
+  InvoiceStatusPluginProps,
+  Mission,
+  Organization,
+  Position,
+  Timesheet,
+  User,
+  Worker
+} from 'src/app';
 import type {DateLike, Document, ForeignRef} from 'src/utils';
 
 export type InvoiceItem = {
@@ -21,31 +30,32 @@ export type InvoiceData = {
   locals: Record<string, string | number>;
 };
 
-export type Invoice = Document & {
-  enrollment: ForeignRef<Enrollment>;
-  mission: ForeignRef<Mission>;
-  organization: ForeignRef<Organization>;
-  position: ForeignRef<Position>;
-  timesheet: ForeignRef<Timesheet>;
-  user: ForeignRef<User>;
-  worker: ForeignRef<Worker>;
-  //
-  amount: number;
-  amountExcludingTaxes: number;
-  data: InvoiceData;
-  date: DateLike;
-  description: string;
-  file?: string;
-  isClosed: boolean;
-  isDraft: boolean;
-  isPaid: boolean;
-  items: InvoiceItem[];
-  number: string;
-  paidAt?: DateLike;
-  periodEndAt?: DateLike;
-  periodStartAt?: DateLike;
-  provider: 'joonca' | 'ivalis';
-  providerId: string;
-  taxAmount: number;
-  taxPercent: number;
-};
+export type Invoice = Document &
+  InvoiceStatusPluginProps & {
+    enrollment: ForeignRef<Enrollment>;
+    mission: ForeignRef<Mission>;
+    organization: ForeignRef<Organization>;
+    position: ForeignRef<Position>;
+    timesheet: ForeignRef<Timesheet>;
+    user: ForeignRef<User>;
+    worker: ForeignRef<Worker>;
+    //
+    amount: number;
+    amountExcludingTaxes: number;
+    data: InvoiceData;
+    date: DateLike;
+    description: string;
+    file?: string;
+    isClosed: boolean;
+    isDraft: boolean;
+    isPaid: boolean;
+    items: InvoiceItem[];
+    number: string;
+    paidAt?: DateLike;
+    periodEndsAt?: DateLike;
+    periodStartsAt?: DateLike;
+    provider: 'joonca' | 'ivalis';
+    providerId: string;
+    taxAmount: number;
+    taxPercent: number;
+  };

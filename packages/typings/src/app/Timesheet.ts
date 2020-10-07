@@ -11,9 +11,9 @@ export type TimesheetWorkPeriod<T extends DateLike = ISODate> = {
 
 export type TimesheetCorrection = {
   workPeriods: TimesheetWorkPeriod[];
-  comment: string;
+  comment?: string;
   status: 'pending' | 'accepted' | 'refused';
-  reply: string;
+  reply?: string;
   date: Date;
 };
 
@@ -28,12 +28,15 @@ export type Timesheet = Document &
     worker: ForeignRef<Worker>;
 
     blames: TimesheetBlame[];
-    correctedWorkPeriods: TimesheetWorkPeriod[];
-    correction: TimesheetCorrection;
+    correctedWorkPeriods?: TimesheetWorkPeriod[];
+    correction?: TimesheetCorrection;
     privateComment?: string;
     wasBlacklisted: boolean;
     wasFullfilled: boolean;
     workPeriods: TimesheetWorkPeriod[];
+
+    provider: 'joonca' | 'ivalis';
+    providerId?: string;
   };
 
 // workBlames: {

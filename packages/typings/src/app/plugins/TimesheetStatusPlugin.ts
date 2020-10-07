@@ -1,9 +1,9 @@
 import type {User, UserRole} from 'src/app';
 import type {ForeignRef} from 'src/utils';
 
-export type TimesheetOpenStatus = 'draft' | 'submitted' | 'corrected' | 'updated' | 'reverted';
+export type TimesheetOpenedStatus = 'draft' | 'submitted' | 'corrected' | 'updated' | 'reverted';
 export type TimesheetClosedStatus = 'validated' | 'terminated';
-export type TimesheetStatus = TimesheetOpenStatus | TimesheetClosedStatus;
+export type TimesheetStatus = TimesheetOpenedStatus | TimesheetClosedStatus;
 
 export type TimesheetStatusHistoryItem = {
   status: TimesheetStatus;
@@ -13,9 +13,10 @@ export type TimesheetStatusHistoryItem = {
 };
 
 export type TimesheetStatusPluginProps = {
-  status: TimesheetStatus;
-  statusDate: Date;
-  statusHistory: TimesheetStatusHistoryItem[];
-  isClosed: boolean;
-  isValidated: boolean;
+  status?: TimesheetStatus;
+  statusDate?: Date;
+  statusRole?: UserRole;
+  statusHistory?: TimesheetStatusHistoryItem[];
+  isClosed?: boolean;
+  isValidated?: boolean;
 };

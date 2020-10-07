@@ -12,11 +12,11 @@ export type MissionStatusHistoryItem = {
 };
 
 export type MissionStatusPluginProps = {
-  status: MissionStatus;
-  statusDate: Date;
-  statusHistory: Array<MissionStatusHistoryItem>;
-  isDraft: boolean;
-  isPublished: boolean;
-  isScheduled: boolean;
-  isClosed: boolean;
+  status?: MissionStatus;
+  statusDate?: Date;
+  statusHistory?: Array<MissionStatusHistoryItem>;
+  isDraft?: boolean;
+  isPublished?: boolean;
+  isScheduled?: boolean;
+  isClosed?: boolean;
 };

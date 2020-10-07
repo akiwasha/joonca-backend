@@ -13,11 +13,12 @@ export type InvoiceStatusHistoryItem = {
 };
 
 export type InvoiceStatusPluginProps = {
-  status: InvoiceStatus;
-  statusDate: Date;
-  statusHistory: InvoiceStatusHistoryItem[];
-  statusRole: UserRole;
-  statusBy: ForeignRef<User>;
-  isClosed: boolean;
-  isPaid: boolean;
+  status?: InvoiceStatus;
+  statusDate?: Date;
+  statusHistory?: InvoiceStatusHistoryItem[];
+  statusRole?: UserRole;
+  statusBy?: ForeignRef<User>;
+  isClosed?: boolean;
+  isPaid?: boolean;
+  paidAt?: Date;
 };

@@ -1,5 +1,5 @@
-import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Place, Position} from 'src/app';
-import type {DateLike, Document, ForeignRef} from 'src/utils';
+import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from 'src/app';
+import type {DateLike, Document, Place, ForeignRef} from 'src/utils';
 import type {MissionStatusPluginProps} from './plugins';
 
 export type MissionSalaryType = 'hourly' | 'daily' | 'monthly';
@@ -9,12 +9,28 @@ export type MissionDateSlot = {
   endDate: DateLike;
   startTime: DateLike;
   endTime: DateLike;
-  weekDays: Array<number>;
-  ofVariableDuration: boolean;
+  weekDays?: Array<number>;
+  ofVariableDuration?: boolean;
+  estimatedDriftHours?: number;
+};
+
+export type MissionDateSlotsVirtuals = {
+  startsAt?: Date;
+  endsAt?: Date;
+  dayCount?: number;
+  hourCount?: number;
+};
+
+export type MissionOtherVirtuals = {
+  enrollmentDeadline?: Date;
+  meetingTime?: Date;
+  ofVariableDuration?: boolean;
   estimatedDriftHours?: number;
 };
 
 export type Mission = Document &
+  MissionDateSlotsVirtuals &
+  MissionOtherVirtuals &
   MissionStatusPluginProps & {
     position: ForeignRef<Position>;
     organization: ForeignRef<Organization>;
@@ -22,15 +38,10 @@ export type Mission = Document &
     basicActivities?: string[];
     basicSkills?: string[];
     dateSlots: MissionDateSlot[];
-    dayCount: number;
     educationLevel: EducationLevel;
-    endsAt: Date;
-    enrollmentDeadline: Date;
     enrollmentDeadlineHours: number;
-    estimatedDriftHours: number;
     experienceLevel: ExperienceLevel;
     headCount: number;
-    hourCount: number;
     internalDetails?: string;
     internalReference?: string;
     internalTitle?: string;
@@ -38,7 +49,6 @@ export type Mission = Document &
     languageLevels: LanguageLevels;
     meetingTimeMinutes: number;
     ofMultipleDates: boolean;
-    ofVariableDuration: boolean;
     place: Place;
     placeDetails?: string;
     placePrivacy: 'public' | 'private';
@@ -53,7 +63,6 @@ export type Mission = Document &
     scheduleDetails?: string;
     specificActivities?: string[];
     specificSkills?: string[];
-    startsAt: Date;
     supportEmail?: string;
     supportPhoneNumber?: string;
   };

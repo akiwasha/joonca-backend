@@ -1,14 +1,22 @@
-import type {Document, ForeignRef} from 'src/utils';
-import type {Worker, Client} from 'src/app';
+import type {ForeignRef, Document} from 'src/utils';
+import type {Worker, Client, Device, Group} from 'src/app';
 
-export type UserRole = 'admin' | 'worker' | 'user';
+export type UserRole = 'admin' | 'worker' | 'user' | 'client';
 
 export type User = Document & {
   avatar?: string;
-  username: string;
+  client?: ForeignRef<Client>;
+  devices?: ForeignRef<Device>[];
+  groups?: ForeignRef<Group>[];
+  email?: string;
   firstName: string;
   lastName: string;
+  phoneNumber?: string;
   role: UserRole;
+  username: string;
+  isVerified?: boolean;
+  verificationCode?: string;
+  verificationAttemptDate?: Date;
+  verificationAttempts?: number;
   worker?: ForeignRef<Worker>;
-  client?: ForeignRef<Client>;
 };

@@ -4,6 +4,8 @@ import type {Document, ForeignRef} from 'src/utils';
 export type Client = Document & {
   user: ForeignRef<User>;
   organization?: ForeignRef<Organization>;
-  nationality: string;
-  gender: string;
+  nationality?: string;
+  gender?: string;
+  hasAcceptedTerms?: boolean;
+  hasAcceptedPrivacy?: boolean;
 };

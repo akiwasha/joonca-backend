@@ -14,13 +14,13 @@ export type Enrollment = Document &
     user: ForeignRef<User>;
     timesheet?: ForeignRef<Timesheet>;
 
-    badgeNumber: string;
-    blames: EnrollmentBlame[];
+    badgeNumber?: string;
+    blames?: EnrollmentBlame[];
     isArchivedByClient?: boolean;
     isArchivedByWorker?: boolean;
     privateComment?: string;
-    provider: 'joonca' | 'ivalis';
-    providerId: string;
+    provider?: 'joonca' | 'ivalis';
+    providerId?: string;
     wasBlacklisted?: boolean;
     wasFullfilled?: boolean;
   };

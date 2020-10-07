@@ -1,9 +1,9 @@
 import type {User, UserRole} from 'src/app';
 import type {ForeignRef} from 'src/utils';
 
-export type EnrollmentOpenStatus = 'confirmed' | 'performed';
+export type EnrollmentOpenedStatus = 'confirmed' | 'performed';
 export type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'terminated' | 'completed';
-export type EnrollmentStatus = EnrollmentOpenStatus | EnrollmentClosedStatus;
+export type EnrollmentStatus = EnrollmentOpenedStatus | EnrollmentClosedStatus;
 
 export type EnrollmentStatusHistoryItem = {
   status: EnrollmentStatus;
@@ -13,8 +13,8 @@ export type EnrollmentStatusHistoryItem = {
 };
 
 export interface EnrollmentStatusPluginProps {
-  status: EnrollmentStatus;
-  statusDate: Date;
-  statusHistory: EnrollmentStatusHistoryItem[];
-  isClosed: boolean;
+  status?: EnrollmentStatus;
+  statusDate?: Date;
+  statusHistory?: EnrollmentStatusHistoryItem[];
+  isClosed?: boolean;
 }

@@ -4,8 +4,10 @@
     "composite": true,
     "baseUrl": "./",
     "paths": {
-      "src/*": ["./src/*"]
+      "src/*": ["./src/*"],
+      "@mongozest/core": ["/Users/olivier/Projects/github/mongozest/packages/core/src"],
+      "@mongozest/plugins": ["/Users/olivier/Projects/github/mongozest/packages/plugins/src"]
     }
   },
-  "include": ["package.json", "src/"]
+  "include": ["src/"]
 }
