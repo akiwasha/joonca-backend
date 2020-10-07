@@ -1,16 +1,13 @@
 // @docs https://github.com/expressjs/multer
 
-import {Router as createRouter} from 'express';
-import assert from 'assert';
-import multer from 'multer';
-import asyncHandler from 'express-async-handler';
-import {ObjectId} from 'mongodb';
-import createError from 'http-errors';
-import {requireUser, requireAdminUser} from '@joonca/utils-auth';
+import {requireAdminUser, requireUser} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
+import multer from 'multer';
+import {STORAGE_MAX_FILE_SIZE, STORAGE_ROOT_PATH} from './../config/env';
 import defaultPlugins from './plugins/defaultPlugins';
-
-import {STORAGE_ROOT_PATH, STORAGE_MAX_FILE_SIZE} from './../config/env';
 
 const router = createRouter();
 export default router;

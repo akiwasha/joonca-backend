@@ -16,9 +16,9 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-auth": "1.0.0",
-    "@mongozest/core": "^0.4.0",
-    "@mongozest/plugins": "^0.4.0",
-    "@mongozest/resource": "^0.4.0",
+    "@mongozest/core": "^0.5.1",
+    "@mongozest/plugins": "^0.5.1",
+    "@mongozest/resource": "^0.5.1",
     "express": "^4.17.1",
     "express-async-handler": "^1.1.4",
     "http-errors": "^1.8.0",

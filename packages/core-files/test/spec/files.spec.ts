@@ -1,13 +1,9 @@
+import {ObjectId} from '@mongozest/core';
+import FormData from 'form-data';
 import fs from 'fs';
 import {makeFetch} from 'supertest-fetch';
-import FormData from 'form-data';
-import {ObjectId} from '@mongozest/core';
-import {models as authModels} from '@joonca/core-auth';
-import {models as usersModels} from '@joonca/core-users';
-
-import {models} from './../../src';
 import router from './../../src/routers/files';
-import {createTestApp, getDbName, path as FIXTURES_PATH} from './../utils';
+import {createTestApp, getDbName, models, path as FIXTURES_PATH} from './../utils';
 
 jest.mock('src/utils/file');
 
@@ -19,7 +15,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...authModels, ...usersModels, ...models});
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {
