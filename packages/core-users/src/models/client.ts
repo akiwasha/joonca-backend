@@ -1,23 +1,13 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, ObjectId, Schema} from '@mongozest/core';
-import {isISO31661Alpha2} from 'validator';
-import defaultPlugins from './plugins/defaultPlugins';
+import {Model, JsonSchema} from '@mongozest/core';
+import validator from 'validator';
 import {placeSchema} from './schemas';
-import clientProfileBehavior from './plugins/clientProfileBehavior';
+import type {Client} from '@joonca/typings';
+import {defaultPlugins, clientProfileBehavior} from './plugins';
 
-// export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
-export interface Client extends Document {
-  user: ObjectId;
-  birthDate: Date;
-  nationality: string;
-  gender: string;
-  hasAcceptedTerms: boolean;
-  hasAcceptedTermsAt: Date;
-  hasAcceptedPrivacy: boolean;
-  hasAcceptedTermsAT: Date;
-}
+const {isISO31661Alpha2} = validator;
 
-const schema: Schema<Client> = {
+const schema: JsonSchema<Client> = {
   user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
   organization: {bsonType: 'objectId', required: true, ref: 'Organization', index: {unique: false}},
   birthDate: {bsonType: 'date'},
@@ -38,7 +28,7 @@ const schema: Schema<Client> = {
 
 const plugins = [clientProfileBehavior, ...defaultPlugins];
 
-export default class ClientModel extends Model {
+export default class ClientModel extends Model<Client> {
   static modelName = 'Client';
   static schema = schema;
   static plugins = plugins;

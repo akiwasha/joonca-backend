@@ -1,4 +1,8 @@
-export const WORKER_USER_PROJECTION = {
+import {Client, Organization, User, Worker} from '@joonca/typings';
+
+type Projection<T> = {[K in keyof T]?: 0 | 1};
+
+export const WORKER_USER_PROJECTION: Projection<User> = {
   _sid: 1,
   avatar: 1,
   firstName: 1,
@@ -6,7 +10,7 @@ export const WORKER_USER_PROJECTION = {
   email: 1
 };
 
-export const CLIENT_USER_PROJECTION = {
+export const CLIENT_USER_PROJECTION: Projection<User> = {
   _sid: 1,
   avatar: 1,
   firstName: 1,
@@ -14,7 +18,7 @@ export const CLIENT_USER_PROJECTION = {
   email: 1
 };
 
-export const CLIENT_ORGANIZATION_PROJECTION = {
+export const CLIENT_ORGANIZATION_PROJECTION: Projection<Organization> = {
   _sid: 1,
   name: 1,
   description: 1,
@@ -24,7 +28,7 @@ export const CLIENT_ORGANIZATION_PROJECTION = {
   invoiceEmail: 1
 };
 
-export const WORKER_PROJECTION = {
+export const WORKER_PROJECTION: Projection<Worker> = {
   _sid: 1,
   availableRegions: 1,
   availableSlots: 1,
@@ -45,7 +49,7 @@ export const WORKER_PROJECTION = {
   hasAcceptedPrivacy: 1
 };
 
-export const CLIENT_PROJECTION = {
+export const CLIENT_PROJECTION: Projection<Client> = {
   _sid: 1,
   birthDate: 1,
   gender: 1,

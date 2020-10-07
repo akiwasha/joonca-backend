@@ -1,25 +1,27 @@
-// import log, {chalkString, chalkNumber} from '@joonca/utils-logger';
-// import {notificationsQueue} from '@joonca/bridge-notifications';
-// import createError from 'http-errors';
-// import assert from 'assert';
-import {Model, OperationMap, ObjectId} from '@mongozest/core';
-import {FilterQuery, CommonOptions, ObjectID} from 'mongodb';
-import log, {chalkString} from 'src/utils/logger';
-import {has, isEmpty, pick} from 'lodash';
+import {Worker} from '@joonca/typings';
+import {Model, ObjectId, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {Worker} from 'src/models/worker';
-import {IS_PROD} from 'src/config/env';
+import {has, isEmpty, pick} from 'lodash';
+import {ObjectID} from 'mongodb';
 import {WORKER_USER_PROJECTION} from 'src/config/api';
+import {IS_PROD} from 'src/config/env';
+import log, {chalkString} from 'src/utils/logger';
 
-export default function workerLifecycleBehavior<TSchema extends Worker>(model: Model<TSchema>) {
-  const Worker = model;
+type UserInput = {
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
+export const workerLifecycleBehavior = (model: Model<Worker>): void => {
+  const workerModel = model;
   model.addStatics({
     checkIfAllowedToApply: async (workerId: ObjectId) => {
       assert(workerId, 'Missing required `workerId`');
       log.info(`Worker with id=${chalkString(workerId.toHexString())} is being checked if allowed to apply`);
 
-      const worker = await Worker.findOne({_id: workerId}, {});
+      const worker = await workerModel.findOne({_id: workerId}, {});
       if (!worker) {
         throw createError(404);
       }
@@ -44,15 +46,15 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
         errors.push('Worker must have filled at least one known language to apply');
       }
       // Must have a valid legalEntity
-      if (isEmpty(worker.legalEntity) || !worker.legalEntity.number) {
+      if (isEmpty(worker.legalEntity) || !worker.legalEntity!.number) {
         errors.push('Worker must have filled its legal entity information');
-      } else if (!worker.legalEntity.isVerified) {
+      } else if (!worker.legalEntity!.isVerified) {
         errors.push('Worker legal entity has not been verified yet');
       }
       // Must have a valid legalIdentity
-      if (isEmpty(worker.legalIdentity) || !worker.legalIdentity.document) {
+      if (isEmpty(worker.legalIdentity) || !worker.legalIdentity!.document) {
         errors.push('Worker must have filled its legal identity document');
-      } else if (!worker.legalIdentity.isVerified) {
+      } else if (!worker.legalIdentity!.isVerified) {
         errors.push('Worker legal identity document has not been verified yet');
       }
       // Must have a valid bankAccount
@@ -87,7 +89,7 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
     }
   });
 
-  model.pre('update', async (_filter: FilterQuery<TSchema>, update: UpdateQuery<TSchema>) => {
+  model.pre('update', async (_operation, _filter, update) => {
     const date = new Date();
     // Handle identity legalNumber verification update
     if (update.$set && has(update.$set, 'legalEntity.number')) {
@@ -108,16 +110,16 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
   });
 
   // Cascade deletion to applications, enrollments and timesheets
-  model.pre('delete', async (filter: FilterQuery<TSchema>, options: CommonOptions, operation: OperationMap) => {
-    const docs = await model.find(filter, {projection: {_id: 1}});
+  model.pre('delete', async (_operation, filter) => {
+    const docs = await model.find<WithId<Worker>>(filter, {projection: {_id: 1}});
     const ids: Array<ObjectID> = docs.map((doc) => doc._id);
-    await ids.reduce(async (promiseSoFar: Promise<{[s: string]: any}>, id: ObjectID) => {
+    await ids.reduce(async (promiseSoFar: Promise<Record<string, unknown>>, id: ObjectID) => {
       const soFar = await promiseSoFar;
       // const {result: userResult} = await model.otherModel('User').deleteMany({worker: id}); // @NOTE infinite loop!
       const {result: applicationResult} = await model.otherModel('Application').deleteMany({worker: id});
       const {result: enrollmentResult} = await model.otherModel('Enrollment').deleteMany({worker: id});
       const {result: timesheetResult} = await model.otherModel('Timesheet').deleteMany({worker: id});
-      soFar[id] = {
+      soFar[id.toHexString()] = {
         // user: userResult,
         application: applicationResult,
         enrollment: enrollmentResult,
@@ -126,4 +128,4 @@ export default function workerLifecycleBehavior<TSchema extends Worker>(model: M
       return soFar;
     }, Promise.resolve({}));
   });
-}
+};

@@ -1,12 +1,13 @@
-import log, {chalkString, chalkNumber} from 'src/utils/logger';
 import {wardenQueue} from '@joonca/service-warden';
-import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
-import assert from 'assert';
-import {pick, pickBy} from 'lodash';
-
-import {WORKER_USER_PROJECTION, WORKER_PROJECTION, WORKER_POPULATION} from 'src/config/api';
+import {User, Worker} from '@joonca/typings';
 import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
+import {FilterQuery, Model, Projection, WriteableUpdateQuery} from '@mongozest/core';
+import assert from 'assert';
+import createError from 'http-errors';
+import {omit, pick, pickBy} from 'lodash';
+import {ObjectId} from 'mongodb';
+import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/config/api';
+import log, {chalkString} from 'src/utils/logger';
 
 const WORKER_UPDATEABLE_FIELDS = [
   'availableRegions',
@@ -28,29 +29,28 @@ const WORKER_UPDATEABLE_FIELDS = [
 const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
 const WORKER_SET_UNSET_FIELDS = [/^experiences\.(.+)/, /^certificates\.(.+)/, /^languages\.(.+)/, /^licenses\.(.+)/];
 
-type UserInput = {
-  firstName: string;
-  lastName: string;
-  email: string;
-};
+type UserInput = Pick<User, 'avatar' | 'firstName' | 'lastName' | 'email'>;
 
-export default function workerProfileBehavior<Tchema>(model: Model) {
-  const Worker = model;
+type ProfileInput = Pick<Worker, 'gender' | 'nationality' | 'birthDate'> & UserInput;
+
+export const workerProfileBehavior = (model: Model<Worker>): void => {
+  const workerModel = model;
+  const userModel = model.otherModel<User>('User');
 
   // Hook to unbind worker from user on deletion
-  model.pre('deleteOne', async (filter, options, operation) => {
+  model.pre('deleteOne', async (_operation, filter) => {
     // @TODO handle both _sid/_id
     const {_sid} = filter;
     if (_sid) {
       const worker = await model.findOne({_sid}, {projection: {_id: 1, user: 1}});
       if (worker && worker.user) {
-        await model.otherModel('User').updateOne({_id: worker.user}, {$unset: {worker: ''}});
+        await userModel.updateOne({_id: worker.user}, {$unset: {worker: ''}});
       }
     }
   });
 
   model.addStatics({
-    getProfile: async (userId: ObjectId, workerId: ObjectId, query = {}) => {
+    getProfile: async (userId: ObjectId, workerId: ObjectId, query: FilterQuery<Worker> = {}) => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is fetching its profile`);
       const projection = query.projection
@@ -59,7 +59,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       // Always return _sid
       projection._sid = 1;
       const population = query.population ? pick(WORKER_POPULATION, Object.keys(JSON.parse(query.population))) : {};
-      const worker = await Worker.findOne({_id: workerId}, {projection, population});
+      const worker = await workerModel.findOne({_id: workerId}, {projection, population});
       if (!worker) {
         throw createError(404);
       }
@@ -86,7 +86,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       );
       return updatedUser;
     },
-    createProfile: async (profileInput: object, userId: ObjectId) => {
+    createProfile: async (profileInput: ProfileInput, userId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is creating its profile`);
@@ -104,13 +104,13 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       // const {firstName, lastName} = user;
       // const legalEntity = {name: `${firstName} ${lastName}`};
       const workerInput = {gender, nationality, birthDate, user: userId};
-      const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
+      const existingWorker = await workerModel.findOne({user: userId}, {projection: {_id: 1}});
+
       const operation = existingWorker // = user.worker // @NOTE ugly side-effect if 2nd request does fail!
-        ? await Worker.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
-        : await Worker.insertOne(workerInput);
+        ? await workerModel.findOneAndUpdate({user: userId}, {$set: workerInput}, {returnOriginal: false})
+        : await workerModel.insertOne(workerInput);
+      // @ts-expect-error refactor
       const worker = existingWorker ? operation.value : operation.ops[0];
-      // const {ops: insertOps} = await Worker.insertOne(workerInput);
-      // const worker = insertOps[0]; // @TODO fix shitty API!
       notifySlackAboutCreatedWorker(worker);
 
       // Then assign worker to user
@@ -119,20 +119,12 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       }
 
       return worker;
-
-      /*
-      const {avatar, firstName, lastName, email} = profileInput;
-      const userInput = {avatar, firstName, lastName, email};
-      const {result: updateResult} = await User.updateOne({_id: userId}, {$set: {...userInput, worker: worker._id}});
-      // Return populated-like result
-      const profile = {...worker, user: userInput};
-      return profile;
-      */
     },
-    updateProfile: async (profileInput: object, userId: ObjectId, workerId: ObjectId) => {
+    updateProfile: async (profileInput: Worker, userId: ObjectId, workerId: ObjectId) => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
+      const updatedProfile: Partial<Worker> = {};
       // First update the worker
       const workerInput = pick(profileInput, WORKER_UPDATEABLE_FIELDS);
       if (!Object.keys(workerInput).length) {
@@ -140,7 +132,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       }
 
       // Filter projection to given update
-      const projection = Object.keys(workerInput).reduce(
+      const projection = Object.keys(workerInput).reduce<Projection<Worker>>(
         (soFar, key) => {
           const rootKey = key.split('.')[0];
           assert(WORKER_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
@@ -157,21 +149,22 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         workerInput.hasAcceptedPrivacyAt = new Date();
       }
 
-      const {value: updatedWorker} = await Worker.findOneAndUpdate(
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate(
         {_id: workerId},
         {$set: workerInput},
         {returnOriginal: false, projection}
       );
-      delete updatedWorker._id;
+      updatedProfile.worker = omit(updatedWorker, '_id');
+
       // Then let's update the user if required
       const userInput = pick(profileInput, 'avatar', 'firstName', 'lastName', 'email');
       if (Object.keys(userInput).length) {
         // Check legalEntity/legalIdentity status
         const filteredKeys = [];
-        const {legalEntity, legalIdentity} = await Worker.findOne(
+        const {legalEntity, legalIdentity} = (await workerModel.findOne(
           {_id: workerId},
           {projection: {legalEntity: 1, legalIdentity: 1}}
-        );
+        ))!;
         const hasVerifiedLegalEntity = legalEntity && legalEntity.isVerified === true;
         if (hasVerifiedLegalEntity) {
           filteredKeys.push('firstName', 'lastName');
@@ -185,18 +178,17 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
           {$set: userInput},
           {returnOriginal: false, projection: WORKER_USER_PROJECTION}
         );
-        updatedWorker.user = updatedUser;
+        updatedProfile.user = updatedUser;
       }
       // Check for related job triggers
       // @TODO plugin
       if (workerInput.legalStatus === 'done') {
-        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: updatedWorker._sid});
+        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: updatedWorker!._sid});
       }
 
-      return updatedWorker;
+      return updatedProfile;
     },
-    updateWorker: async (update: UpdateQuery<TSchema>, userId: ObjectId, workerId: ObjectId) => {
-      const User = model.otherModel('User');
+    updateWorker: async (update: WriteableUpdateQuery<Worker>, userId: ObjectId, workerId: ObjectId) => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its worker`);
       // Sanitize update
@@ -230,7 +222,7 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
       }
 
       // Filter projection to given update
-      const projection = updatedKeys.reduce(
+      const projection = updatedKeys.reduce<Projection<Worker>>(
         (soFar, key) => {
           const rootKey = key.split('.')[0];
           assert(WORKER_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
@@ -240,20 +232,12 @@ export default function workerProfileBehavior<Tchema>(model: Model) {
         {_sid: 1}
       );
 
-      const {value: updatedWorker} = await Worker.findOneAndUpdate({_id: workerId}, sanitizedUpdate, {
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate({_id: workerId}, sanitizedUpdate, {
         returnOriginal: false,
         projection
       });
-      delete updatedWorker._id;
-      // d({updatedWorker});
+      delete updatedWorker!._id;
       return updatedWorker;
     }
   });
-}
-
-// const existingWorker = await Worker.findOne({user: userId}, {projection: {_id: 1}});
-// const update = await Worker.updateOne({user: userId}, {$set: workerInput, {upsert: true});
-// const operation = user.worker
-//   ? await Worker.findAndUpdateOne({user: userId}, {$set: workerInput}, {returnOriginal: false})
-//   : await Worker.insertOne(workerInput);
-// const worker = user.worker ? operation.value : operation.ops[0];
+};

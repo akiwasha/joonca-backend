@@ -1,47 +1,22 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
-import {Model, schemaFakerPlugin, Schema, ObjectId} from '@mongozest/core';
-import {isEmail, isISO31661Alpha2, isISO31661Alpha3, isMobilePhone, isURL} from 'validator';
-
-import defaultPlugins from './plugins/defaultPlugins';
-import workerLifecycleBehavior from './plugins/workerLifecycleBehavior';
-import workerProfileBehavior from './plugins/workerProfileBehavior';
+import type {Worker} from '@joonca/typings';
+import {Model, Schema} from '@mongozest/core';
+import validator from 'validator';
+import {defaultPlugins, workerLifecycleBehavior, workerProfileBehavior} from './plugins';
 import {
   bankAccountSchema,
   certificateSchema,
   experienceSchema,
   languagesSchema,
   legalEntitySchema,
+  legalIdentitySchema,
   licensesSchema,
   placeSchema,
   weekdaySlotsSchema,
-  workerProviderSchema,
-  legalIdentitySchema
+  workerProviderSchema
 } from './schemas';
 
-// const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
-
-type WorkerExperience = {[s: string]: any};
-type WorkerCertificate = {[s: string]: any};
-type WorkerLicenses = {[s: string]: any};
-type WorkerLanguages = {[s: string]: any};
-
-interface Document {
-  _id?: ObjectId;
-}
-
-// export interface MissionSchema extends MissionSchemaDatesProps, MissionSchemaStatusProps, CreatedByPluginProps {
-export interface Worker extends Document {
-  user: ObjectId;
-  birthDate: Date;
-  nationality: string;
-  gender: string;
-  experiences?: WorkerExperience[];
-  certificates?: WorkerCertificate[];
-  licences?: WorkerLicenses;
-  languages?: WorkerLanguages;
-  qualities?: ObjectId[];
-  [s: string]: any;
-}
+const {isISO31661Alpha2} = validator;
 
 const schema: Schema<Worker> = {
   user: {bsonType: 'objectId', required: true, ref: 'User', index: {unique: true}},
@@ -83,7 +58,7 @@ const schema: Schema<Worker> = {
 
 const plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
 
-export default class WorkerModel extends Model {
+export default class WorkerModel extends Model<Worker> {
   static modelName = 'Worker';
   static schema = schema;
   static plugins = plugins;

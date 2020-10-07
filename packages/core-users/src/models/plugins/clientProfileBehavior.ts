@@ -1,16 +1,13 @@
-import log, {chalkString, chalkNumber} from 'src/utils/logger';
-import {wardenQueue} from '@joonca/service-warden';
-import createError from 'http-errors';
-import {ObjectId} from 'mongodb';
+import {Client, Optional, User} from '@joonca/typings';
+import {FilterQuery, Model, OptionalId, Populated, Projection, Vacated} from '@mongozest/core';
 import assert from 'assert';
-import {pick, pickBy, omit, update} from 'lodash';
+import createError from 'http-errors';
+import {omit, pick} from 'lodash';
+import {ObjectId} from 'mongodb';
+import {CLIENT_POPULATION, CLIENT_PROJECTION, CLIENT_USER_PROJECTION} from 'src/config/api';
+import log, {chalkString} from 'src/utils/logger';
 
-import {CLIENT_USER_PROJECTION, CLIENT_PROJECTION, CLIENT_POPULATION} from 'src/config/api';
-import {notifySlackAboutCreatedClient} from '@joonca/utils-comms';
-import {Model} from '@mongozest/core';
-import {BaseSchema} from '@mongozest/core/lib/schema';
-
-const CLIENT_UPDATEABLE_FIELDS = [
+const CLIENT_UPDATEABLE_FIELDS: (keyof Client)[] = [
   'birthDate',
   'gender',
   'homePlace',
@@ -19,31 +16,29 @@ const CLIENT_UPDATEABLE_FIELDS = [
   'hasAcceptedPrivacy'
 ];
 
-const CLIENT_USER_UPDATEABLE_FIELDS = ['avatar', 'firstName', 'lastName', 'email'];
+const CLIENT_USER_UPDATEABLE_FIELDS: (keyof User)[] = ['avatar', 'firstName', 'lastName', 'email'];
 
-type UserInput = {
-  firstName: string;
-  lastName: string;
-  email: string;
-};
+type UserInput = Required<Pick<User, 'firstName' | 'lastName' | 'email'>>;
 
-export default function clientProfileBehavior<TSchema extends BaseSchema>(model: Model<TSchema>): void {
+export const clientProfileBehavior = (model: Model<Client>): void => {
   const Client = model;
+  const clientModel = model.otherModel<Client>('Client');
+  const userModel = model.otherModel<User>('User');
 
   // Hook to unbind client from user on deletion
-  model.pre('deleteOne', async (filter, options, operation) => {
+  model.pre('deleteOne', async (_operation, filter) => {
     // @TODO handle both _sid/_id
     const {_sid} = filter;
     if (_sid) {
-      const client = await model.findOne({_sid}, {projection: {_id: 1, user: 1}});
+      const client = await model.findOne<Vacated<Client>>({_sid}, {projection: {_id: 1, user: 1}});
       if (client && client.user) {
-        await model.otherModel('User').updateOne({_id: client.user}, {$unset: {client: ''}});
+        await clientModel.updateOne({_id: client.user}, {$unset: {client: ''}});
       }
     }
   });
 
   model.addStatics({
-    getProfile: async (userId: ObjectId, clientId: ObjectId, query = {}) => {
+    getProfile: async (userId: ObjectId, clientId: ObjectId, query: FilterQuery<Client> = {}) => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is fetching its client profile`);
       const projection = query.projection
@@ -54,8 +49,10 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       const population = query.population
         ? pick(CLIENT_POPULATION, Object.keys(JSON.parse(query.population)))
         : CLIENT_POPULATION;
-      const client = await Client.findOne({_id: clientId}, {projection, population});
-      d({client});
+      const client = await Client.findOne<Optional<Populated<Client>, '_id'>>(
+        {_id: clientId},
+        {projection, population}
+      );
       if (!client) {
         throw createError(404);
       }
@@ -82,18 +79,17 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       );
       return updatedUser;
     },
-    updateProfile: async (profileInput: object, userId: ObjectId, clientId: ObjectId) => {
-      const User = model.otherModel('User');
+    updateProfile: async (profileInput: Client, userId: ObjectId, clientId: ObjectId) => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
-      const updatedProfile = {};
+      const updatedProfile: Partial<Client> = {};
       // First update the client
       const clientInput = pick(profileInput.client, CLIENT_UPDATEABLE_FIELDS);
       if (Object.keys(clientInput).length) {
         // Filter projection to given update
-        const projection = Object.keys(clientInput).reduce(
+        const projection = Object.keys(clientInput).reduce<Projection<Client>>(
           (soFar, key) => {
-            const rootKey = key.split('.')[0];
+            const rootKey: keyof Client = key.split('.')[0];
             assert(CLIENT_PROJECTION[rootKey] === 1, `Unexpected projection root key="${rootKey}"`);
             soFar[rootKey] = 1;
             return soFar;
@@ -108,7 +104,7 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
           clientInput.hasAcceptedPrivacyAt = new Date();
         }
 
-        const {value: updatedClient} = await Client.findOneAndUpdate(
+        const {value: updatedClient} = await clientModel.findOneAndUpdate(
           {_id: clientId},
           {$set: clientInput},
           {returnOriginal: false, projection}
@@ -119,12 +115,12 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       // Then let's update the user if required
       const userInput = pick(profileInput.user, ...CLIENT_USER_UPDATEABLE_FIELDS);
       if (Object.keys(userInput).length) {
-        const {value: updatedUser} = await User.findOneAndUpdate(
+        const {value: updatedUser} = await userModel.findOneAndUpdate(
           {_id: userId},
           {$set: userInput},
           {returnOriginal: false, projection: CLIENT_USER_PROJECTION}
         );
-        updatedProfile.user = omit(updatedUser, '_id');
+        updatedProfile.user = omit(updatedUser, '_id') as OptionalId<User>;
       }
       // Check for related job triggers
       // @TODO plugin
@@ -135,4 +131,4 @@ export default function clientProfileBehavior<TSchema extends BaseSchema>(model:
       return updatedProfile;
     }
   });
-}
+};

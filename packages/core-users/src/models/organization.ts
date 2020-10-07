@@ -1,11 +1,13 @@
 // https://github.com/hapijs/joi/blob/v13.7.0/API.md
 import {Model, Schema} from '@mongozest/core';
 import type {Organization} from '@joonca/typings';
-import {isEmail, isMobilePhone} from 'validator';
-import defaultPlugins from './plugins/defaultPlugins';
+import validator from 'validator';
 import {addressSchema, legalEntitySchema} from './schemas';
+import {defaultPlugins} from './plugins';
 
-const isValidMobilePhone = (value: unknown) => isMobilePhone(value, 'fr-FR'); // @TODO typescript ['fr-FR']
+const {isEmail, isMobilePhone} = validator;
+
+const isValidMobilePhone = (value: string): boolean => isMobilePhone(value, 'fr-FR');
 
 const schema: Schema<Organization> = {
   name: {bsonType: 'string', required: true},
@@ -34,7 +36,7 @@ const schema: Schema<Organization> = {
 
 const plugins = [...defaultPlugins];
 
-export default class OrganizationModel extends Model {
+export default class OrganizationModel extends Model<Organization> {
   static modelName = 'Organization';
   static schema = schema;
   static plugins = plugins;
