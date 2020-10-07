@@ -17,67 +17,73 @@ const isValidMobilePhone = (value: string): boolean => isTestMobilePhone(value) 
 
 const {JOONCA_ROOT_PASSWORD = 'pocus'} = process.env;
 
+const schema: Schema<User> = {
+  username: {bsonType: 'string', required: true, minLength: 1, index: {unique: true}},
+  avatar: {bsonType: 'string', file: true},
+  firstName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
+  lastName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
+  // password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false},
+  passwordExpiresAt: {bsonType: 'date'},
+  isBlocked: {bsonType: 'bool', default: false},
+  isVerified: {bsonType: 'bool', default: false},
+  verificationCode: {bsonType: 'string', pattern: '^\\d{4}$', select: false},
+  verificationCodeDate: {bsonType: 'date'},
+  verificationAttempts: {bsonType: 'int', default: 0},
+  verificationAttemptDate: {bsonType: 'date'},
+  verifiedAt: {bsonType: 'date'},
+  email: {
+    bsonType: 'string',
+    required: false,
+    pattern: '^.+@.+$',
+    validate: [isEmail, 'invalid email']
+  },
+  phoneNumber: {
+    bsonType: 'string',
+    required: false,
+    pattern: '^(\\+?33|0)[1234567]\\d{8}|(\\+?33|0)93462\\d{4}$', // 093462 is the testing prefix
+    validate: [isValidMobilePhone, 'invalid phone number']
+  },
+  role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},
+  groups: {
+    bsonType: 'array',
+    items: {bsonType: 'objectId'}
+  },
+  devices: {
+    bsonType: 'array',
+    items: {bsonType: 'objectId', ref: 'Device'}
+  },
+  worker: {
+    bsonType: 'objectId',
+    ref: 'Worker'
+  }
+};
+
+const plugins = [
+  hashPasswordPlugin,
+  caseTransformPlugin,
+  workerSignUpBehavior,
+  clientSignUpBehavior,
+  userLogInBehavior,
+  userLifecycleBehavior,
+  userOrganizationBehavior,
+  ...defaultPlugins
+];
+
+const defaults = [
+  {
+    username: 'olivier@mgcrea.io',
+    email: 'olivier@mgcrea.io',
+    firstName: 'Olivier',
+    lastName: 'Louvignes',
+    password: JOONCA_ROOT_PASSWORD,
+    role: 'admin',
+    isVerified: true
+  }
+];
+
 export default class UserModel extends Model<User> {
   static modelName = 'User';
-  static schema: Schema<User> = {
-    username: {bsonType: 'string', required: true, minLength: 1, index: {unique: true}},
-    avatar: {bsonType: 'string', file: true},
-    firstName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
-    lastName: {bsonType: 'string', required: false, caseTransform: ['lowerCase', 'startCase']},
-    // password: {bsonType: 'string', pattern, minLength: 60, maxLength: 60, select: false},
-    passwordExpiresAt: {bsonType: 'date'},
-    isBlocked: {bsonType: 'bool', default: false},
-    isVerified: {bsonType: 'bool', default: false},
-    verificationCode: {bsonType: 'string', pattern: '^\\d{4}$', select: false},
-    verificationCodeDate: {bsonType: 'date'},
-    verificationAttempts: {bsonType: 'int', default: 0},
-    verificationAttemptDate: {bsonType: 'date'},
-    verifiedAt: {bsonType: 'date'},
-    email: {
-      bsonType: 'string',
-      required: false,
-      pattern: '^.+@.+$',
-      validate: [isEmail, 'invalid email']
-    },
-    phoneNumber: {
-      bsonType: 'string',
-      required: false,
-      pattern: '^(\\+?33|0)[1234567]\\d{8}|(\\+?33|0)93462\\d{4}$', // 093462 is the testing prefix
-      validate: [isValidMobilePhone, 'invalid phone number']
-    },
-    role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},
-    groups: {
-      bsonType: 'array',
-      items: {bsonType: 'objectId'}
-    },
-    devices: {
-      bsonType: 'array',
-      items: {bsonType: 'objectId', ref: 'Device'}
-    },
-    worker: {
-      bsonType: 'objectId',
-      ref: 'Worker'
-    }
-  };
-  static plugins = [
-    hashPasswordPlugin,
-    caseTransformPlugin,
-    workerSignUpBehavior,
-    clientSignUpBehavior,
-    userLogInBehavior,
-    userLifecycleBehavior,
-    userOrganizationBehavior,
-    ...defaultPlugins
-  ];
-  static defaults = [
-    {
-      username: 'olivier@mgcrea.io',
-      email: 'olivier@mgcrea.io',
-      firstName: 'Olivier',
-      lastName: 'Louvignes',
-      password: JOONCA_ROOT_PASSWORD,
-      role: 'admin',
-      isVerified: true
-    }
-  ];
+  static schema = schema;
+  static plugins = plugins;
+  static defaults = defaults;
 }

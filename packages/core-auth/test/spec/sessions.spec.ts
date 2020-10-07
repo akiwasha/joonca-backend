@@ -1,12 +1,10 @@
-import {makeFetch} from 'supertest-fetch';
+/* eslint-disable jest/expect-expect */
 import {ObjectId} from '@mongozest/core';
-import {values, without} from 'lodash';
-
+import {without} from 'lodash';
+import {makeFetch} from 'supertest-fetch';
 import config from './../../src/config/app';
-import models from '../../src/models';
 import router from './../../src/routers/sessions';
-import {models as userModels} from '@joonca/core-users';
-import {createTestApp, getDbName} from './../utils';
+import {createTestApp, getDbName, models} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({config, routers: [router]});
@@ -17,7 +15,7 @@ beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
   await redis.flushdb();
-  await mongo.loadModels({...models, ...userModels});
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {

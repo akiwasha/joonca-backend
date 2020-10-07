@@ -1,12 +1,8 @@
-import {models as fileModels} from '@joonca/core-files';
-import {models as missionModels} from '@joonca/core-missions';
-import {models as userModels} from '@joonca/core-users';
 import {values} from 'lodash';
 import {makeFetch} from 'supertest-fetch';
 import tmp from 'tmp';
-import models from '../../src/models';
 import router from '../../src/routers/users';
-import {createTestApp, getDbName} from '../../test/utils';
+import {createTestApp, getDbName, models} from '../../test/utils';
 import config from './../../src/config/app';
 
 const DB_NAME = getDbName(__filename);
@@ -26,7 +22,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels(values({...models, ...userModels, ...missionModels, ...fileModels}));
+  await mongo.loadModels(values(models));
 });
 
 afterAll(async () => {

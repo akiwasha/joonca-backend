@@ -4,11 +4,11 @@
     "baseUrl": "./",
     "paths": {
       "src/*": ["./src/*"],
-      "@joonca/typings": ["./../typings/src"],
+      "@joonca/typings": ["./../typings/src"]
       // "@mongozest/core": ["/Users/olivier/Projects/github/mongozest/packages/core/src"],
       // "@mongozest/plugins": ["/Users/olivier/Projects/github/mongozest/packages/plugins/src"]
     }
   },
-  "include": ["src/"],
+  "include": ["src/", "package.json"],
   "references": [{"path": "../typings"}]
 }

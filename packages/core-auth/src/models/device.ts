@@ -36,6 +36,8 @@ const deviceNotificationsSchema: JsonSchema<DeviceNotification> = {
   }
 };
 
+const plugins = [deviceUserAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
+
 export default class DeviceModel extends Model<Device> {
   static modelName = 'Device';
   static schema: Schema<Device> = {
@@ -53,5 +55,5 @@ export default class DeviceModel extends Model<Device> {
     notifications: deviceNotificationsSchema,
     isBlocked: {bsonType: 'bool', default: false}
   };
-  static plugins = [deviceUserAgentPlugin, deviceCheckInBehavior, ...defaultPlugins];
+  static plugins = plugins;
 }

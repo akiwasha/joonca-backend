@@ -1,12 +1,8 @@
+import {omit, values} from 'lodash';
 import {makeFetch} from 'supertest-fetch';
-import {ObjectId} from '@mongozest/core';
-import {models as userModels} from '@joonca/core-users';
-import {values, omit} from 'lodash';
-
-import config from './../../src/config/app';
-import models from '../../src/models';
 import routers from '../../src/routers';
-import {createTestApp, getDbName} from './../utils';
+import config from './../../src/config/app';
+import {createTestApp, getDbName, models} from './../utils';
 
 const DB_NAME = getDbName(__filename);
 const app = createTestApp({config, routers: values(routers)});
@@ -16,7 +12,7 @@ const fetch = makeFetch(app);
 beforeAll(async () => {
   const db = await mongo.connect(DB_NAME).catch(() => process.exit(1));
   await db.dropDatabase();
-  await mongo.loadModels({...models, ...userModels});
+  await mongo.loadModels(models);
 });
 
 afterAll(async () => {

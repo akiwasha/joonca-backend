@@ -8,8 +8,8 @@ import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
 import {isTestMobilePhone} from '../user';
 
-export const workerSignUpBehavior = (model: Model<Worker>): void => {
-  const userModel = model.otherModel<User>('User');
+export const workerSignUpBehavior = (model: Model<User>): void => {
+  const userModel = model;
   const groupModel = model.otherModel<Group>('Group');
   const deviceModel = model.otherModel<Device>('Device');
   model.addStatics({

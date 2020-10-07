@@ -20,13 +20,13 @@ import {IS_DEV, IS_PROD} from 'src/config/env';
 import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
 
-export const clientSignUpBehavior = (model: Model<Client>): void => {
-  const clientModel = model;
-  const userModel = clientModel.otherModel<User>('User');
-  const groupModel = clientModel.otherModel<Group>('Group');
-  const organizationModel = clientModel.otherModel<Organization>('Organization');
-  const positionModel = clientModel.otherModel<Position>('Position');
-  const missionModel = clientModel.otherModel<Mission>('Mission');
+export const clientSignUpBehavior = (model: Model<User>): void => {
+  const userModel = model;
+  const clientModel = model.otherModel<Client>('Client');
+  const groupModel = model.otherModel<Group>('Group');
+  const organizationModel = model.otherModel<Organization>('Organization');
+  const positionModel = model.otherModel<Position>('Position');
+  const missionModel = model.otherModel<Mission>('Mission');
 
   const createUserWithGroup = async (userInput: User, roleName: UserRole, session?: ClientSession) => {
     const username = userInput.email as string;
@@ -192,7 +192,7 @@ export const clientSignUpBehavior = (model: Model<Client>): void => {
       location,
       datesType,
       dates,
-      // hoursType,
+      hoursType,
       hours,
       languageLevels,
       extraLanguages,
