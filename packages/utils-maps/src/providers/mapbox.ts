@@ -7,7 +7,7 @@ import type {Place, GeoPoint} from '@joonca/core-missions/src/models/schemas';
 export const client: MapboxClient = new MapboxClient({accessToken: MAPBOX_API_TOKEN});
 export const geocodingService = geocodingServiceFactory(client);
 
-export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider: string): Place => {
+export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider = 'mapbox'): Place => {
   const {id, address: streetNumber, place_name: name, context = [], geometry, text: route} = feature;
   const place: Place = {
     id,
