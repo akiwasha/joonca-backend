@@ -77,11 +77,13 @@ module.exports = {
       raw: true,
       entryOnly: false
     }),
-    new CopyWebpackPlugin([
-      {from: 'packages/utils-comms/src/templates/*', to: '.'},
-      {from: 'packages/*-server/public/*', to: '.'},
-      {from: 'packages/*-server/tmp/.gitkeep', to: '.'}
-    ])
+    new CopyWebpackPlugin({
+      patterns: [
+        // {from: 'packages/**/*.mjml', to: '.'},
+        {from: 'packages/*-server/public/*', to: '.'},
+        {from: 'packages/*-server/tmp/.gitkeep', to: '.'}
+      ]
+    })
   ],
   optimization: {
     minimize: false,
