@@ -7,7 +7,7 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 // const StartServerPlugin = require('start-server-webpack-plugin');
 // const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const babelrc = require('./babel.config.js');
-const {name, version} = require('./package.json');
+const {name, version, icon} = require('./package.json');
 let commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
 
 // const monorepoSrcResolver = {
@@ -68,9 +68,10 @@ module.exports = {
   },
   plugins: [
     new webpack.DefinePlugin({
-      'global.__APP_NAME__': JSON.stringify(name),
-      'global.__APP_VERSION__': JSON.stringify(version),
-      'global.__APP_COMMIT__': JSON.stringify(commit)
+      'global.__PACKAGE_NAME__': JSON.stringify(name),
+      'global.__PACKAGE_VERSION__': JSON.stringify(version),
+      'global.__PACKAGE_COMMIT__': JSON.stringify(commit),
+      'global.__PACKAGE_ICON__': JSON.stringify(icon)
     }),
     new webpack.BannerPlugin({
       banner: ['require("source-map-support").install();', 'require("debug-utils").install();'].join(''),
