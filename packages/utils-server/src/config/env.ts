@@ -18,11 +18,11 @@ export const IS_TEST: boolean = NODE_ENV === 'test';
 
 // Webpack
 
-export const APP_NAME = global.__APP_NAME__ || '?';
+export const PACKAGE_NAME = global.__PACKAGE_NAME__ || '?';
 
-export const APP_VERSION = global.__APP_VERSION__ || '?';
+export const PACKAGE_VERSION = global.__PACKAGE_VERSION__ || '?';
 
-export const APP_COMMIT = global.__APP_COMMIT__ || '?';
+export const PACKAGE_COMMIT = global.__PACKAGE_COMMIT__ || '?';
 
 // Databases
 

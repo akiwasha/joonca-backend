@@ -5,9 +5,9 @@ import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
 import {promisify} from 'util';
 import {
-  APP_COMMIT,
-  APP_NAME,
-  APP_VERSION,
+  PACKAGE_COMMIT,
+  PACKAGE_NAME,
+  PACKAGE_VERSION,
   DB_NAME,
   IS_PROD,
   MONGODB_ROOT_PASSWORD,
@@ -105,7 +105,7 @@ export default class App {
   }
 
   private get router() {
-    const {name = APP_NAME, version = APP_VERSION, commit = APP_COMMIT} = this.cfg;
+    const {name = PACKAGE_NAME, version = PACKAGE_VERSION, commit = PACKAGE_COMMIT} = this.cfg;
     const router = express.Router();
     router.get('/', (_req, res) => {
       res.json({name, endpoints: {healthz: '/healthz', version: '/version'}});

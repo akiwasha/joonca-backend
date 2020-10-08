@@ -9,15 +9,17 @@ import {
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 
-import {IS_DEV, IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
+import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
   // bridge-notifications
   notificationsQueue.defaultProcess('*', 1);
   // bridge-ivalis
-  ivalisNotificationsQueue.defaultProcess('*', 1);
-  ivalisOrdersQueues.defaultProcess('*', 1);
-  ivalisWorkersQueue.defaultProcess('*', 1);
+  if (IS_PROD) {
+    ivalisNotificationsQueue.defaultProcess('*', 1);
+    ivalisOrdersQueues.defaultProcess('*', 1);
+    ivalisWorkersQueue.defaultProcess('*', 1);
+  }
   // warden
   wardenQueue.defaultProcess('*', 1);
 

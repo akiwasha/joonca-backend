@@ -1,12 +1,11 @@
-
 export {};
 
 declare global {
   namespace NodeJS {
     interface Global {
-      __APP_NAME__: string;
-      __APP_VERSION__: string;
-      __APP_COMMIT__: string;
+      __PACKAGE_NAME__: string;
+      __PACKAGE_VERSION__: string;
+      __PACKAGE_COMMIT__: string;
     }
   }
 }
