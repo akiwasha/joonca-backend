@@ -50,9 +50,9 @@ module.exports = {
     mainFields: ['module', 'main'],
     alias: {
       // config.resolve.alias[pkgName] = `${modulesPath}/${pkgName}`;
-      // '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
-      // '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
-      // '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
+      '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
+      '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
+      '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
     }
   },
   externals: [

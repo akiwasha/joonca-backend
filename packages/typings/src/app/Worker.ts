@@ -3,7 +3,7 @@ import type {Place} from 'src/utils';
 
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'C1' | 'C2';
 export type LanguageLevels = Record<string, LanguageLevel>;
-export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2';
+export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
 export type EducationLevel = 'L1' | 'L2' | 'L3' | 'L4' | 'L5' | 'L6';
 
 export type WorkerExperience = {

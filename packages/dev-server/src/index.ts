@@ -19,6 +19,9 @@ const REVERSE_PROXY_MAP = new Map([
 ]);
 
 const app = express();
+app.get('/', (req, res) => {
+  res.json({ok: 1});
+});
 REVERSE_PROXY_MAP.forEach((child, route) => app.use(route, child));
 export const server = createServer(app);
 
@@ -43,19 +46,19 @@ if (process.argv.includes('start')) {
     });
 }
 
-if (module.hot) {
-  module.hot.accept('./../../../packages/auth-server/src', () => {
-    d('hot ./server1');
-    // server.removeListener('request', app);
-    // const newServer = AppServer.create(appConfig);
-    // server.on('request', newServer.app);
-    // app = newServer.app;
-  });
-  module.hot.accept('@joonca/auth-server/src', () => {
-    d('hot ./server');
-    // server.removeListener('request', app);
-    // const newServer = AppServer.create(appConfig);
-    // server.on('request', newServer.app);
-    // app = newServer.app;
-  });
-}
+// if (module.hot) {
+//   module.hot.accept('./../../../packages/auth-server/src', () => {
+//     d('hot ./server1');
+//     // server.removeListener('request', app);
+//     // const newServer = AppServer.create(appConfig);
+//     // server.on('request', newServer.app);
+//     // app = newServer.app;
+//   });
+//   module.hot.accept('@joonca/auth-server/src', () => {
+//     d('hot ./server');
+//     // server.removeListener('request', app);
+//     // const newServer = AppServer.create(appConfig);
+//     // server.on('request', newServer.app);
+//     // app = newServer.app;
+//   });
+// }

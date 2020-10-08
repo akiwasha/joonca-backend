@@ -15,11 +15,12 @@ export const start = async () => {
   // bridge-notifications
   notificationsQueue.defaultProcess('*', 1);
   // bridge-ivalis
-  if (IS_PROD) {
-    ivalisNotificationsQueue.defaultProcess('*', 1);
-    ivalisOrdersQueues.defaultProcess('*', 1);
-    ivalisWorkersQueue.defaultProcess('*', 1);
-  }
+  // if (IS_PROD) {
+  ivalisNotificationsQueue.defaultProcess('*', 1);
+  ivalisOrdersQueues.defaultProcess('*', 1);
+  ivalisWorkersQueue.defaultProcess('*', 1);
+  // }
+
   // warden
   wardenQueue.defaultProcess('*', 1);
 
@@ -27,6 +28,14 @@ export const start = async () => {
   if (!IS_DEV) {
     ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
   }
+
+  // if (IS_DEV) {
+  //   ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
+  //     recordId: 'a0K1p00000eUL15EAG',
+  //     notificationIds: ['a0F0800000McvwvEAB']
+  //   });
+  // }
+
   // ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
   // ivalisOrdersQueues.add('rebuildMissionDetailsFromIvalis', {});
   // if (IS_DEV) {
