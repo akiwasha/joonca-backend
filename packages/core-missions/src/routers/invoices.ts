@@ -9,6 +9,7 @@ import {
 import {mjml} from '@joonca/utils-comms';
 import createResource from '@mongozest/resource';
 import {compose} from 'compose-middleware';
+import {assert} from 'console';
 import {Router as createRouter, Router} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
@@ -50,66 +51,6 @@ router.get(
       {worker: workerId, isDraft: false},
       {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
     );
-    // const invoices = await Invoice.aggregate([
-    //   {
-    //     $match: {worker: workerId, isArchivedByWorker: false}
-    //   },
-    //   {$sort: {createdAt: -1}},
-    //   {
-    //     $lookup: {
-    //       from: 'missions',
-    //       localField: 'mission',
-    //       foreignField: '_id',
-    //       as: 'missions'
-    //     }
-    //   },
-    //   {
-    //     $lookup: {
-    //       from: 'positions',
-    //       localField: 'position',
-    //       foreignField: '_id',
-    //       as: 'positions'
-    //     }
-    //   },
-    //   {
-    //     $lookup: {
-    //       from: 'organizations',
-    //       localField: 'organization',
-    //       foreignField: '_id',
-    //       as: 'organizations'
-    //     }
-    //   },
-    //   {
-    //     $addFields: {
-    //       mission: {$arrayElemAt: ['$missions', 0]},
-    //       position: {$arrayElemAt: ['$positions', 0]},
-    //       organization: {$arrayElemAt: ['$organizations', 0]}
-    //     }
-    //   },
-    //   {
-    //     $project: {
-    //       ...WORKER_APPLICATIONS_PROJECTION,
-    //       // mission: WORKER_MISSIONS_PROJECTION,
-    //       mission: 1,
-    //       position: WORKER_POSITIONS_PROJECTION,
-    //       organization: WORKER_ORGANIZATIONS_PROJECTION
-    //     }
-    //   },
-    //   {
-    //     $project: {
-    //       ...WORKER_APPLICATIONS_PROJECTION,
-    //       mission: {$mergeObjects: ['$mission', {position: '$position'}, , {organization: '$organization'}]},
-    //       position: WORKER_POSITIONS_PROJECTION,
-    //       organization: WORKER_ORGANIZATIONS_PROJECTION
-    //     }
-    //   }
-    // ]);
-    // invoices.forEach(application => {
-    //   const {salary} = application.mission;
-    //   if (salary instanceof Decimal128) {
-    //     application.mission.salary = parseInt(salary.toString(), 10);
-    //   }
-    // });
     res.json(invoices);
   })
 );
@@ -122,6 +63,26 @@ createResource('Invoice', {
   plugins: defaultPlugins,
   paths: ['/client/invoices', '/client/missions/:mission/invoices']
 }).build();
+
+router.get(
+  '/client/invoices/:_sid/view',
+  compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]), // @NOTE client API
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const {organization: organizationId} = req.user.client;
+    const invoice = await Invoice.findOne({_sid: invoiceSid, organization: organizationId});
+    if (!invoice) {
+      throw createError(404);
+    }
+    const locals = {...invoice.data, invoice};
+    // d({locals});
+    const templateOutput = templates.invoice(locals);
+    const html = await mjml(templateOutput).html;
+    res.send(html);
+  })
+);
 
 // Admin resource
 

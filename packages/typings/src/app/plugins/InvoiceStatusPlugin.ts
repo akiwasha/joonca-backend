@@ -2,7 +2,7 @@ import type {User, UserRole} from 'src/app';
 import type {ForeignRef} from 'src/utils';
 
 export type InvoiceOpenedStatus = 'draft' | 'submitted' | 'paid';
-export type InvoiceClosedStatus = 'acknowledged' | 'cancelled';
+export type InvoiceClosedStatus = 'acknowledged' | 'cancelled' | 'terminated';
 export type InvoiceStatus = InvoiceOpenedStatus | InvoiceClosedStatus;
 
 export type InvoiceStatusHistoryItem = {

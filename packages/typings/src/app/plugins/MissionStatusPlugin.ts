@@ -1,7 +1,7 @@
 import type {User} from 'src/app';
 import type {ForeignRef} from 'src/utils';
 
-export type MissionOpenStatus = 'draft' | 'published' | 'scheduled' | 'started';
+export type MissionOpenStatus = 'draft' | 'published' | 'scheduled'; // | 'started';
 export type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';
 export type MissionStatus = MissionOpenStatus | MissionClosedStatus;
 
