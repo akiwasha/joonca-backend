@@ -1,4 +1,4 @@
-import {SalesforceId, IvalisDate} from './';
+import {SalesforceId, IvalisDate} from './IvalisGenerics';
 
 export type IvalisTimesheetCorrection = {
   id: SalesforceId;

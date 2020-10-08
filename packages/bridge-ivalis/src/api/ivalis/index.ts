@@ -6,33 +6,23 @@ import {isPlainObject, has} from 'lodash';
 import {IS_PROD} from 'src/config/env';
 import log, {chalkNumber} from 'src/utils/logger';
 import {URLSearchParams} from 'url';
-import {IvalisTimesheet, IvalisTimesheetCorrection} from '@joonca/typings';
+import {IvalisNotification, IvalisTimesheet, IvalisTimesheetCorrection} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
 type QueryParams = UnknownObject;
 const isString = (maybeString: unknown): maybeString is string => typeof maybeString === 'string';
-const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
-  new URLSearchParams(
-    Object.keys(queryParams).map<[string, string]>((key) => {
-      const value = queryParams[key];
-      return [key, isString(value) ? value : JSON.stringify(value)];
-    })
-  );
-
-type SalesforceId = string;
+// const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
+//   new URLSearchParams(
+//     Object.keys(queryParams).map<[string, string]>((key) => {
+//       const value = queryParams[key];
+//       return [key, isString(value) ? value : JSON.stringify(value)];
+//     })
+//   );
 
 export const fetchApiAccount = async (): Promise<UnknownBody> => {
   const {body} = await client.get<UnknownBody>('apiaccount');
   return body;
-};
-
-type IvalisNotification = {
-  id: string;
-  operation: string;
-  object: string;
-  recordId: string;
-  timestamp: string;
 };
 
 type NotificationResponse = {
