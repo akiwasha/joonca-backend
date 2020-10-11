@@ -32,10 +32,15 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       log.info(
         `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
       );
+      const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
+      if (!existingUser) {
+        throw createError(404);
+      }
+      const {verificationAttemptDate = new Date(0)} = existingUser;
       const {value: user} = await userModel.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
-        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, verificationAttemptDate: 1, createdAt: 1}}
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
       );
       if (!user) {
         throw createError(404);
@@ -43,7 +48,7 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       if (IS_PROD) {
         // Rate-limiting throttle
         // @WTF? probably never happens
-        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate!.getTime();
+        const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
         if (elapsedTimeSinceLastVerification < 2000) {
           throw createError(429);
         }
