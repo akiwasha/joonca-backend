@@ -47,7 +47,6 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       }
       if (IS_PROD) {
         // Rate-limiting throttle
-        // @WTF? probably never happens
         const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
         if (elapsedTimeSinceLastVerification < 2000) {
           throw createError(429);
