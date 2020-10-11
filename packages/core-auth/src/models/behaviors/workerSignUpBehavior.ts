@@ -83,7 +83,6 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       try {
         const {result: userResult} = await userModel.updateOne(
           {_id: userId},
-          // @ts-expect-error wtf?
           {$push: {devices: deviceId}, $set: {...verificationPayload}},
           {session}
         );
