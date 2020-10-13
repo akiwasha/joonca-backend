@@ -1,6 +1,15 @@
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
-import type {Application, Enrollment, Mission, MissionDateSlot, Position, Timesheet, User} from '@joonca/typings';
+import type {
+  Application,
+  DateLike,
+  Enrollment,
+  Mission,
+  MissionDateSlot,
+  Position,
+  Timesheet,
+  User
+} from '@joonca/typings';
 import log, {chalkJson, chalkNumber, chalkString} from '@joonca/utils-logger';
 import {Model, ObjectId, Populated, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
@@ -12,17 +21,36 @@ import designationProfessionMap from 'src/assets/designationProfessionMap.json';
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
   date: string;
-  dates: string[];
+  dates: [string, string];
   hours: [string, string][];
   weekDays: number[];
+};
+
+export const getDatesForWeekDays = (dates: [DateLike, DateLike], weekDays: number[]): Date[] => {
+  assert(dates && Array.isArray(dates) && dates.length === 2, 'Invalid `dates`');
+  const from = new Date(dates[0]);
+  const until = new Date(dates[1]);
+  const exactDates = [];
+  for (let i = from.getTime(); i <= until.getTime(); i += 864e5) {
+    const date = new Date(i);
+    if (weekDays && weekDays.length > 1) {
+      if (weekDays.includes(date.getDay())) {
+        exactDates.push(date);
+      }
+    } else {
+      exactDates.push(date);
+    }
+  }
+  return exactDates;
 };
 
 export const missionInputAsDateSlot = ({
   hasMultipleDates,
   dates,
   date,
-  hasFlexibleHours,
-  hours
+  // hasFlexibleHours,
+  hours,
+  weekDays
 }: MissionCreateInput): MissionDateSlot[] => {
   if (!hasMultipleDates) {
     assert(date);
@@ -35,7 +63,20 @@ export const missionInputAsDateSlot = ({
       // estimatedDriftHours: 0
     }));
   }
-  assert('@TODO');
+  assert(dates);
+  const exactDates = getDatesForWeekDays(dates, weekDays);
+  return exactDates.reduce<MissionDateSlot[]>((soFar, date) => {
+    return soFar.concat(
+      hours.map<MissionDateSlot>((hoursSlot) => ({
+        startDate: new Date(date),
+        endDate: new Date(date),
+        startTime: new Date(hoursSlot[0]),
+        endTime: new Date(hoursSlot[1])
+        // ofVariableDuration: hasFlexibleHours,
+        // estimatedDriftHours: 0
+      }))
+    );
+  }, []);
 };
 
 export const missionLifecycleBehavior = (model: Model<Mission>): void => {
@@ -71,7 +112,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       assert(user.client, 'Missing required `user.client`');
       const {_id: clientId, organization: organizationId} = user.client;
       if (!missionInput) {
-        throw createError(400);
+        throw createError(400, 'Empty body');
       }
       log.info(
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(
@@ -80,7 +121,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       );
       const {designation} = missionInput;
       if (!designation) {
-        throw createError(400);
+        throw createError(400, 'Missing required `designation` field');
       }
       const position = await getPositionIdForDesignation(designation, userId);
       const dateSlots = missionInputAsDateSlot(missionInput);
@@ -90,7 +131,9 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         'date',
         'dates',
         'hours',
-        'extraLanguages'
+        'extraLanguages',
+        'isNotEveryday',
+        'weekDays'
       );
       const missionToInsert: Mission = {
         ...validFields,
@@ -98,7 +141,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         organization: organizationId,
         dateSlots
       };
-      d({missionToInsert});
+      // d({missionToInsert});
       const {ops} = await missionModel.insertOne(missionToInsert);
       return ops[0];
     },

@@ -441,7 +441,7 @@ describe('/missions', () => {
 
   describe('/client/missions', () => {
     describe('POST /client/missions', () => {
-      it('should return 200 when payload is valid', async () => {
+      it('should support a mission without multiple dates', async () => {
         const {_id: userId} = await insertFixture('User.client');
         const {_id: organizationId} = await insertFixture('Organization.magenta');
         const {_id: clientId} = await insertFixture('Client.someClient', {user: userId, organization: organizationId});
@@ -470,6 +470,35 @@ describe('/missions', () => {
         expect(Object.keys(resBody)).toMatchSnapshot();
         expect(otherProps).toMatchSnapshot();
       });
+    });
+    it('should support a mission with multiple dates', async () => {
+      const {_id: userId} = await insertFixture('User.client');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: clientId} = await insertFixture('Client.someClient', {user: userId, organization: organizationId});
+      const {_id: positionId} = await insertFixture('Position');
+      const body = {...getFixture('Client.createMissionWithMultipleDatesPayload')};
+      const res = await fetch(`/client/missions?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(body),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      const {
+        _id,
+        _sid,
+        createdAt,
+        updatedAt,
+        organization,
+        position,
+        providerId,
+        statusDate,
+        statusHistory,
+        ...otherProps
+      } = resBody;
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(otherProps).toMatchSnapshot();
     });
   });
 });
