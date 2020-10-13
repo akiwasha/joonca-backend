@@ -47,7 +47,9 @@ const schema: Schema<Mission> = {
     maxItems: 9,
     items: dateSlotSchema
   },
-  ofMultipleDates: {bsonType: 'bool', required: true, default: false},
+  hasMultipleDates: {bsonType: 'bool', required: true, default: false},
+  estimatedFlexibleHoursCount: {bsonType: 'double', required: false},
+  hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
   scheduleDetails: {bsonType: 'string'},
   enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
   meetingTimeMinutes: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.meetingTimeMinutes},

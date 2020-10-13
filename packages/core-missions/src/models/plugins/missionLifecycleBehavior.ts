@@ -1,18 +1,107 @@
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
-import type {Application, Enrollment, Mission, Timesheet, User} from '@joonca/typings';
-import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
-import {Model, WithId} from '@mongozest/core';
+import type {Application, Enrollment, Mission, MissionDateSlot, Position, Timesheet, User} from '@joonca/typings';
+import log, {chalkJson, chalkNumber, chalkString} from '@joonca/utils-logger';
+import {Model, ObjectId, Populated, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
+import {omit} from 'lodash';
+import designationLabelMap from 'src/assets/designationLabelMap.json';
+import designationProfessionMap from 'src/assets/designationProfessionMap.json';
+
+type MissionCreateInput = Vacated<Mission> & {
+  designation: string;
+  date: string;
+  dates: string[];
+  hours: [string, string][];
+  weekDays: number[];
+};
+
+export const missionInputAsDateSlot = ({
+  hasMultipleDates,
+  dates,
+  date,
+  hasFlexibleHours,
+  hours
+}: MissionCreateInput): MissionDateSlot[] => {
+  if (!hasMultipleDates) {
+    assert(date);
+    return hours.map<MissionDateSlot>((hoursSlot) => ({
+      startDate: new Date(date),
+      endDate: new Date(date),
+      startTime: new Date(hoursSlot[0]),
+      endTime: new Date(hoursSlot[1])
+      // ofVariableDuration: hasFlexibleHours,
+      // estimatedDriftHours: 0
+    }));
+  }
+  assert('@TODO');
+};
 
 export const missionLifecycleBehavior = (model: Model<Mission>): void => {
   const missionModel = model;
   const applicationModel = missionModel.otherModel<Application>('Application');
   const enrollmentModel = missionModel.otherModel<Enrollment>('Enrollment');
   const timesheetModel = missionModel.otherModel<Timesheet>('Timesheet');
+  const positionModel = missionModel.otherModel<Position>('Position');
+
+  const getPositionIdForDesignation = async (designation: string, userId: ObjectId): Promise<ObjectId> => {
+    const position = await positionModel.findOne({designation}, {projection: {_id: 1}});
+    if (position) {
+      return position._id;
+    }
+    const name = designationLabelMap[designation as keyof typeof designationLabelMap];
+    const profession = designationProfessionMap[designation as keyof typeof designationProfessionMap];
+    if (!name || !profession) {
+      throw createError(400);
+    }
+    const {insertedId} = await positionModel.insertOne({
+      name,
+      designation,
+      profession,
+      category: profession.slice(0, 3),
+      createdBy: userId
+    });
+    return insertedId;
+  };
 
   model.addStatics({
+    clientCreate: async (missionInput: MissionCreateInput, user: Populated<User>) => {
+      const {_id: userId, username} = user;
+      assert(user.client, 'Missing required `user.client`');
+      const {_id: clientId, organization: organizationId} = user.client;
+      if (!missionInput) {
+        throw createError(400);
+      }
+      log.info(
+        `Client with id=${chalkString(clientId)} (user.username=${chalkString(
+          username
+        )}) is creating mission=${chalkJson(missionInput)}`
+      );
+      const {designation} = missionInput;
+      if (!designation) {
+        throw createError(400);
+      }
+      const position = await getPositionIdForDesignation(designation, userId);
+      const dateSlots = missionInputAsDateSlot(missionInput);
+      const validFields: Partial<Mission> = omit(
+        missionInput,
+        'designation',
+        'date',
+        'dates',
+        'hours',
+        'extraLanguages'
+      );
+      const missionToInsert: Mission = {
+        ...validFields,
+        position,
+        organization: organizationId,
+        dateSlots
+      };
+      d({missionToInsert});
+      const {ops} = await missionModel.insertOne(missionToInsert);
+      return ops[0];
+    },
     cancel: async (missionSid: string, user: User) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');

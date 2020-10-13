@@ -4,7 +4,7 @@ import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Enrollment, Timesheet, Position, Invoice} from '@joonca/typings';
+import type {Enrollment, Timesheet, Position, Invoice, Mission} from '@joonca/typings';
 
 const router = createRouter();
 export default router;
@@ -17,6 +17,34 @@ const cleanUpdateQuery = <T>(update: UpdateQuery<T>) =>
     }
     return soFar;
   }, {} as UpdateQuery<T>);
+
+router.post(
+  '/admin/missions/migration/1',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const missionModel = db.model('Mission');
+    const results = (await missionModel.find({})) as Mission[];
+    const updates = await results.reduce(async (asyncSoFar, mission) => {
+      const soFar = await asyncSoFar;
+      const update: UpdateQuery<Mission> = {$set: {}, $unset: {}, $rename: {}};
+      // Check migrations
+      if (mission.ofMultipleDates) {
+        Object.assign(update.$rename, {ofMultipleDates: 'hasMultipleDates'});
+      }
+      if (isUndefined(mission.hasFlexibleHours)) {
+        Object.assign(update.$set, {hasFlexibleHours: false});
+      }
+      // Apply update
+      const cleanUpdate = cleanUpdateQuery<Mission>(update);
+      if (isEmpty(cleanUpdate)) {
+        return soFar;
+      }
+      return soFar.concat(await missionModel.updateOne({_id: timesheet._id}, cleanUpdate));
+    }, Promise.resolve([]));
+    res.json({ok: 1, n: updates.length});
+  })
+);
 
 router.post(
   '/admin/timesheets/migration/1',

@@ -6,8 +6,9 @@ const schema: Schema<Position> = {
   name: {bsonType: 'string', required: true, index: {unique: true}},
   description: {bsonType: 'string', required: false},
   category: {bsonType: 'string', required: true},
+  profession: {bsonType: 'string', required: true},
   designation: {bsonType: 'string', required: true, index: {unique: true}},
-  skills: {bsonType: 'array', required: true, items: {bsonType: 'string'}},
+  skills: {bsonType: 'array', required: false, items: {bsonType: 'string'}, default: []},
   isDraft: {bsonType: 'bool', default: false},
   picture: {bsonType: 'string', file: true}
 };

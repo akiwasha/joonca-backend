@@ -13,7 +13,6 @@ import {
   requireClientUser,
   scopeToClientOrganization
 } from '@joonca/utils-auth';
-import {MissionSchema} from 'src/models/mission';
 import {
   PUBLIC_MISSIONS_PROJECTION,
   PUBLIC_MISSIONS_POPULATION,
@@ -25,6 +24,7 @@ import {
 } from 'src/config/api';
 import defaultPlugins from './plugins/defaultPlugins';
 import {throttle} from 'lodash';
+import type {Mission} from '@joonca/typings';
 
 const router = createRouter();
 export default router;
@@ -32,7 +32,7 @@ export default router;
 // Public API
 
 const findThrottledPublicMissions = throttle(async (db) => {
-  const Mission = db.model('Mission') as Model<MissionSchema>;
+  const Mission = db.model('Mission') as Model<Mission>;
   const missions = await Mission.find(PUBLIC_MISSIONS_FILTER(), {
     projection: PUBLIC_MISSIONS_PROJECTION,
     population: PUBLIC_MISSIONS_POPULATION
@@ -186,6 +186,19 @@ router.post(
 );
 
 // Client resource
+
+router.post(
+  '/client/missions',
+  requireClientUser,
+  populateUserClient({}),
+  scopeToClientOrganization,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const result = await Mission.clientCreate(req.body, req.user);
+    res.json(result);
+  })
+);
 
 createResource('Mission', {
   router,

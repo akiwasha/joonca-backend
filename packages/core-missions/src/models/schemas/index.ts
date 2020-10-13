@@ -99,7 +99,7 @@ export const dateSlotSchema: JsonSchema<DateSlot> = {
     startTime: {bsonType: 'date', required: true},
     endTime: {bsonType: 'date', required: false},
     weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}},
-    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
+    ofVariableDuration: {bsonType: 'bool', required: false, default: false},
     estimatedDriftHours: {bsonType: 'double', required: false}
   }
 };
