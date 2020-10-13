@@ -1,4 +1,5 @@
 import {JsonSchema} from '@mongozest/core';
+import {LanguageLevels} from '@joonca/typings';
 
 export type GeoPoint = {
   type: 'Point';
@@ -144,11 +145,10 @@ export const licensesSchema = {
 };
 
 // const EDUCATION_LEVELS = ['L6', 'L5', 'L4', 'L3', 'L2', 'L1'];
-export type EducationLevel = 'L6' | 'L5' | 'L4' | 'L3' | 'L2' | 'L1';
-
-export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
-export type LanguageLevels = {[s: string]: LanguageLevel};
+// export type EducationLevel = 'L6' | 'L5' | 'L4' | 'L3' | 'L2' | 'L1';
+// export type ExperienceLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+// export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1' | 'C2';
+// export type LanguageLevels = {[s: string]: LanguageLevel};
 
 export const languageLevelSchemaType = {bsonType: 'string', enum: ['A1', 'A2', 'B1', 'B2', 'C1', 'C2']};
 

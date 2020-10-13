@@ -93,7 +93,102 @@ export const registerPayload = {
   }
 };
 
-export const client_cmocquery = {
+export const createMissionPayload = {
+  headCount: 4,
+  designation: '16066',
+  salaryType: 'hourly',
+  salary: 10.15,
+  positionDetails: 'Le travail d’inventoriste est principalement constitué du comptage des marchandises.',
+  hasMultipleDates: false,
+  date: '2020-10-16T00:00:00.000Z',
+  hasFlexibleHours: false,
+  hours: [['1970-01-01T18:00:00.000Z', '1970-01-01T03:00:00.000Z']],
+  meetingTimeMinutes: 15,
+  scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
+  placePrivacy: 'private',
+  place: {
+    id: 'address.5933951829223688',
+    name: '15 Rue Des Quatre Fils, 75003 Paris, France',
+    streetNumber: '15',
+    route: 'Rue Des Quatre Fils',
+    postalCode: '75003',
+    locality: 'Paris',
+    country: 'France',
+    location: {
+      type: 'Point',
+      coordinates: [2.359055, 48.860787],
+      interpolated: true
+    },
+    provider: 'mapbox'
+  },
+  placeDetails: "Merci de vous présenter à l'arrière de batiment au niveau du service livraison.",
+  educationLevel: 'L6',
+  experienceLevel: 'A1',
+  languageLevels: {
+    fr: 'B1',
+    en: 'A1'
+  },
+  extraLanguages: ['it'],
+  internalTitle: 'Titre 1',
+  internalReference: 'Référence 1',
+  supportEmail: 'foo@bar.com',
+  supportPhoneNumber: '0123456789',
+  internalDetails: 'Mission test.',
+  publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
+  privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire."
+};
+
+export const createMissionWithMultipleDatesPayload = {
+  values: {
+    headCount: 4,
+    designation: '16066',
+    salaryType: 'hourly',
+    salary: 10.15,
+    positionDetails: 'Le travail d’inventoriste est principalement constitué du comptage des marchandises.',
+    hasMultipleDates: true,
+    date: '2020-10-16T00:00:00.000Z',
+    dates: ['2020-10-13T00:00:00.000Z', '2020-10-22T00:00:00.000Z'],
+    isNotEveryday: false,
+    weekDays: [2, 3, 5, 6],
+    hasFlexibleHours: false,
+    hours: [['1970-01-01T18:00:00.000Z', '1970-01-01T03:00:00.000Z']],
+    meetingTimeMinutes: 15,
+    scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
+    placePrivacy: 'private',
+    place: {
+      id: 'address.5933951829223688',
+      name: '15 Rue Des Quatre Fils, 75003 Paris, France',
+      streetNumber: '15',
+      route: 'Rue Des Quatre Fils',
+      postalCode: '75003',
+      locality: 'Paris',
+      country: 'France',
+      location: {
+        type: 'Point',
+        coordinates: [2.359055, 48.860787],
+        interpolated: true
+      },
+      provider: 'mapbox'
+    },
+    placeDetails: "Merci de vous présenter à l'arrière de batiment au niveau du service livraison.",
+    educationLevel: 'L6',
+    experienceLevel: 'A1',
+    languageLevels: {
+      fr: 'B1',
+      en: 'A1'
+    },
+    extraLanguages: ['it'],
+    internalTitle: 'Titre 1',
+    internalReference: 'Référence 1',
+    supportEmail: 'foo@bar.com',
+    supportPhoneNumber: '0123456789',
+    internalDetails: 'Mission test.',
+    publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
+    privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire."
+  }
+};
+
+export const client_someClient = {
   user: null,
   organization: null,
   nationality: 'fr',

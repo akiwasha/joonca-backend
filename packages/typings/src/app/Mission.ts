@@ -40,6 +40,7 @@ export type Mission = Document &
     dateSlots: MissionDateSlot[];
     educationLevel: EducationLevel;
     enrollmentDeadlineHours: number;
+    estimatedFlexibleHoursCount?: number;
     experienceLevel: ExperienceLevel;
     headCount: number;
     internalDetails?: string;
@@ -48,7 +49,8 @@ export type Mission = Document &
     isClosed: boolean;
     languageLevels: LanguageLevels;
     meetingTimeMinutes: number;
-    ofMultipleDates: boolean;
+    hasMultipleDates: boolean;
+    hasFlexibleHours: boolean;
     place: Place;
     placeDetails?: string;
     placePrivacy: 'public' | 'private';

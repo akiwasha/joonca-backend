@@ -9,7 +9,6 @@ module.exports = {
   ],
   plugins: ['@typescript-eslint', 'prettier'],
   parserOptions: {
-    project: './tsconfig.json',
     sourceType: 'module',
     ecmaFeatures: {
       jsx: true
@@ -34,10 +33,13 @@ module.exports = {
   },
   overrides: [
     {
-      files: '*.test.{js,ts,tsx}',
+      files: '*.{spec,test}.{js,ts,tsx}',
       env: {
         mocha: true,
         jest: true
+      },
+      rules: {
+        '@typescript-eslint/no-unused-vars': 'off'
       }
     }
   ]

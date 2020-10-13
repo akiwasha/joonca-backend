@@ -2,7 +2,7 @@
 
 process.env.NODE_DEBUG_VERBOSE = '1';
 // require('debug-utils').install();
-import {warn} from 'console';
+import {log, warn} from 'console';
 import {inspect} from 'util';
 
 declare global {
@@ -14,7 +14,8 @@ declare global {
   }
 }
 
-global.d = (...args: unknown[]) => warn(inspect(args.length > 1 ? args : args[0], {colors: true, depth: 10}));
+global.d = (...args: unknown[]) =>
+  setImmediate(() => log('🔴 ' + inspect(args.length > 1 ? args : args[0], {colors: true, depth: 10}) + '\n'));
 global.dd = (...args: unknown[]) => {
   global.d(...args);
   expect(1).toEqual(2);

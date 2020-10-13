@@ -115,7 +115,8 @@ module.exports = {
   ],
   optimization: {
     minimize: false,
-    namedModules: true,
+    namedModules: true, // webpack@<5
+    // moduleIds: 'named', // webpack@>=5
     noEmitOnErrors: true
   },
   output: {
