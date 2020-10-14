@@ -18,8 +18,6 @@ const schema: Schema<Mission> = {
   headCount: {bsonType: 'int', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   positionDetails: {bsonType: 'string'},
-  category: {bsonType: 'string', required: false},
-  designation: {bsonType: 'string', required: false},
   // - Experience
   experienceLevel: {
     bsonType: 'string',

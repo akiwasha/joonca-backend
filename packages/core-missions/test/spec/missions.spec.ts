@@ -459,6 +459,7 @@ describe('/missions', () => {
           _id,
           _sid,
           createdAt,
+          createdBy,
           updatedAt,
           organization,
           position,
@@ -467,7 +468,7 @@ describe('/missions', () => {
           statusHistory,
           ...otherProps
         } = resBody;
-        expect(Object.keys(resBody)).toMatchSnapshot();
+        expect(Object.keys(resBody).sort()).toMatchSnapshot();
         expect(otherProps).toMatchSnapshot();
       });
     });
@@ -489,6 +490,7 @@ describe('/missions', () => {
         _id,
         _sid,
         createdAt,
+        createdBy,
         updatedAt,
         organization,
         position,
@@ -497,7 +499,7 @@ describe('/missions', () => {
         statusHistory,
         ...otherProps
       } = resBody;
-      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(Object.keys(resBody).sort()).toMatchSnapshot();
       expect(otherProps).toMatchSnapshot();
     });
   });

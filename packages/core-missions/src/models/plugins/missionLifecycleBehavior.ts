@@ -14,9 +14,33 @@ import log, {chalkJson, chalkNumber, chalkString} from '@joonca/utils-logger';
 import {Model, ObjectId, Populated, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {omit} from 'lodash';
+import {omit, pick} from 'lodash';
 import designationLabelMap from 'src/assets/designationLabelMap.json';
 import designationProfessionMap from 'src/assets/designationProfessionMap.json';
+
+const MISSION_CREATE_VALID_FIELDS = [
+  'educationLevel',
+  'experienceLevel',
+  'hasFlexibleHours',
+  'hasMultipleDates',
+  'headCount',
+  'internalDetails',
+  'internalReference',
+  'internalTitle',
+  'languageLevels',
+  'meetingTimeMinutes',
+  'place',
+  'placeDetails',
+  'placePrivacy',
+  'positionDetails',
+  'privateDetails',
+  'publicDetails',
+  'salary',
+  'salaryType',
+  'scheduleDetails',
+  'supportEmail',
+  'supportPhoneNumber'
+];
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -125,21 +149,13 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       }
       const position = await getPositionIdForDesignation(designation, userId);
       const dateSlots = missionInputAsDateSlot(missionInput);
-      const validFields: Partial<Mission> = omit(
-        missionInput,
-        'designation',
-        'date',
-        'dates',
-        'hours',
-        'extraLanguages',
-        'isNotEveryday',
-        'weekDays'
-      );
+      const validFields: Partial<Mission> = pick(missionInput, MISSION_CREATE_VALID_FIELDS);
       const missionToInsert: Mission = {
         ...validFields,
         position,
         organization: organizationId,
-        dateSlots
+        dateSlots,
+        createdBy: userId
       };
       // d({missionToInsert});
       const {ops} = await missionModel.insertOne(missionToInsert);
