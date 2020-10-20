@@ -77,7 +77,7 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
       throw createError(409, 'Existing client');
     }
 
-    const [clientErr, insertResult] = await to(
+    const [insertClientErr, insertResult] = await to(
       clientModel.insertOne(
         {
           user,
@@ -86,9 +86,9 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         {session}
       )
     );
-    if (clientErr) {
-      log.debug(clientErr);
-      throw createError(400);
+    if (insertClientErr) {
+      log.debug(insertClientErr);
+      throw createError(400, insertClientErr);
     }
     const [createdClient] = insertResult!.ops;
     return createdClient;
@@ -142,37 +142,6 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
     return createdOrganization;
   };
 
-  const findOrCreatePosition = async (designation: string, userId: ObjectId, session?: ClientSession) => {
-    const [findPositionErr, foundPosition] = await to(positionModel.findOne({designation}, {projection: {_id: 1}}));
-    if (findPositionErr) {
-      throw createError(400);
-    }
-    if (foundPosition) {
-      return foundPosition;
-    }
-
-    const [insertErr, insertResult] = await to(
-      positionModel.insertOne(
-        {
-          name: '?',
-          category: '?',
-          isDraft: true,
-          designation,
-          createdBy: userId,
-          updatedBy: userId,
-          skills: []
-        },
-        {session}
-      )
-    );
-    if (insertErr) {
-      log.debug(insertErr);
-      throw createError(400);
-    }
-    const [createdPosition] = insertResult!.ops;
-    return createdPosition;
-  };
-
   type MissionInput = Mission & {
     designation: string;
     location: GeocodeFeature;
@@ -182,61 +151,26 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
   };
 
   const createMission = async (
-    missionInput: MissionInput,
+    missionInput: Mission,
     userId: ObjectId,
     organizationId: ObjectId,
     session?: ClientSession
   ) => {
-    const {
-      designation,
-      location,
-      datesType,
-      dates,
-      hoursType,
-      hours,
-      languageLevels,
-      extraLanguages,
-      ...otherMissionInput
-    } = missionInput;
-
-    const position = await findOrCreatePosition(designation, userId, session);
-
-    const place = getDerivedPlaceFromFeature(location);
-
-    if (datesType !== 'single') {
-      throw new Error('@TODO');
-    }
-
-    const dateSlots: MissionDateSlot[] = hours.map((hoursSlot) => ({
-      startDate: dates,
-      endDate: dates,
-      startTime: new Date(hoursSlot[0]),
-      endTime: new Date(hoursSlot[1]),
-      ofVariableDuration: false,
-      estimatedDriftHours: 0
-    }));
-
-    const allLanguageLevels = {
-      ...extraLanguages.reduce((soFar, language) => ({...soFar, [language]: 'B1'}), {}),
-      ...languageLevels
-    };
-
-    const readyToSaveMission = {
-      ...otherMissionInput,
-      dateSlots,
-      place,
-      languageLevels: allLanguageLevels,
-      status: 'draft' as MissionStatus,
-      position: position._id!,
-      organization: organizationId,
-      createdBy: userId,
-      updatedBy: userId,
-      ownedBy: userId
-    };
-
-    const [missionErr, insertResult] = await to(missionModel.insertOne(readyToSaveMission, {session}));
-    if (missionErr) {
-      log.error(missionErr);
+    const [insertErr, insertResult] = await to(
+      missionModel.insertOne(
+        {
+          ...missionInput,
+          status: 'draft',
+          createdBy: userId,
+          updatedBy: userId,
+          ownedBy: userId,
+          organization: organizationId
+        },
+        {session}
+      )
+    );
+    if (insertErr) {
+      log.error(insertErr);
       throw createError(400);
     }
     const [createdMission] = insertResult!.ops;

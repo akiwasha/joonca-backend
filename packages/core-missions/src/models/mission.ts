@@ -11,11 +11,13 @@ import {
   missionLifecycleBehavior,
   missionStatusPlugin
 } from './plugins';
+import {missionPositionPlugin} from './plugins/missionPositionPlugin';
 import {dateSlotSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
 
 const schema: Schema<Mission> = {
   // Position
   headCount: {bsonType: 'int', required: true},
+  designation: {bsonType: 'string'},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   positionDetails: {bsonType: 'string'},
   // - Experience
@@ -85,6 +87,7 @@ const schema: Schema<Mission> = {
 const plugins = [
   missionDatesPlugin,
   missionStatusPlugin,
+  missionPositionPlugin,
   missionApplicationBehavior,
   missionLifecycleBehavior,
   ...defaultPlugins

@@ -15,7 +15,7 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {WORKER_INVOICE_POPULATION, WORKER_INVOICE_PROJECTION} from 'src/config/api';
 import templates from 'src/templates';
-import defaultPlugins from './plugins/defaultPlugins';
+import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 
 const router: Router = createRouter();
 export default router;
@@ -59,14 +59,14 @@ router.get(
 
 createResource('Invoice', {
   router,
-  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
-  plugins: defaultPlugins,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin],
   paths: ['/client/invoices', '/client/missions/:mission/invoices']
 }).build();
 
 router.get(
   '/client/invoices/:_sid/view',
-  compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]), // @NOTE client API
+  compose([requireClientUser, populateUserClient({})]), // @NOTE client API
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Invoice = db.model('Invoice');

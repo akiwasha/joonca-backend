@@ -2,7 +2,6 @@ import type {Mission, MissionDateSlot, MissionDateSlotsVirtuals, MissionOtherVir
 import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs from 'dayjs';
-import {isUndefined} from 'lodash';
 import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
 import {MISSION_DEFAULTS} from '../defaults';
 
@@ -113,17 +112,25 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     });
   });
 
-  model.pre('update', async (_op, _filter, update) => {
+  model.pre('update', async (operation, filter, update) => {
+    const method = operation.get('method');
     if (update.$set && update.$set.dateSlots) {
+      assert(['findOneAndUpdate'].includes(method), 'Multiple dateSlots updates is not supported');
       const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = update.$set;
       const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
-      assert(!isUndefined(enrollmentDeadlineHours), 'Required "enrollmentDeadlineHours" field when updating dateSlots');
-      assert(!isUndefined(meetingTimeMinutes), 'Required "meetingTimeMinutes" field when updating dateSlots');
+      const existingMission = await model.findOne(filter, {
+        projection: {enrollmentDeadlineHours: 1, meetingTimeMinutes: 1}
+      });
+      assert(existingMission, 'Did not found existing mission when updating dateSlots');
+      const {
+        enrollmentDeadlineHours: prevEnrollmentDeadlineHours,
+        meetingTimeMinutes: prevMeetingTimeMinutes
+      } = existingMission;
       const {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours} = reduceOtherVirtuals({
         startsAt,
         dateSlots,
-        enrollmentDeadlineHours,
-        meetingTimeMinutes
+        enrollmentDeadlineHours: enrollmentDeadlineHours || prevEnrollmentDeadlineHours,
+        meetingTimeMinutes: meetingTimeMinutes || prevMeetingTimeMinutes
       });
       Object.assign(update.$set, {
         startsAt,

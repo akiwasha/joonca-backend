@@ -80,13 +80,3 @@ export const populateUserClient = memoize(
     next();
   }
 );
-
-export const scopeToClientOrganization: RequestHandler = (req, _res, next) => {
-  const {client} = req.user!;
-  if (!client!.organization) {
-    next(createError(403));
-    return;
-  }
-  req.extraParams = {organization: client!.organization as ObjectId};
-  next();
-};

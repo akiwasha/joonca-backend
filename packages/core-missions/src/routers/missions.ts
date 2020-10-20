@@ -1,30 +1,28 @@
-import {Router as createRouter, NextFunction, RequestHandler} from 'express';
-import asyncHandler from 'express-async-handler';
-import createError from 'http-errors';
+import type {Mission} from '@joonca/typings';
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireWorkerUser
+} from '@joonca/utils-auth';
 import {Model, ObjectId} from '@mongozest/core';
 import createResource from '@mongozest/resource';
 import {compose} from 'compose-middleware';
-
-import {
-  requireAdminUser,
-  requireWorkerUser,
-  populateUserWorker,
-  populateUserClient,
-  requireClientUser,
-  scopeToClientOrganization
-} from '@joonca/utils-auth';
-import {
-  PUBLIC_MISSIONS_PROJECTION,
-  PUBLIC_MISSIONS_POPULATION,
-  PUBLIC_MISSIONS_FILTER,
-  WORKER_MISSIONS_PROJECTION,
-  WORKER_MISSIONS_POPULATION,
-  WORKER_MISSIONS_FILTER,
-  PUBLIC_MISSIONS_THROTTLE
-} from 'src/config/api';
-import defaultPlugins from './plugins/defaultPlugins';
+import {Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
 import {throttle} from 'lodash';
-import type {Mission} from '@joonca/typings';
+import {
+  PUBLIC_MISSIONS_FILTER,
+  PUBLIC_MISSIONS_POPULATION,
+  PUBLIC_MISSIONS_PROJECTION,
+  PUBLIC_MISSIONS_THROTTLE,
+  WORKER_MISSIONS_FILTER,
+  WORKER_MISSIONS_POPULATION,
+  WORKER_MISSIONS_PROJECTION
+} from 'src/config/api';
+import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -187,23 +185,23 @@ router.post(
 
 // Client resource
 
-router.post(
-  '/client/missions',
-  requireClientUser,
-  populateUserClient({}),
-  scopeToClientOrganization,
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const Mission = db.model('Mission');
-    const result = await Mission.clientCreate(req.body, req.user);
-    res.json(result);
-  })
-);
+// router.post(
+//   '/client/missions',
+//   requireClientUser,
+//   populateUserClient({}),
+//   scopeToClientOrganization,
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const Mission = db.model('Mission');
+//     const result = await Mission.clientCreate(req.body, req.user);
+//     res.json(result);
+//   })
+// );
 
 createResource('Mission', {
   router,
-  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
-  plugins: defaultPlugins,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin, clientMissionPlugin],
   paths: ['/client/missions']
 }).build();
 

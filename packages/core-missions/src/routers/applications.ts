@@ -1,12 +1,13 @@
 import {
+  populateUserClient,
   populateUserWorker,
   requireAdminUser,
-  requireWorkerUser,
   requireClientUser,
-  populateUserClient,
-  scopeToClientOrganization
+  requireWorkerUser
 } from '@joonca/utils-auth';
+import {Model} from '@mongozest/core';
 import createResource from '@mongozest/resource';
+import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
@@ -16,9 +17,7 @@ import {
   WORKER_ORGANIZATIONS_PROJECTION,
   WORKER_POSITIONS_PROJECTION
 } from 'src/config/api';
-import defaultPlugins from './plugins/defaultPlugins';
-import {Model} from '@mongozest/core';
-import {compose} from 'compose-middleware';
+import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -245,8 +244,8 @@ router.post(
 
 createResource('Application', {
   router,
-  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
-  plugins: defaultPlugins,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin],
   paths: ['/client/applications', '/client/missions/:mission/applications']
 }).build();
 

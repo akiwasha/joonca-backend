@@ -3,8 +3,7 @@ import {
   populateUserWorker,
   requireAdminUser,
   requireClientUser,
-  requireWorkerUser,
-  scopeToClientOrganization
+  requireWorkerUser
 } from '@joonca/utils-auth';
 import {Model} from '@mongozest/core';
 import createResource from '@mongozest/resource';
@@ -12,8 +11,7 @@ import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
-import {Decimal128, UpdateQuery} from 'mongodb';
+import {Decimal128} from 'mongodb';
 import {
   WORKER_ENROLLMENTS_PROJECTION,
   WORKER_MISSIONS_PROJECTION,
@@ -22,9 +20,7 @@ import {
   WORKER_TIMESHEETS_FILTER,
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
-import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Timesheet} from '@joonca/typings';
-import defaultPlugins from './plugins/defaultPlugins';
+import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -195,8 +191,8 @@ router.post(
 
 createResource('Timesheet', {
   router,
-  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
-  plugins: defaultPlugins,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin],
   paths: ['/client/timesheets', '/client/missions/:mission/timesheets']
 }).build();
 

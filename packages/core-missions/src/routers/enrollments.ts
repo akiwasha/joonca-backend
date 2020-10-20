@@ -3,8 +3,7 @@ import {
   populateUserWorker,
   requireAdminUser,
   requireClientUser,
-  requireWorkerUser,
-  scopeToClientOrganization
+  requireWorkerUser
 } from '@joonca/utils-auth';
 import {Model} from '@mongozest/core';
 import createResource from '@mongozest/resource';
@@ -21,7 +20,7 @@ import {
   WORKER_POSITIONS_PROJECTION,
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
-import defaultPlugins from './plugins/defaultPlugins';
+import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -183,7 +182,6 @@ router.post(
   '/client/enrollments/:_sid/cancel',
   requireClientUser,
   populateUserClient({_id: 1}),
-  scopeToClientOrganization,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Enrollment = db.model('Enrollment');
@@ -197,8 +195,8 @@ router.post(
 
 createResource('Enrollment', {
   router,
-  middleware: compose([requireClientUser, populateUserClient({}), scopeToClientOrganization]),
-  plugins: defaultPlugins,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin],
   paths: ['/client/enrollments', '/client/missions/:mission/enrollments']
 }).build();
 
