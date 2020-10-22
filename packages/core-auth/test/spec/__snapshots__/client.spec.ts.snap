@@ -3,21 +3,15 @@
 exports[`Client register POST /clients/signUp should return 200 when payload is valid 1`] = `
 Array [
   "_sid",
-  "firstName",
-  "lastName",
-  "email",
-  "password",
-  "isVerified",
-  "verificationCode",
-  "verificationCodeDate",
-  "username",
-  "role",
-  "groups",
   "createdAt",
-  "updatedAt",
+  "email",
+  "firstName",
   "isBlocked",
-  "verificationAttempts",
-  "_id",
+  "isVerified",
+  "lastName",
+  "role",
+  "updatedAt",
+  "username",
 ]
 `;
 
@@ -30,6 +24,5 @@ Object {
   "lastName": "Louvignes",
   "role": "client",
   "username": "client@mgcrea.io",
-  "verificationAttempts": 0,
 }
 `;

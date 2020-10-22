@@ -203,7 +203,7 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         const mission = await createMission(missionInput, userId, organizationId!, session);
         await session.commitTransaction();
         session.endSession();
-        return user;
+        return userModel.sanitizeUser(user);
       } catch (err) {
         await session.abortTransaction();
         session.endSession();
