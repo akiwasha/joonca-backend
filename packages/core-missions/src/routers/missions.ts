@@ -198,6 +198,94 @@ router.post(
 //   })
 // );
 
+router.get(
+  '/client/missions/:_sid/count',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {_sid: missionSid} = req.params;
+    const missionModel = db.model('Mission');
+    const {_id: userId} = req.user._id;
+    // const applications = await Application.find(
+    //   {worker: workerId},
+    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
+    // );
+    const results = await missionModel.aggregate([
+      {
+        $match: {_sid: missionSid}
+      },
+      {
+        $project: {_sid: 1}
+      },
+      {
+        $facet: {
+          applications: [
+            {
+              $lookup: {
+                from: 'applications',
+                localField: '_id',
+                foreignField: 'mission',
+                as: 'applications'
+              }
+            },
+            {
+              $count: 'applications'
+            }
+            // {
+            //   $replaceRoot: {newRoot: 'applications'}
+            // }
+          ],
+          enrollments: [
+            {
+              $lookup: {
+                from: 'enrollments',
+                localField: '_id',
+                foreignField: 'mission',
+                as: 'enrollments'
+              }
+            },
+            {
+              $count: 'enrollments'
+            }
+          ],
+          timesheets: [
+            {
+              $lookup: {
+                from: 'timesheets',
+                localField: '_id',
+                foreignField: 'mission',
+                as: 'timesheets'
+              }
+            },
+            {
+              $count: 'timesheets'
+            }
+          ]
+        }
+      },
+      {
+        $project: {
+          applications: {$arrayElemAt: ['$applications', 0]},
+          enrollments: {$arrayElemAt: ['$enrollments', 0]},
+          timesheets: {$arrayElemAt: ['$timesheets', 0]}
+        }
+      },
+      {
+        $project: {
+          applications: '$applications.applications',
+          enrollments: '$enrollments.enrollments',
+          timesheets: '$timesheets.timesheets'
+        }
+      }
+    ]);
+    if (!results.length) {
+      throw createError(404);
+    }
+    res.json({_sid: missionSid, ...results[0]});
+  })
+);
+
 createResource('Mission', {
   router,
   middleware: compose([requireClientUser, populateUserClient({})]),
