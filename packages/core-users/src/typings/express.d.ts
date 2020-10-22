@@ -1,13 +1,11 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import 'express';
 import {ObjectId} from 'mongodb';
-
+import {User as JooncaUser} from '@joonca/typings';
 declare global {
   namespace Express {
-    interface User {
+    interface User extends JooncaUser {
       _id: ObjectId;
-      client?: Record<string, unknown>
-      worker?: Record<string, unknown>
     }
     interface Request {
       bypassAuth?: boolean;

@@ -78,17 +78,20 @@ export const notifyClientAboutVerificationCode = async (job: Job): Promise<unkno
   const {id, name: jobName, data} = job;
   const {userSid, verificationCode} = data;
   assert(userSid, 'Missing `userSid` in job data');
-  const user = await getUser(userSid, {});
-
+  const user = await getUser(userSid, {
+    projection: {_sid: 1, firstName: 1, lastName: 1, email: 1, verificationCode: 1}
+  });
   const {verificationCode: latestVerificationCode} = user;
   if (latestVerificationCode !== verificationCode) {
-    log.warn(`User with _sid="${userSid}" verification code has changed, skipping email`);
+    log.warn(
+      `User with _sid="${userSid}" verification code has changed ("${latestVerificationCode}" vs. "${verificationCode}" expected), skipping email`
+    );
     return {ok: 0};
   }
 
   const text = `Votre code de vérification Joonca est: ${verificationCode}`;
   const {firstName, lastName, email} = user;
-  const templateOutput = templates.client.verificationCode({firstName, verificationCode});
+  const templateOutput = templates.client.verificationCode(user);
   const html = await mjml(templateOutput).html;
   log.info(`Sending a verificationCode notification to email=${chalkString(email)}`);
   const res = await sendEmail({

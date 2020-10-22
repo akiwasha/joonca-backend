@@ -4,6 +4,8 @@ import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import defaultPlugins from './plugins/defaultPlugins';
+import log, {chalkString} from '@joonca/utils-logger';
+import {sendEmail} from '@joonca/utils-comms';
 
 const router = createRouter();
 export default router;
@@ -67,6 +69,23 @@ router.patch(
     const User = db.model('User');
     const updateResult = await User.updateOrganization(req.body, organization._id, req.user!._id);
     res.json(updateResult);
+  })
+);
+
+router.post(
+  '/clients/me/requestHelp',
+  requireClientUser,
+  populateUserClient({}),
+  asyncHandler(async (req, res) => {
+    const {username, email} = req.user!;
+    const {category, content} = req.body;
+    log.info(`Sending an help request from email=${chalkString(email)}`);
+    await sendEmail({
+      from: {name: 'Joonca', email: 'help@joonca.com'},
+      subject: "Demande d'aide sur Joonca",
+      text: `Le client suivant demande de l'aide:\n\nUsername: ${username}\n\nCategory: ${category}\n\n${content}`
+    });
+    res.json({ok: 1});
   })
 );
 

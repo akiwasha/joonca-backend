@@ -39,3 +39,14 @@ router.post(
     res.json({user, session});
   })
 );
+
+router.post(
+  ['/clients/requestCode', '/clients/me/requestCode'],
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {username} = req.body;
+    const result = await User.requestCodeClient(username);
+    res.json(result);
+  })
+);

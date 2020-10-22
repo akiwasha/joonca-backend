@@ -217,6 +217,40 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         throw err;
       }
     },
+    requestCodeClient: async (username: string) => {
+      log.info(`User with username="${username}" is trying to requestCode`);
+      const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
+      if (!existingUser) {
+        throw createError(404);
+      }
+      const {verificationAttemptDate = new Date(0)} = existingUser;
+      const {value: user} = await userModel.findOneAndUpdate(
+        {username},
+        {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
+        {projection: {_id: 1, _sid: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
+      );
+      if (!user) {
+        throw createError(404);
+      }
+      if (IS_PROD || IS_DEV) {
+        // Rate-limiting throttle
+        const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
+        if (elapsedTimeSinceLastVerification < 2000) {
+          throw createError(429);
+        }
+        // Rate-limiting max attempts
+        if (user.verificationAttempts! > 100) {
+          throw createError(429);
+        }
+      }
+      await notificationsQueue.add(
+        'notifyClientAboutVerificationCode',
+        {userSid: user._sid, verificationCode: user.verificationCode},
+        {lifo: true} // or {priority: 1}
+      );
+      log.info(`User with username="${username}" successfully requested a new code`);
+      return {ok: 1};
+    },
     confirmSignUpClient: async (username: string, verificationCode: string) => {
       log.info(
         `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`

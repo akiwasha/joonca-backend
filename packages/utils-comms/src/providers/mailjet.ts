@@ -6,7 +6,7 @@ import {get, map} from 'lodash';
 import got, {HTTPError} from 'got';
 import assert from 'assert';
 
-import {IS_TEST, MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE, IS_DEV} from 'src/config/env';
+import {IS_TEST, MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE, IS_DEV, DEV_EMAIL} from 'src/config/env';
 
 type SmsRequest = {
   from: string;
@@ -56,7 +56,7 @@ type EmailRecipient = {
 
 type EmailRequest = {
   from: EmailRecipient;
-  to: Array<EmailRecipient>;
+  to?: Array<EmailRecipient>;
   cc?: Array<EmailRecipient>;
   bcc?: Array<EmailRecipient>;
   subject: string;
@@ -69,7 +69,7 @@ type EmailResponse = {
 // @docs https://dev.mailjet.com/guides/index.html#send-api-v3-1
 export const sendEmail = async ({
   from,
-  to,
+  to = [],
   cc = [],
   bcc = [],
   subject,
@@ -77,17 +77,25 @@ export const sendEmail = async ({
   html
 }: EmailRequest): Promise<{ok: 1 | 0}> => {
   assert(!IS_TEST);
+  assert(
+    to.every(({email}) => !!email),
+    'Missing email'
+  );
   log.info(`Sending a new email to=${chalkStringArray(map(to, 'email'))} from=${chalkString(get(from, 'email'))}`);
   const From = {Email: from.email, Name: from.name};
   let To = to.map(({name, email}) => ({Name: name, Email: email}));
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
-  if (IS_DEV) {
-    To = [{Name: To[0].Name, Email: 'developers@joonca.com'}];
+  let actualSubject = subject;
+  if (IS_DEV || to.length < 1) {
+    To = [{Name: 'Joonca Developers', Email: DEV_EMAIL}];
+    if (to.length > 0) {
+      actualSubject = `${subject} | (for ${to[0].name} <${to[0].email}>)`;
+    }
   } else {
-    Bcc.push({Name: 'Joonca Developers', Email: 'developers@joonca.com'});
+    Bcc.push({Name: 'Joonca Developers', Email: DEV_EMAIL});
   }
-  const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: subject, TextPart: text, HtmlPart: html}]};
+  const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: actualSubject, TextPart: text, HtmlPart: html}]};
   try {
     const {body: resBody} = await got.post<EmailResponse>('https://api.mailjet.com/v3.1/send', {
       responseType: 'json',
