@@ -17,15 +17,15 @@ export default router;
 //   next();
 // });
 
-router.post(
-  '/workers/signUp',
-  asyncHandler(async (req, res) => {
-    const {mongo: db} = req.app.locals;
-    const User = db.model('User');
-    const createdUser = await User.signUp(req.body, 'worker');
-    res.json(createdUser);
-  })
-);
+// router.post(
+//   '/workers/signUp',
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const User = db.model('User');
+//     const createdUser = await User.signUp(req.body, 'worker');
+//     res.json(createdUser);
+//   })
+// );
 
 router.post(
   '/workers/confirmSignUp',

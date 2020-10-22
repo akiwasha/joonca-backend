@@ -19,6 +19,8 @@ import {ClientSession} from 'mongodb';
 import {IS_DEV, IS_PROD} from 'src/config/env';
 import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import {pick} from 'lodash';
 
 export const clientSignUpBehavior = (model: Model<User>): void => {
   const userModel = model;
@@ -203,6 +205,11 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         const mission = await createMission(missionInput, userId, organizationId!, session);
         await session.commitTransaction();
         session.endSession();
+        await notificationsQueue.add(
+          'notifyClientAboutVerificationCode',
+          {userSid: user._sid, verificationCode: user.verificationCode},
+          {lifo: true} // or {priority: 1}
+        );
         return userModel.sanitizeUser(user);
       } catch (err) {
         await session.abortTransaction();
@@ -212,19 +219,24 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
     },
     confirmSignUpClient: async (username: string, verificationCode: string) => {
       log.info(
-        `Client with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
+        `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
       );
+      const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
+      if (!existingUser) {
+        throw createError(404);
+      }
+      const {verificationAttemptDate = new Date(0)} = existingUser;
       const {value: user} = await userModel.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
-        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, verificationAttemptDate: 1, createdAt: 1}}
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
       );
       if (!user) {
         throw createError(404);
       }
       if (IS_PROD) {
         // Rate-limiting throttle
-        const elapsedTimeSinceLastVerification = Date.now() - user.verificationAttemptDate!.getTime();
+        const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
         if (elapsedTimeSinceLastVerification < 2000) {
           throw createError(429);
         }
@@ -241,7 +253,6 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
       }
       log.info(`User with username="${username}" successfully confirmed signUp`);
       const update = await userModel.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
-      // const {result, matchedCount, modifiedCount} = update;
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
     }

@@ -1,7 +1,11 @@
 import {User} from '@joonca/typings';
 import {Model, WithId} from '@mongozest/core';
 import createError from 'http-errors';
-import {omit, pick} from 'lodash';
+import {pick} from 'lodash';
+
+export interface UserLoginBehavior {
+  sanitizeUser: (user: WithId<User>) => Partial<User>;
+}
 
 export const AUTH_USER_PROJECTION = {
   _id: 1,
@@ -29,6 +33,7 @@ export const SAFE_USER_PROJECTION = {
   username: 1,
   worker: 1
 };
+
 export const userLogInBehavior = (model: Model<User>): void => {
   const User = model;
   model.addStatics({

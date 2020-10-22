@@ -5,7 +5,7 @@ import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
 import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
 
 import templates from 'src/templates';
-import {getMission, getApplication, getUserDevices} from 'src/api/joonca';
+import {getMission, getApplication, getUserDevices, getUser} from 'src/api/joonca';
 
 // Debug
 
@@ -54,7 +54,7 @@ export const debugSendNotificationToUser = async (job: Job) => {
     to,
     headings: {en: subject},
     contents: {en: text},
-    collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
+    collapse_id: route,
     data: {route}
   });
   log.debug(`sendNotification returned=${chalkString(JSON.stringify(res))}`);
@@ -71,6 +71,34 @@ export const notifyUserAboutVerificationCode = async (job: Job) => {
   assert(verificationCode, 'Missing `verificationCode` in job data');
   log.info(`Sending a new verificationCode via SMS to phoneNumber=${chalkString(phoneNumber)}`);
   const res = await sendSms({from: 'Joonca', to: phoneNumber, text: `Votre code est ${verificationCode}`});
+  return res;
+};
+
+export const notifyClientAboutVerificationCode = async (job: Job): Promise<unknown> => {
+  const {id, name: jobName, data} = job;
+  const {userSid, verificationCode} = data;
+  assert(userSid, 'Missing `userSid` in job data');
+  const user = await getUser(userSid, {});
+
+  const {verificationCode: latestVerificationCode} = user;
+  if (latestVerificationCode !== verificationCode) {
+    log.warn(`User with _sid="${userSid}" verification code has changed, skipping email`);
+    return {ok: 0};
+  }
+
+  const text = `Votre code de vérification Joonca est: ${verificationCode}`;
+  const {firstName, lastName, email} = user;
+  const templateOutput = templates.client.verificationCode({firstName, verificationCode});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending a verificationCode notification to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject: 'Votre code de vérification Joonca',
+    text,
+    html
+  });
+
   return res;
 };
 

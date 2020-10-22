@@ -62,7 +62,6 @@ export default class DeviceStrategy extends Strategy {
     }
     const deserializedUser = await User.deserializeFromSession(user._id.toString(), req.session);
     log.info(`Successful device login from ip="${req.ip}" with username="${username}"`);
-    // @ts-ignore
     req._passport._currentStrategy = this.name;
     return deserializedUser;
   }
