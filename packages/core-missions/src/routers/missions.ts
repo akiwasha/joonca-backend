@@ -216,7 +216,7 @@ router.get(
         $match: {_sid: missionSid}
       },
       {
-        $project: {_sid: 1}
+        $project: {_id: 1}
       },
       {
         $facet: {
@@ -229,12 +229,7 @@ router.get(
                 as: 'applications'
               }
             },
-            {
-              $count: 'applications'
-            }
-            // {
-            //   $replaceRoot: {newRoot: 'applications'}
-            // }
+            {$project: {count: {$size: '$applications'}}}
           ],
           enrollments: [
             {
@@ -245,9 +240,7 @@ router.get(
                 as: 'enrollments'
               }
             },
-            {
-              $count: 'enrollments'
-            }
+            {$project: {count: {$size: '$enrollments'}}}
           ],
           timesheets: [
             {
@@ -258,9 +251,7 @@ router.get(
                 as: 'timesheets'
               }
             },
-            {
-              $count: 'timesheets'
-            }
+            {$project: {count: {$size: '$timesheets'}}}
           ]
         }
       },
@@ -273,12 +264,13 @@ router.get(
       },
       {
         $project: {
-          applications: '$applications.applications',
-          enrollments: '$enrollments.enrollments',
-          timesheets: '$timesheets.timesheets'
+          applications: '$applications.count',
+          enrollments: '$enrollments.count',
+          timesheets: '$timesheets.count'
         }
       }
     ]);
+    // d({results});
     if (!results.length) {
       throw createError(404);
     }
