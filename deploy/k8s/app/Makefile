@@ -17,7 +17,6 @@ install:
 		--kube-context "$(KUBE_CONTEXT)" \
 		--values="$(ROOT_DIR)/values.yaml" \
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
-		--version $(CHART_VERSION) \
 		.
 
 build:
@@ -26,7 +25,6 @@ build:
 		--kube-context "$(KUBE_CONTEXT)" \
 		--values="$(ROOT_DIR)/values.yaml" \
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
-		--version $(CHART_VERSION) \
 		--debug --dry-run \
 		.
 
