@@ -135,14 +135,13 @@ release:
 
 deploy_deps:
   stage: deploy
-  # image: alpine/helm:latest
   image: dtzar/helm-kubectl:latest
   variables:
     KUBE_CONTEXT: $CI_PROJECT_LONG_ID
     KUBE_ENV: $CI_ENVIRONMENT_SLUG
   script:
     - apk add --update make
-    - cd deploy/k8s/mongodb && make context repo build
+    - cd deploy/k8s/mongodb && make deploy
   environment:
     name: staging
   when: manual
