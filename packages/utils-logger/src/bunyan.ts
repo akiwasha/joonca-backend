@@ -1,10 +1,9 @@
 import Logger, {createLogger as createBunyanLogger, LogLevel, Stream} from 'bunyan';
-import through2 from 'through2';
 import chalk, {Chalk} from 'chalk';
+import {BufferedInfluxDB, createSyslogStream, SYSLOG_SCHEMA} from 'influx-syslog';
 import mkdirp from 'mkdirp';
-import {USE_FILE_LOGS, FILE_LOGS_PATH, USE_INFLUX_LOGS} from 'src/config/env';
-import {IS_PROD, IS_TEST} from 'src/config/env';
-import {influxSyslogStream} from './influx';
+import {FILE_LOGS_PATH, INFLUXDB_URI, IS_PROD, IS_TEST, USE_FILE_LOGS, USE_INFLUX_LOGS} from 'src/config/env';
+import through2 from 'through2';
 
 interface LogObject {
   level: LogLevel;
@@ -72,6 +71,13 @@ export const getColorizedLevelLabel = (level: LogLevel): string => {
       return '';
   }
 };
+
+let influxSyslogStream;
+if (USE_INFLUX_LOGS) {
+  const influx = new BufferedInfluxDB(INFLUXDB_URI, {debounceWait: 1000});
+  influx.addSchema(SYSLOG_SCHEMA);
+  influxSyslogStream = createSyslogStream(influx);
+}
 
 export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
