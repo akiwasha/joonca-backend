@@ -1,0 +1,6 @@
+ingress:
+  domain: joonca.com
+  domainPrefix: beta
+
+nodeSelector:
+  kubernetes.io/hostname: ns3173882

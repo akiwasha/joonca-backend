@@ -1,0 +1,60 @@
+## MongoDB architecture. Allowed values: standalone or replicaset
+##
+architecture: replicaset
+
+## Use StatefulSet instead of Deployment when deploying standalone
+##
+useStatefulSet: true
+
+## MongoDB Authentication parameters
+##
+auth:
+  ## Enable authentication
+  ## ref: https://docs.mongodb.com/manual/tutorial/enable-authentication/
+  ##
+  enabled: true
+  ## MongoDB root password
+  ## ref: https://github.com/bitnami/bitnami-docker-mongodb/blob/master/README.md#setting-the-root-password-on-first-run
+  ##
+  rootPassword: 'FN15e7XkUm'
+  ## MongoDB custom user and database
+  ## ref: https://github.com/bitnami/bitnami-docker-mongodb/blob/master/README.md#creating-a-user-and-database-on-first-run
+  ##
+  # username: username
+  # password: password
+  # database: database
+  ## Key used for replica set authentication
+  ## Ignored when mongodb.architecture=standalone
+  ##
+  ## @NOTE openssl rand -base64 756
+  replicaSetKey: >
+    T+fYsyDM+ocAc3yxZHjpJCKEN71FBkZK+MVMErnQLAOp4SUQdHXss4ZLgutkgkhk
+    TNrKkfTeDmwBs+5a1guk/FkBwSOrc7ZQ+4GLDBUg48ULWXjSFz9+9XJFXJglb4QX
+    r4kfId2ULWEaB8jFf3LWB4mv64XpUZ+yXxb9anp7mJ1by8B47mt2dLuNVdSbSvjQ
+    PNGvr0iAJXwswVc3oxK3CqbBSboxjgvmtZT1EMc+Cla3fxHWFnFS7NFdSaeLr/A1
+    ftYE958Ht0LOR48g4amK2zOX7UUARofDA/6JNtmTq2ScMBSh9gMW2aeOOPUHFbuJ
+    f1lbsmmh7jIxBY/sy/nEU6ILMuMftrr3ozSoed/PtiKJoztwqYBca0fQnK16eJnf
+    5SlkRyb5FMNtW9oaMeKqJhsyhEznR/ONNzDpRUXg0LWf/jUdKzoo5Lu0+ncPENLI
+    ExuWlKuIc93onsQlIPrJAHtg95pYGdaQu8rDwlQLI2/eENN8Lj0FWrGbNYlQLtRS
+    SLyrIxrsUOJHx0Idk0brK2ccR7ndkAbMWFK8QyKHPtdtm3FV20XUQB1biw4oLdvV
+    cKkkXkipsqHn4fkcsD1zOWAd1CXztlCo8RbPbfKFSJO5W9h3kZyHhNqsVF0eQNKf
+    Pd3wv3tQrI7xd1/yUBBvva433kWYh3MG6muu+1Wi0Jy0OJMHRGedA01M3+nTmXj/
+    uSJFVyO92hwx7HL3NHRlQSBGs7SFPAnlcyx4F9W9VAzKE2usQBwF+CkO5ScHeJXK
+    6DsG9tFp8RXkOw5+uXVwlmUOEAIG63Gr8r5i/sUcTjESyb8QDIUwsDJv1bpzcHgf
+    vqCyfCsLSYI8WP+cwJhIEFjZY0sgPHUfzyhyFqU5dhXLGMPE65FZUx5nqu62iUcT
+    6Jf1dWifyk3889MpNFqlrCxF2z/42dCPFyzi1y3cjC2PjsCJ7JL2AcVLMRWqA8eR
+    a5p0CmYM2lIzu2aj8rC/E6M+w331Peg8jslDnIGxCLo7CLio
+
+  ## Existing secret with MongoDB credentials
+  ## NOTE: When it's set the previous parameters are ignored.
+  ##
+  # existingSecret: name-of-existing-secret
+
+## Enable persistence using Persistent Volume Claims
+## ref: http://kubernetes.io/docs/user-guide/persistent-volumes/
+##
+persistence:
+  enabled: true
+  ## PVC size
+  ##
+  size: 64Gi

@@ -1,0 +1,2 @@
+# nodeSelector:
+#   kubernetes.io/hostname: ns3173882

@@ -5,6 +5,7 @@
 image: node:12 # current lts
 
 variables:
+  CI_PROJECT_LONG_ID: '${CI_PROJECT_NAMESPACE}_${CI_PROJECT_NAME}_${CI_PROJECT_ID}'
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   TERM: xterm-256color
   # PATH: $HOME/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/busybox
@@ -16,8 +17,8 @@ stages:
   - install
   - build
   - release
-  - test
-  # - deploy
+  # - test
+  - deploy
 
 # This folder is cached between builds
 # http://docs.gitlab.com/ce/ci/yaml/README.html#cache
@@ -131,3 +132,20 @@ release:
   script:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --cache=true --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE_DEST
+
+deploy_deps:
+  stage: deploy
+  # image: alpine/helm:latest
+  image: dtzar/helm-kubectl:latest
+  variables:
+    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
+    KUBE_ENV: $CI_ENVIRONMENT_SLUG
+  script:
+    - cd deploy/k8s/mongodb && make context repo build
+  environment:
+    name: staging
+  when: manual
+  cache: {}
+  only:
+    - master
+    - deploy
