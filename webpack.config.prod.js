@@ -8,7 +8,8 @@ const CopyWebpackPlugin = require('copy-webpack-plugin');
 // const UglifyJsPlugin = require('uglifyjs-webpack-plugin');
 const babelrc = require('./babel.config.js');
 const {name, version, icon} = require('./package.json');
-let commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const commitHash = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const commitDate = require('child_process').execSync('git --no-pager log -1 --format="%ai"').toString();
 
 // const monorepoSrcResolver = {
 //   apply(resolver) {
@@ -70,7 +71,9 @@ module.exports = {
     new webpack.DefinePlugin({
       'global.__PACKAGE_NAME__': JSON.stringify(name),
       'global.__PACKAGE_VERSION__': JSON.stringify(version),
-      'global.__PACKAGE_COMMIT__': JSON.stringify(commit),
+      'global.__GIT_COMMIT_HASH__': JSON.stringify(commitHash),
+      'global.__GIT_COMMIT_DATE__': JSON.stringify(new Date(commitDate).toISOString()),
+      'global.__BUILD_DATE__': JSON.stringify(new Date().toISOString()),
       'global.__PACKAGE_ICON__': JSON.stringify(icon)
     }),
     new webpack.BannerPlugin({

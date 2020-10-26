@@ -5,7 +5,6 @@ import createError from 'http-errors';
 import {createClient as createRedis} from 'redis';
 import {promisify} from 'util';
 import {
-  PACKAGE_COMMIT,
   PACKAGE_NAME,
   PACKAGE_VERSION,
   DB_NAME,
@@ -13,7 +12,10 @@ import {
   MONGODB_ROOT_PASSWORD,
   MONGODB_URI,
   REDIS_PASSWORD,
-  REDIS_URI
+  REDIS_URI,
+  GIT_COMMIT_HASH,
+  GIT_COMMIT_DATE,
+  BUILD_DATE
 } from './../config/env';
 import applyShutdownMiddlewares from './stages/shutdown';
 import applyStartupMiddlewares from './stages/startup';
@@ -22,6 +24,7 @@ export interface AppConfig {
   name?: string;
   version?: string;
   commit?: string;
+  date?: string;
   rootDir: string;
   routers?: {[s: string]: Router};
   models?: {[s: string]: any};
@@ -105,7 +108,12 @@ export default class App {
   }
 
   private get router() {
-    const {name = PACKAGE_NAME, version = PACKAGE_VERSION, commit = PACKAGE_COMMIT} = this.cfg;
+    const {
+      name = PACKAGE_NAME,
+      version = PACKAGE_VERSION,
+      commit = `${GIT_COMMIT_HASH}@${GIT_COMMIT_DATE}`,
+      date = BUILD_DATE
+    } = this.cfg;
     const router = express.Router();
     router.get('/', (_req, res) => {
       res.json({name, endpoints: {healthz: '/healthz', version: '/version'}});
@@ -117,7 +125,7 @@ export default class App {
       res.json({ok});
     });
     router.get('/version', (_req, res) => {
-      res.json({name, version, commit});
+      res.json({name, version, commit, date});
     });
     router.get('/404', (_req, _res) => {
       throw createError(404);

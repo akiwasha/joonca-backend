@@ -9,7 +9,8 @@ const NodemonPlugin = require('nodemon-webpack-plugin');
 const Dotenv = require('dotenv-webpack');
 const babelrc = require('./babel.config.js');
 const {name, version, icon} = require('./package.json');
-const commit = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const commitHash = require('child_process').execSync("git rev-parse --short HEAD | tr -d '\n'").toString();
+const commitDate = require('child_process').execSync('git --no-pager log -1 --format="%ai"').toString();
 const {HOME} = process.env;
 
 // const monorepoSrcResolver = {
@@ -82,7 +83,9 @@ module.exports = {
     new webpack.DefinePlugin({
       'global.__PACKAGE_NAME__': JSON.stringify(name),
       'global.__PACKAGE_VERSION__': JSON.stringify(version),
-      'global.__PACKAGE_COMMIT__': JSON.stringify(commit),
+      'global.__GIT_COMMIT_HASH__': JSON.stringify(commitHash),
+      'global.__GIT_COMMIT_DATE__': JSON.stringify(new Date(commitDate).toISOString()),
+      'global.__BUILD_DATE__': JSON.stringify(new Date().toISOString()),
       'global.__PACKAGE_ICON__': JSON.stringify(icon)
     }),
     // new StartServerPlugin({

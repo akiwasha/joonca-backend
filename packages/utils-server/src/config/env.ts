@@ -22,7 +22,11 @@ export const PACKAGE_NAME = global.__PACKAGE_NAME__ || '?';
 
 export const PACKAGE_VERSION = global.__PACKAGE_VERSION__ || '?';
 
-export const PACKAGE_COMMIT = global.__PACKAGE_COMMIT__ || '?';
+export const GIT_COMMIT_HASH = global.__GIT_COMMIT_HASH__ || '?';
+
+export const GIT_COMMIT_DATE = global.__GIT_COMMIT_DATE__ || '?';
+
+export const BUILD_DATE = global.__BUILD_DATE__ || '?';
 
 // Databases
 
