@@ -9,7 +9,7 @@ all: build
 build:
 	helm upgrade --install \
 		$(RELEASE) \
-		--kube-context "$(KUBE_CONTEXT)" \
+		--namespace $(KUBE_NAMESPACE) \
 		--values="$(ROOT_DIR)/values.yaml" \
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
 		--debug --dry-run \
