@@ -2,7 +2,9 @@
 Expand the name of the chart.
 */}}
 {{- define "chart.storage.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- $component := "storage" }}
+{{- $name := default .Chart.Name .Values.nameOverride }}
+{{- printf "%s-%s" $name $component | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- define "chart.storage.component" -}}
 {{- printf "storage" }}

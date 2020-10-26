@@ -2,7 +2,9 @@
 Expand the name of the chart.
 */}}
 {{- define "chart.api.name" -}}
-{{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" }}
+{{- $component := "api" }}
+{{- $name := default .Chart.Name .Values.nameOverride }}
+{{- printf "%s-%s" $name $component | trunc 63 | trimSuffix "-" }}
 {{- end }}
 {{- define "chart.api.component" -}}
 {{- printf "api" }}
