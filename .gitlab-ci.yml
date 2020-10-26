@@ -141,7 +141,7 @@ deploy_app_staging:
     KUBE_ENV: $CI_ENVIRONMENT_SLUG
   script:
     - apk add --update make
-    - echo kubectl create secret docker-registry docker-registry-gitlab --docker-server="${CI_REGISTRY}" --docker-email="${CI_REGISTRY_PULL_EMAIL}" --namespace ${KUBE_NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
+    - echo kubectl create secret docker-registry docker-registry-gitlab --docker-server="${CI_REGISTRY}" --docker-email="${CI_REGISTRY_PULL_EMAIL}" --namespace ${KUBE_NAMESPACE} --dry-run=client -o yaml
     - cd deploy/k8s/app && make deploy; cd -
   environment:
     name: staging
