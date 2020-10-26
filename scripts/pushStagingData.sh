@@ -52,6 +52,7 @@ trap finish EXIT
 
 echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
 docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
+  --nsInclude=joonca.* \
   --host host.docker.internal --port ${MONGODB_BIND_PORT} \
   --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
   --stopOnError --bypassDocumentValidation \
