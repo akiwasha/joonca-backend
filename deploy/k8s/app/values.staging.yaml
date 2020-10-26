@@ -1,6 +1,14 @@
+deployment:
+  replicas:
+    api: 1
+    auth: 1
+    storage: 1
+    queue: 1
+
 ingress:
   domain: joonca.com
   domainPrefix: beta
+
 
 nodeSelector:
   kubernetes.io/hostname: ns3173882

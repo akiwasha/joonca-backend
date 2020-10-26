@@ -9,7 +9,7 @@ metadata:
 spec:
   serviceName: {{ $fullName }}
 {{- if not .Values.autoscaling.enabled }}
-  replicas: {{ .Values.replicaCount }}
+  replicas: {{ index .Values.deployment.replicas $component }}
 {{- end }}
   selector:
     matchLabels:
