@@ -141,6 +141,7 @@ deploy_deps:
     KUBE_CONTEXT: $CI_PROJECT_LONG_ID
     KUBE_ENV: $CI_ENVIRONMENT_SLUG
   script:
+    - apk add --update make
     - cd deploy/k8s/mongodb && make context repo build
   environment:
     name: staging
