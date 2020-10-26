@@ -17,8 +17,8 @@ stages:
   - install
   - build
   - release
-  # - test
   - deploy
+  - test
 
 # This folder is cached between builds
 # http://docs.gitlab.com/ce/ci/yaml/README.html#cache
