@@ -141,6 +141,7 @@ deploy_app_staging:
     KUBE_ENV: $CI_ENVIRONMENT_SLUG
   script:
     - apk add --update make
+    - cd deploy/k8s/app && make secret | kubectl apply -f - && cd -
     - cd deploy/k8s/app && make deploy && cd -
   environment:
     name: staging
