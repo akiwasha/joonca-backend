@@ -1,7 +1,8 @@
 {{- if .Values.ingress.enabled -}}
 {{- $fullName := include "chart.api.fullname" . -}}
 {{- $svcPort := .Values.service.port -}}
-{{- $host := include "chart.api.domain" . -}}
+{{- $domain := include "chart.storage.domain" . -}}
+{{- $host := printf "api.%s" $domain -}}
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:

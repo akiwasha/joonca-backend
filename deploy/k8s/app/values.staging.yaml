@@ -13,20 +13,20 @@ env:
   - name: NODE_PORT
     value: '3000'
   - name: NODE_ENV
-    value: 'production'
+    value: 'staging'
   - name: FORCE_COLOR
     value: '1'
   - name: MONGODB_URI
-    value: 'mongodb://mongodb:27017/joonca'
+    value: 'mongodb://joonca-mongodb-staging-headless:27017/joonca'
   - name: MONGODB_ROOT_PASSWORD
     valueFrom:
       secretKeyRef:
         name: joonca-mongodb-staging
         key: mongodb-root-password
   - name: REDIS_URI
-    value: 'redis://redis-master:6379/1'
+    value: 'redis://joonca-redis-staging-master:6379/1'
   - name: REDIS_URI_QUEUES
-    value: 'redis://redis-master:6379/2'
+    value: 'redis://joonca-redis-staging-master:6379/2'
   - name: REDIS_PASSWORD
     valueFrom:
       secretKeyRef:
