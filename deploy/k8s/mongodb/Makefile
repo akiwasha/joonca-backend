@@ -41,6 +41,6 @@ build:
 		$(REPO)/$(CHART)
 
 watch:
-	@echo $(FOO) ${FOO} nodemon -w . --ext "yaml,tpl" -x "make build 2>&1"
+	@nodemon -w . --ext "yaml,tpl" -x "make build 2>&1"
 
 deploy: context repo install

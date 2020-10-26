@@ -141,7 +141,8 @@ deploy_deps:
     KUBE_ENV: $CI_ENVIRONMENT_SLUG
   script:
     - apk add --update make
-    - cd deploy/k8s/mongodb && make deploy
+    - cd deploy/k8s/mongodb && make deploy && cd -
+    - cd deploy/k8s/redis && make deploy && cd -
   environment:
     name: staging
   when: manual
