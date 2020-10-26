@@ -3,7 +3,7 @@
 # sudo ifconfig lo0 alias 172.17.0.1
 # DOCKER_LOCAL_IP=172.16.123.1
 MONGODB_BIND_HOST=127.0.0.1
-MONGODB_BIND_PORT=47017
+MONGODB_BIND_PORT=37017
 MONGODB_TARGET_HOST=host.docker.internal
 MONGODB_TARGET_PORT=27017
 
@@ -34,11 +34,17 @@ service="mongodb"
 dataDirectory="/var/lib/kube-storage/joonca/datadir-joonca-storage-0"
 dumpDirectory="/tmp/${server}_mongo"
 
-export KUBECONFIG="/Users/olivier/Developer/kubernetes/servers/fr-23d5/config/admin.conf"
-MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace joonca mongodb -o jsonpath="{.data.mongodb-root-password}" | base64 --decode)
+NAMESPACE="joonca-backend-6-staging"
+MONGODB_RELEASE="joonca-mongodb-staging"
+
+export KUBECONFIG="/Users/olivier/Projects/k8s-configs/servers/barberine/config/admin.conf"
+MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace ${NAMESPACE} ${MONGODB_RELEASE} -o jsonpath="{.data.mongodb-root-password}" | base64 --decode)
+
+echo $MONGODB_ROOT_PASSWORD;
+exit;
 
 echo -e "\n> Setting up port-forwarding on server=\"${server}\" for service=\"svc/mongodb\" on namespace=\"joonca\" ..."
-kubectl port-forward --namespace joonca svc/mongodb ${MONGODB_BIND_PORT}:27017 2> /dev/null &
+kubectl port-forward --namespace ${NAMESPACE} svc/mongodb ${MONGODB_BIND_PORT}:27017 2> /dev/null &
 FORWARD_PID=$!
 
 echo -e "\n> Performing database dump to directory=\"${dumpDirectory}\" ..."
@@ -65,4 +71,7 @@ rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo 
 # fi
 
 # Cleanup
-kill $FORWARD_PID
+function finish {
+  kill $FORWARD_PID
+}
+trap finish EXIT

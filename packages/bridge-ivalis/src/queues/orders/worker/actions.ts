@@ -22,7 +22,7 @@ import {
 import {castIvalisOrderAsMission} from 'src/utils/casting';
 import {pick} from 'lodash';
 import {MissionSchema} from 'src/models/mission';
-import {IS_TEST} from 'src/config/env';
+import {IS_PROD} from 'src/config/env';
 import * as Sentry from '@sentry/node';
 
 interface HTTPErrorWithBody extends HTTPError {
@@ -55,7 +55,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
     mission = await castIvalisOrderAsMission(order);
   } catch (err) {
     log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
-    if (!IS_TEST) {
+    if (IS_PROD) {
       Sentry.captureException(err);
     }
     job.progress(100);

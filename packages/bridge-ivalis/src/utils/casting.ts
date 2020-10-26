@@ -4,7 +4,13 @@ import dayjs from 'dayjs';
 import createError from 'http-errors';
 import {get, isDate} from 'lodash';
 import {PersonInput} from 'src/api/ivalis';
-import {IVALIS_CONTACT_EMAIL, IVALIS_CONTACT_NUMBER, IVALIS_ORGANIZATION_ID, IVALIS_POSITION_ID} from 'src/config/env';
+import {
+  IS_PROD,
+  IVALIS_CONTACT_EMAIL,
+  IVALIS_CONTACT_NUMBER,
+  IVALIS_ORGANIZATION_ID,
+  IVALIS_POSITION_ID
+} from 'src/config/env';
 import log from 'src/utils/logger';
 import * as Sentry from '@sentry/node';
 import type {IvalisTimesheet, TimesheetWorkPeriod, Timesheet, ISODate} from '@joonca/typings';
@@ -94,7 +100,9 @@ export const castIvalisOrderAsMission = async (order) => {
   let place = await forwardGeocodePlace(placeName);
   if (!place) {
     log.warn(`Failed initial forwardGeocodePlace for placeName="${placeName}"`);
-    Sentry.captureException(createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`));
+    if (IS_PROD) {
+      Sentry.captureException(createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`));
+    }
     status = 'draft'; // revert to draft status
     place = {postalCode: '75000', country: 'France', locality: 'Paris', location: {type: 'Point', coordinates: [0, 0]}};
   }

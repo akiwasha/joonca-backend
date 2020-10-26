@@ -139,7 +139,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
 
   queue.on('active', function (job) {
     const {id, name: jobName} = job;
-    if (!IS_TEST) {
+    if (IS_PROD) {
       Sentry.configureScope((scope) => {
         scope.setExtra('queue_name', queue.name);
         scope.setExtra('job_name', jobName);
@@ -156,7 +156,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
   queue.on('failed', (job, err: Error) => {
     const {id, name: jobName} = job;
     const {name: errorName = 'UnknownError', message = err} = err;
-    if (!IS_TEST) {
+    if (IS_PROD) {
       Sentry.captureException(err);
     }
     log.warn(
@@ -171,7 +171,7 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
 
   queue.on('stalled', function (job) {
     const {id, name: jobName} = job;
-    if (!IS_TEST) {
+    if (IS_PROD) {
       Sentry.captureMessage(`${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
     }
     log.warn(`🚧 ${queue.name} job=${chalk.green(`"${jobName}/${id}"`)} has stalled`);
