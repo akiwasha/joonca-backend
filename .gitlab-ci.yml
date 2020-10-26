@@ -133,7 +133,24 @@ release:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --cache=true --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE_DEST
 
-deploy_deps:
+deploy_app_staging:
+  stage: deploy
+  image: dtzar/helm-kubectl:latest
+  variables:
+    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
+    KUBE_ENV: $CI_ENVIRONMENT_SLUG
+  script:
+    - apk add --update make
+    - cd deploy/k8s/app && make deploy && cd -
+  environment:
+    name: staging
+  when: manual
+  cache: {}
+  only:
+    - master
+    - deploy
+
+deploy_deps_staging:
   stage: deploy
   image: dtzar/helm-kubectl:latest
   variables:
