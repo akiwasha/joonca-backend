@@ -85,7 +85,7 @@ router.get(
           mission: 1,
           position: WORKER_POSITIONS_PROJECTION,
           enrollment: WORKER_ENROLLMENTS_PROJECTION,
-          enrollment: WORKER_ORGANIZATIONS_PROJECTION
+          organization: WORKER_ORGANIZATIONS_PROJECTION
         }
       },
       {

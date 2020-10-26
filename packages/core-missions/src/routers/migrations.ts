@@ -1,10 +1,12 @@
+import type {Enrollment, Invoice, Mission, Timesheet} from '@joonca/typings';
 import {requireAdminUser} from '@joonca/utils-auth';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
-import type {Enrollment, Timesheet, Position, Invoice, Mission} from '@joonca/typings';
+
+const isDefined = (maybeDefined: unknown) => typeof maybeDefined !== 'undefined';
 
 const router = createRouter();
 export default router;
@@ -29,18 +31,27 @@ router.post(
       const soFar = await asyncSoFar;
       const update: UpdateQuery<Mission> = {$set: {}, $unset: {}, $rename: {}};
       // Check migrations
-      if (mission.ofMultipleDates) {
+      if (isDefined(mission.ofMultipleDates)) {
         Object.assign(update.$rename, {ofMultipleDates: 'hasMultipleDates'});
       }
-      if (isUndefined(mission.hasFlexibleHours)) {
-        Object.assign(update.$set, {hasFlexibleHours: false});
+      if (isDefined(mission.ofVariableDuration)) {
+        Object.assign(update.$rename, {ofVariableDuration: 'hasFlexibleHours'});
       }
+      // if (isUndefined(mission.hasFlexibleHours)) {
+      //   Object.assign(update.$set, {hasFlexibleHours: false});
+      // }
       // Apply update
       const cleanUpdate = cleanUpdateQuery<Mission>(update);
       if (isEmpty(cleanUpdate)) {
         return soFar;
       }
-      return soFar.concat(await missionModel.updateOne({_id: timesheet._id}, cleanUpdate));
+      try {
+        const result = await missionModel.updateOne({_id: mission._id}, cleanUpdate);
+        return soFar.concat(result);
+      } catch (err) {
+        // d({cleanUpdate, mission});
+        throw err;
+      }
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
   })
@@ -79,12 +90,27 @@ router.post(
       if (timesheet.workBlames && isArray(timesheet.workBlames)) {
         Object.assign(update.$rename, {workBlames: 'blames'});
       }
+      if (timesheet.status && timesheet.status === 'created') {
+        Object.assign(update.$set, {status: 'submitted'});
+      }
+      if (timesheet.statusHistory.some(({status}) => status === 'created')) {
+        timesheet.statusHistory.forEach(({status}, index) => {
+          if (status === 'created') {
+            Object.assign(update.$set, {[`statusHistory.${index}.status`]: 'submitted'});
+          }
+        });
+      }
       // Apply update
       const cleanUpdate = cleanUpdateQuery<Timesheet>(update);
       if (isEmpty(cleanUpdate)) {
         return soFar;
       }
-      return soFar.concat(await TimesheetModel.updateOne({_id: timesheet._id}, cleanUpdate));
+      try {
+        const result = await TimesheetModel.updateOne({_id: timesheet._id}, cleanUpdate);
+        return soFar.concat(result);
+      } catch (err) {
+        throw err;
+      }
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
   })
