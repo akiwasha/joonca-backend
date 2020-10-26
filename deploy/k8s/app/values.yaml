@@ -4,6 +4,13 @@
 
 replicaCount: 1
 
+# replicaSet:
+#   replicaCount:
+#     api: 2
+#     auth: 2
+#     storage: 1
+#     queue: 1
+
 image:
   pullPolicy: Always
   pullSecrets:
@@ -78,6 +85,16 @@ nodeSelector:
 tolerations: []
 
 affinity: {}
+
+## Enable persistence using Persistent Volume Claims
+## ref: http://kubernetes.io/docs/user-guide/persistent-volumes/
+##
+persistence:
+  enabled: true
+  accessModes:
+    - ReadWriteOnce
+  size: 128Gi
+  annotations: {}
 
 env:
   - name: TZ

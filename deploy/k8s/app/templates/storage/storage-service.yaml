@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{include "chart.storage.fullname" .}}
+  labels: {{- include "chart.storage.labels" . | nindent 4}}
+spec:
+  type: {{.Values.service.type}}
+  ports:
+    - port: {{.Values.service.port}}
+      targetPort: http
+      protocol: TCP
+      name: http
+  selector: {{- include "chart.storage.selectorLabels" . | nindent 4}}
