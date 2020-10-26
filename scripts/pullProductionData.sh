@@ -57,6 +57,7 @@ echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ...
 docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
   --host ${MONGODB_TARGET_HOST} --port ${MONGODB_TARGET_PORT} \
   --stopOnError --bypassDocumentValidation \
+  --db=joonca \
   --drop ${dumpDirectory}
 
 # if [[ $withData == "1" ]]; then

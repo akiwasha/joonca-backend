@@ -1,8 +1,8 @@
 ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 KUBE_CONTEXT?=kubernetes-admin@kubernetes
 KUBE_ENV?=staging
+KUBE_NAMESPACE?=joonca-backend-6-$(KUBE_ENV)
 RELEASE:="joonca-backend-$(KUBE_ENV)"
-KUBE_NAMESPACE:=joonca-backend-6-$(KUBE_ENV)
 
 all: build
 

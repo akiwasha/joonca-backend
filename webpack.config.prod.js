@@ -89,7 +89,8 @@ module.exports = {
   optimization: {
     minimize: false,
     namedModules: true,
-    noEmitOnErrors: true
+    noEmitOnErrors: true,
+    nodeEnv: false
     // minimizer: [
     //   new UglifyJsPlugin({
     //     // Compression specific options

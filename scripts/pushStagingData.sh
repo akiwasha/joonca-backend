@@ -34,44 +34,32 @@ service="mongodb"
 dataDirectory="/var/lib/kube-storage/joonca/datadir-joonca-storage-0"
 dumpDirectory="/tmp/${server}_mongo"
 
-NAMESPACE="joonca-backend-6-staging"
+KUBE_NAMESPACE="joonca-backend-6-staging"
 MONGODB_RELEASE="joonca-mongodb-staging"
-
 export KUBECONFIG="/Users/olivier/Projects/k8s-configs/servers/barberine/config/admin.conf"
-MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace ${NAMESPACE} ${MONGODB_RELEASE} -o jsonpath="{.data.mongodb-root-password}" | base64 --decode)
+MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace ${KUBE_NAMESPACE} ${MONGODB_RELEASE} -o jsonpath="{.data.mongodb-root-password}" | base64 --decode)
+KUBE_SERVICE="svc/${MONGODB_RELEASE}-headless"
 
-echo $MONGODB_ROOT_PASSWORD;
-exit;
-
-echo -e "\n> Setting up port-forwarding on server=\"${server}\" for service=\"svc/mongodb\" on namespace=\"joonca\" ..."
-kubectl port-forward --namespace ${NAMESPACE} svc/mongodb ${MONGODB_BIND_PORT}:27017 2> /dev/null &
+echo -e "\n> Setting up port-forwarding on server=\"${server}\" for service=\"${KUBE_SERVICE}\" on namespace=\"${KUBE_NAMESPACE}\" ..."
+kubectl port-forward --namespace ${KUBE_NAMESPACE} ${KUBE_SERVICE} ${MONGODB_BIND_PORT}:27017 2> /dev/null &
 FORWARD_PID=$!
-
-echo -e "\n> Performing database dump to directory=\"${dumpDirectory}\" ..."
-rm -rf "${dumpDirectory}/*"
-docker run -it --rm -v /tmp:/tmp mongo:4 mongodump \
-  --host host.docker.internal --port ${MONGODB_BIND_PORT} \
-  --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
-  --out ${dumpDirectory}
-  # --readPreference 'secondary'
-
-if [[ $? != "0" ]]; then
-  exit $?
-fi
-
-echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
-docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
-  --host ${MONGODB_TARGET_HOST} --port ${MONGODB_TARGET_PORT} \
-  --stopOnError --bypassDocumentValidation \
-  --drop ${dumpDirectory}
-
-# if [[ $withData == "1" ]]; then
-echo -e "\n> Performing data rsync from directory=\"${dataDirectory}\" ..."
-rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" --delete-after ${user}@${server}:${dataDirectory}/ data/storage ${@:2};
-# fi
 
 # Cleanup
 function finish {
   kill $FORWARD_PID
 }
 trap finish EXIT
+
+echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
+docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
+  --host host.docker.internal --port ${MONGODB_BIND_PORT} \
+  --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
+  --stopOnError --bypassDocumentValidation \
+  --drop ${dumpDirectory}
+
+exit;
+
+# if [[ $withData == "1" ]]; then
+echo -e "\n> Performing data rsync from directory=\"${dataDirectory}\" ..."
+rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" --delete-after ${user}@${server}:${dataDirectory}/ data/storage ${@:2};
+# fi
