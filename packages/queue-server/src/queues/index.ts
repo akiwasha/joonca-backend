@@ -15,19 +15,16 @@ export const start = async () => {
   // bridge-notifications
   notificationsQueue.defaultProcess('*', 1);
   // bridge-ivalis
-  // if (IS_PROD) {
-  ivalisNotificationsQueue.defaultProcess('*', 1);
-  ivalisOrdersQueues.defaultProcess('*', 1);
-  ivalisWorkersQueue.defaultProcess('*', 1);
-  // }
+  if (IS_PROD) {
+    ivalisNotificationsQueue.defaultProcess('*', 1);
+    ivalisOrdersQueues.defaultProcess('*', 1);
+    ivalisWorkersQueue.defaultProcess('*', 1);
+    await ivalisNotificationsQueue.cleanRepeatableJobs();
+    ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
+  }
 
   // warden
   wardenQueue.defaultProcess('*', 1);
-
-  await ivalisNotificationsQueue.cleanRepeatableJobs();
-  if (!IS_DEV) {
-    ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
-  }
 
   // if (IS_DEV) {
   //   ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
