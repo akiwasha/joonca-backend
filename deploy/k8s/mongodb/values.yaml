@@ -58,3 +58,13 @@ persistence:
   ## PVC size
   ##
   size: 64Gi
+
+replicaCount: 3
+
+##
+## MongoDB Arbiter parameters.
+##
+arbiter:
+  ## Enable deploying the MongoDB Arbiter
+  ##   https://docs.mongodb.com/manual/tutorial/add-replica-set-arbiter/
+  enabled: false
