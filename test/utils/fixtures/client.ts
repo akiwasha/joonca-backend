@@ -65,25 +65,20 @@ export const createMissionPayload = {
   salary: 10.15,
   positionDetails: 'Le travail d’inventoriste est principalement constitué du comptage des marchandises.',
   hasMultipleDates: false,
-  date: '2020-10-16T00:00:00.000Z',
+  weekDays: [1, 2, 3, 4, 5, 6],
   hasFlexibleHours: false,
-  hours: [['1970-01-01T18:00:00.000Z', '1970-01-01T03:00:00.000Z']],
   meetingTimeMinutes: 15,
   scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   placePrivacy: 'private',
   place: {
-    id: 'address.5933951829223688',
-    name: '15 Rue Des Quatre Fils, 75003 Paris, France',
-    streetNumber: '15',
-    route: 'Rue Des Quatre Fils',
+    id: 'address.4739002002532804',
+    name: '125 Rue De Turenne, 75003 Paris, France',
+    streetNumber: '125',
+    route: 'Rue De Turenne',
     postalCode: '75003',
     locality: 'Paris',
     country: 'France',
-    location: {
-      type: 'Point',
-      coordinates: [2.359055, 48.860787],
-      interpolated: true
-    },
+    location: {type: 'Point', coordinates: [2.36458, 48.863868]},
     provider: 'mapbox'
   },
   placeDetails: "Merci de vous présenter à l'arrière de batiment au niveau du service livraison.",
@@ -93,14 +88,21 @@ export const createMissionPayload = {
     fr: 'B1',
     en: 'A1'
   },
-  extraLanguages: ['it'],
   internalTitle: 'Titre 1',
   internalReference: 'Référence 1',
   supportEmail: 'foo@bar.com',
   supportPhoneNumber: '0123456789',
   internalDetails: 'Mission test.',
   publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
-  privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire."
+  privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire.",
+  dateSlots: [
+    {
+      startDate: '2020-10-31T00:00:00.000Z',
+      endDate: '2020-10-31T00:00:00.000Z',
+      startTime: '1970-01-01T08:00:00.000Z',
+      endTime: '1970-01-01T12:00:00.000Z'
+    }
+  ]
 };
 
 export const createMissionWithMultipleDatesPayload = {
@@ -109,29 +111,21 @@ export const createMissionWithMultipleDatesPayload = {
   salaryType: 'hourly',
   salary: 10.15,
   positionDetails: 'Le travail d’inventoriste est principalement constitué du comptage des marchandises.',
-  hasMultipleDates: true,
-  date: '2020-10-16T00:00:00.000Z',
-  dates: ['2020-10-13T00:00:00.000Z', '2020-10-22T00:00:00.000Z'],
-  isNotEveryday: false,
-  weekDays: [2, 3, 5, 6],
+  hasMultipleDates: false,
+  weekDays: [1, 2, 3, 4, 5, 6],
   hasFlexibleHours: false,
-  hours: [['1970-01-01T18:00:00.000Z', '1970-01-01T03:00:00.000Z']],
   meetingTimeMinutes: 15,
   scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   placePrivacy: 'private',
   place: {
-    id: 'address.5933951829223688',
-    name: '15 Rue Des Quatre Fils, 75003 Paris, France',
-    streetNumber: '15',
-    route: 'Rue Des Quatre Fils',
+    id: 'address.4739002002532804',
+    name: '125 Rue De Turenne, 75003 Paris, France',
+    streetNumber: '125',
+    route: 'Rue De Turenne',
     postalCode: '75003',
     locality: 'Paris',
     country: 'France',
-    location: {
-      type: 'Point',
-      coordinates: [2.359055, 48.860787],
-      interpolated: true
-    },
+    location: {type: 'Point', coordinates: [2.36458, 48.863868]},
     provider: 'mapbox'
   },
   placeDetails: "Merci de vous présenter à l'arrière de batiment au niveau du service livraison.",
@@ -141,14 +135,27 @@ export const createMissionWithMultipleDatesPayload = {
     fr: 'B1',
     en: 'A1'
   },
-  extraLanguages: ['it'],
   internalTitle: 'Titre 1',
   internalReference: 'Référence 1',
   supportEmail: 'foo@bar.com',
   supportPhoneNumber: '0123456789',
   internalDetails: 'Mission test.',
   publicDetails: "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
-  privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire."
+  privateDetails: "Tout mauvais comportement sera suivi d'une exclusion définitive de l'inventaire.",
+  dateSlots: [
+    {
+      startDate: '2020-10-31T00:00:00.000Z',
+      endDate: '2020-10-31T00:00:00.000Z',
+      startTime: '1970-01-01T08:00:00.000Z',
+      endTime: '1970-01-01T12:00:00.000Z'
+    },
+    {
+      startDate: '2020-11-02T00:00:00.000Z',
+      endDate: '2020-11-04T00:00:00.000Z',
+      startTime: '1970-01-01T12:00:00.000Z',
+      endTime: '1970-01-01T16:00:00.000Z'
+    }
+  ]
 };
 
 export const client_someClient = {

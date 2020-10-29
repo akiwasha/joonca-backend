@@ -1,8 +1,11 @@
 ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-KUBE_CONTEXT?=kubernetes-admin@kubernetes
+GITLAB_GROUP=joonca
+GITLAB_PROJECT=joonca-backend
+GITLAB_PROJECT_ID=6
 KUBE_ENV?=staging
-KUBE_NAMESPACE?=joonca-backend-6-$(KUBE_ENV)
-RELEASE:="joonca-backend-$(KUBE_ENV)"
+KUBE_CONTEXT?=$(GITLAB_GROUP)_$(GITLAB_PROJECT)_$(GITLAB_PROJECT_ID)
+KUBE_NAMESPACE?=$(GITLAB_PROJECT)-$(GITLAB_PROJECT_ID)-$(KUBE_ENV)
+RELEASE:="$(GITLAB_PROJECT)-$(KUBE_ENV)"
 
 all: build
 
@@ -29,12 +32,23 @@ uninstall:
 		--namespace $(KUBE_NAMESPACE)
 
 context:
+	$(eval KUBE_CURRENT_CONTEXT=$(shell sh -c "kubectl config current-context"))
+	@kubectl config set-context $(KUBE_CURRENT_CONTEXT) \
+		--namespace $(KUBE_NAMESPACE)
+
+logs:
+	kubetail \
+		--selector app.kubernetes.io/instance=$(RELEASE)
+
+## CI
+
+ci_context:
 	kubectl config set-cluster "$(KUBE_CONTEXT)" --server="${KUBE_URL}" --certificate-authority="${KUBE_CA_PEM_FILE}"
 	kubectl config set-credentials "${CI_PROJECT_ID}" --token="${KUBE_TOKEN}"
 	kubectl config set-context "$(KUBE_CONTEXT)" --cluster="$(KUBE_CONTEXT)" --user="${CI_PROJECT_ID}" --namespace="${KUBE_NAMESPACE}"
 	kubectl config use-context "$(KUBE_CONTEXT)"
 
-deploy: context
+deploy: ci_context
 	helm upgrade --install \
 		$(RELEASE) \
 		--kube-context "$(KUBE_CONTEXT)" \

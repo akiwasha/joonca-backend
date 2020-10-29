@@ -18,12 +18,13 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
     // d('clientOrganizationPlugin', {prevFilter: filter, nextFilter});
     operation.set('filter', nextFilter);
   });
-  resource.pre('postCollection', (operation, document) => {
+  resource.pre('postCollection', (operation) => {
     const req: Request = operation.get('request');
     const {client} = req.user;
     if (!client || !client.organization) {
       throw createError(400);
     }
+    const document = operation.get('document');
     Object.assign(document, {organization: client.organization});
   });
   resource.pre('deleteCollection', () => {

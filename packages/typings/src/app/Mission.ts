@@ -24,7 +24,7 @@ export type MissionDateSlotsVirtuals = {
 export type MissionOtherVirtuals = {
   enrollmentDeadline?: Date;
   meetingTime?: Date;
-  ofVariableDuration?: boolean;
+  // ofVariableDuration?: boolean;
   estimatedDriftHours?: number;
 };
 

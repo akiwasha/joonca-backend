@@ -70,9 +70,9 @@ const reduceOtherVirtuals = ({
   const meetingTime = dayjs(startsAt)
     .subtract(meetingTimeMinutes || 0, 'minute')
     .toDate();
-  const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
+  // const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
   const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
-  return {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours};
+  return {enrollmentDeadline, meetingTime, estimatedDriftHours};
 };
 
 export const missionDatesPlugin = (model: Model<Mission>): void => {
@@ -86,7 +86,8 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     estimatedFlexibleHoursCount: {bsonType: 'double', required: false},
     estimatedDriftHours: {bsonType: 'double', required: true},
     enrollmentDeadline: {bsonType: 'date', required: true},
-    meetingTime: {bsonType: 'date', required: true}
+    meetingTime: {bsonType: 'date', required: true},
+    weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}}
   });
 
   model.pre('insert', async (_operation, insert) => {
@@ -96,7 +97,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes
     } = insert;
     const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
-    const {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours} = reduceOtherVirtuals({
+    const {enrollmentDeadline, meetingTime, estimatedDriftHours} = reduceOtherVirtuals({
       startsAt,
       dateSlots,
       enrollmentDeadlineHours,
@@ -109,7 +110,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       hourCount,
       enrollmentDeadline,
       meetingTime,
-      ofVariableDuration,
+      // ofVariableDuration,
       estimatedDriftHours
     });
   });
@@ -128,7 +129,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
         enrollmentDeadlineHours: prevEnrollmentDeadlineHours,
         meetingTimeMinutes: prevMeetingTimeMinutes
       } = existingMission;
-      const {enrollmentDeadline, meetingTime, ofVariableDuration, estimatedDriftHours} = reduceOtherVirtuals({
+      const {enrollmentDeadline, meetingTime, estimatedDriftHours} = reduceOtherVirtuals({
         startsAt,
         dateSlots,
         enrollmentDeadlineHours: enrollmentDeadlineHours || prevEnrollmentDeadlineHours,
@@ -141,7 +142,6 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
         hourCount,
         enrollmentDeadline,
         meetingTime,
-        ofVariableDuration,
         estimatedDriftHours
       });
     }

@@ -8,6 +8,7 @@ import createError from 'http-errors';
 import multer from 'multer';
 import {STORAGE_MAX_FILE_SIZE, STORAGE_ROOT_PATH} from './../config/env';
 import defaultPlugins from './plugins/defaultPlugins';
+import log, {chalkString} from 'src/utils/logger';
 
 const router = createRouter();
 export default router;
@@ -87,6 +88,7 @@ router.get(
     const uri = `${level}/${owner}/${key}`;
     const file = await File.findOne({uri}, {projection: {_id: 1, level: 1, owner: 1, path: 1}});
     if (!file) {
+      log.warn(`Failed to find request ${level} file with uri=${chalkString(uri)}`);
       throw createError(404);
     }
     if (file.level === 'private') {

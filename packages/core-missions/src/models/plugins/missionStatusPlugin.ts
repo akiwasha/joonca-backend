@@ -32,7 +32,7 @@ export const missionStatusHistoryItemSchema: JsonSchema<MissionStatusHistoryItem
   properties: {
     status: {bsonType: 'string', enum: MISSION_STATUS_ENUM},
     date: {bsonType: 'date', default: Date.now},
-    user: {bsonType: 'objectId', ref: 'User'}
+    user: {bsonType: 'objectId', ref: 'User', required: true}
   }
 };
 

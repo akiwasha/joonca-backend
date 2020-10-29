@@ -1,10 +1,13 @@
 import type {Mission} from '@joonca/typings';
+import {chalkString, chalkStringArray} from '@mongozest/core';
 import {Resource} from '@mongozest/resource';
 import {Request} from 'express';
 import createError from 'http-errors';
-import {pick} from 'lodash';
+import {difference, omit, pick} from 'lodash';
 
-const MISSION_CREATE_VALID_FIELDS = [
+const MISSION_CREATE_VALID_KEYS = [
+  'dateSlots',
+  'designation',
   'educationLevel',
   'experienceLevel',
   'hasFlexibleHours',
@@ -25,17 +28,26 @@ const MISSION_CREATE_VALID_FIELDS = [
   'salaryType',
   'scheduleDetails',
   'supportEmail',
-  'supportPhoneNumber'
+  'supportPhoneNumber',
+  'weekDays'
 ];
 
 export const clientMissionPlugin = (resource: Resource<Mission>): void => {
-  resource.pre('postCollection', (operation, document) => {
+  resource.pre('postCollection', (operation) => {
     const req: Request = operation.get('request');
-    const {client} = req.user;
+    const {_id: userId, client} = req.user!;
     if (!client || !client.organization) {
       throw createError(400);
     }
-    const prevDocument = operation.has('document') ? operation.get('document') : document;
-    operation.set('document', {...pick(prevDocument, MISSION_CREATE_VALID_FIELDS), organization: client.organization});
+    const bodyKeys = Object.keys(req.body);
+    // d(req.body);
+    const forbiddenKeys = difference(bodyKeys, MISSION_CREATE_VALID_KEYS);
+    if (forbiddenKeys.length) {
+      // d({forbiddenKeys});
+      console.warn(
+        `User with id=${chalkString(userId)} is trying to save forbidden keys=${chalkStringArray(forbiddenKeys)}`
+      );
+      throw createError(400);
+    }
   });
 };
