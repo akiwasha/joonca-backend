@@ -19,18 +19,18 @@
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-queues": "1.0.0",
     "big.js": "^6.0.1",
-    "got": "^11.7.0",
-    "puppeteer-core": "^5.3.1"
+    "got": "^11.8.0",
+    "puppeteer-core": "^5.4.1"
   },
   "devDependencies": {
     "@babel/cli": "^7.12.1",
     "@babel/core": "^7.12.3",
     "@types/big.js": "^6.0.0",
-    "@types/lodash": "^4.14.162",
+    "@types/lodash": "^4.14.163",
     "@types/puppeteer-core": "^2.0.0",
     "bluebird": "^3.7.2",
-    "jest": "^26.6.0",
-    "sinon": "^9.2.0",
-    "typescript": "^4.0.3"
+    "jest": "^26.6.1",
+    "sinon": "^9.2.1",
+    "typescript": "^4.0.5"
   }
 }

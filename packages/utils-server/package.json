@@ -15,8 +15,8 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
-    "@mongozest/core": "^0.8.0",
-    "@sentry/node": "^5.26.0",
+    "@mongozest/core": "^0.9.0",
+    "@sentry/node": "^5.27.2",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.7.2",
     "chalk": "^4.1.0",
@@ -26,8 +26,8 @@
   "devDependencies": {
     "@babel/cli": "^7.12.1",
     "@babel/core": "^7.12.3",
-    "@types/bluebird": "^3.5.32",
+    "@types/bluebird": "^3.5.33",
     "@types/cors": "^2.8.8",
-    "typescript": "^4.0.3"
+    "typescript": "^4.0.5"
   }
 }

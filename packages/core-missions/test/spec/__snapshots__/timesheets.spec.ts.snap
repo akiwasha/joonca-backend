@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`/enrollments /client POST /client/timesheets should return 200 when payload is valid 1`] = `
+exports[`/timesheets /client POST /client/timesheets should return 200 when payload is valid 1`] = `
 Array [
   "ok",
   "n",
@@ -8,21 +8,21 @@ Array [
 ]
 `;
 
-exports[`/enrollments /worker POST /worker/timesheets/:_sid/correct should return 200 when payload is valid 1`] = `
+exports[`/timesheets /worker POST /worker/timesheets/:_sid/correct should return 200 when payload is valid 1`] = `
 Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
-exports[`/enrollments /worker POST /worker/timesheets/:_sid/validate should return 200 when payload is valid 1`] = `
+exports[`/timesheets /worker POST /worker/timesheets/:_sid/validate should return 200 when payload is valid 1`] = `
 Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
-exports[`/enrollments POST /timesheets should return 200 when payload is valid 1`] = `
+exports[`/timesheets POST /timesheets should return 200 when payload is valid 1`] = `
 Array [
   "_sid",
   "enrollment",

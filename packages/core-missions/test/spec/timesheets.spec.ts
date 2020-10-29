@@ -19,7 +19,7 @@ afterAll(async () => {
   await Promise.all([redis.quit(), mongo.disconnect()]);
 });
 
-describe('/enrollments', () => {
+describe('/timesheets', () => {
   beforeEach(async () => {
     await Promise.all([
       mongo.model('User').deleteMany({}),
@@ -85,7 +85,7 @@ describe('/enrollments', () => {
         const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
         const {_id: positionId} = await insertFixture('Position');
         const {_id: organizationId} = await insertFixture('Organization.magenta', {ownedBy: clientUserId});
-        await insertFixture('Client.cmocquery', {user: clientUserId, organization: organizationId});
+        await insertFixture('Client.someClient', {user: clientUserId, organization: organizationId});
         const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
           position: positionId,
           organization: organizationId

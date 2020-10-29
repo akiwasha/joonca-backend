@@ -456,7 +456,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       // First process with the update
       // @TODO transaction
-      await missionModel.updateOne({_id: missionId}, {$set: missionUpdate});
+      await missionModel.findOneAndUpdate({_id: missionId}, {$set: missionUpdate});
 
       if (enrollments.length) {
         // Drop enrollments

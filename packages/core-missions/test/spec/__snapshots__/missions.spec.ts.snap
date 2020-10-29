@@ -120,7 +120,6 @@ Object {
   "status": "draft",
   "supportEmail": "foo@bar.com",
   "supportPhoneNumber": "0123456789",
-  "updatedBy": "5f9ad736f2218371ea5325c9",
   "weekDays": Array [
     1,
     2,
@@ -259,7 +258,6 @@ Object {
   "status": "draft",
   "supportEmail": "foo@bar.com",
   "supportPhoneNumber": "0123456789",
-  "updatedBy": "5f9ad736f2218371ea5325cf",
   "weekDays": Array [
     1,
     2,
