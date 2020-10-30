@@ -1,5 +1,5 @@
-import type {Enrollment, Mission, Organization, Position, User, Worker} from 'src/app';
-import type {Document, ForeignRef} from 'src/utils';
+import type {Enrollment, Mission, Organization, Position, User, Worker} from './';
+import type {Document, ForeignRef} from '../utils';
 import type {ApplicationStatusPluginProps} from './plugins';
 
 export type Application = Document &

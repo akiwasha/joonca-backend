@@ -1,5 +1,5 @@
-import type {Document, DateLike, FileRef} from 'src/utils';
-import type {Place} from 'src/utils';
+import type {Document, DateLike, FileRef} from '../utils';
+import type {Place} from '../utils';
 
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'C1' | 'C2';
 export type LanguageLevels = Record<string, LanguageLevel>;

@@ -1,4 +1,4 @@
-import {Document} from 'src/utils';
+import {Document} from '../utils';
 
 export type Group = Document & {
   name: string;

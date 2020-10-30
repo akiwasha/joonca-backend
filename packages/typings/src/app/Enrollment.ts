@@ -1,5 +1,5 @@
-import type {Application, Mission, Organization, Position, Timesheet, User, Worker} from 'src/app';
-import type {Document, ForeignRef} from 'src/utils';
+import type {Application, Mission, Organization, Position, Timesheet, User, Worker} from './';
+import type {Document, ForeignRef} from '../utils';
 import type {EnrollmentStatusPluginProps} from './plugins';
 
 export type EnrollmentBlame = 'wasLateCancelled' | 'wasLateAborted';

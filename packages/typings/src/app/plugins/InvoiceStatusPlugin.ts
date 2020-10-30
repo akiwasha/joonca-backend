@@ -1,5 +1,5 @@
-import type {User, UserRole} from 'src/app';
-import type {ForeignRef} from 'src/utils';
+import type {User, UserRole} from '../';
+import type {ForeignRef} from '../../utils';
 
 export type InvoiceOpenedStatus = 'draft' | 'submitted' | 'paid';
 export type InvoiceClosedStatus = 'acknowledged' | 'cancelled' | 'terminated';

@@ -1,6 +1,6 @@
-import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from 'src/app';
-import type {DateLike, Document, Place, ForeignRef} from 'src/utils';
-import type {MissionStatusPluginProps} from './plugins';
+import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from './';
+import type {DateLike, Document, Place, ForeignRef} from '../utils';
+import type {MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
 
 export type MissionSalaryType = 'hourly' | 'daily' | 'monthly';
 
@@ -10,27 +10,12 @@ export type MissionDateSlot = {
   startTime: DateLike;
   endTime: DateLike;
   weekDays?: Array<number>;
-  ofVariableDuration?: boolean;
-  estimatedDriftHours?: number;
-};
-
-export type MissionDateSlotsVirtuals = {
-  startsAt?: Date;
-  endsAt?: Date;
-  dayCount?: number;
-  hourCount?: number;
-};
-
-export type MissionOtherVirtuals = {
-  enrollmentDeadline?: Date;
-  meetingTime?: Date;
-  // ofVariableDuration?: boolean;
+  hasFlexibleHours?: boolean;
   estimatedDriftHours?: number;
 };
 
 export type Mission = Document &
-  MissionDateSlotsVirtuals &
-  MissionOtherVirtuals &
+  MissionDatesPluginProps &
   MissionStatusPluginProps & {
     position: ForeignRef<Position>;
     organization: ForeignRef<Organization>;
@@ -51,7 +36,6 @@ export type Mission = Document &
     meetingTimeMinutes: number;
     hasMultipleDates: boolean;
     hasFlexibleHours: boolean;
-    ofVariableDuration: boolean;
     place: Place;
     placeDetails?: string;
     placePrivacy: 'public' | 'private';

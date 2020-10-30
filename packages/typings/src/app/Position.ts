@@ -1,4 +1,4 @@
-import type {Document, FileRef} from 'src/utils';
+import type {Document, FileRef} from '../utils';
 
 export type Position = Document & {
   name: string;

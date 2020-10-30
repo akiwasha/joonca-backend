@@ -1,14 +1,5 @@
-import type {
-  Enrollment,
-  InvoiceStatusPluginProps,
-  Mission,
-  Organization,
-  Position,
-  Timesheet,
-  User,
-  Worker
-} from 'src/app';
-import type {DateLike, Document, ForeignRef} from 'src/utils';
+import type {Enrollment, InvoiceStatusPluginProps, Mission, Organization, Position, Timesheet, User, Worker} from './';
+import type {DateLike, Document, ForeignRef} from '../utils';
 
 export type InvoiceItem = {
   amount: number;

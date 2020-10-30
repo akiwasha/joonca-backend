@@ -1,5 +1,5 @@
-import type {User, UserRole} from 'src/app';
-import type {DateLike, ForeignRef} from 'src/utils';
+import type {User, UserRole} from '../';
+import type {DateLike, ForeignRef} from '../../utils';
 
 export type ApplicationWorkerStatus = 'applying' | 'pending' | 'withdrawn' | 'confirmed' | 'terminated';
 export type ApplicationClientStatus =

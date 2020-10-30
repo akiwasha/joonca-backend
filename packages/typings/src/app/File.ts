@@ -1,5 +1,5 @@
-import type {User} from 'src/app';
-import type {Document, ForeignRef} from 'src/utils';
+import type {User} from './';
+import type {Document, ForeignRef} from '../utils';
 import type {Readable} from 'stream';
 
 export type FileLevel = 'public' | 'protected' | 'private';

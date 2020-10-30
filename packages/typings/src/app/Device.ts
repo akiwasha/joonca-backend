@@ -1,4 +1,4 @@
-import type {Document} from 'src/utils';
+import type {Document} from '../utils';
 
 export type DeviceSystem = {
   name: string;

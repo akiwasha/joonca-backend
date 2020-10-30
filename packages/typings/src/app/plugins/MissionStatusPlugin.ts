@@ -1,5 +1,5 @@
-import type {User} from 'src/app';
-import type {ForeignRef} from 'src/utils';
+import type {User} from '../';
+import type {ForeignRef} from '../../utils';
 
 export type MissionOpenStatus = 'draft' | 'published' | 'scheduled'; // | 'started';
 export type MissionClosedStatus = 'cancelled' | 'terminated' | 'aborted' | 'ended';

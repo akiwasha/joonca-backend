@@ -1,6 +1,6 @@
-import {Enrollment, Mission, Organization, Position, User, Worker} from 'src/app';
-import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from 'src/app/plugins';
-import type {DateLike, Document, ForeignRef, ISODate} from 'src/utils';
+import {Enrollment, Mission, Organization, Position, User, Worker} from './';
+import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from './plugins';
+import type {DateLike, Document, ForeignRef, ISODate} from '../utils';
 
 export type TimesheetBlame = 'wasLateArrival' | 'wasEarlyDeparture' | 'wasExcluded';
 

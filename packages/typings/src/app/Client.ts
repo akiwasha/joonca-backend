@@ -1,5 +1,5 @@
-import type {Organization, User} from 'src/app';
-import type {Document, ForeignRef} from 'src/utils';
+import type {Organization, User} from './';
+import type {Document, ForeignRef} from '../utils';
 
 export type Client = Document & {
   user: ForeignRef<User>;

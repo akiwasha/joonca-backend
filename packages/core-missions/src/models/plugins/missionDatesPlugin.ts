@@ -84,8 +84,8 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
     ofVariableDuration: {bsonType: 'bool', required: true, default: false},
-    estimatedFlexibleHoursCount: {bsonType: 'double', required: false},
-    estimatedDriftHours: {bsonType: 'double', required: true},
+    estimatedFlexibleHoursCount: {bsonType: 'double', required: true, default: 0},
+    estimatedDriftHours: {bsonType: 'double', required: true, default: 0},
     enrollmentDeadline: {bsonType: 'date', required: true},
     meetingTime: {bsonType: 'date', required: true},
     weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}}

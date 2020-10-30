@@ -1,5 +1,5 @@
-import type {User, UserRole} from 'src/app';
-import type {ForeignRef} from 'src/utils';
+import type {User, UserRole} from '../';
+import type {ForeignRef} from '../../utils';
 
 export type TimesheetOpenedStatus = 'draft' | 'submitted' | 'corrected' | 'updated' | 'reverted';
 export type TimesheetClosedStatus = 'validated' | 'terminated';

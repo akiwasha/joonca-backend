@@ -1,5 +1,5 @@
-import type {ForeignRef, Document} from 'src/utils';
-import type {Worker, Client, Device, Group} from 'src/app';
+import type {ForeignRef, Document} from '../utils';
+import type {Worker, Client, Device, Group} from './';
 
 export type UserRole = 'admin' | 'worker' | 'user' | 'client';
 
