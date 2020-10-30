@@ -225,6 +225,9 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
         `Client with id=${chalkString(clientId)} (user.username=${chalkString(username)}) is creating a new timesheet`
       );
       const {enrollment: enrollmentSid, wasFullfilled, wasBlacklisted, ...otherProps} = body;
+      if (!enrollmentSid) {
+        throw createError(400, 'Missing enrollment');
+      }
       const enrollment = await timesheetModel
         .otherModel('Enrollment')
         .findOne<Vacated<Enrollment>>(
@@ -232,7 +235,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
           {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1}}
         );
       if (!enrollment) {
-        throw createError(404);
+        throw createError(404, 'Enrollment not found');
       }
       // const {status} = enrollment;
       // if (status !== 'confirmed') {

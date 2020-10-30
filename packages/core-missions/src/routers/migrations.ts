@@ -34,12 +34,9 @@ router.post(
       if (isDefined(mission.ofMultipleDates)) {
         Object.assign(update.$rename, {ofMultipleDates: 'hasMultipleDates'});
       }
-      if (isDefined(mission.ofVariableDuration)) {
-        Object.assign(update.$rename, {ofVariableDuration: 'hasFlexibleHours'});
+      if (isUndefined(mission.hasFlexibleHours)) {
+        Object.assign(update.$set, {hasFlexibleHours: false});
       }
-      // if (isUndefined(mission.hasFlexibleHours)) {
-      //   Object.assign(update.$set, {hasFlexibleHours: false});
-      // }
       // Apply update
       const cleanUpdate = cleanUpdateQuery<Mission>(update);
       if (isEmpty(cleanUpdate)) {

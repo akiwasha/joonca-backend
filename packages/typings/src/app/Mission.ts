@@ -51,6 +51,7 @@ export type Mission = Document &
     meetingTimeMinutes: number;
     hasMultipleDates: boolean;
     hasFlexibleHours: boolean;
+    ofVariableDuration: boolean;
     place: Place;
     placeDetails?: string;
     placePrivacy: 'public' | 'private';

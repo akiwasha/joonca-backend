@@ -77,13 +77,20 @@ router.post(
   requireClientUser,
   populateUserClient({}),
   asyncHandler(async (req, res) => {
-    const {username, email} = req.user!;
-    const {category, content} = req.body;
+    const {_sid, username, email} = req.user!;
+    const {category, content, ...otherProps} = req.body;
     log.info(`Sending an help request from email=${chalkString(email)}`);
     await sendEmail({
       from: {name: 'Joonca', email: 'help@joonca.com'},
       subject: "Demande d'aide sur Joonca",
-      text: `Le client suivant demande de l'aide:\n\nUsername: ${username}\n\nCategory: ${category}\n\n${content}`
+      text: [
+        "Un client demande de l'aide!",
+        `- Utilisateur: ${username} (${_sid})`,
+        `- Email: ${email}`,
+        `- Catégorie: ${category}`,
+        `${content}`,
+        Object.keys(otherProps).length > 0 ? ` ${JSON.stringify(otherProps)}` : ''
+      ].join('\n\n')
     });
     res.json({ok: 1});
   })

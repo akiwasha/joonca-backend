@@ -70,7 +70,7 @@ const reduceOtherVirtuals = ({
   const meetingTime = dayjs(startsAt)
     .subtract(meetingTimeMinutes || 0, 'minute')
     .toDate();
-  // const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
+  const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
   const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
   return {enrollmentDeadline, meetingTime, estimatedDriftHours};
 };
@@ -83,6 +83,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     hourCount: {bsonType: 'double', required: true},
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
+    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
     estimatedFlexibleHoursCount: {bsonType: 'double', required: false},
     estimatedDriftHours: {bsonType: 'double', required: true},
     enrollmentDeadline: {bsonType: 'date', required: true},
@@ -110,7 +111,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       hourCount,
       enrollmentDeadline,
       meetingTime,
-      // ofVariableDuration,
+      ofVariableDuration,
       estimatedDriftHours
     });
   });
