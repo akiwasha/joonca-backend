@@ -8,9 +8,10 @@ import Arena from 'bull-arena';
 import {NextFunction, Request, Response, Router as createRouter} from 'express';
 import createError from 'http-errors';
 import {RedisOptions} from 'ioredis';
-import {IS_PROD, REDIS_PASSWORD, REDIS_URI} from 'src/config/env';
+import {IS_DEV, IS_PROD, REDIS_PASSWORD, REDIS_URI} from 'src/config/env';
 import {parse} from 'url';
 import Bull from 'bull';
+import {IS_TEST} from '@joonca/utils-server/src/config/env';
 
 const {hostname: host, port, pathname} = parse(REDIS_URI);
 // Add support for a separate password input
@@ -61,15 +62,17 @@ const arena = Arena(
   }
 );
 
+const REQUIRES_AUTH = !(IS_DEV || IS_TEST);
+
 const queues = createRouter();
 const skipMiddleware = (req: Request, res: Response, next: NextFunction) => {
   next();
 };
-queues.use('/arena', IS_PROD ? requireAdminUser : skipMiddleware, arena);
+queues.use('/arena', REQUIRES_AUTH ? requireAdminUser : skipMiddleware, arena);
 
 queues.post(
   '/bridge-ivalis/:queueName/add/:jobName',
-  IS_PROD ? requireAdminUser : skipMiddleware,
+  REQUIRES_AUTH ? requireAdminUser : skipMiddleware,
   asyncHandler(async (req: Request, res: Response) => {
     const {queueName, jobName} = req.params;
     let job;
@@ -95,7 +98,7 @@ queues.post(
 
 queues.post(
   '/bridge-notifications/:queueName/add/:jobName',
-  IS_PROD ? requireAdminUser : skipMiddleware,
+  REQUIRES_AUTH ? requireAdminUser : skipMiddleware,
   asyncHandler(async (req: Request, res: Response) => {
     const {queueName, jobName} = req.params;
     let job;
@@ -113,7 +116,7 @@ queues.post(
 
 queues.post(
   '/service-warden/:queueName/add/:jobName',
-  IS_PROD ? requireAdminUser : skipMiddleware,
+  REQUIRES_AUTH ? requireAdminUser : skipMiddleware,
   asyncHandler(async (req: Request, res: Response) => {
     const {queueName, jobName} = req.params;
     let job;

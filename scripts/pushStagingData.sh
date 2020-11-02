@@ -30,7 +30,7 @@ done
 SSH_USER=${argsUser:-"mgcrea"}
 SSH_SERVER=${argsServer:-"ns3173882"}
 withData=${argsWithData:-"0"}
-dumpDirectory="/tmp/${server}_mongo"
+dumpDirectory="/tmp/joonca.com_mongo"
 
 KUBE_NAMESPACE="joonca-backend-6-staging"
 MONGODB_RELEASE="joonca-mongodb-staging"
@@ -50,18 +50,18 @@ function finish {
 }
 trap finish EXIT
 
-# echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
-# docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
-#   --nsInclude=joonca.* \
-#   --host host.docker.internal --port ${MONGODB_BIND_PORT} \
-#   --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
-#   --stopOnError --bypassDocumentValidation \
-#   --drop ${dumpDirectory}
+echo -e "\n> Performing database restore from directory=\"${dumpDirectory}\" ..."
+docker run -it --rm -v /tmp:/tmp mongo:4 mongorestore \
+  --nsInclude=joonca.* \
+  --host host.docker.internal --port ${MONGODB_BIND_PORT} \
+  --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
+  --stopOnError --bypassDocumentValidation \
+  --drop ${dumpDirectory}
 
 
-# if [[ $withData == "1" ]]; then
+if [[ $withData == "1" ]]; then
 echo -e "\n> Performing data rsync from directory=\"${REMOTE_DATADIR}\" ..."
 ssh -p2222 ${SSH_USER}@${SSH_SERVER} sh -c "mkdir ${REMOTE_DATADIR}; sudo mount /dev/longhorn/pvc-b123a625-2d1c-4c24-a6d9-0ccefdd1f4a6 ${REMOTE_DATADIR}"
 rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" --delete-after data/storage/ ${SSH_USER}@${SSH_SERVER}:${REMOTE_DATADIR} ${@:2};
 ssh -p2222 ${SSH_USER}@${SSH_SERVER} "sudo umount /dev/longhorn/pvc-b123a625-2d1c-4c24-a6d9-0ccefdd1f4a6 ${REMOTE_DATADIR}"
-# fi
+fi

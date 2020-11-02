@@ -1,8 +1,11 @@
 ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-KUBE_CONTEXT?=kubernetes-admin@kubernetes
+GITLAB_GROUP=joonca
+GITLAB_PROJECT=joonca-backend
+GITLAB_PROJECT_ID=6
 KUBE_ENV?=staging
-KUBE_NAMESPACE?=joonca-backend-6-$(KUBE_ENV)
-RELEASE:="joonca-mongodb-$(KUBE_ENV)"
+KUBE_CONTEXT?=$(GITLAB_GROUP)_$(GITLAB_PROJECT)_$(GITLAB_PROJECT_ID)
+KUBE_NAMESPACE?=$(GITLAB_PROJECT)-$(GITLAB_PROJECT_ID)-$(KUBE_ENV)
+RELEASE:=$(GITLAB_GROUP)-mongodb-$(KUBE_ENV)
 REPO:="bitnami"
 CHART:="mongodb"
 CHART_VERSION:="9.2.5"
@@ -57,3 +60,12 @@ deploy: context repo
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
 		--version $(CHART_VERSION) \
 		$(REPO)/$(CHART)
+
+## debug
+
+logs:
+	kubetail \
+		--selector app.kubernetes.io/instance=$(RELEASE)
+
+forward:
+	kubectl port-forward --namespace ${KUBE_NAMESPACE} ${RELEASE}-headless 37017:27017

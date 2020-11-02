@@ -1,7 +1,11 @@
 ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
-KUBE_CONTEXT?=kubernetes-admin@kubernetes
+GITLAB_GROUP=joonca
+GITLAB_PROJECT=joonca-backend
+GITLAB_PROJECT_ID=6
 KUBE_ENV?=staging
-RELEASE:=joonca-redis-$(KUBE_ENV)
+KUBE_CONTEXT?=$(GITLAB_GROUP)_$(GITLAB_PROJECT)_$(GITLAB_PROJECT_ID)
+KUBE_NAMESPACE?=$(GITLAB_PROJECT)-$(GITLAB_PROJECT_ID)-$(KUBE_ENV)
+RELEASE:=$(GITLAB_GROUP)-redis-$(KUBE_ENV)
 REPO:=bitnami
 CHART:=redis
 CHART_VERSION:="11.2.2"
@@ -56,3 +60,12 @@ deploy: context repo
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
 		--version $(CHART_VERSION) \
 		$(REPO)/$(CHART)
+
+## debug
+
+logs:
+	kubetail \
+		--selector release=$(RELEASE)
+
+forward:
+	kubectl port-forward --namespace ${KUBE_NAMESPACE} ${RELEASE}-master-0 7379:6379
