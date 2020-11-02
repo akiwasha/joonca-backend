@@ -1,2 +1,16 @@
-# nodeSelector:
-#   kubernetes.io/hostname: ns3173882
+nodeSelector:
+  kubernetes.io/hostname: ns3173882
+
+##
+## Redis Master parameters
+##
+master:
+  ## Comma-separated list of Redis commands to disable
+  ##
+  ## Can be used to disable Redis commands for security reasons.
+  ## Commands will be completely disabled by renaming each to an empty string.
+  ## ref: https://redis.io/topics/security#disabling-of-specific-commands
+  ##
+  disableCommands:
+    - FLUSHDB
+    - FLUSHALL

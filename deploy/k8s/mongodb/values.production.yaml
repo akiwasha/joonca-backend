@@ -1,2 +1,4 @@
-# nodeSelector:
-#   kubernetes.io/hostname: ns3173882
+nodeSelector:
+  kubernetes.io/hostname: ns3173882
+
+replicaCount: 3

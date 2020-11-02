@@ -1,17 +1,15 @@
+nodeSelector:
+  kubernetes.io/hostname: ns3173882
+
 deployment:
   replicas:
-    api: 2
-    auth: 2
+    api: 1
+    auth: 1
     storage: 1
     queue: 1
 
 ingress:
   domain: joonca.com
-  # domainPrefix: beta
-
-nodeSelector:
-  # kubernetes.io/hostname: ns3173882
-  # node-role.kubernetes.io/master: "true"
 
 env:
   - name: TZ

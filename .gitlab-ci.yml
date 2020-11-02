@@ -168,3 +168,39 @@ deploy_deps_staging:
   only:
     - master
     - deploy
+
+deploy_app_production:
+  stage: deploy
+  image: dtzar/helm-kubectl:latest
+  variables:
+    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
+    KUBE_ENV: $CI_ENVIRONMENT_SLUG
+  script:
+    - apk add --update make
+    - echo kubectl create secret docker-registry docker-registry-gitlab --docker-server="${CI_REGISTRY}" --docker-email="${CI_REGISTRY_PULL_EMAIL}" --namespace ${KUBE_NAMESPACE} --dry-run=client -o yaml
+    - cd deploy/k8s/app && make deploy; cd -
+  environment:
+    name: production
+  when: manual
+  cache: {}
+  only:
+    - master
+    - deploy
+
+deploy_deps_production:
+  stage: deploy
+  image: dtzar/helm-kubectl:latest
+  variables:
+    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
+    KUBE_ENV: $CI_ENVIRONMENT_SLUG
+  script:
+    - apk add --update make
+    - cd deploy/k8s/mongodb && make deploy; cd -
+    - cd deploy/k8s/redis && make deploy; cd -
+  environment:
+    name: production
+  when: manual
+  cache: {}
+  only:
+    - master
+    - deploy
