@@ -90,7 +90,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
       organization,
       position,
       enrollment: enrollment._id,
-      status: 'sent'
+      status: 'submitted'
     });
   } catch (err) {
     log.warn(`Failed to cast ivalis timesheet=${chalkString(recordId)} from err=${chalkString(err.message)}`);
