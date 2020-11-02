@@ -22,70 +22,72 @@ env:
     value: 'production'
   - name: FORCE_COLOR
     value: '1'
+  - name: JOONCA_API_ENDPOINT
+    value: 'http://joonca-backend-production-api'
   - name: MONGODB_URI
-    value: 'mongodb://mongodb:27017/joonca'
+    value: 'mongodb://joonca-mongodb-production-0.joonca-mongodb-production-headless:27017/joonca'
   - name: MONGODB_ROOT_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: mongodb
+        name: joonca-mongodb-production
         key: mongodb-root-password
   - name: REDIS_URI
-    value: 'redis://redis-master:6379/1'
+    value: 'redis://joonca-redis-production-master:6379/1'
   - name: REDIS_URI_QUEUES
-    value: 'redis://redis-master:6379/2'
+    value: 'redis://joonca-redis-production-master:6379/2'
   - name: REDIS_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: redis
+        name: joonca-redis-production
         key: redis-password
   - name: INFLUXDB_URI
     value: 'http://admin:4qSJH96nxB@influxdb.joonca:8086/joonca_logs'
   - name: SLACK_WEBHOOK_URL
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: slack-webhook-url
   - name: MAPBOX_API_TOKEN
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: mapbox-api-token
   - name: MJ_API_KEY_PUBLIC
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: mailjet-api-key-public
   - name: MJ_API_KEY_PRIVATE
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: mailjet-api-key-private
   - name: MJ_SMS_TOKEN
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: mailjet-sms-token
   - name: ONESIGNAL_APP_ID
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: onesignal-app-id
   - name: ONESIGNAL_API_KEY
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: onesignal-api-key
   - name: EXPRESS_SESSION_SECRET
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: express-session-secret
   - name: EXPRESS_COOKIE_DOMAIN
     value: 'joonca.com'
   - name: JOONCA_ROOT_PASSWORD
     valueFrom:
       secretKeyRef:
-        name: joonca-release
+        name: joonca-backend-production
         key: joonca-root-password
   - name: STORAGE_ROOT_PATH
     value: '/app/packages/storage-server/data'
