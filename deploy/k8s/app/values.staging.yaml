@@ -23,8 +23,6 @@ env:
     value: 'staging'
   - name: FORCE_COLOR
     value: '1'
-  - name: JOONCA_API_ENDPOINT
-    value: 'http://joonca-backend-staging-api'
   - name: MONGODB_URI
     value: 'mongodb://joonca-mongodb-staging-0.joonca-mongodb-staging-headless:27017/joonca'
   - name: MONGODB_ROOT_PASSWORD
@@ -92,3 +90,22 @@ env:
         key: joonca-root-password
   - name: STORAGE_ROOT_PATH
     value: '/app/packages/storage-server/data'
+  - name: JOONCA_API_ENDPOINT
+    value: 'http://joonca-backend-staging-api'
+  - name: JOONCA_ADMIN_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-staging
+        key: joonca-admin-api-key
+  - name: JOONCA_IVALIS_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-staging
+        key: joonca-ivalis-api-key
+  - name: IVALIS_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-staging
+        key: ivalis-api-key
+  - name: IVALIS_BRIDGE_CRON
+    value: "*/10 * * * *"
