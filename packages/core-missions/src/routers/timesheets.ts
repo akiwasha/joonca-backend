@@ -21,9 +21,27 @@ import {
   WORKER_TIMESHEETS_PROJECTION
 } from 'src/config/api';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
+import log, {chalkString} from 'src/utils/logger';
 
 const router = createRouter();
 export default router;
+
+router.all('/admin/worker/*', requireAdminUser, (req, res, next) => {
+  const nextUserId = req.header('X-User-Id');
+  if (!nextUserId) {
+    throw createError(400);
+  }
+  const {mongo: db} = req.app.locals;
+  const User = db.model('User');
+  log.warn(
+    `Admin user with _id=${chalkString(req.user._id)} is impersonating user with _id=${chalkString(nextUserId)}`
+  );
+  User.deserializeFromSession(nextUserId).then((nextUser) => {
+    req.url = req.url.replace(/^\/admin/, '');
+    req.user = nextUser;
+    next('route');
+  });
+});
 
 router.get(
   '/worker/timesheets',
