@@ -16,8 +16,8 @@ services:
   redis:
     container_name: joonca_redis
     hostname: joonca-redis
-    image: redis:3
-    # command: --requirepass "foobar"
+    image: redis:6
+    command: --appendonly yes
     ports:
       - '6379:6379'
     volumes:
