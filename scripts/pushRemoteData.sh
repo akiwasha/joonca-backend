@@ -8,8 +8,8 @@ reset="\e[0m"
 function logInfo {
   echo -e "${blue}${1}${reset}"
 }
-function logSuccess {
-  echo -e "${green}${1}${reset}"
+function logError {
+  echo -e "${red}${1}${reset}"
 }
 
 # Flags & options
@@ -43,6 +43,11 @@ KUBE_ENV=${argsEnv:-"staging"}
 
 trap finish EXIT
 trap finish SIGTERM SIGINT
+function finish {
+  logInfo "\nCleanup on exit ..."
+  kill $MONGODB_PORT_FORWARD_PID 2> /dev/null
+  # kill $REDIS_PORT_FORWARD_PID 2> /dev/null
+}
 
 ## Environment
 
@@ -82,8 +87,8 @@ fi
 if [[ $WITH_ALL == "1" || $WITH_REDIS == "1" ]]; then
 REDIS_DOCKER_IMAGE=redis:6
 REDIS_HELM_RELEASE="joonca-redis-${KUBE_ENV}"
-REDIS_PASSWORD=$(kubectl get secret --namespace ${KUBE_NAMESPACE} ${REDIS_HELM_RELEASE} -o jsonpath="{.data.redis-password}" | base64 --decode)
-# REDIS_PVC=$(kubectl get pv --namespace ${KUBE_NAMESPACE} )
+REDIS_PASSWORD=$(kubectl get secret/${REDIS_HELM_RELEASE} --namespace ${KUBE_NAMESPACE} -o jsonpath="{.data.redis-password}" | base64 --decode)
+REDIS_PVC_VOLUME_NAME=$(kubectl get pvc/redis-data-joonca-redis-${KUBE_ENV}-master-0 --namespace ${KUBE_NAMESPACE} -o jsonpath="{.spec.volumeName}")
 REDIS_LONGHORN_DEVICE="/dev/longhorn/pvc-14b42278-87a3-409c-a310-a4e072ba4841"
 REDIS_REMOTE_DIRECTORY="/tmp${REDIS_LONGHORN_DEVICE}"
 REDIS_LOCAL_DIRECTORY="./data/redis"
@@ -93,7 +98,7 @@ REDIS_KUBE_SERVICE=redis-master
 
 logInfo "\n> Performing remote redis database restore from directory=\"${REDIS_REMOTE_DIRECTORY}\" ..."
 # docker-compose stop redis;
-ssh ${SSH_USER}@${SSH_SERVER} sh -c "mkdir -p ${REDIS_REMOTE_DIRECTORY} 2>/dev/null; sudo mount ${REDIS_LONGHORN_DEVICE} ${REDIS_REMOTE_DIRECTORY}"
+ssh ${SSH_USER}@${SSH_SERVER} "sh -c \"mkdir -p ${REDIS_REMOTE_DIRECTORY} 2>/dev/null; sudo mount ${REDIS_LONGHORN_DEVICE} ${REDIS_REMOTE_DIRECTORY}\""
 rsync -avzP --no-perms --no-owner --no-group --rsync-path "sudo rsync" --delete-after \
   ${REDIS_LOCAL_DIRECTORY}/ ${SSH_USER}@${SSH_SERVER}:${REDIS_REMOTE_DIRECTORY}/
 echo ssh ${SSH_USER}@${SSH_SERVER} "sudo umount -f ${REDIS_REMOTE_DIRECTORY}"
@@ -103,26 +108,14 @@ fi
 ## Data
 
 if [[ $WITH_ALL == "1" || $WITH_DATA == "1" ]]; then
-DATA_LONGHORN_DEVICE="/dev/longhorn/pvc-b123a625-2d1c-4c24-a6d9-0ccefdd1f4a6"
+DATA_PVC_VOLUME_NAME=$(kubectl get pvc/datadir-joonca-backend-${KUBE_ENV}-storage-0 --namespace ${KUBE_NAMESPACE} -o jsonpath="{.spec.volumeName}")
+DATA_LONGHORN_DEVICE="/dev/longhorn/${DATA_PVC_VOLUME_NAME}"
 DATA_REMOTE_DIRECTORY="/tmp${DATA_LONGHORN_DEVICE}"
 DATA_LOCAL_DIRECTORY="./data/storage"
 logInfo "\n> Performing data rsync from directory=\"${DATA_LOCAL_DIRECTORY}\" ..."
-ssh ${SSH_USER}@${SSH_SERVER} sh -c "mkdir -p ${DATA_REMOTE_DIRECTORY} 2>/dev/null; sudo mount ${DATA_LONGHORN_DEVICE} ${DATA_REMOTE_DIRECTORY}"
+ssh ${SSH_USER}@${SSH_SERVER} "sh -c \"mkdir -p ${DATA_REMOTE_DIRECTORY} 2>/dev/null; sudo mount ${DATA_LONGHORN_DEVICE} ${DATA_REMOTE_DIRECTORY}\""
+[[ $? != "0" ]] && { logError "mounting failed!"; exit $?; }
 rsync -avzP --no-perms --no-owner --no-group --rsync-path "sudo rsync" --delete-after \
   ${DATA_LOCAL_DIRECTORY}/ ${SSH_USER}@${SSH_SERVER}:${DATA_REMOTE_DIRECTORY}/
 ssh ${SSH_USER}@${SSH_SERVER} "sudo umount -f ${DATA_REMOTE_DIRECTORY}"
 fi
-
-# if [[ $withData == "1" ]]; then
-# echo -e "\n> Performing data rsync from directory=\"${REMOTE_DATADIR}\" ..."
-# ssh -p2222 ${SSH_USER}@${SSH_SERVER} sh -c "mkdir ${REMOTE_DATADIR}; sudo mount /dev/longhorn/pvc-b123a625-2d1c-4c24-a6d9-0ccefdd1f4a6 ${REMOTE_DATADIR}"
-# rsync -avzP --no-perms --no-owner --no-group -e "ssh -p2222" --rsync-path "sudo rsync" --delete-after data/storage/ ${SSH_USER}@${SSH_SERVER}:${REMOTE_DATADIR} ${@:2};
-# ssh -p2222 ${SSH_USER}@${SSH_SERVER} "sudo umount /dev/longhorn/pvc-b123a625-2d1c-4c24-a6d9-0ccefdd1f4a6 ${REMOTE_DATADIR}"
-# fi
-
-# Cleanup
-function finish {
-  logInfo "\nCleanup on exit ..."
-  kill $MONGODB_PORT_FORWARD_PID 2> /dev/null
-  # kill $REDIS_PORT_FORWARD_PID 2> /dev/null
-}

@@ -38,7 +38,8 @@ context:
 
 logs:
 	kubetail \
-		--selector app.kubernetes.io/instance=$(RELEASE)
+		--selector app.kubernetes.io/instance=$(RELEASE) \
+		--namespace $(KUBE_NAMESPACE)
 
 ## CI
 
