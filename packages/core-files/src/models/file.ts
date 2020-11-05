@@ -13,7 +13,6 @@ export default class FileModel extends Model<File> {
     path: {bsonType: 'string', required: true},
     originalPath: {bsonType: 'string'},
     originalKey: {bsonType: 'string'},
-    createdBy: {bsonType: 'objectId', ref: 'User', required: true},
     status: {bsonType: 'string', enum: ['pending', 'active', 'deleted'], required: true, default: 'pending'},
     // s3-like storage
     uri: {bsonType: 'string', required: true, index: {unique: true}}, // `${level}/${owner}/${key}`
