@@ -39,8 +39,8 @@ env:
       secretKeyRef:
         name: joonca-redis-staging
         key: redis-password
-  - name: INFLUXDB_URI
-    value: 'http://admin:4qSJH96nxB@influxdb.joonca:8086/joonca_logs'
+  # - name: INFLUXDB_URI
+  #   value: 'http://admin:4qSJH96nxB@influxdb.joonca:8086/joonca_logs'
   - name: SLACK_WEBHOOK_URL
     valueFrom:
       secretKeyRef:
