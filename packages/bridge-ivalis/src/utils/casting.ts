@@ -64,16 +64,14 @@ const castScheduleAsProps = (schedule): Partial<MissionSchema> => {
     startDate,
     endDate: startDate,
     startTime,
-    endTime,
-    ofVariableDuration: true,
-    estimatedDriftHours: 1
+    endTime
   };
 
   const meetingTimeMinutes = (scheduleStartDate.getTime() - scheduleMeetingDate.getTime()) / 60e3;
   assert(meetingTimeMinutes >= 0, `Invalid meetingTimeMinutes=${meetingTimeMinutes}`);
   const enrollmentDeadlineHours = (scheduleStartDate.getTime() - enrollmentDeadlineDate.getTime()) / 36e5;
   assert(enrollmentDeadlineHours > 0, `Invalid enrollmentDeadlineHours=${enrollmentDeadlineHours}`);
-  return {dateSlots: [dateSlot], ofMultipleDates: false, enrollmentDeadlineHours, meetingTimeMinutes};
+  return {dateSlots: [dateSlot], estimatedDriftHours: 1, enrollmentDeadlineHours, meetingTimeMinutes};
 };
 
 const ORDER_DEFAULTS = {

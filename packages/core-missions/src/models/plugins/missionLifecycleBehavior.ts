@@ -47,7 +47,6 @@ export const missionInputAsDateSlot = ({
       endDate: new Date(date),
       startTime: new Date(hoursSlot[0]),
       endTime: new Date(hoursSlot[1])
-      // ofVariableDuration: hasFlexibleHours,
       // estimatedDriftHours: 0
     }));
   }
@@ -60,7 +59,6 @@ export const missionInputAsDateSlot = ({
         endDate: new Date(date),
         startTime: new Date(hoursSlot[0]),
         endTime: new Date(hoursSlot[1])
-        // ofVariableDuration: hasFlexibleHours,
         // estimatedDriftHours: 0
       }))
     );

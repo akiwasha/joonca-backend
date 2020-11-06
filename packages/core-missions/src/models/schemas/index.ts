@@ -1,3 +1,4 @@
+import {GeoPoint, MissionDateSlot, Place} from '@joonca/typings';
 import {JsonSchema} from '@mongozest/core';
 import {isMobilePhone, isEmail} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
@@ -21,13 +22,6 @@ export const mobilePhoneNumberSchema = {
   validate: [isValidMobilePhone, 'invalid phone number']
 };
 
-export interface GeoPoint {
-  type: string;
-  coordinates: [number, number];
-  interpolated?: boolean;
-  omitted?: boolean;
-}
-
 export const geoPointSchema: JsonSchema<GeoPoint> = {
   bsonType: 'object',
   additionalProperties: false,
@@ -48,18 +42,6 @@ export const geoPointSchema: JsonSchema<GeoPoint> = {
   }
 };
 
-export interface Place {
-  id?: string;
-  name: string;
-  streetNumber?: string;
-  route?: string;
-  postalCode: string;
-  locality: string;
-  country: string;
-  location: GeoPoint;
-  provider?: string;
-}
-
 export const placeSchema: JsonSchema<Place> = {
   bsonType: 'object',
   additionalProperties: false,
@@ -76,19 +58,7 @@ export const placeSchema: JsonSchema<Place> = {
   }
 };
 
-type DateLike = Date | string;
-
-export interface DateSlot {
-  startDate: DateLike;
-  endDate: DateLike;
-  startTime: DateLike;
-  endTime: DateLike;
-  weekDays: Array<number>;
-  ofVariableDuration: boolean;
-  estimatedDriftHours?: number;
-}
-
-export const dateSlotSchema: JsonSchema<DateSlot> = {
+export const dateSlotSchema: JsonSchema<MissionDateSlot> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
@@ -99,8 +69,8 @@ export const dateSlotSchema: JsonSchema<DateSlot> = {
     startTime: {bsonType: 'date', required: true},
     endTime: {bsonType: 'date', required: false},
     weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}},
-    ofVariableDuration: {bsonType: 'bool', required: false, default: false},
-    estimatedDriftHours: {bsonType: 'double', required: false}
+    ofVariableDuration: {bsonType: 'bool', required: false, default: false}, // @deprecated
+    estimatedDriftHours: {bsonType: 'double', required: false, default: 0}
   }
 };
 

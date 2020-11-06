@@ -58,7 +58,7 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
 
 const reduceOtherVirtuals = ({
   startsAt,
-  dateSlots,
+  // dateSlots,
   enrollmentDeadlineHours,
   meetingTimeMinutes
 }: Required<Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>>): Required<
@@ -70,9 +70,9 @@ const reduceOtherVirtuals = ({
   const meetingTime = dayjs(startsAt)
     .subtract(meetingTimeMinutes || 0, 'minute')
     .toDate();
-  const ofVariableDuration = dateSlots.some(({ofVariableDuration}) => ofVariableDuration);
-  const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
-  return {enrollmentDeadline, meetingTime, estimatedDriftHours};
+  // @NOTE might be needed by slot in the future
+  // const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
+  return {enrollmentDeadline, meetingTime /*, estimatedDriftHours */};
 };
 
 export const missionDatesPlugin = (model: Model<Mission>): void => {
@@ -83,8 +83,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     hourCount: {bsonType: 'double', required: true},
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
-    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
-    // estimatedFlexibleHoursCount: {bsonType: 'double', required: true, default: 0},
+    estimatedFlexibleHours: {bsonType: 'double', required: true, default: 0},
     estimatedDriftHours: {bsonType: 'double', required: true, default: 0},
     enrollmentDeadline: {bsonType: 'date', required: true},
     enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
@@ -100,7 +99,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes
     } = insert;
     const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
-    const {enrollmentDeadline, meetingTime, estimatedDriftHours} = reduceOtherVirtuals({
+    const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
       startsAt,
       dateSlots,
       enrollmentDeadlineHours,
@@ -112,9 +111,8 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       dayCount,
       hourCount,
       enrollmentDeadline,
-      meetingTime,
-      ofVariableDuration,
-      estimatedDriftHours
+      meetingTime
+      // estimatedDriftHours
     });
   });
 
