@@ -7,7 +7,17 @@ import createError from 'http-errors';
 import {pick} from 'lodash';
 import {FindOneAndReplaceOption, ObjectId} from 'mongodb';
 
-const ORGANIZATION_SET_FIELDS = ['avatar', 'name', 'legal', 'address', 'contactEmail', 'invoiceEmail'];
+const ORGANIZATION_SET_FIELDS = [
+  'avatar',
+  'name',
+  'legal.name',
+  // 'legal.number',
+  'legal.form',
+  'legal.sector',
+  'address',
+  'contactEmail',
+  'invoiceEmail'
+];
 const ORGANIZATION_UNSET_FIELDS = ['avatar'];
 
 export const userOrganizationBehavior = (model: Model<Organization>): void => {
