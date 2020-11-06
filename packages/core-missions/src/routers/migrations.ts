@@ -37,6 +37,12 @@ router.post(
       if (isUndefined(mission.hasFlexibleHours)) {
         Object.assign(update.$set, {hasFlexibleHours: false});
       }
+      if (isUndefined(mission.estimatedFlexibleHours)) {
+        Object.assign(update.$set, {estimatedFlexibleHours: 0});
+      }
+      if (isUndefined(mission.estimatedDriftHours)) {
+        Object.assign(update.$set, {estimatedDriftHours: 0});
+      }
       if (isUndefined(mission.ofVariableDuration)) {
         Object.assign(update.$set, {ofVariableDuration: mission.estimatedDriftHours > 0});
       }
