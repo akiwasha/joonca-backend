@@ -3,12 +3,12 @@ import * as Sentry from '@sentry/node';
 import bodyParser from 'body-parser';
 import cors from 'cors';
 import {Application} from 'express';
-import {EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY, IS_TEST, NODE_ENV, RELEASE_NAME, IS_PROD} from 'src/config/env';
+import {EXPRESS_CORS_ORIGIN, EXPRESS_TRUST_PROXY, IS_PROD, NODE_ENV, RELEASE_NAME} from 'src/config/env';
 import {AppConfig} from '..';
 
 const IGNORED_REQUEST_URLS = ['/healthz'];
 
-export default (app: Application, cfg: AppConfig) => {
+export default (app: Application, cfg: AppConfig): void => {
   const {log} = app.locals;
   // Enable sentry error reporting
   // @docs https://docs.sentry.io/platforms/node/express/
@@ -44,7 +44,7 @@ export default (app: Application, cfg: AppConfig) => {
   // @docs https://expressjs.com/en/guide/behind-proxies.html
   app.set('trust proxy', EXPRESS_TRUST_PROXY);
   // Debug requests
-  app.use((req, res, next) => {
+  app.use((req, _res, next) => {
     if (IGNORED_REQUEST_URLS.includes(req.url)) {
       next();
       return;

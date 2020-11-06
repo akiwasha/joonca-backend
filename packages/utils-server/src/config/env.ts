@@ -1,20 +1,14 @@
-import {name, version} from './../../../../package.json';
-
-export const RELEASE_NAME: string = `${name}@${version}`;
+export const NODE_ENV: string = process.env.NODE_ENV || 'development';
+export const IS_TEST: boolean = NODE_ENV === 'test';
+export const IS_DEV: boolean = NODE_ENV === 'development';
+export const IS_PROD: boolean = NODE_ENV === 'production';
 
 export const NODE_DEBUG: boolean = process.env.NODE_DEBUG
   ? process.env.NODE_DEBUG !== 'disabled'
   : process.env.NODE_ENV === 'development';
 
 export const NODE_HOST: string = process.env.NODE_HOST || '0.0.0.0';
-
 export const NODE_PORT: number = Number(process.env.NODE_PORT) || 3000;
-
-export const NODE_ENV: string = process.env.NODE_ENV || 'development';
-
-export const IS_PROD: boolean = NODE_ENV === 'production';
-
-export const IS_TEST: boolean = NODE_ENV === 'test';
 
 // Webpack
 
@@ -27,6 +21,8 @@ export const GIT_COMMIT_HASH = global.__GIT_COMMIT_HASH__ || '?';
 export const GIT_COMMIT_DATE = global.__GIT_COMMIT_DATE__ || '?';
 
 export const BUILD_DATE = global.__BUILD_DATE__ || '?';
+
+export const RELEASE_NAME = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
 
 // Databases
 
@@ -44,16 +40,13 @@ export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
 
 export const EXPRESS_TRUST_PROXY = ['loopback', 'linklocal', 'uniquelocal'];
 
-export const EXPRESS_CORS_ORIGIN = [
-  /localhost/,
-  /192\.168\./,
-  /127\.0\.0\.1/,
-  /\.beta\.joonca\.com$/,
-  'https://beta.joonca.com',
-  /\.joonca\.com$/,
-  'https://joonca.com'
-  // /\.mgcrea\.io$/
-  /*, /^file:/*/
-];
+const EXPRESS_CORS_ORIGINS = {
+  test: [/^localhost/, /^127\.0\.0\.1/],
+  development: [/^localhost/, /^127\.0\.0\.1/],
+  staging: [/^localhost/, /^127\.0\.0\.1/, /^(app\.|admin\.|)?beta\.joonca\.com$/],
+  production: [/^(app\.|admin\.|)?joonca\.com$/]
+};
+
+export const EXPRESS_CORS_ORIGIN = EXPRESS_CORS_ORIGINS[NODE_ENV as keyof typeof EXPRESS_CORS_ORIGINS];
 
 export const SLACK_WEBHOOK_URL = process.env.SLACK_WEBHOOK_URL || '';
