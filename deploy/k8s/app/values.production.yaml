@@ -91,6 +91,8 @@ env:
     value: '/app/packages/storage-server/data'
   - name: JOONCA_API_ENDPOINT
     value: 'http://joonca-backend-production-api'
+  - name: JOONCA_STORAGE_ENDPOINT
+    value: 'http://joonca-backend-production-storage'
   - name: JOONCA_ADMIN_API_KEY
     valueFrom:
       secretKeyRef:
