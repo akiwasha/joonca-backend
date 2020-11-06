@@ -146,7 +146,7 @@ deploy_app_staging:
   environment:
     name: staging
     url: https://api.beta.joonca.com
-  when: manual
+  # when: manual
   cache: {}
   only:
     - master
