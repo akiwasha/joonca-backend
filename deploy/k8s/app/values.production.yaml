@@ -3,8 +3,8 @@ nodeSelector:
 
 deployment:
   replicas:
-    api: 1
-    auth: 1
+    api: 2
+    auth: 2
     storage: 1
     queue: 1
 
