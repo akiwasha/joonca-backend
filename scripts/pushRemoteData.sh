@@ -1,15 +1,20 @@
 #!/bin/bash
 
 # Ansi color code variables
-red="\e[0;91m"
-blue="\e[0;36m"
-green="\e[0;92m"
-reset="\e[0m"
+INFO="\033[32m\033[1m[INFO]\033[22m\033[39m"
+WARN="\033[33m\033[1m[WARN]\033[22m\033[39m"
+ANSI_RED="\e[0;91m"
+ANSI_CYAN="\e[0;36m"
+ANSI_RESET="\e[0m"
 function logInfo {
-  echo -e "${blue}${1}${reset}"
+  echo -e "${INFO} ${ANSI_CYAN}${1}${ANSI_RESET}"
 }
 function logError {
-  echo -e "${red}${1}${reset}"
+  echo -e "${WARN} ${ANSI_RED}${1}${ANSI_RESET}"
+}
+askif () {
+  echo -ne "\n${WARN} $1 Proceed? [y/N]:"
+  if [[ -z $force && -z $yes ]]; then read $2; else echo "y"; eval $2="y"; fi
 }
 
 # Flags & options
@@ -41,6 +46,12 @@ WITH_DATA=${argsData:-"0"}
 WITH_ALL=${argsAll:-"0"}
 KUBE_ENV=${argsEnv:-"staging"}
 
+askif "About to push app data to environment=\"${KUBE_ENV}\"\n" "doContinue";
+if [[ $doContinue != "y" ]]; then
+  echo -e "${WARN} User aborted operation!"
+  exit 0
+fi
+
 trap finish EXIT
 trap finish SIGTERM SIGINT
 function finish {
@@ -65,18 +76,18 @@ MONGODB_HELM_RELEASE="joonca-mongodb-${KUBE_ENV}"
 MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace ${KUBE_NAMESPACE} ${MONGODB_HELM_RELEASE} -o jsonpath="{.data.mongodb-root-password}" | base64 --decode)
 MONGODB_DUMP_DIRECTORY=/tmp/joonca_mongodb
 MONGODB_DEFAULT_PORT=27017
-MONGODB_RESTORE_PORT=37017
+MONGODB_FORWARD_PORT=37017
 MONGODB_KUBE_SERVICE=${MONGODB_HELM_RELEASE}-headless
 
-logInfo "\n> Setting up mongodb port-forwarding (${MONGODB_RESTORE_PORT}:${MONGODB_DEFAULT_PORT}) for service=\"svc/${MONGODB_KUBE_SERVICE}\" on namespace=\"${KUBE_NAMESPACE}\" ..."
-kubectl port-forward --namespace ${KUBE_NAMESPACE} service/${MONGODB_KUBE_SERVICE} ${MONGODB_RESTORE_PORT}:${MONGODB_DEFAULT_PORT} 2> /dev/null &
+logInfo "\n> Setting up mongodb port-forwarding (${MONGODB_FORWARD_PORT}:${MONGODB_DEFAULT_PORT}) for service=\"svc/${MONGODB_KUBE_SERVICE}\" on namespace=\"${KUBE_NAMESPACE}\" ..."
+kubectl port-forward --namespace ${KUBE_NAMESPACE} service/${MONGODB_KUBE_SERVICE} ${MONGODB_FORWARD_PORT}:${MONGODB_DEFAULT_PORT} 2> /dev/null &
 MONGODB_PORT_FORWARD_PID=$!
 
 logInfo "\n> Performing mongodb database restore from directory=\"${MONGODB_DUMP_DIRECTORY}\" ..."
 docker run -it --rm --volume "${MONGODB_DUMP_DIRECTORY}:${MONGODB_DUMP_DIRECTORY}" ${MONGODB_DOCKER_IMAGE} \
   mongorestore \
   --nsInclude=joonca.* \
-  --host ${DOCKER_LOCALHOST} --port ${MONGODB_RESTORE_PORT} \
+  --host ${DOCKER_LOCALHOST} --port ${MONGODB_FORWARD_PORT} \
   --authenticationDatabase admin -u root -p ${MONGODB_ROOT_PASSWORD} \
   --stopOnError --bypassDocumentValidation \
   --drop ${MONGODB_DUMP_DIRECTORY}
@@ -89,11 +100,11 @@ REDIS_DOCKER_IMAGE=redis:6
 REDIS_HELM_RELEASE="joonca-redis-${KUBE_ENV}"
 REDIS_PASSWORD=$(kubectl get secret/${REDIS_HELM_RELEASE} --namespace ${KUBE_NAMESPACE} -o jsonpath="{.data.redis-password}" | base64 --decode)
 REDIS_PVC_VOLUME_NAME=$(kubectl get pvc/redis-data-joonca-redis-${KUBE_ENV}-master-0 --namespace ${KUBE_NAMESPACE} -o jsonpath="{.spec.volumeName}")
-REDIS_LONGHORN_DEVICE="/dev/longhorn/pvc-14b42278-87a3-409c-a310-a4e072ba4841"
+REDIS_LONGHORN_DEVICE="/dev/longhorn/${REDIS_PVC_VOLUME_NAME}"
 REDIS_REMOTE_DIRECTORY="/tmp${REDIS_LONGHORN_DEVICE}"
 REDIS_LOCAL_DIRECTORY="./data/redis"
 REDIS_DEFAULT_PORT=6379
-REDIS_DUMP_PORT=8379
+REDIS_DUMP_PORT=7379
 REDIS_KUBE_SERVICE=redis-master
 
 logInfo "\n> Performing remote redis database restore from directory=\"${REDIS_REMOTE_DIRECTORY}\" ..."
@@ -114,7 +125,7 @@ DATA_REMOTE_DIRECTORY="/tmp${DATA_LONGHORN_DEVICE}"
 DATA_LOCAL_DIRECTORY="./data/storage"
 logInfo "\n> Performing data rsync from directory=\"${DATA_LOCAL_DIRECTORY}\" ..."
 ssh ${SSH_USER}@${SSH_SERVER} "sh -c \"mkdir -p ${DATA_REMOTE_DIRECTORY} 2>/dev/null; sudo mount ${DATA_LONGHORN_DEVICE} ${DATA_REMOTE_DIRECTORY}\""
-[[ $? != "0" ]] && { logError "mounting failed!"; exit $?; }
+[[ $? != "0" ]] && { logError "data device mount failed!"; exit $?; }
 rsync -avzP --no-perms --no-owner --no-group --rsync-path "sudo rsync" --delete-after \
   ${DATA_LOCAL_DIRECTORY}/ ${SSH_USER}@${SSH_SERVER}:${DATA_REMOTE_DIRECTORY}/
 ssh ${SSH_USER}@${SSH_SERVER} "sudo umount -f ${DATA_REMOTE_DIRECTORY}"
