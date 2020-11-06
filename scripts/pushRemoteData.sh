@@ -130,3 +130,5 @@ rsync -avzP --no-perms --no-owner --no-group --rsync-path "sudo rsync" --delete-
   ${DATA_LOCAL_DIRECTORY}/ ${SSH_USER}@${SSH_SERVER}:${DATA_REMOTE_DIRECTORY}/
 ssh ${SSH_USER}@${SSH_SERVER} "sudo umount -f ${DATA_REMOTE_DIRECTORY}"
 fi
+
+logInfo "\nAll good!"

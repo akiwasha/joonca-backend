@@ -3,6 +3,7 @@ import FormData from 'form-data';
 import client from './client';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
 import {URLSearchParams} from 'url';
+import type {Populated, Timesheet} from '@joonca/typings';
 import log from 'src/utils/logger';
 
 type UnknownObject = Record<string, unknown>;
@@ -69,10 +70,10 @@ export const updateWorker = async (sid: string, worker: WorkerInput): Promise<Un
   return body;
 };
 
-export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
+export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Timesheet>> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`timesheets/${sid}`, {searchParams});
+  const {body} = await client.get<Populated<Timesheet>>(`timesheets/${sid}`, {searchParams});
   return body;
 };
 

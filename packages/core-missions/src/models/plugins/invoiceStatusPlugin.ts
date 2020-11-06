@@ -9,12 +9,12 @@ import type {
 import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 import assert from 'assert';
 
-const INVOICE_OPENED_STATUS_ENUM: Array<InvoiceOpenedStatus> = [
+const INVOICE_OPENED_STATUS_ENUM: Array<InvoiceStatus> = [
   'draft', // brouillon
   'submitted', // créée
   'paid' // payée
 ];
-const INVOICE_CLOSED_STATUS_ENUM: Array<InvoiceClosedStatus> = [
+const INVOICE_CLOSED_STATUS_ENUM: Array<InvoiceStatus> = [
   'acknowledged', // paiement reçu
   'cancelled' // supprimé / avoir?
 ];
@@ -53,15 +53,23 @@ export const invoiceStatusPlugin = (model: Model<Invoice>): void => {
 
   const getVirtualsForStatus = (status: InvoiceStatus, statusDate: Date) => {
     assert(INVOICE_STATUS_ENUM.includes(status), `Unexpected invoice status="${status}"`);
-    if (status === 'paid') {
-      return {isClosed: false, isPaid: true, paidAt: statusDate};
+    const virtuals = {
+      isClosed: INVOICE_CLOSED_STATUS_ENUM.includes(status)
+    };
+    switch (status) {
+      case 'draft':
+        Object.assign(virtuals, {isDraft: true});
+        break;
+      case 'submitted':
+        Object.assign(virtuals, {isDraft: false});
+        break;
+      case 'paid':
+        Object.assign(virtuals, {isPaid: true, paidAt: statusDate});
+        break;
+      default:
+        break;
     }
-    if (INVOICE_CLOSED_STATUS_ENUM.includes(status as InvoiceClosedStatus)) {
-      return {isClosed: true};
-    }
-    if (INVOICE_OPENED_STATUS_ENUM.includes(status as InvoiceOpenedStatus)) {
-      return {isClosed: false};
-    }
+    return virtuals;
   };
 
   // Insertion virtuals

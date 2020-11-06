@@ -81,7 +81,6 @@ export const generateInvoicePdf = async (job: Job) => {
 export const createInvoiceFromTimesheet = async (job: Job) => {
   const {id, name: jobName, data} = job;
   const {timesheetSid} = data;
-
   assert(timesheetSid, `Missing timesheetSid in job data`);
   const timesheet = await getTimesheet(timesheetSid, {
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
@@ -142,9 +141,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     worker: worker._id,
     timesheet: timesheet._id,
 
-    isDraft: false,
-    isPaid: false,
-
+    status: 'submitted',
     number,
     date,
     amount: totalAmount,
