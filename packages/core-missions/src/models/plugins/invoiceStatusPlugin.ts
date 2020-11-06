@@ -4,10 +4,12 @@ import type {
   InvoiceOpenedStatus,
   InvoiceStatus,
   InvoiceStatusHistoryItem,
-  InvoiceStatusPluginProps
+  InvoiceStatusPluginProps,
+  User
 } from '@joonca/typings';
 import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 import assert from 'assert';
+import createHttpError from 'http-errors';
 
 const INVOICE_OPENED_STATUS_ENUM: Array<InvoiceStatus> = [
   'draft', // brouillon
@@ -92,7 +94,15 @@ export const invoiceStatusPlugin = (model: Model<Invoice>): void => {
         update.$push = {};
       }
       const updateDate = new Date();
-      Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
+      if (updatedBy && !statusRole) {
+        const foundUser = await model.otherModel<User>('User').findOne({_id: updatedBy}, {projection: {role: 1}});
+        if (!foundUser) {
+          throw createHttpError(400);
+        }
+        Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: foundUser.role, user: updatedBy}});
+      } else {
+        Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
+      }
       // Object.assign(update.$set, {statusHistory: [{status, date: updateDate, role: statusRole, user: updatedBy}]});
       Object.assign(update.$set, {statusDate: updateDate, statusBy: updatedBy});
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
