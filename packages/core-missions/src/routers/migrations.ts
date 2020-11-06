@@ -37,8 +37,8 @@ router.post(
       if (isUndefined(mission.hasFlexibleHours)) {
         Object.assign(update.$set, {hasFlexibleHours: false});
       }
-      if (isDefined(mission.ofVariableDuration)) {
-        Object.assign(update.$unset, {ofVariableDuration: 1});
+      if (isUndefined(mission.ofVariableDuration)) {
+        Object.assign(update.$set, {ofVariableDuration: mission.estimatedDriftHours > 0});
       }
       // Apply update
       const cleanUpdate = cleanUpdateQuery<Mission>(update);

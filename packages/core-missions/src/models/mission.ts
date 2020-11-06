@@ -37,7 +37,7 @@ const schema: Schema<Mission> = {
   languageLevels: languagesSchema,
   // - Salary
   salary: {bsonType: 'decimal', required: true},
-  salaryType: {bsonType: 'string', enum: ['hourly', 'monthly', 'yearly'], required: true, default: 'hourly'},
+  salaryType: {bsonType: 'string', enum: ['hourly', 'daily', 'monthly'], required: true, default: 'hourly'},
 
   // Dates
   dateSlots: {

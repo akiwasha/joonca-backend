@@ -10,7 +10,7 @@ export type MissionDateSlot = {
   startTime: DateLike;
   endTime: DateLike;
   weekDays?: Array<number>;
-  hasFlexibleHours?: boolean;
+  hasFlexibleHours?: boolean; // @deprecated
   estimatedDriftHours?: number;
 };
 

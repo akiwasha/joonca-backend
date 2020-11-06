@@ -2,6 +2,7 @@ import type {Mission, MissionDateSlot, MissionDateSlotsVirtuals, MissionOtherVir
 import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs from 'dayjs';
+import {isUndefined} from 'lodash';
 import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
 import {MISSION_DEFAULTS} from '../defaults';
 
@@ -84,6 +85,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
     estimatedFlexibleHours: {bsonType: 'double', required: true, default: 0},
+    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
     estimatedDriftHours: {bsonType: 'double', required: true, default: 0},
     enrollmentDeadline: {bsonType: 'date', required: true},
     enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
@@ -96,7 +98,9 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     const {
       dateSlots,
       enrollmentDeadlineHours = MISSION_DEFAULTS.enrollmentDeadlineHours,
-      meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes
+      meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes,
+      estimatedDriftHours = MISSION_DEFAULTS.estimatedDriftHours,
+      ofVariableDuration
     } = insert;
     const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
     const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
@@ -111,8 +115,9 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       dayCount,
       hourCount,
       enrollmentDeadline,
-      meetingTime
-      // estimatedDriftHours
+      meetingTime,
+      estimatedDriftHours,
+      ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration
     });
   });
 

@@ -6,6 +6,7 @@ export type MissionDatesPluginProps = {
   hasMultipleDates: boolean;
   hasFlexibleHours: boolean;
   estimatedFlexibleHoursCount: number;
+  ofVariableDuration: boolean;
   estimatedDriftHours: number;
   enrollmentDeadline: Date;
   meetingTime: Date;
