@@ -41,10 +41,10 @@ export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
 export const EXPRESS_TRUST_PROXY = ['loopback', 'linklocal', 'uniquelocal'];
 
 const EXPRESS_CORS_ORIGINS = {
-  test: [/^localhost/, /^127\.0\.0\.1/],
-  development: [/^localhost/, /^127\.0\.0\.1/],
-  staging: [/^localhost/, /^127\.0\.0\.1/, /^(app\.|admin\.|)?beta\.joonca\.com$/],
-  production: [/^(app\.|admin\.|)?joonca\.com$/]
+  test: ['localhost', '127.0.0.1'],
+  development: ['localhost', '127.0.0.1'],
+  staging: ['localhost', '127.0.0.1', /(app\.|admin\.|)?beta\.joonca\.com$/],
+  production: [/(app\.|admin\.|)?joonca\.com$/]
 };
 
 export const EXPRESS_CORS_ORIGIN = EXPRESS_CORS_ORIGINS[NODE_ENV as keyof typeof EXPRESS_CORS_ORIGINS];
