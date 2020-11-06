@@ -18,6 +18,7 @@ export type InvoiceStatusPluginProps = {
   statusHistory?: InvoiceStatusHistoryItem[];
   statusRole?: UserRole;
   statusBy?: ForeignRef<User>;
+  isDraft?: boolean;
   isClosed?: boolean;
   isPaid?: boolean;
   paidAt?: Date;
