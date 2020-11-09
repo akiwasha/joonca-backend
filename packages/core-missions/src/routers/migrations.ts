@@ -2,7 +2,7 @@ import type {Enrollment, Invoice, Mission, Timesheet} from '@joonca/typings';
 import {requireAdminUser} from '@joonca/utils-auth';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
-import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
+import {isArray, isEmpty, isPlainObject, isUndefined, startCase} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
 import {wardenQueue} from '@joonca/service-warden';
@@ -46,6 +46,14 @@ router.post(
       }
       if (isUndefined(mission.ofVariableDuration)) {
         Object.assign(update.$set, {ofVariableDuration: mission.estimatedDriftHours > 0});
+      }
+      if (!mission.placeDetails) {
+        const [storeBrand = '', storeName = ''] = mission.internalTitle!.split(' - ');
+        Object.assign(update.$set, {
+          placeDetails: `La mission a lieu au magasin "${startCase(storeBrand.toLowerCase())}" à "${startCase(
+            storeName.toLowerCase()
+          )}"`
+        });
       }
       // Apply update
       const cleanUpdate = cleanUpdateQuery<Mission>(update);

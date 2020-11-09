@@ -60,5 +60,5 @@ export const mapboxForwardGeocodePlace = async (query: string, options = {}): Pr
   }
   const place = getDerivedPlaceFromMapboxResult(results[0], 'mapbox');
   // d({query, place});
-  return {query, ...place};
+  return {...place, query};
 };
