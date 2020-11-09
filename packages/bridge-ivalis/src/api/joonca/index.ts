@@ -20,7 +20,7 @@ type WorkerInput = UnknownObject;
 type ApplicationInput = UnknownObject;
 type EnrollmentInput = UnknownObject;
 
-export const changeFooBarBaz = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
+export const rescheduleMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid);
   const {body} = await client.post<UnknownBody>(`missions/${sid}/reschedule`, {json: mission});
   return body;
@@ -41,12 +41,6 @@ export const createTimesheet = async (mission: TimesheetInput): Promise<UnknownB
 export const updateMission = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
   assert(sid && mission);
   const {body} = await client.patch<UnknownBody>(`missions/${sid}`, {json: mission});
-  return body;
-};
-
-export const changeFooBar = async (sid: string, mission: MissionInput): Promise<UnknownBody> => {
-  assert(sid);
-  const {body} = await client.post<UnknownBody>(`missions/${sid}/reschedule`, {json: mission});
   return body;
 };
 

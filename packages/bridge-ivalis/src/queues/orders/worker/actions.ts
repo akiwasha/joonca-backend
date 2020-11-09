@@ -17,11 +17,11 @@ import {
   fetchMissions,
   findMission,
   getMission,
-  rescheduleMission,
   scheduleMission,
+  rescheduleMission,
   updateMission
 } from 'src/api/joonca';
-import * as actions from 'src/api/joonca';
+import client from 'src/api/joonca/client';
 import {IS_PROD} from 'src/config/env';
 import {castIvalisOrderAsMission} from 'src/utils/casting';
 import log, {chalkString} from 'src/utils/logger';
@@ -186,9 +186,8 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     // Check if we have a new schedule
     if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
       log.warn(`Mission dateSlots have changed! Rescheduling...`);
-      d({actions});
-
-      // await rescheduleMission(missionSid, mission);
+      await client.post(`missions/${missionSid}/reschedule`, {json: mission});
+      // await rescheduleMission(missionSid, mission); // @WTF babel?
     } else {
       await updateMission(missionSid, mission);
     }
