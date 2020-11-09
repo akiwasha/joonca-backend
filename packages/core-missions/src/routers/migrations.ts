@@ -5,6 +5,7 @@ import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined} from 'lodash';
 import {UpdateQuery} from 'mongodb';
 import {reduceWorkPeriodsDetails} from 'src/models/plugins';
+import {wardenQueue} from '@joonca/service-warden';
 
 const isDefined = (maybeDefined: unknown) => typeof maybeDefined !== 'undefined';
 
@@ -60,6 +61,22 @@ router.post(
       }
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
+  })
+);
+
+router.post(
+  '/admin/missions/migration/2',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const missionModel = db.model('Mission');
+    const results = (await missionModel.find({isClosed: false})) as Mission[];
+    results.reduce(async (promiseSoFar, {_sid}) => {
+      const soFar = await promiseSoFar;
+      soFar[_sid] = await wardenQueue.add('generateInvoicePdf', {missionSid: _sid});
+      return soFar;
+    }, Promise.resolve({}));
+    res.json({ok: 1, n: results.length});
   })
 );
 
