@@ -50,6 +50,11 @@ env:
       secretKeyRef:
         name: joonca-backend-production
         key: mapbox-api-token
+  - name: GOOGLE_API_KEY
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-production
+        key: google-api-key
   - name: MJ_API_KEY_PUBLIC
     valueFrom:
       secretKeyRef:
