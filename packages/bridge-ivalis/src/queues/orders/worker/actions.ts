@@ -1,8 +1,10 @@
-import log, {chalkNumber, chalkString} from 'src/utils/logger';
+import type {Mission} from '@joonca/typings';
+import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import {Job} from 'bull';
 import {HTTPError} from 'got';
 import createError from 'http-errors';
+import {pick} from 'lodash';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
   getOrder as getIvalisOrder,
@@ -11,19 +13,18 @@ import {
 import {
   cancelMission,
   createMission,
+  endMission,
+  fetchMissions,
   findMission,
   getMission,
-  scheduleMission,
-  updateMission,
-  endMission,
   rescheduleMission,
-  fetchMissions
+  scheduleMission,
+  updateMission
 } from 'src/api/joonca';
-import {castIvalisOrderAsMission} from 'src/utils/casting';
-import {pick} from 'lodash';
-import {MissionSchema} from 'src/models/mission';
+import * as actions from 'src/api/joonca';
 import {IS_PROD} from 'src/config/env';
-import * as Sentry from '@sentry/node';
+import {castIvalisOrderAsMission} from 'src/utils/casting';
+import log, {chalkString} from 'src/utils/logger';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -45,7 +46,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   const {status} = order;
   job.progress(25);
   if (status === 'cancelled') {
-    // Nothing to do as it has been cancelled by ivalis
+    // Nothing to do as it has already been cancelled by ivalis?
     job.progress(100);
     await safeAcknowledgeIvalisNotifications(notificationIds);
     return {ok: 1, n: 0};
@@ -104,7 +105,7 @@ export const rebuildMissionDetailsFromIvalis = async (job: Job) => {
     filter: {provider: 'ivalis'},
     projection: {...projection, _sid: 1, provier: 1, providerId: 1}
   });
-  await missions.reduce(async (promiseSoFar: Promise<{[s: string]: unknown}>, mission: Partial<MissionSchema>) => {
+  await missions.reduce(async (promiseSoFar: Promise<{[s: string]: unknown}>, mission: Partial<Mission>) => {
     const soFar = await promiseSoFar;
     const {_sid: missionSid, providerId} = mission;
     try {
@@ -185,7 +186,9 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     // Check if we have a new schedule
     if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
       log.warn(`Mission dateSlots have changed! Rescheduling...`);
-      await rescheduleMission(missionSid, mission);
+      d({actions});
+
+      // await rescheduleMission(missionSid, mission);
     } else {
       await updateMission(missionSid, mission);
     }

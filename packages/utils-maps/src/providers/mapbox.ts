@@ -2,13 +2,15 @@ import createError from 'http-errors';
 import MapboxClient from '@mapbox/mapbox-sdk';
 import geocodingServiceFactory, {GeocodeFeature} from '@mapbox/mapbox-sdk/services/geocoding';
 import {MAPBOX_API_TOKEN} from './../config/env';
-import type {Place, GeoPoint} from '@joonca/core-missions/src/models/schemas';
+import type {Place, GeoPoint} from '@joonca/typings';
+
+export type MapboxGeocodeResult = GeocodeFeature;
 
 export const client: MapboxClient = new MapboxClient({accessToken: MAPBOX_API_TOKEN});
 export const geocodingService = geocodingServiceFactory(client);
 
-export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider = 'mapbox'): Place => {
-  const {id, address: streetNumber, place_name: name, context = [], geometry, text: route} = feature;
+export const getDerivedPlaceFromMapboxResult = (result: MapboxGeocodeResult, provider = 'mapbox'): Place => {
+  const {id, address: streetNumber, place_name: name, context = [], geometry, text: route} = result;
   const place: Place = {
     id,
     name,
@@ -33,7 +35,7 @@ export const getDerivedPlaceFromFeature = (feature: GeocodeFeature, provider = '
   }, place);
 };
 
-export const forwardGeocode = async (query: string, options = {}): Promise<{features: GeocodeFeature[]}> => {
+export const mapboxForwardGeocode = async (query: string, options = {}): Promise<{results: MapboxGeocodeResult[]}> => {
   const proximity = [2.349014, 48.864716]; // Paris
   const request = geocodingService.forwardGeocode({
     query,
@@ -51,10 +53,12 @@ export const forwardGeocode = async (query: string, options = {}): Promise<{feat
   return body;
 };
 
-export const forwardGeocodePlace = async (query: string, options = {}): Promise<Place | null> => {
-  const {features = []} = await forwardGeocode(query, options);
-  if (!features.length) {
+export const mapboxForwardGeocodePlace = async (query: string, options = {}): Promise<Place | null> => {
+  const {results = []} = await mapboxForwardGeocode(query, options);
+  if (!results.length) {
     return null;
   }
-  return getDerivedPlaceFromFeature(features[0], 'mapbox');
+  const place = getDerivedPlaceFromMapboxResult(results[0], 'mapbox');
+  // d({query, place});
+  return place;
 };

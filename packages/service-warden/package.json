@@ -18,6 +18,7 @@
   "dependencies": {
     "@joonca/utils-logger": "1.0.0",
     "@joonca/utils-queues": "1.0.0",
+    "@joonca/utils-maps": "1.0.0",
     "big.js": "^6.0.1",
     "got": "^11.8.0",
     "puppeteer-core": "^5.4.1"

@@ -2,7 +2,7 @@ import {readFile} from 'fs';
 import {castIvalisOrderAsMission} from './../../src/utils/casting';
 import {promisify} from 'util';
 
-jest.mock('@joonca/utils-maps');
+// jest.mock('@joonca/utils-maps');
 
 const readFileAsync = promisify(readFile);
 const loadJsonFixture = async (name: string) => {
@@ -22,8 +22,13 @@ describe('utils', () => {
       const mission = await castIvalisOrderAsMission(order);
       expect(mission).toMatchSnapshot();
     });
-    it('should properly cast an order n°190902', async () => {
-      const order = await loadJsonFixture('ivalis/order_190902');
+    it('should properly cast an order n°a0K1p00000apxCpEAI', async () => {
+      const order = await loadJsonFixture('ivalis/order_a0K1p00000apxCpEAI');
+      const mission = await castIvalisOrderAsMission(order);
+      expect(mission).toMatchSnapshot();
+    });
+    it('should properly cast an order n°a0K0800000fHa4lEAC', async () => {
+      const order = await loadJsonFixture('ivalis/order_a0K0800000fHa4lEAC');
       const mission = await castIvalisOrderAsMission(order);
       expect(mission).toMatchSnapshot();
     });

@@ -1,4 +1,4 @@
-import {forwardGeocodePlace} from '@joonca/utils-maps';
+import {googleForwardGeocodePlace} from '@joonca/utils-maps';
 import assert from 'assert';
 import dayjs from 'dayjs';
 import createError from 'http-errors';
@@ -98,18 +98,9 @@ export const castIvalisOrderAsMission = async (order) => {
     publicDetails = ORDER_DEFAULTS.publicDetails,
     shortDescription
   } = description;
-  const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
-  const placeName = `${street}, ${postalCode} ${city}, ${country}`;
+
   let status = 'scheduled'; // Default to status scheduled
-  let place = await forwardGeocodePlace(placeName);
-  if (!place) {
-    log.warn(`Failed initial forwardGeocodePlace for placeName="${placeName}"`);
-    if (IS_PROD) {
-      Sentry.captureException(createError(400, `Failed forwardGeocodePlace for placeName="${placeName}"`));
-    }
-    status = 'draft'; // revert to draft status
-    place = {postalCode: '75000', country: 'France', locality: 'Paris', location: {type: 'Point', coordinates: [0, 0]}};
-  }
+
   // projet/population
   const storeBrand = `${get(order, 'mission.subProject.project.store.brand', '?')}`;
   const storeName = `${get(order, 'mission.subProject.project.store.name', '')}`;
@@ -117,6 +108,31 @@ export const castIvalisOrderAsMission = async (order) => {
   const internalReference = `id${get(order, 'mission.subProject.project.idValis', '?')}/${get(order, 'idValis', '?')}`;
   const internalTitle = `${storeBrand || ''}${storeName ? ` - ${storeName}` : ''}`;
   const internalDetails = `${comment || ''}`;
+
+  // Place
+  const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
+  const placeQuery = `${storeBrand} ${storeName}, ${street}, ${postalCode} ${city}, ${country}`;
+  log.info(`About to geocode placeName="${placeQuery}"`);
+  let place = null;
+  try {
+    place = await googleForwardGeocodePlace(placeQuery);
+  } catch (err) {
+    log.warn(`Encountered an error when forwardGeocodePlace for placeQuery="${placeQuery}"\n${err}`);
+  }
+  if (!place) {
+    log.warn(`Failed initial forwardGeocodePlace for placeQuery="${placeQuery}"`);
+    if (IS_PROD) {
+      Sentry.captureException(createError(400, `Failed forwardGeocodePlace for placeQuery="${placeQuery}"`));
+    }
+    status = 'draft'; // revert to draft status
+    place = {
+      name: '75000 Paris, France',
+      postalCode: '75000',
+      country: 'France',
+      locality: 'Paris',
+      location: {type: 'Point', coordinates: [0, 0]}
+    };
+  }
 
   const jooncaMission = {
     // Position
@@ -137,7 +153,7 @@ export const castIvalisOrderAsMission = async (order) => {
     scheduleDetails: ORDER_DEFAULTS.scheduleDetails,
 
     // Places
-    place: {...place, name: placeName},
+    place: {...place, query: placeQuery},
     placeDetails,
     placePrivacy: 'private',
 

@@ -6,7 +6,7 @@ module.exports = {
   // moduleFileExtensions: [...defaults.moduleFileExtensions, 'ts', 'tsx'],
   modulePathIgnorePatterns: ['<rootDir>/.*/__mocks__'],
   roots: ['<rootDir>/src/', '<rootDir>/test/'],
-  setupFiles: ['<rootDir>/test/setup.ts'],
+  setupFiles: ['dotenv/config', '<rootDir>/test/setup.ts'],
   setupFilesAfterEnv: ['<rootDir>/test/framework.ts'],
   testEnvironment: 'node',
   // testMatch: ['**/?(*.)+(spec|test).(j|t)s?(x)'],

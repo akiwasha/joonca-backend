@@ -1,0 +1,53 @@
+{
+  "hrProviderId": "0011p000026ChpAAAS",
+  "id": "a0K0800000fHa4lEAC",
+  "idExternal": "ZEkIUc9Qi",
+  "idValis": 1709386,
+  "mission": {
+    "description": "",
+    "id": "a0J08000014SgWvEAK",
+    "idValis": 941362,
+    "location": {
+      "address": {
+        "city": "CHAMPIGNEULLES",
+        "country": "FRANCE",
+        "postalCode": 54250,
+        "state": "MEURTHE-ET-MOSELLE",
+        "street": "35 ROUTE DE FROUARD"
+      },
+      "comment": "Chaussures de sécurité obligatoire"
+    },
+    "schedule": {
+      "estimatedDuration": 4,
+      "meetingTime": "2020-11-18T19:55:00.000",
+      "startTime": "2020-11-18T20:10:00.000"
+    },
+    "subProject": {
+      "date": "2020-11-18",
+      "id": "a071p00001fQZKkAAO",
+      "idValis": 862816,
+      "project": {
+        "id": "a061p00000ykTXnAAM",
+        "idValis": 885866,
+        "store": {
+          "brand": "LEROY MERLIN",
+          "name": "NANCY NORD",
+          "reference": 617385
+        }
+      }
+    }
+  },
+  "reply": {
+    "comment": "{}"
+  },
+  "request": {
+    "additionalPersonsMandatory": false,
+    "enrollmentDeadline": "2020-11-18T18:10:00.000",
+    "maxHourlyRateCurrency": "EUR",
+    "numberAdditionalPersons": 3,
+    "numberPersons": 1
+  },
+  "status": "accepted",
+  "subsidiary": "FRANCE",
+  "timestamp": "2020-11-09T08:55:47.000+0000"
+}

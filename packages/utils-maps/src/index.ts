@@ -1,1 +1,1 @@
-export * from './providers/mapbox';
+export * from './providers';

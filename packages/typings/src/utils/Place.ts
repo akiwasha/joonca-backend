@@ -1,7 +1,7 @@
 export {GeocodeFeature} from '@mapbox/mapbox-sdk/services/geocoding';
 
 export type GeoPoint = {
-  type: string;
+  type: 'Point' | string;
   coordinates: [number, number];
   interpolated?: boolean;
   omitted?: boolean;

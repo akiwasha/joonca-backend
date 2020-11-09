@@ -1,10 +1,11 @@
+import type {Mission, Populated, Timesheet} from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
-import client from './client';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
 import {URLSearchParams} from 'url';
-import type {Populated, Timesheet} from '@joonca/typings';
-import log from 'src/utils/logger';
+import client from './client';
+import {UpdateQuery} from 'mongodb';
+// import log from 'src/utils/logger';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -21,16 +22,29 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
 type InvoiceInput = UnknownObject;
 type WorkerInput = UnknownObject;
 
-export const fetchMissions = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
+export const fetchMissions = async (queryParams: QueryParams = {}): Promise<Mission[]> => {
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>('missions', {searchParams});
+  const {body} = await client.get<Mission[]>('missions', {searchParams});
+  return body;
+};
+
+export const getMission = async (sid: string, queryParams: QueryParams = {}): Promise<Mission> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Mission>(`missions/${sid}`, {searchParams});
+  return body;
+};
+
+export const updateMission = async (sid: string, mission: UpdateQuery<Mission>): Promise<Mission> => {
+  assert(sid && mission);
+  const {body} = await client.patch<Mission>(`missions/${sid}`, {json: mission});
   return body;
 };
 
 export const fetchPastMissions = async ({
   filter,
   ...otherQueryParams
-}: {filter?: UnknownObject} & QueryParams = {}): Promise<UnknownBody> => {
+}: {filter?: UnknownObject} & QueryParams = {}): Promise<Mission[]> => {
   const currentDate = new Date().toISOString();
   return await fetchMissions({
     ...otherQueryParams,

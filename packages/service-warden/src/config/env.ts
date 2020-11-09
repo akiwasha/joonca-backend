@@ -6,6 +6,7 @@ export const PACKAGE_VERSION: string = version || process.env.npm_package_versio
 export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
+export const IS_PROD: boolean = NODE_ENV === 'development';
 export const USER_AGENT = `${PACKAGE_NAME}@${PACKAGE_VERSION}`;
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-release-api.joonca';

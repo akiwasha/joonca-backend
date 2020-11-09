@@ -1,5 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
+import {googleForwardGeocodePlace} from '@joonca/utils-maps';
+import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import Big from 'big.js';
 import {DoneCallback, Job} from 'bull';
@@ -13,17 +15,26 @@ import {
   fetchApplications,
   fetchPastMissions,
   getInvoice,
+  getMission,
   getTimesheet,
   getWorker,
   terminateApplication,
   terminateMission,
   updateInvoice,
+  updateMission,
   updateWorker,
   uploadInvoice
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
-import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, USER_AGENT, PUPPETEER_EXECUTABLE_PATH} from 'src/config/env';
+import {
+  IS_PROD,
+  JOONCA_ADMIN_API_KEY,
+  JOONCA_API_ENDPOINT,
+  PUPPETEER_EXECUTABLE_PATH,
+  USER_AGENT
+} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
+import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
 
@@ -204,6 +215,37 @@ export const guardMissionDeadlines = async (job: Job) => {
   return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
 };
 
+export const geocodeIvalisMissionPlace = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {missionSid} = data;
+
+  // Fetch & check worker
+  assert(missionSid, `Missing missionSid in job data`);
+  const mission = await getMission(missionSid);
+  assert(mission, `Mission with _sid=${missionSid} not found`);
+
+  // Place
+  const {internalTitle = ''} = mission;
+  const {name} = mission.place;
+  const placeQuery = `${internalTitle.replace('-', '')}, ${name}`;
+  log.info(`About to geocode placeName="${placeQuery}"`);
+  let place = null;
+  try {
+    place = await googleForwardGeocodePlace(placeQuery);
+  } catch (err) {
+    log.warn(`Encountered an error when forwardGeocodePlace for placeQuery="${placeQuery}"\n${err}`);
+    return {ok: 0, n: 0};
+  }
+  if (!place) {
+    log.warn(`Failed initial forwardGeocodePlace for placeQuery="${placeQuery}"`);
+    return {ok: 0, n: 0};
+  }
+
+  await updateMission(missionSid, {$set: {place}});
+
+  return {ok: 1, n: 1};
+};
+
 export const checkWorkerLegalEntity = async (job: Job) => {
   const {id, name: jobName, data} = job;
   const {workerSid} = data;
@@ -312,6 +354,11 @@ export default async (job: Job, done: DoneCallback) => {
     switch (name) {
       case 'guardMissionDeadlines': {
         const res = await guardMissionDeadlines(job);
+        done(null, res);
+        break;
+      }
+      case 'geocodeIvalisMissionPlace': {
+        const res = await geocodeIvalisMissionPlace(job);
         done(null, res);
         break;
       }
