@@ -73,7 +73,7 @@ router.post(
     const results = (await missionModel.find({isClosed: false})) as Mission[];
     results.reduce(async (promiseSoFar, {_sid}) => {
       const soFar = await promiseSoFar;
-      soFar[_sid] = await wardenQueue.add('generateInvoicePdf', {missionSid: _sid});
+      soFar[_sid] = await wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: _sid});
       return soFar;
     }, Promise.resolve({}));
     res.json({ok: 1, n: results.length});
