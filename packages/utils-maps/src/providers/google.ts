@@ -83,5 +83,5 @@ export const googleForwardGeocodePlace = async (query: string, options = {}): Pr
   }
   const place = getDerivedPlaceFromGoogleResult(results[0], 'google');
   // d({query, place});
-  return place;
+  return {query, ...place};
 };
