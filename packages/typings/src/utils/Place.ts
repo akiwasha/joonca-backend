@@ -8,7 +8,8 @@ export type GeoPoint = {
 };
 export type Place = {
   id?: string;
-  name: string;
+  name?: string;
+  address: string;
   query?: string;
   streetNumber?: string;
   route?: string;

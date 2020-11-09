@@ -165,6 +165,66 @@ Object {
 }
 `;
 
+exports[`utils castIvalisOrderAsMission should properly cast an order n°a0K0800000fHaaCEAS 1`] = `
+Object {
+  "dateSlots": Array [
+    Object {
+      "endDate": 2020-12-02T00:00:00.000Z,
+      "endTime": 1970-01-01T01:10:00.000Z,
+      "startDate": 2020-12-02T00:00:00.000Z,
+      "startTime": 1970-01-01T21:10:00.000Z,
+    },
+  ],
+  "educationLevel": "L4",
+  "enrollmentDeadlineHours": 2,
+  "estimatedDriftHours": 1,
+  "experienceLevel": "A1",
+  "headCount": 1,
+  "internalDetails": "",
+  "internalReference": "id885410/1709552",
+  "internalTitle": "AUCHAN - ROISSY",
+  "languageLevels": Object {
+    "fr": "C1",
+  },
+  "meetingTimeMinutes": 15,
+  "ofVariableDuration": true,
+  "organization": "5c4ac9bc0405f793cf059a65",
+  "place": Object {
+    "address": "Rue des Buissons, 95700 Roissy-en-France",
+    "country": "France",
+    "id": "ChIJpcDzT5gV5kcR4wOxWhoJOpI",
+    "locality": "Roissy-en-France",
+    "location": Object {
+      "coordinates": Array [
+        2.5228563,
+        48.9922553,
+      ],
+      "type": "Point",
+    },
+    "name": "Auchan Roissy Aeroville",
+    "postalCode": "95700",
+    "provider": "google",
+    "query": "AUCHAN ROISSY, Rue des Buissons, 95700 ROISSY EN FRANCE, FRANCE",
+    "route": "Rue des Buissons",
+    "streetNumber": "",
+  },
+  "placeDetails": "",
+  "placePrivacy": "private",
+  "position": "5c4212a9ddbc28dd66289f3b",
+  "positionDetails": "Le travail d’inventoriste est principalement constitué du comptage des fournitures, objets ou autres marchandises des établissements de vente. Une bonne attitude dans la relation avec le client est attendue.",
+  "privateDetails": "",
+  "provider": "ivalis",
+  "providerId": "a0K0800000fHaaCEAS",
+  "publicDetails": "Une tenue correcte et adaptée est exigée pendant toute la durée de l'inventaire.",
+  "salary": 14,
+  "salaryType": "hourly",
+  "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
+  "status": "scheduled",
+  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportPhoneNumber": "+33181881280",
+}
+`;
+
 exports[`utils castIvalisOrderAsMission should properly cast an order n°a0K1p00000apxCpEAI 1`] = `
 Object {
   "dateSlots": Array [

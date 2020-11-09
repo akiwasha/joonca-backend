@@ -1,7 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
-import {googleForwardGeocodePlace} from '@joonca/utils-maps';
-import * as Sentry from '@sentry/node';
+import {googleCombinedSearch} from '@joonca/utils-maps';
+// import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import Big from 'big.js';
 import {DoneCallback, Job} from 'bull';
@@ -231,7 +231,7 @@ export const geocodeIvalisMissionPlace = async (job: Job) => {
   log.info(`About to geocode placeName="${placeQuery}"`);
   let place = null;
   try {
-    place = await googleForwardGeocodePlace(placeQuery);
+    place = await googleCombinedSearch(placeQuery);
   } catch (err) {
     log.warn(`Encountered an error when forwardGeocodePlace for placeQuery="${placeQuery}"\n${err}`);
     return {ok: 0, n: 0};

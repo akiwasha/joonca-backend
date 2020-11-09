@@ -29,7 +29,8 @@ export const mission = {
   meetingTimeMinutes: 15,
   // Places
   place: {
-    name: '15 Rue Diderot, 93170 Bagnolet, France',
+    name: '',
+    address: '15 Rue Diderot, 93170 Bagnolet, France',
     streetNumber: '15',
     route: 'Rue Diderot',
     postalCode: '93170',

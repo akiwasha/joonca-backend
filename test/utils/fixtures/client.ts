@@ -12,7 +12,8 @@ export const registerPayload = {
     },
     place: {
       id: 'address.1273440539239302',
-      name: '15 Rue Dieu, 75010 Paris, France',
+      name: 'Restaurant Mastino',
+      address: '15 Rue Dieu, 75010 Paris, France',
       streetNumber: '15',
       route: 'Rue Dieu',
       postalCode: '75010',
@@ -72,7 +73,8 @@ export const createMissionPayload = {
   placePrivacy: 'private',
   place: {
     id: 'address.4739002002532804',
-    name: '125 Rue De Turenne, 75003 Paris, France',
+    name: 'Restaurant Mastino',
+    address: '125 Rue De Turenne, 75003 Paris, France',
     streetNumber: '125',
     route: 'Rue De Turenne',
     postalCode: '75003',
@@ -119,7 +121,8 @@ export const createMissionWithMultipleDatesPayload = {
   placePrivacy: 'private',
   place: {
     id: 'address.4739002002532804',
-    name: '125 Rue De Turenne, 75003 Paris, France',
+    name: 'Restaurant Mastino',
+    address: '125 Rue De Turenne, 75003 Paris, France',
     streetNumber: '125',
     route: 'Rue De Turenne',
     postalCode: '75003',

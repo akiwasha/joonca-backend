@@ -47,7 +47,7 @@ router.post(
       if (isUndefined(mission.ofVariableDuration)) {
         Object.assign(update.$set, {ofVariableDuration: mission.estimatedDriftHours > 0});
       }
-      if (!mission.placeDetails) {
+      if (!mission.placeDetails || !mission.place.address) {
         const [storeBrand = '', storeName = ''] = mission.internalTitle!.split(' - ');
         Object.assign(update.$set, {
           placeDetails: `La mission a lieu au magasin "${startCase(storeBrand.toLowerCase())}" à "${startCase(

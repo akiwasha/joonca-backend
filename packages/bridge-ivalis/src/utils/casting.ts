@@ -1,4 +1,4 @@
-import {googleForwardGeocodePlace} from '@joonca/utils-maps';
+import {googleCombinedSearch, googleForwardGeocodePlace} from '@joonca/utils-maps';
 import assert from 'assert';
 import dayjs from 'dayjs';
 import createError from 'http-errors';
@@ -115,7 +115,7 @@ export const castIvalisOrderAsMission = async (order) => {
   log.info(`About to geocode placeName="${placeQuery}"`);
   let place = null;
   try {
-    place = await googleForwardGeocodePlace(placeQuery);
+    place = await googleCombinedSearch(placeQuery);
   } catch (err) {
     log.warn(`Encountered an error when forwardGeocodePlace for placeQuery="${placeQuery}"\n${err}`);
   }
