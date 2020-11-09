@@ -1,0 +1,52 @@
+{
+  "hrProviderId": "0011p000026ChpAAAS",
+  "id": "a0K0800000fHaaCEAS",
+  "idExternal": "tcJYJshA_",
+  "idValis": 1709552,
+  "mission": {
+    "description": "",
+    "id": "a0J08000014SqLXEA0",
+    "idValis": 941420,
+    "location": {
+      "address": {
+        "city": "ROISSY EN FRANCE",
+        "country": "FRANCE",
+        "postalCode": 95700,
+        "state": "VAL-D'OISE",
+        "street": "Rue des Buissons"
+      }
+    },
+    "schedule": {
+      "estimatedDuration": 4,
+      "meetingTime": "2020-12-02T20:55:00.000",
+      "startTime": "2020-12-02T21:10:00.000"
+    },
+    "subProject": {
+      "date": "2020-12-02",
+      "id": "a071p00001fQFoTAAW",
+      "idValis": 861732,
+      "project": {
+        "id": "a061p00000ykLuZAAU",
+        "idValis": 885410,
+        "store": {
+          "brand": "AUCHAN",
+          "name": "ROISSY",
+          "reference": 647692
+        }
+      }
+    }
+  },
+  "reply": {
+    "comment": "{}"
+  },
+  "request": {
+    "additionalPersonsMandatory": false,
+    "enrollmentDeadline": "2020-12-02T19:10:00.000",
+    "maxHourlyRateCurrency": "EUR",
+    "numberAdditionalPersons": 3,
+    "numberPersons": 1
+  },
+  "status": "accepted",
+  "subsidiary": "FRANCE",
+  "timestamp": "2020-11-09T13:27:14.000+0000"
+}
