@@ -58,7 +58,7 @@ jest:
       alias: mongo
     - name: redis:3
   script:
-    - yarn jest --coverage --runInBand
+    - yarn jest --coverage --runInBand --forceExit
   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
   artifacts:
     paths:

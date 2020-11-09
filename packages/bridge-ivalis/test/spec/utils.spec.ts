@@ -2,7 +2,7 @@ import {readFile} from 'fs';
 import {castIvalisOrderAsMission} from './../../src/utils/casting';
 import {promisify} from 'util';
 
-// jest.mock('@joonca/utils-maps');
+jest.mock('@joonca/utils-maps');
 
 const readFileAsync = promisify(readFile);
 const loadJsonFixture = async (name: string) => {
