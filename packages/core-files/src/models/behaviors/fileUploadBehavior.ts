@@ -18,7 +18,9 @@ export const fileUploadBehavior = (fileModel: Model<File>): void => {
   const getUri = ({key, level, owner, status, ext}: GetUriProps) => {
     assert(level === 'public' || owner, 'Missing owner while performing getUri()');
     const isPending = status === 'pending';
-    const uri = [level, level !== 'public' ? owner : null, isPending ? '.tmp' : null, ext ? `${key}.${ext}` : key]
+    // Override any existing extension
+    const keyWithExt = ext ? `${key.split('.')[0]}.${ext}` : key;
+    const uri = [level, level !== 'public' ? owner : null, isPending ? '.tmp' : null, keyWithExt]
       .filter(Boolean)
       .join('/');
     return uri;
