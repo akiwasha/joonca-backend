@@ -50,6 +50,7 @@ ingress:
   annotations:
     kubernetes.io/ingress.class: nginx
     kubernetes.io/tls-acme: 'true'
+    nginx.ingress.kubernetes.io/proxy-body-size: 12m
     nginx.ingress.kubernetes.io/from-to-www-redirect: 'true'
   domain: joonca.com
   # domainPrefix: beta
