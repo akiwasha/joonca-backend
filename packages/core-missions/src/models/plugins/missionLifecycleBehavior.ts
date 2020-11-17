@@ -524,7 +524,9 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
                 _sid
               )} for mission=${chalkString(_id)}`
             );
-            const {result} = await applicationModel.updateBySid(_sid, {$set: {status: 'accepted'}});
+            const {result} = await applicationModel.updateBySid(_sid, {
+              $set: {status: status === 'scheduled' ? 'scheduled' : 'accepted'}
+            });
             await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: _sid});
             soFar[_sid] = result.ok;
             return soFar;
