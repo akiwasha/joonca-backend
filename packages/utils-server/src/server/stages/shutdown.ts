@@ -17,10 +17,6 @@ export default (app: Application, {rootDir}: AppConfig) => {
   app.use((req, res, next) => {
     next(createError(404, `Cannot ${req.method} ${req.url}`));
   });
-  if (IS_PROD) {
-    // Enable sentry error reporting
-    app.use(Sentry.Handlers.errorHandler());
-  }
   // Enable slack error reporting
   if (SLACK_WEBHOOK_URL) {
     app.use(
@@ -52,7 +48,10 @@ export default (app: Application, {rootDir}: AppConfig) => {
     }
     next(err);
   });
-
+  if (IS_PROD) {
+    // Enable sentry error reporting
+    app.use(Sentry.Handlers.errorHandler());
+  }
   app.use((err, req, res, next) => {
     const status = err.status || 500;
     const message = err.message || 'Error';

@@ -5,6 +5,8 @@ import scheduledApplication from './scheduledApplication.mjml';
 // @ts-ignore
 import acceptedApplication from './acceptedApplication.mjml';
 // @ts-ignore
+import queuedApplication from './queuedApplication.mjml';
+// @ts-ignore
 import rejectedApplication from './rejectedApplication.mjml';
 // @ts-ignore
 import scheduledMission from './scheduledMission.mjml';
@@ -15,6 +17,7 @@ import submittedTimesheet from './submittedTimesheet.mjml';
 
 export default {
   acceptedApplication: template(acceptedApplication),
+  queuedApplication: template(queuedApplication),
   rejectedApplication: template(rejectedApplication),
   scheduledApplication: template(scheduledApplication),
   scheduledMission: template(scheduledMission),
