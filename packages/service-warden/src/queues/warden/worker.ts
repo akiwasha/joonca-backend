@@ -9,6 +9,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {deburr, get, lowerCase, pick} from 'lodash';
+import {HTTPError} from 'got';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
@@ -34,7 +35,8 @@ import {
   USER_AGENT
 } from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
-import createHttpError from 'http-errors';
+import to from 'await-to-ts';
+// import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
 
@@ -246,9 +248,9 @@ export const geocodeIvalisMissionPlace = async (job: Job) => {
   return {ok: 1, n: 1};
 };
 
-export const checkWorkerLegalEntity = async (job: Job) => {
-  const {id, name: jobName, data} = job;
-  const {workerSid} = data;
+type JobResult = {ok: 0 | 1; n: number};
+export const checkWorkerLegalEntity = async (job: Job): Promise<JobResult> => {
+  const {workerSid} = job.data;
 
   // Fetch & check worker
   assert(workerSid, `Missing workerSid in job data`);
@@ -262,7 +264,28 @@ export const checkWorkerLegalEntity = async (job: Job) => {
 
   // Fetch given siren details
   const siren = legalNumber.slice(0, 9);
-  const sirenDetails = await getSirenDetails(siren);
+  const [sirenErr, sirenDetails] = await to(getSirenDetails(siren));
+  if (sirenErr) {
+    if (!(sirenErr instanceof HTTPError)) {
+      throw sirenErr;
+    }
+    const {response} = sirenErr;
+    if (![403].includes(response.statusCode)) {
+      throw sirenErr;
+    }
+    const {body} = response;
+    const message = get(body, 'header.message', 'n/a');
+    const errorType = 'INSEE_API_ERROR';
+    log.warn(
+      `Legal verification failed with error="${errorType}", message="${message}" for worker="${workerSid}" with legalNumber="${legalNumber}"`
+    );
+    await updateWorker(workerSid, {
+      'legalEntity.isVerified': false,
+      'legalEntity.verificationStatus': 'failure',
+      'legalEntity.verificationError': errorType
+    });
+    return {ok: 0, n: 1};
+  }
   job.progress(50);
 
   if (['512550260', '448917591', '381503531', '514047604'].includes(siren)) {

@@ -17,8 +17,9 @@
   "license": "UNLICENSED",
   "dependencies": {
     "@joonca/utils-logger": "1.3.0",
-    "@joonca/utils-queues": "1.3.0",
     "@joonca/utils-maps": "1.3.0",
+    "@joonca/utils-queues": "1.3.0",
+    "await-to-ts": "^1.0.6",
     "big.js": "^6.0.1",
     "got": "^11.8.0",
     "puppeteer-core": "^5.4.1"
