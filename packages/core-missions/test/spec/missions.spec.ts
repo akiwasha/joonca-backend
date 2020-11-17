@@ -404,6 +404,52 @@ describe('/missions', () => {
     });
   });
 
+  describe('onHeadCountChange', () => {
+    it('should properly dequeue pending applications', async () => {
+      const {_id: adminUserId} = await insertFixture('User.admin');
+      const {_id: userId} = await insertFixture('User.worker');
+      const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: userId});
+      const {_id: userIdB} = await insertFixture('User.worker', {username: 'foo@barB.com'});
+      const {_id: workerIdB} = await insertFixture('Worker.olouvignes', {user: userIdB});
+      const {_id: positionId} = await insertFixture('Position');
+      const {_id: organizationId} = await insertFixture('Organization.magenta');
+      const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
+        headCount: 1,
+        position: positionId,
+        organization: organizationId,
+        status: 'scheduled',
+        isDraft: false
+      });
+      await insertFixture('Application', {
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId,
+        status: 'confirmed'
+      });
+      await insertFixture('Application', {
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userIdB,
+        worker: workerIdB,
+        status: 'queued'
+      });
+      const res = await fetch(`/missions/${missionSid}?$user=${adminUserId}`, {
+        method: 'patch',
+        body: JSON.stringify({headCount: 2}),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      const applications = await mongo.model('Application').find({mission: missionId, status: 'queued'});
+      expect(applications).toEqual([]);
+    });
+  });
+
   describe('DELETE /missions/:_sid', () => {
     it('should return 200 when payload is valid', async () => {
       const {_id: adminUserId} = await insertFixture('User.admin');

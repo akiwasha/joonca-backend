@@ -486,6 +486,54 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
     }
   });
 
+  // Dequeue applications as headCount grows
+  model.post('updateOne', async (_operation, filter, update) => {
+    const applicationModel = await model.otherModel<Application>('Application');
+    // const result = operation.get('result');
+    const {$set} = update;
+    if (!$set || !$set.headCount) {
+      return;
+    }
+    const headCount = $set.headCount.valueOf();
+    const missions = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, isClosed: 1}});
+    await missions.reduce<Promise<Record<string, number>>>(async (promiseSoFar, {_id, _sid, status, isClosed}) => {
+      const soFar = await promiseSoFar;
+      soFar[_sid] = 0;
+      if (isClosed) {
+        return soFar;
+      }
+      const applications = await applicationModel.find(
+        {mission: _id},
+        {projection: {_sid: 1, status: 1, statusDate: 1}, sort: {statusDate: 1}}
+      );
+      const activeApplications = applications.filter(({status}) => ['accepted', 'confirmed'].includes(status!));
+      const queuedApplications = applications.filter(({status}) => status === 'queued');
+      const availableCount = headCount - activeApplications.length;
+      if (availableCount > 0 && queuedApplications.length > 0) {
+        log.info(
+          `Following headCount update, ${chalkNumber(
+            availableCount
+          )}-application(s) can be dequeued for mission=${chalkString(_sid)}`
+        );
+        const ops = await queuedApplications
+          .slice(0, availableCount)
+          .reduce<Promise<Record<string, number>>>(async (promiseSoFar, {_sid}) => {
+            const soFar = await promiseSoFar;
+            log.info(
+              `Following headCount update, dequeuing application with _sid=${chalkString(
+                _sid
+              )} for mission=${chalkString(_id)}`
+            );
+            const {result} = await applicationModel.updateBySid(_sid, {$set: {status: 'accepted'}});
+            soFar[_sid] = result.ok;
+            return soFar;
+          }, Promise.resolve({}));
+        soFar[_sid] = Object.keys(ops).length;
+      }
+      return soFar;
+    }, Promise.resolve({}));
+  });
+
   // Cascade deletion to applications & providers
   model.pre('delete', async (_operation, filter) => {
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
