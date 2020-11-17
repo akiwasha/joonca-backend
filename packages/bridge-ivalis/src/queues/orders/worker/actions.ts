@@ -186,7 +186,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     // Check if we have a new schedule
     if (JSON.stringify(mission.dateSlots) !== JSON.stringify(existingDateSlots)) {
       log.warn(`Mission dateSlots have changed! Rescheduling...`);
-      await client.post(`missions/${missionSid}/reschedule`, {json: mission});
+      await rescheduleMission(missionSid, mission);
       // await rescheduleMission(missionSid, mission); // @WTF babel?
     } else {
       await updateMission(missionSid, mission);

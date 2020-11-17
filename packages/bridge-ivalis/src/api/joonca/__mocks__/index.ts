@@ -135,6 +135,12 @@ export const cancelMission = async () => {
 export const closeMission = async () => {
   return {ok: 1, n: 1};
 };
+export const rescheduleMission = async () => {
+  return {ok: 1, n: 1};
+};
+export const scheduleMission = async () => {
+  return {ok: 1, n: 1};
+};
 
 export const fetchMissionApplications = async () => {
   const buffer = await readFile(`${FIXTURES_PATH}/joonca/missionApplications.json`);

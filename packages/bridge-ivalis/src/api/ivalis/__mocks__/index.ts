@@ -94,6 +94,8 @@ export const createEnrollment = async () => {
   return {enrollment: {id: 'a0R1X0000005ymAUAQ'}};
 };
 export const getEnrollment = async (id: string) => {
+  d({fixtures});
+  d({getEnrollment: `${FIXTURES_PATH}/ivalis/${fixtures.enrollment}`});
   const buffer = await readFile(`${FIXTURES_PATH}/ivalis/${fixtures.enrollment}`);
   const enrollment = JSON.parse(buffer.toString('utf8'));
   return {...enrollment, ...overrides.enrollment};

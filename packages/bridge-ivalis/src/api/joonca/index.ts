@@ -1,6 +1,7 @@
 import assert from 'assert';
 import client from './client';
 import {URLSearchParams} from 'url';
+import {Mission} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -68,9 +69,9 @@ export const updateEnrollment = async (sid: string, enrollment: EnrollmentInput)
   return body;
 };
 
-export const findMission = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
+export const findMission = async (queryParams: QueryParams = {}): Promise<Mission[]> => {
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>('missions', {searchParams});
+  const {body} = await client.get<Mission[]>('missions', {searchParams});
   return body;
 };
 
