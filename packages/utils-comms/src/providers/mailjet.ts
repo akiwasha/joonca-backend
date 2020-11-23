@@ -1,12 +1,11 @@
 // @docs https://github.com/sindresorhus/got
 
 // import createError from 'http-errors';
-import log, {chalkString, chalkNumber, chalkStringArray, chalkJson} from '@joonca/utils-logger';
-import {get, map} from 'lodash';
-import got, {HTTPError} from 'got';
+import log, {chalkJson, chalkNumber, chalkString, chalkStringArray} from '@joonca/utils-logger';
 import assert from 'assert';
-
-import {IS_TEST, MJ_SMS_TOKEN, MJ_API_KEY_PUBLIC, MJ_API_KEY_PRIVATE, IS_DEV, DEV_EMAIL} from 'src/config/env';
+import got, {HTTPError} from 'got';
+import {get, map} from 'lodash';
+import {DEV_EMAIL, IS_PROD, IS_TEST, MJ_API_KEY_PRIVATE, MJ_API_KEY_PUBLIC, MJ_SMS_TOKEN} from 'src/config/env';
 
 type SmsRequest = {
   from: string;
@@ -87,7 +86,7 @@ export const sendEmail = async ({
   const Cc = cc.map(({name, email}) => ({Name: name, Email: email}));
   const Bcc = bcc.map(({name, email}) => ({Name: name, Email: email}));
   let actualSubject = subject;
-  if (IS_DEV || to.length < 1) {
+  if (!IS_PROD || to.length < 1) {
     To = [{Name: 'Joonca Developers', Email: DEV_EMAIL}];
     if (to.length > 0) {
       actualSubject = `${subject} | (for ${to[0].name} <${to[0].email}>)`;

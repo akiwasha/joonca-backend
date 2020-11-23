@@ -4,7 +4,7 @@
 import log, {chalkString, chalkNumber, chalkStringArray} from '@joonca/utils-logger';
 import got, {HTTPError} from 'got';
 
-import {ONESIGNAL_API_KEY, ONESIGNAL_APP_ID} from 'src/config/env';
+import {IS_PROD, ONESIGNAL_API_KEY, ONESIGNAL_APP_ID} from 'src/config/env';
 
 const SECONDS_PER_DAY = 864e2;
 
@@ -49,6 +49,9 @@ export const sendNotification = async ({
 }: NotificationParams) => {
   const toAsArray = Array.isArray(to) ? to : [to];
   log.info(`Sending a new notification via onesignal to=${chalkStringArray(toAsArray)}`);
+  if (!IS_PROD) {
+    return {ok: 1};
+  }
 
   // @docs https://documentation.onesignal.com/reference#section-delivery
   const reqBody: NotificationRequestBody = {

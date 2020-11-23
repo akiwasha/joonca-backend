@@ -73,7 +73,7 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
         throw err;
       }
       const {phoneNumber: userPhoneNumber} = foundUser!;
-      const isTestPhoneNumber = IS_DEV || isTestMobilePhone(userPhoneNumber!);
+      const isTestPhoneNumber = !IS_PROD || isTestMobilePhone(userPhoneNumber!);
       const verificationCode = isTestPhoneNumber ? userPhoneNumber!.slice(-4) : getRandomInt(4);
       const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
       // Transaction
