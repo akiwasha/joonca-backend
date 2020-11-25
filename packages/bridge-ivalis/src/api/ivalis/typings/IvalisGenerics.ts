@@ -1,0 +1,5 @@
+export type SalesforceId = string; // eg. "0011p000026ChpAAAS"
+export type IvalisId = number; // eg. "1711859"
+export type IvalisTimestamp = string; // eg. "2020-11-17T10:28:35.000+0000"
+export type IvalisDateTime = string; // eg. "2020-12-08T18:55:00.000"
+export type IvalisDate = string; // eg. "2020-12-08"

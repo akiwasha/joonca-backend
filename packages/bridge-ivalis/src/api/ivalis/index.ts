@@ -7,6 +7,7 @@ import {IS_PROD} from 'src/config/env';
 import log, {chalkNumber} from 'src/utils/logger';
 import {URLSearchParams} from 'url';
 import {IvalisNotification, IvalisTimesheet, IvalisTimesheetCorrection} from '@joonca/typings';
+import {Order} from './typings/IvalisOrder';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -67,8 +68,8 @@ export const acknowledgeNotifications = async (list: Array<string> = []): Promis
   return {ok: 1};
 };
 
-export const getOrder = async (id: string): Promise<UnknownObject> => {
-  const {body} = await client.get<{order: UnknownObject}>(`order/${id}`);
+export const getOrder = async (id: string): Promise<Order> => {
+  const {body} = await client.get<{order: Order}>(`order/${id}`);
   assert(body && body.order);
   return body.order;
 };

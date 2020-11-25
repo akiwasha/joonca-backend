@@ -14,6 +14,7 @@ import {
 import log from 'src/utils/logger';
 import * as Sentry from '@sentry/node';
 import type {IvalisTimesheet, TimesheetWorkPeriod, Timesheet, ISODate} from '@joonca/typings';
+import {IvalisOrder} from 'src/api/ivalis/typings';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -88,9 +89,9 @@ const ORDER_DEFAULTS = {
   privateDetails: ''
 };
 
-export const castIvalisOrderAsMission = async (order) => {
+export const castIvalisOrderAsMission = async (order: IvalisOrder) => {
   const {id, mission, request} = order;
-  const {location = {}, description = {}, schedule = {}} = mission;
+  const {location, description = {}, schedule = {}} = mission;
   const {numberPersons, maxHourlyRate, enrollmentDeadline, comment} = request;
   const {
     longDescription,
@@ -110,7 +111,8 @@ export const castIvalisOrderAsMission = async (order) => {
   const internalDetails = `${comment || ''}`;
 
   // Place
-  const {street, postalCode, city, country, comment: placeDetails = ''} = location.address;
+  const {comment: placeDetails = ''} = location;
+  const {street, postalCode, city, country} = location.address;
   const placeQuery = `${storeBrand} ${storeName}, ${street}, ${postalCode} ${city}, ${country}`;
   log.info(`About to geocode placeName="${placeQuery}"`);
   let place = null;
