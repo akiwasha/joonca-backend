@@ -216,7 +216,7 @@ export const legalEntitySchema = {
     verificationStatus: {bsonType: 'string', enum: ['pending', 'success', 'failure']},
     verificationError: {
       bsonType: 'string',
-      enum: ['', 'INACTIVE_COMPANY', 'INVALID_COMPANY_CATEGORY', 'LEGAL_NAME_MISMATCH']
+      enum: ['', 'INSEE_API_ERROR', 'INACTIVE_COMPANY', 'INVALID_COMPANY_CATEGORY', 'LEGAL_NAME_MISMATCH']
     }
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
   }
