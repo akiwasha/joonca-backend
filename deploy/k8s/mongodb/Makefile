@@ -68,4 +68,5 @@ logs:
 		--selector app.kubernetes.io/instance=$(RELEASE)
 
 forward:
-	kubectl port-forward --namespace ${KUBE_NAMESPACE} ${RELEASE}-headless 37017:27017
+	kubectl port-forward --namespace ${KUBE_NAMESPACE} ${RELEASE}-2 37017:27017
+	# kubectl port-forward --namespace ${KUBE_NAMESPACE} svc/${RELEASE}-headless 37017:27017
