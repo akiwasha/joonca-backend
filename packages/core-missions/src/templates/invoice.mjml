@@ -7,19 +7,17 @@
       <mj-text font-weight="300" font-size="16px" color="#333" line-height="24px"></mj-text>
       <mj-section padding="0px"></mj-section>
     </mj-attributes>
-    <mj-style>
-      @media print {
-        body {
-          -webkit-print-color-adjust: exact;
-        }
-      }
-    </mj-style>
+    <mj-style> @media print { body { -webkit-print-color-adjust: exact; } } </mj-style>
   </mj-head>
   <mj-body background-color="white" width="1024px">
     <mj-section background-color="#2f54eb">
       <mj-column width="80%" padding="10px 0">
-        <mj-text align="left" font-weight="bold" line-height="0" color="#fff">${user.firstName} ${user.lastName}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
+        <mj-text align="left" font-weight="bold" line-height="0" color="#fff"
+          >${user.firstName} ${user.lastName}</mj-text
+        >
+        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
+          >SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text
+        >
       </mj-column>
       <mj-column width="20%">
         <mj-image src="https://admin.beta.joonca.com/images/joonca-logo.svg"></mj-image>
@@ -28,12 +26,16 @@
     <mj-section padding="20px 0">
       <mj-column width="60%">
         <mj-text font-weight="bold" font-size="24px" line-height="0">Facture n°${invoice.number}</mj-text>
-        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666">du ${locals.formattedDate}</mj-text>
+        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666"
+          >du ${locals.formattedDate}</mj-text
+        >
       </mj-column>
       <mj-column width="40%">
         <mj-text font-weight="bold" align="right" line-height="100%">${organization.legal.name.toUpperCase()}</mj-text>
         <mj-text align="right" line-height="0">${organization.address.firstLine}</mj-text>
-        <mj-text align="right" line-height="0">${organization.address.postalCode}, ${organization.address.locality}</mj-text>
+        <mj-text align="right" line-height="0"
+          >${organization.address.postalCode}, ${organization.address.locality}</mj-text
+        >
         <mj-divider border-width="0px" />
         <mj-text align="right" line-height="0" color="#666"> SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
         <mj-divider border-width="1px" border-style="dashed" border-color="lightgrey" />
@@ -44,7 +46,9 @@
         <!-- <mj-text color="#2f54eb" align="left" font-weight="500" padding="0 60px" font-size="18px">FACTURE DE MISSION</mj-text> -->
         <!-- <mj-divider border-width="2px" border-color="#2f54eb"></mj-divider> -->
         <!-- <mj-divider border-width="2px" border-color="#616161" width="45%"></mj-divider> -->
-        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text>
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
+          >Description</mj-text
+        >
         <mj-text align="left" line-height="100%" font-size="16px" font-weight="400" color="#333">
           ${invoice.description}
         </mj-text>
@@ -63,63 +67,37 @@
       <mj-column>
         <!-- <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text> -->
         <mj-table font-size="18px" font-weight="300">
-          <tr style="line-height: 50px; border-bottom:1px solid #ecedee;text-align:left;padding:30px 0;">
-            <th style="padding: 0 15px 0 0;"></th>
-            <th style="padding: 0 15px;font-weight:400;color:#666;text-align:right;">Quantité</th>
-            <th style="padding: 0 15px;font-weight:400;color:#666">Taux</th>
-            <th style="padding: 0 0 0 15px;font-weight:400;color:#666">Total</th>
+          <tr style="line-height: 50px; border-bottom: 1px solid #ecedee; text-align: left; padding: 30px 0">
+            <th style="padding: 0 15px 0 0"></th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666; text-align: right">Quantité</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Taux</th>
+            <th style="padding: 0 0 0 15px; font-weight: 400; color: #666">Total</th>
           </tr>
           <% _.forEach(invoice.items, function(item) { %>
           <tr style="line-height: 50px; color: #444">
-            <td style="padding: 0 15px 0 0;">
-              <%- item.description %>
-            </td>
-            <td style="padding: 0 15px; text-align: right;">
-              <%- item.quantity.toFixed(2) %>
-            </td>
-            <td style="padding: 0 15px;">€
-              <%- item.amount.toFixed(2) %>
-            </td>
-            <td style="padding: 0 0 0 15px;">€
-              <%- item.totalAmount.toFixed(2) %>
-            </td>
+            <td style="padding: 0 15px 0 0"><%- item.description %></td>
+            <td style="padding: 0 15px; text-align: right"><%- item.hourCount.toFixed(2) %></td>
+            <td style="padding: 0 15px">€ <%- item.amount.toFixed(2) %></td>
+            <td style="padding: 0 0 0 15px">€ <%- item.totalAmount.toFixed(2) %></td>
           </tr>
           <% }); %>
-          <tr style="line-height: 50px;color:#999">
-            <td style="padding: 0 15px 0 0">
-            </td>
-            <td style="padding: 0 15px; text-align: right">
-            </td>
-            <td style="padding: 0 15px;">
-              Sous-total
-            </td>
-            <td style="padding: 0 0 0 15px;color: #333">€
-              <%- invoice.amount.toFixed(2) %>
-            </td>
+          <tr style="line-height: 50px; color: #999">
+            <td style="padding: 0 15px 0 0"></td>
+            <td style="padding: 0 15px; text-align: right"></td>
+            <td style="padding: 0 15px">Sous-total</td>
+            <td style="padding: 0 0 0 15px; color: #333">€ <%- invoice.amount.toFixed(2) %></td>
           </tr>
-          <tr style="line-height: 50px;color:#999">
-            <td style="padding: 0 15px 0 0">
-            </td>
-            <td style="padding: 0 15px; text-align: right">
-            </td>
-            <td style="padding: 0 15px">
-              Taxe
-            </td>
-            <td style="padding: 0 0 0 15px">
-              € 0.00
-            </td>
+          <tr style="line-height: 50px; color: #999">
+            <td style="padding: 0 15px 0 0"></td>
+            <td style="padding: 0 15px; text-align: right"></td>
+            <td style="padding: 0 15px">Taxe</td>
+            <td style="padding: 0 0 0 15px">€ 0.00</td>
           </tr>
-          <tr style="line-height: 50px;border-top:1px solid #ecedee;color:#999">
-            <td style="padding: 0 15px 0 0">
-            </td>
-            <td style="padding: 0 15px; text-align: right">
-            </td>
-            <td style="padding: 0 15px;color: #333">
-              Total
-            </td>
-            <td style="padding: 0 0 0 15px;color: #333">€
-              <%- invoice.amount.toFixed(2) %>
-            </td>
+          <tr style="line-height: 50px; border-top: 1px solid #ecedee; color: #999">
+            <td style="padding: 0 15px 0 0"></td>
+            <td style="padding: 0 15px; text-align: right"></td>
+            <td style="padding: 0 15px; color: #333">Total</td>
+            <td style="padding: 0 0 0 15px; color: #333">€ <%- invoice.amount.toFixed(2) %></td>
           </tr>
         </mj-table>
       </mj-column>
@@ -127,24 +105,42 @@
     <mj-section padding="20px 0; font-size:12px">
       <mj-column width="100%">
         <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
-        <mj-text align="left" line-height="0">Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text>
-        <mj-text align="left" line-height="0">Notre société est exonérée de TVA sur les encaissements, article 293B du CGI.</mj-text>
+        <mj-text align="left" line-height="0"
+          >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
+        >
+        <mj-text align="left" line-height="0"
+          >Notre société est exonérée de TVA sur les encaissements, article 293B du CGI.</mj-text
+        >
       </mj-column>
     </mj-section>
     <mj-section padding="20px 0; font-size:14px">
       <mj-column width="100%">
         <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
-        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Informations de paiement</mj-text>
-        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333">BIC:&#9;&#9;${worker.bankAccount.bic}</mj-text>
-        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333">IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text>
-        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333">Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text>
-        <mj-text align="left" line-height="0" color="#999">&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text>
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
+          >Informations de paiement</mj-text
+        >
+        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
+          >BIC:&#9;&#9;${worker.bankAccount.bic}</mj-text
+        >
+        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
+          >IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text
+        >
+        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
+          >Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
+        >
+        <mj-text align="left" line-height="0" color="#999"
+          >&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text
+        >
       </mj-column>
     </mj-section>
     <mj-section background-color="#2f54eb">
       <mj-column width="100%" padding="10px 0">
-        <mj-text align="left" font-weight="bold" line-height="0" color="#fff">${user.firstName} ${user.lastName}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
+        <mj-text align="left" font-weight="bold" line-height="0" color="#fff"
+          >${user.firstName} ${user.lastName}</mj-text
+        >
+        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
+          >SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text
+        >
       </mj-column>
       <!-- <mj-column width="20%">
         <mj-table>

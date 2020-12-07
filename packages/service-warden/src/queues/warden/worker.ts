@@ -100,12 +100,11 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   });
   assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
-  const {enrollment, mission, organization, position, user, worker, workHours} = timesheet;
+  const {enrollment, mission, organization, position, user, worker, hourCount, minuteCount} = timesheet;
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
-  const {total: quantity} = workHours;
   const {salary: amount} = mission;
-  const totalAmount = new Big(quantity).times(new Big(mission.salary)).round(2).toString();
+  const totalAmount = new Big(minuteCount).times(new Big(mission.salary)).div(60).round(2).toString();
   const taxPercent = 0;
   const taxAmount = 0;
   const totalAmountIncludingTaxes = totalAmount;
@@ -113,7 +112,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const items = [
     {
       description: `${position.name}: heures de travail réalisées`,
-      quantity,
+      hourCount,
+      minuteCount,
       amount,
       taxPercent,
       totalAmount,
