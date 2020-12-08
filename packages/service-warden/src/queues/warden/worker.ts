@@ -8,7 +8,7 @@ import {DoneCallback, Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
-import {deburr, get, lowerCase, pick} from 'lodash';
+import {deburr, get, lowerCase, min, pick} from 'lodash';
 import {HTTPError} from 'got';
 import puppeteer from 'puppeteer-core';
 import {
@@ -100,11 +100,12 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   });
   assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
-  const {enrollment, mission, organization, position, user, worker, hourCount, minuteCount} = timesheet;
+  const {enrollment, mission, organization, position, user, worker, minuteCount} = timesheet;
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
   const {salary: amount} = mission;
-  const totalAmount = new Big(minuteCount).times(new Big(mission.salary)).div(60).round(2).toString();
+  const quantity = new Big(minuteCount).div(60);
+  const totalAmount = quantity.times(new Big(mission.salary)).round(2).toString();
   const taxPercent = 0;
   const taxAmount = 0;
   const totalAmountIncludingTaxes = totalAmount;
@@ -112,8 +113,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const items = [
     {
       description: `${position.name}: heures de travail réalisées`,
-      hourCount,
-      minuteCount,
+      quantity: quantity.toString(),
       amount,
       taxPercent,
       totalAmount,

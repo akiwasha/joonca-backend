@@ -76,7 +76,7 @@
           <% _.forEach(invoice.items, function(item) { %>
           <tr style="line-height: 50px; color: #444">
             <td style="padding: 0 15px 0 0"><%- item.description %></td>
-            <td style="padding: 0 15px; text-align: right"><%- item.hourCount.toFixed(2) %></td>
+            <td style="padding: 0 15px; text-align: right"><%- item.quantity.toFixed(2) %></td>
             <td style="padding: 0 15px">€ <%- item.amount.toFixed(2) %></td>
             <td style="padding: 0 0 0 15px">€ <%- item.totalAmount.toFixed(2) %></td>
           </tr>
