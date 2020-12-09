@@ -1470,6 +1470,14 @@
   dependencies:
     "@types/node" "*"
 
+"@types/bull-arena@^3.0.2":
+  version "3.0.2"
+  resolved "https://registry.yarnpkg.com/@types/bull-arena/-/bull-arena-3.0.2.tgz#14c7e66eb64fc362c994e4d8bcf7252dfb841b01"
+  integrity sha512-/RFOutXmCv5JSAQdUi1DV1NiI6WFQxgtKTvLqA7jStDSxmH4LWMcuuRU0M+JJU4hc7Qq/VZ/6TYLiEzzIz77cA==
+  dependencies:
+    "@types/express" "*"
+    "@types/redis" "*"
+
 "@types/bull@^3.14.4":
   version "3.14.4"
   resolved "https://registry.npmjs.org/@types/bull/-/bull-3.14.4.tgz#8a787ad4582b1a6cf2bfa6cca5f72428330c455e"

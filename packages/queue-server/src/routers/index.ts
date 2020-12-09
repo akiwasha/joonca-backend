@@ -1,21 +1,20 @@
-// import {routers as fileRouters} from '@joonca/core-files';
 import {notificationsQueue as ivalisNotificationsQueue, ordersQueue, workersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 import {requireAdminUser} from '@joonca/utils-auth';
-import asyncHandler from 'express-async-handler';
+import {IS_TEST} from '@joonca/utils-server/src/config/env';
+import Bull from 'bull';
 import Arena from 'bull-arena';
 import {NextFunction, Request, Response, Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {RedisOptions} from 'ioredis';
-import {IS_DEV, IS_PROD, REDIS_PASSWORD, REDIS_URI} from 'src/config/env';
+import {ClientOpts} from 'redis';
+import {IS_DEV, REDIS_PASSWORD, REDIS_URI_QUEUES} from 'src/config/env';
 import {parse} from 'url';
-import Bull from 'bull';
-import {IS_TEST} from '@joonca/utils-server/src/config/env';
 
-const {hostname: host, port, pathname} = parse(REDIS_URI);
+const {hostname: host, port, pathname} = parse(REDIS_URI_QUEUES);
 // Add support for a separate password input
-const REDIS_OPTIONS: RedisOptions = {
+const REDIS_OPTIONS: ClientOpts = {
   host: host || '127.0.0.1',
   port: parseInt(port || '6379', 10),
   db: parseInt((pathname || '/0').slice(1), 10),
