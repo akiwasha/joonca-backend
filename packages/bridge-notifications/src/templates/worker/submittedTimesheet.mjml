@@ -53,7 +53,7 @@
               <li style="padding-bottom: 20px"><strong>Proposer une correction:</strong> Tu te désiste sans pénalité, attention, cette décision est définitive pour cette mission.</li>
             </ul>
           </mj-text> -->
-          <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>
+          <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://timesheets/${timesheetSid}" width="300px">Voir la candidature</mj-button>
           <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide est toujours très appréciée par le client car cela lui permet de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>

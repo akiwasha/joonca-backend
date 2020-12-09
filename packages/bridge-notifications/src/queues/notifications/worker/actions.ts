@@ -928,7 +928,10 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
     projection: {brand: 1, model: 1, 'notifications.userId': 1}
   });
   if (devices.length) {
-    const to = devices.map((device) => device.notifications.userId);
+    const to = devices.map((device) => device.notifications?.userId).filter(Boolean);
+    if (!to.length) {
+      return {ok: 1};
+    }
     log.info(`Sending an submittedTimesheet notification to userIds=${chalkStringArray(to)}`);
     const route = `/timesheets/${timesheetSid}`;
     const notifRes = await sendNotification({
