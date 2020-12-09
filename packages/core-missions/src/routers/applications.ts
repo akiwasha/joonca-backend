@@ -249,6 +249,30 @@ createResource('Application', {
   paths: ['/client/applications', '/client/missions/:mission/applications']
 }).build();
 
+router.post(
+  ['/client/applications/:_sid/accept', '/client/missions/:mission/applications/:_sid/accept'],
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.clientAccept(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  ['/client/applications/:_sid/reject', '/client/missions/:mission/applications/:_sid/reject'],
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.clientReject(_sid, req.user);
+    res.json(result);
+  })
+);
+
 // Admin resource
 
 createResource('Application', {
