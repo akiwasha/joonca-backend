@@ -2,9 +2,10 @@ import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import type {Application, DateLike, Enrollment, Mission, MissionDateSlot, Timesheet, User} from '@joonca/typings';
 import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
-import {Model, Vacated, WithId} from '@mongozest/core';
+import {Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
+import type {Job} from 'bull';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -118,16 +119,28 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map((application) => application._id!);
       // Then update them
-      const {result: applicationsUpdateResult} = await applicationModel.updateMany(
-        {_id: {$in: applicationIds}},
-        {$set: {clientStatus: nextStatus, updatedBy: user._id}}
+      const applicationsUpdateResults = await appplications.reduce<Promise<{_id: ObjectId; result: unknown}[]>>(
+        async (promiseSoFar, {_id, _sid}) => {
+          const soFar = await promiseSoFar;
+          const {result} = await applicationModel.updateById(_id, {
+            $set: {clientStatus: nextStatus, updatedBy: user._id}
+          });
+          await notificationsQueue.add('notifyWorkerAboutCancelledMission', {applicationSid: _sid});
+          soFar.push({_id, result});
+          return soFar;
+        },
+        Promise.resolve([])
       );
+      // const applicationIds = appplications.map((application) => application._id!);
+      // const {result: applicationsUpdateResult} = await applicationModel.updateMany(
+      //   {_id: {$in: applicationIds}},
+      //   {$set: {clientStatus: nextStatus, updatedBy: user._id}}
+      // );
       log.info(
-        `${chalkNumber(
-          applicationsUpdateResult.nModified
-        )} applications have been cancelled along mission=${chalkString(missionSid)}`
+        `${chalkNumber(applicationsUpdateResults.length)} applications have been cancelled along mission=${chalkString(
+          missionSid
+        )}`
       );
 
       // Then cancel related enrollments
@@ -136,24 +149,37 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const enrollmentIds = enrollments.map((enrollment) => enrollment._id);
       // Then update them
-      const {result: enrollmentsUpdateResult} = await enrollmentModel.updateMany(
-        {_id: {$in: enrollmentIds}},
-        {
-          $set: {status: nextStatus, updatedBy: user._id},
-          ...(wasLateCancelled ? {$addToSet: {blames: 'wasLateCancelled'}} : {})
-        }
+      const enrollmentUpdateResults = await enrollments.reduce<Promise<{_id: ObjectId; result: unknown}[]>>(
+        async (promiseSoFar, {_id, _sid}) => {
+          const soFar = await promiseSoFar;
+          // @ts-expect-error $addToSet
+          const {result} = await enrollmentModel.updateById(_id, {
+            $set: {status: nextStatus, updatedBy: user._id},
+            ...(wasLateCancelled ? {$addToSet: {blames: 'wasLateCancelled'}} : {})
+          });
+          await notificationsQueue.add('notifyEnrolledWorkerAboutCancelledMission', {enrollmentSid: _sid});
+          soFar.push({_id, result});
+          return soFar;
+        },
+        Promise.resolve([])
       );
+      // const enrollmentIds = enrollments.map((enrollment) => enrollment._id);
+      // const {result: enrollmentsUpdateResult} = await enrollmentModel.updateMany(
+      //   {_id: {$in: enrollmentIds}},
+      //   {
+      //     $set: {status: nextStatus, updatedBy: user._id},
+      //     ...(wasLateCancelled ? {$addToSet: {blames: 'wasLateCancelled'}} : {})
+      //   }
+      // );
       log.info(
-        `${chalkNumber(enrollmentsUpdateResult.nModified)} enrollments have been cancelled along mission=${chalkString(
+        `${chalkNumber(enrollmentUpdateResults.length)} enrollments have been cancelled along mission=${chalkString(
           missionSid
         )}`
       );
 
       // Finally push confirmation to client
       await notificationsQueue.add('notifyClientAboutCancelledMission', {missionSid});
-      await notificationsQueue.add('notifyWorkersAboutCancelledMission', {missionSid});
 
       return {ok: 1, n: 1};
     },

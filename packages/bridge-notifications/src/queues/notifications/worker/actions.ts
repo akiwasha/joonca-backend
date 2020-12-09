@@ -1,11 +1,11 @@
-import dayjs from 'dayjs';
-import assert from 'assert';
-import {Job, DoneCallback} from 'bull';
+import type {Mission, User} from '@joonca/typings';
+import {mjml, sendEmail, sendNotification, sendSms} from '@joonca/utils-comms';
 import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
-import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
-
+import assert from 'assert';
+import {Job} from 'bull';
+import dayjs from 'dayjs';
+import {getApplication, getEnrollment, getMission, getTimesheet, getUser, getUserDevices} from 'src/api/joonca';
 import templates from 'src/templates';
-import {getMission, getApplication, getUserDevices, getUser, getTimesheet} from 'src/api/joonca';
 
 // Debug
 
@@ -665,6 +665,76 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   return {ok: 1};
 };
 
+export const notifyEnrolledWorkerAboutCancelledMission = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {enrollmentSid} = data;
+
+  assert(enrollmentSid, 'Missing `enrollmentSid` in job data');
+
+  const enrollment = await getEnrollment(enrollmentSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {status} = enrollment;
+  if (status !== 'cancelled') {
+    log.warn(
+      `Status for enrollment=${chalkString(enrollmentSid)} is not cancelled anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0};
+  }
+  const {mission, user} = enrollment;
+
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
+
+  const subject = '⏰ Mission annulée!';
+  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée!`;
+
+  const templateOutput = templates.worker.cancelledMission({
+    enrollmentSid,
+    subject,
+    text,
+    firstName,
+    lastName,
+    locality,
+    postalCode,
+    startDate
+  });
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an cancelledMission notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map((device) => device.notifications.userId);
+    log.info(`Sending an cancelledMission notification to userIds=${chalkStringArray(to)}`);
+    const route = `/enrollments/${enrollmentSid}`;
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
+    });
+  }
+
+  return {ok: 1};
+};
+
 export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   const {id, name: jobName, data} = job;
   // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
@@ -676,16 +746,16 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   });
 
   const {clientStatus} = application;
-  if (clientStatus !== 'scheduled') {
+  if (clientStatus !== 'cancelled') {
     log.warn(
       `Client status for application=${chalkString(
         applicationSid
-      )} is not scheduled anymore, clientStatus=${chalkString(clientStatus)} instead`
+      )} is not cancelled anymore, clientStatus=${chalkString(clientStatus)} instead`
     );
     return {ok: 0};
   }
-
   const {mission, user} = application;
+
   const {startsAt, place} = mission;
   const {locality, postalCode} = place;
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
