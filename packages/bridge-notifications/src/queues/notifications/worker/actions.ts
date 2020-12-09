@@ -5,7 +5,7 @@ import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
 import {mjml, sendEmail, sendSms, sendNotification} from '@joonca/utils-comms';
 
 import templates from 'src/templates';
-import {getMission, getApplication, getUserDevices, getUser} from 'src/api/joonca';
+import {getMission, getApplication, getUserDevices, getUser, getTimesheet} from 'src/api/joonca';
 
 // Debug
 
@@ -810,7 +810,7 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
   const {timesheetSid} = data;
 
   assert(timesheetSid, 'Missing `timesheetSid` in job data');
-  const timesheet = await getApplication(timesheetSid, {
+  const timesheet = await getTimesheet(timesheetSid, {
     population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
   });
 

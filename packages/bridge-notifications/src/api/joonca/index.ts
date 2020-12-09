@@ -1,7 +1,7 @@
 import assert from 'assert';
 import client from './client';
 import {URLSearchParams} from 'url';
-import type {User, Mission, Application, Device} from '@joonca/typings';
+import type {User, Mission, Application, Device, Timesheet} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type QueryParams = UnknownObject;
@@ -32,6 +32,13 @@ export const getApplication = async (sid: string, queryParams: QueryParams = {})
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Application>(`applications/${sid}`, {searchParams});
+  return body;
+};
+
+export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): Promise<Timesheet> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Timesheet>(`timesheets/${sid}`, {searchParams});
   return body;
 };
 
