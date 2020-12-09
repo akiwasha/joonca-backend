@@ -100,9 +100,9 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
       );
 
       // Notify providers
-      const {provider} = enrollment;
+      const {provider, providerId} = enrollment;
       if (provider === 'ivalis') {
-        await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid: enrollment._sid});
+        await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid: enrollment._sid, providerId});
       }
 
       return {ok: 1, n: 1};
@@ -202,15 +202,15 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
 
   // Cascade deletion to applications & providers
   model.pre('delete', async (_operation, filter) => {
-    const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1}});
+    const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1, providerId: 1}});
     // Cascade deletion to providers
     await docs.reduce(async (promiseSoFar: Promise<Record<string, void>>, doc) => {
       const soFar = await promiseSoFar;
       if (doc.provider === 'ivalis') {
         if (doc.status === 'confirmed') {
           // isConfirmed?
-          const {_sid: enrollmentSid} = doc;
-          await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid});
+          const {_sid: enrollmentSid, providerId} = doc;
+          await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid, providerId});
         }
       }
       return soFar;

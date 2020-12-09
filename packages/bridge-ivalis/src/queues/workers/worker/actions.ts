@@ -302,37 +302,38 @@ export const enrollWorkerToIvalisOrder = async (job: Job) => {
 
 export const expelWorkerToIvalisOrder = async (job: Job) => {
   const {id, name, data} = job;
-  const {enrollmentSid} = data;
+  const {enrollmentSid, providerId} = data;
 
   assert(enrollmentSid, 'Missing "enrollmentSid" in job data');
-  const enrollment = await getEnrollment(enrollmentSid, {
-    population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
-  });
-  const {mission, worker, user} = enrollment;
-  const {_sid: workerSid} = worker;
+  assert(providerId, 'Missing "providerId" in job data');
 
-  // Check the mission
-  const {_sid: missionSid, status, provider, providerId} = mission;
-  assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched mission with sid=${missionSid}`);
-  job.progress(25);
+  // @NOTE joonca enrollment can actually be deleted already!
 
-  const {providerId: ivalisEnrollmentId} = enrollment;
-  assert(ivalisEnrollmentId, `Missing providerId in fetched enrollment with sid=${enrollmentSid}`);
+  // const enrollment = await getEnrollment(enrollmentSid, {
+  //   population: {organization: 1, position: 1, mission: 1, worker: 1, user: 1}
+  // });
+  // const {mission, worker, user} = enrollment;
+  // const {_sid: workerSid} = worker;
 
+  // // Check the mission
+  // const {_sid: missionSid, status, provider, providerId} = mission;
+  // assert(provider === 'ivalis', `Invalid provider="${provider}" in fetched mission with sid=${missionSid}`);
+  // job.progress(25);
+
+  // const {providerId: ivalisEnrollmentId} = enrollment;
+  // assert(ivalisEnrollmentId, `Missing providerId in fetched enrollment with sid=${enrollmentSid}`);
+
+  log.info(`About to delete enrollment=${chalkString(enrollmentSid)} with id=${chalkString(providerId)} in Ivalis ...`);
+  await deleteIvalisEnrollment(providerId);
   log.info(
-    `About to delete enrollment=${chalkString(enrollmentSid)} for worker=${chalkString(workerSid)} in Ivalis ...`
+    `Successfully deleted enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(providerId)}`
   );
-  const ivalisRes = await deleteIvalisEnrollment(enrollment);
-  log.info(
-    `Successfully deleted enrollment=${chalkString(enrollmentSid)} in Ivalis with id=${chalkString(ivalisEnrollmentId)}`
-  );
-  // Update joonca provider
-  log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
-  await updateEnrollment(enrollmentSid, {
-    $set: {providerId: ivalisEnrollmentId}
-  });
-  log.info(`Successfully deleted enrollment=${chalkString(enrollmentSid)} in Joonca`);
-  job.progress(75);
+  // log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
+  // await updateEnrollment(enrollmentSid, {
+  //   $set: {providerId: ivalisEnrollmentId}
+  // });
+  // log.info(`Successfully deleted enrollment=${chalkString(enrollmentSid)} in Joonca`);
+  // job.progress(75);
 
   // Return final result
   job.progress(100);
