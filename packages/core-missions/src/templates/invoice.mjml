@@ -18,8 +18,12 @@
         <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
           >SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text
         >
+        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd">${worker.homePlace.name}</mj-text>
       </mj-column>
       <mj-column width="20%">
+        <mj-text align="right" font-weight="regular" line-height="0px" padding="20px 40px 0 0" color="#ddd"
+          >Facture émise par
+        </mj-text>
         <mj-image src="https://admin.beta.joonca.com/images/joonca-logo.svg"></mj-image>
       </mj-column>
     </mj-section>
@@ -102,7 +106,7 @@
         </mj-table>
       </mj-column>
     </mj-section>
-    <mj-section padding="20px 0; font-size:12px">
+    <mj-section padding="20px 0">
       <mj-column width="100%">
         <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
         <mj-text align="left" line-height="0"
@@ -113,7 +117,7 @@
         >
       </mj-column>
     </mj-section>
-    <mj-section padding="20px 0; font-size:14px">
+    <mj-section padding="20px 0">
       <mj-column width="100%">
         <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
         <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
@@ -128,8 +132,19 @@
         <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
           >Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
         >
-        <mj-text align="left" line-height="0" color="#999"
+        <mj-text align="left" line-height="0" color="#999" font-size="14px"
           >&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text
+        >
+      </mj-column>
+    </mj-section>
+    <mj-section padding="10px 0">
+      <mj-column width="100%">
+        <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
+        <mj-text align="left" line-height="0" color="#999" font-size="14px">
+          Facture établie au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text
+        >
+        <mj-text align="left" line-height="0" color="#999" font-size="14px"
+          >Marque commerciale de Barberine, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIRET 448917591</mj-text
         >
       </mj-column>
     </mj-section>

@@ -133,7 +133,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     mission: pick(mission, 'internalReference'),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
-    worker: pick(worker, 'bankAccount', 'legalEntity.number'),
+    worker: pick(worker, 'bankAccount', 'legalEntity.number', 'homePlace.name'),
     locals: {
       formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
     }
