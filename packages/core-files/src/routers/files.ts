@@ -20,9 +20,13 @@ const upload = multer({
     fileSize: STORAGE_MAX_FILE_SIZE
   }
 });
+
+const OID_REGEX = /^[a-z0-9]{24}$/i;
+// const SID_REGEX = /^[a-z0-9\-_]{7,14}$/i;
+
 router.param('fileId', (req, res, next, id) => {
-  if (!id.match(/^[a-zA-Z0-9]{24}$/)) {
-    throw createError(400, 'Invalid device id');
+  if (!id.match(OID_REGEX)) {
+    throw createError(400, 'Invalid file id');
   }
   next();
 });

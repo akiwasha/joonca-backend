@@ -12,3 +12,5 @@ export const IS_PRODUCTION: boolean = NODE_ENV === 'production';
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
 // Others
 export const USER_AGENT: string = `${name}@${version}`;
+export const JOONCA_STORAGE_ENDPOINT: string =
+  process.env.JOONCA_STORAGE_ENDPOINT || 'http://joonca-release-storage.joonca';

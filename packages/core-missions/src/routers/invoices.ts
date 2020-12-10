@@ -1,3 +1,4 @@
+import {STORAGE_ROOT_PATH} from '@joonca/core-files/src/config/env';
 import {
   populateUserClient,
   populateUserWorker,
@@ -16,6 +17,8 @@ import createError from 'http-errors';
 import {WORKER_INVOICE_POPULATION, WORKER_INVOICE_PROJECTION} from 'src/config/api';
 import templates from 'src/templates';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
+import {parse} from 'url';
+import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
 
 const router: Router = createRouter();
 export default router;
@@ -84,6 +87,23 @@ router.get(
   })
 );
 
+router.get(
+  '/client/invoices/:_sid/download',
+  compose([requireClientUser, populateUserClient({})]), // @NOTE client API
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const {organization: organizationId} = req.user.client;
+    const invoice = await Invoice.findOne({_sid: invoiceSid, organization: organizationId});
+    if (!invoice) {
+      throw createError(404);
+    }
+    const parsed = parse(invoice.file);
+    res.redirect(`${JOONCA_STORAGE_ENDPOINT}/files/contents/${parsed.pathname}`);
+  })
+);
+
 // Admin resource
 
 createResource('Invoice', {
@@ -108,3 +128,19 @@ createResource('Invoice', {
     }
   }
 }).build();
+
+router.get(
+  '/invoices/:_sid/download',
+  compose([requireAdminUser]),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const invoice = await Invoice.findOne({_sid: invoiceSid});
+    if (!invoice) {
+      throw createError(404);
+    }
+    const parsed = parse(invoice.file);
+    res.redirect(`${JOONCA_STORAGE_ENDPOINT}/files/contents/${parsed.pathname}`);
+  })
+);

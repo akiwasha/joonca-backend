@@ -79,7 +79,7 @@ export const generateInvoicePdf = async (job: Job) => {
     const fileName = `invoice_${invoiceSid}`;
     const uploadResult = await uploadInvoice(buffer, fileName, {
       owner: invoice.user._id,
-      key: `invoices/${invoiceSid}/${fileName}`
+      key: `invoices/${fileName}`
     });
     assert(uploadResult.uri, 'Expected a "uploadResult.uri"');
     // Then update the invoice with the file
