@@ -521,46 +521,50 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       return;
     }
     const headCount = $set.headCount.valueOf();
-    const missions = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, isClosed: 1}});
-    await missions.reduce<Promise<Record<string, number>>>(async (promiseSoFar, {_id, _sid, status, isClosed}) => {
-      const soFar = await promiseSoFar;
-      soFar[_sid] = 0;
-      if (isClosed) {
-        return soFar;
-      }
-      const applications = await applicationModel.find(
-        {mission: _id},
-        {projection: {_sid: 1, status: 1, statusDate: 1}, sort: {statusDate: 1}}
-      );
-      const activeApplications = applications.filter(({status}) => ['accepted', 'confirmed'].includes(status!));
-      const queuedApplications = applications.filter(({status}) => status === 'queued');
-      const availableCount = headCount - activeApplications.length;
-      if (availableCount > 0 && queuedApplications.length > 0) {
-        log.info(
-          `Following headCount update, ${chalkNumber(
-            availableCount
-          )}-application(s) can be dequeued for mission=${chalkString(_sid)}`
+    const missions = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, isClosed: 1, updatedBy: 1}});
+    await missions.reduce<Promise<Record<string, number>>>(
+      async (promiseSoFar, {_id, _sid, status, isClosed, updatedBy: missionUpdatedBy}) => {
+        const soFar = await promiseSoFar;
+        soFar[_sid] = 0;
+        if (isClosed) {
+          return soFar;
+        }
+        const applications = await applicationModel.find(
+          {mission: _id},
+          {projection: {_sid: 1, status: 1, statusDate: 1}, sort: {statusDate: 1}}
         );
-        const ops = await queuedApplications
-          .slice(0, availableCount)
-          .reduce<Promise<Record<string, number>>>(async (promiseSoFar, {_sid}) => {
-            const soFar = await promiseSoFar;
-            log.info(
-              `Following headCount update, dequeuing application with _sid=${chalkString(
-                _sid
-              )} for mission=${chalkString(_id)}`
-            );
-            const {result} = await applicationModel.updateBySid(_sid, {
-              $set: {clientStatus: status === 'scheduled' ? 'scheduled' : 'accepted'}
-            });
-            await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: _sid});
-            soFar[_sid] = result.ok;
-            return soFar;
-          }, Promise.resolve({}));
-        soFar[_sid] = Object.keys(ops).length;
-      }
-      return soFar;
-    }, Promise.resolve({}));
+        const activeApplications = applications.filter(({status}) => ['accepted', 'confirmed'].includes(status!));
+        const queuedApplications = applications.filter(({status}) => status === 'queued');
+        const availableCount = headCount - activeApplications.length;
+        if (availableCount > 0 && queuedApplications.length > 0) {
+          log.info(
+            `Following headCount update, ${chalkNumber(
+              availableCount
+            )}-application(s) can be dequeued for mission=${chalkString(_sid)}`
+          );
+          const ops = await queuedApplications
+            .slice(0, availableCount)
+            .reduce<Promise<Record<string, number>>>(async (promiseSoFar, {_sid}) => {
+              const soFar = await promiseSoFar;
+              log.info(
+                `Following headCount update, dequeuing application with _sid=${chalkString(
+                  _sid
+                )} for mission=${chalkString(_id)}`
+              );
+              const updatedBy = $set.updatedBy || missionUpdatedBy;
+              const {result} = await applicationModel.updateBySid(_sid, {
+                $set: {clientStatus: status === 'scheduled' ? 'scheduled' : 'accepted', updatedBy}
+              });
+              await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: _sid});
+              soFar[_sid] = result.ok;
+              return soFar;
+            }, Promise.resolve({}));
+          soFar[_sid] = Object.keys(ops).length;
+        }
+        return soFar;
+      },
+      Promise.resolve({})
+    );
   });
 
   // Cascade deletion to applications & providers
