@@ -107,7 +107,7 @@ router.get(
     res.header('content-type', 'application/pdf');
     res.header(
       'content-disposition',
-      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+      `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`
     );
     stream.pipe(res);
   })
@@ -156,7 +156,7 @@ router.get(
     res.header('content-type', 'application/pdf');
     res.header(
       'content-disposition',
-      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+      `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`
     );
     stream.pipe(res);
   })
