@@ -19,6 +19,7 @@ import templates from 'src/templates';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 import {parse} from 'url';
 import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
+import {storageClient} from 'src/api/storage';
 
 const router: Router = createRouter();
 export default router;
@@ -141,6 +142,9 @@ router.get(
       throw createError(404);
     }
     const parsed = parse(invoice.file);
-    res.redirect(`${JOONCA_STORAGE_ENDPOINT}/files/contents/${parsed.pathname}`);
+    const stream = await storageClient.stream(`files/contents/${parsed.pathname}`);
+    res.header('Content-Type', 'application/pdf');
+    res.header('Content-Disposition', `attachment; filename=invoice_${invoiceSid}.pdf`);
+    stream.pipe(res);
   })
 );
