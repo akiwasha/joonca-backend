@@ -14,6 +14,7 @@ import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
   fetchApplications,
+  fetchEnrollments,
   fetchPastMissions,
   getInvoice,
   getMission,
@@ -183,30 +184,36 @@ export const guardMissionDeadlines = async (job: Job) => {
     population: {organization: {name: 1, contactEmail: 1}}
   });
 
+  log.info(`Fetched ${pastMissions.length}-length past missions`);
+
   const terminatedMissions = await pastMissions.reduce(async (promiseSoFar: Promise<AnyObject>, mission: AnyObject) => {
     const soFar = await promiseSoFar;
     const {_id: missionId, _sid: missionSid, status: missionStatus} = mission;
+
     if (missionStatus === 'published') {
       // @NOTE the mission was never scheduled, we can terminate it
-      log.info(`About to terminate mission="${missionSid}" with missionStatus="${missionStatus}"`);
+      log.info(`About to terminate un-scheduled mission="${missionSid}" with missionStatus="${missionStatus}"`);
       soFar[missionSid] = await terminateMission(missionSid);
       return soFar;
-    }
-    if (missionStatus === 'scheduled') {
+    } else if (missionStatus === 'scheduled') {
       // @NOTE the mission was scheduled, we should wait (how many days??)
       // We can already terminate non-closed and confirmed applications to cleanup
-      const nonConfirmedApplications = await fetchApplications({
-        filter: {mission: missionId, isClosed: false},
+
+      const missionEnrollments = await fetchEnrollments({
+        filter: {mission: missionId},
         // filter: {mission: missionId, $or: [{isClosed: false}, {workerStatus: 'confirmed'}]},
-        projection: {_sid: 1, status: 1}
+        projection: {_sid: 1, status: 1, isClosed: 1}
       });
-      await nonConfirmedApplications.reduce(async (promiseSoFar: Promise<AnyObject>, application: AnyObject) => {
-        const soFar = await promiseSoFar;
-        const {_sid: applicationSid, status: applicationStatus} = application;
-        log.info(`About to terminate application="${applicationSid}" with applicationStatus="${applicationStatus}"`);
-        soFar[applicationSid] = await terminateApplication(applicationSid);
+      log.info(`Fetched ${missionEnrollments.length}-length related enrollments`);
+      if (!missionEnrollments.length) {
+        log.info(
+          `About to terminate scheduled without enrollments mission="${missionSid}" with missionStatus="${missionStatus}"`
+        );
+        soFar[missionSid] = await terminateMission(missionSid);
         return soFar;
-      }, Promise.resolve({}));
+      }
+      log.info(`Found ${missionEnrollments.length}-length existing enrollments`);
+      console.dir({missionEnrollments});
 
       return soFar;
     }

@@ -208,13 +208,21 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       if (isDraft) {
         throw createError(400, 'Mission is still a draft');
       }
-      if (status !== 'published') {
-        throw createError(400, 'Mission must be published to be terminated');
+      if (!['published', 'scheduled'].includes(status!)) {
+        throw createError(400, 'Mission must be published/scheduled to be terminated');
+      }
+      const missionEnrollments = await enrollmentModel.findMany(
+        {mission: mission._id},
+        {projection: {_id: 1, status: 1, isClosed: 1}}
+      );
+      if (missionEnrollments.length) {
+        console.dir({missionEnrollments});
+        throw createError(400, 'Mission must not have open enrollments to be terminated');
       }
       const nextStatus = 'terminated';
       // First let's terminate the mission.
       const {value: updatedValue} = await missionModel.findOneAndUpdate(
-        {_sid: missionSid, isDraft: false, isClosed: false, status: 'published'},
+        {_sid: missionSid, isDraft, isClosed, status},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );

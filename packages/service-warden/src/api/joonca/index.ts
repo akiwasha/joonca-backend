@@ -1,4 +1,4 @@
-import type {Mission, Populated, Timesheet, Worker} from '@joonca/typings';
+import type {Application, Enrollment, Mission, Populated, Timesheet, Worker} from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
@@ -59,9 +59,14 @@ export const terminateMission = async (sid: string): Promise<UnknownBody> => {
   return body;
 };
 
-export const fetchApplications = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
+export const fetchApplications = async (queryParams: QueryParams = {}): Promise<Application[]> => {
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>('applications', {searchParams});
+  const {body} = await client.get<Application[]>('applications', {searchParams});
+  return body;
+};
+export const fetchEnrollments = async (queryParams: QueryParams = {}): Promise<Enrollment[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Enrollment[]>('enrollments', {searchParams});
   return body;
 };
 

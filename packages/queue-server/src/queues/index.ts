@@ -43,9 +43,9 @@ export const start = async () => {
   if (!IS_DEV) {
     wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   }
-  // if (IS_DEV) {
-  //   wardenQueue.add('guardMissionDeadlines', {});
-  // }
+  if (IS_DEV) {
+    wardenQueue.add('guardMissionDeadlines', {});
+  }
 };
 
 export const stop = async () => {
