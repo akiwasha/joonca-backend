@@ -100,8 +100,13 @@ router.get(
     if (!invoice) {
       throw createError(404);
     }
+    const {number, amount} = invoice;
     const parsed = parse(invoice.file);
-    res.redirect(`${JOONCA_STORAGE_ENDPOINT}/files/contents/${parsed.pathname}`);
+    const stream = await storageClient.stream(`files/contents/${parsed.pathname}`);
+    const filename = `${number.slice(0, 6)} - ${number.slice(6)} - ${amount}€.pdf`;
+    res.header('content-type', 'application/pdf');
+    res.header('content-disposition', `attachment; filename=${encodeURIComponent(filename)}`);
+    stream.pipe(res);
   })
 );
 
@@ -132,7 +137,7 @@ createResource('Invoice', {
 
 router.get(
   '/invoices/:_sid/download',
-  compose([requireAdminUser]),
+  requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Invoice = db.model('Invoice');
@@ -141,10 +146,12 @@ router.get(
     if (!invoice) {
       throw createError(404);
     }
+    const {number, amount} = invoice;
     const parsed = parse(invoice.file);
     const stream = await storageClient.stream(`files/contents/${parsed.pathname}`);
-    res.header('Content-Type', 'application/pdf');
-    res.header('Content-Disposition', `attachment; filename=invoice_${invoiceSid}.pdf`);
+    const filename = `${number.slice(0, 6)} - ${number.slice(6)} - ${amount}€.pdf`;
+    res.header('content-type', 'application/pdf');
+    res.header('content-disposition', `attachment; filename=${encodeURIComponent(filename)}`);
     stream.pipe(res);
   })
 );
