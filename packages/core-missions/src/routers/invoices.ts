@@ -105,7 +105,10 @@ router.get(
     const stream = await storageClient.stream(`files/contents/${parsed.pathname}`);
     const filename = `${number.slice(0, 6)} - ${number.slice(6)} - ${amount}€.pdf`;
     res.header('content-type', 'application/pdf');
-    res.header('content-disposition', `attachment; filename=${encodeURIComponent(filename)}`);
+    res.header(
+      'content-disposition',
+      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+    );
     stream.pipe(res);
   })
 );
@@ -151,7 +154,10 @@ router.get(
     const stream = await storageClient.stream(`files/contents/${parsed.pathname}`);
     const filename = `${number.slice(0, 6)} - ${number.slice(6)} - ${amount}€.pdf`;
     res.header('content-type', 'application/pdf');
-    res.header('content-disposition', `attachment; filename=${encodeURIComponent(filename)}`);
+    res.header(
+      'content-disposition',
+      `attachment; filename="${filename}"; filename*=UTF-8''${encodeURIComponent(filename)}`
+    );
     stream.pipe(res);
   })
 );
