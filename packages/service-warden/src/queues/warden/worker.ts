@@ -206,15 +206,14 @@ export const guardMissionDeadlines = async (job: Job) => {
       });
       log.info(`Fetched ${missionEnrollments.length}-length related enrollments`);
       if (!missionEnrollments.length) {
-        log.info(
-          `About to terminate scheduled without enrollments mission="${missionSid}" with missionStatus="${missionStatus}"`
-        );
+        log.info(`About to terminate scheduled mission="${missionSid}" with no enrollments`);
         soFar[missionSid] = await terminateMission(missionSid);
         return soFar;
       }
-      log.info(`Found ${missionEnrollments.length}-length existing enrollments`);
-      console.dir({missionEnrollments});
-
+      log.info(
+        `Skip termination of scheduled mission="${missionSid}" due ${missionEnrollments.length}-length existing enrollments`
+      );
+      // console.dir({missionEnrollments});
       return soFar;
     }
     return soFar;
