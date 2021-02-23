@@ -128,11 +128,20 @@ export const castIvalisOrderAsMission = async (order: IvalisOrder) => {
     }
     status = 'draft'; // revert to draft status
     place = {
-      name: '75000 Paris, France',
+      // id: '',
+      address: '75000 Paris',
+      // streetNumber: '167',
+      // route: 'Boulevard Victor Hugo',
       postalCode: '75000',
-      country: 'France',
       locality: 'Paris',
-      location: {type: 'Point', coordinates: [0, 0]}
+      country: 'France',
+      location: {
+        type: 'Point',
+        coordinates: [0, 0]
+      },
+      provider: 'none',
+      query: placeQuery
+      // name: 'E.Leclerc CLICHY'
     };
   }
 
