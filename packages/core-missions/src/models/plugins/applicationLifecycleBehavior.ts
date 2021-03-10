@@ -345,12 +345,15 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       );
       // Fetch and check application
       const application = await checkApplicationBySid(applicationSid);
-      const {_id: applicationId, clientStatus, workerStatus} = application;
-      // Check statuts
+      const {_id: applicationId, isClosed, clientStatus, workerStatus} = application;
+      // Check required statuses
+      if (!isClosed) {
+        throw createError(412, `Can't reject an open application`);
+      }
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
       }
-      if (!['pending', 'reviewing', 'accepted'].includes(clientStatus!)) {
+      if (!['pending', 'reviewing', 'accepted', 'queued', 'scheduled'].includes(clientStatus!)) {
         throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
       }
       const nextStatus = 'rejected';
