@@ -26,12 +26,17 @@ export const start = async () => {
   // warden
   wardenQueue.defaultProcess('*', 1);
 
-  // if (IS_DEV) {
-  //   ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
-  //     recordId: 'a0K1p00000eUL15EAG',
-  //     notificationIds: ['a0F0800000McvwvEAB']
-  //   });
-  // }
+  if (IS_DEV) {
+    // ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
+    //   recordId: 'a0K1p00000eUL15EAG',
+    //   notificationIds: ['a0F0800000McvwvEAB']
+    // });
+    ivalisOrdersQueues.add('createMissionFromIvalisOrder', {
+      recordId: 'a0K0800000fJO63EAG',
+      notificationIds: []
+    });
+    ivalisOrdersQueues.defaultProcess('*', 1);
+  }
 
   // ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
   // ivalisOrdersQueues.add('rebuildMissionDetailsFromIvalis', {});

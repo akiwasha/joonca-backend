@@ -20,7 +20,7 @@
     "@joonca/utils-logger": "1.3.0",
     "@joonca/utils-queues": "1.3.0",
     "dayjs": "^1.9.4",
-    "got": "^11.8.0",
+    "got": "^11.8.2",
     "lodash": "^4.17.20"
   },
   "devDependencies": {

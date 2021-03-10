@@ -7,9 +7,6 @@
   "main": "lib/index.js",
   "module": "src/index.ts",
   "typings": "src/index",
-  "bin": {
-    "bridge-ivalis": "lib/bin/index.ts"
-  },
   "scripts": {
     "start": "babel-node src/bin/index.ts",
     "build": "babel --source-maps --extensions .js,.ts --out-dir lib/ --ignore **/__tests__ src/",
@@ -22,7 +19,7 @@
     "@joonca/utils-logger": "1.3.0",
     "@joonca/utils-maps": "1.3.0",
     "@joonca/utils-queues": "1.3.0",
-    "got": "^11.8.0",
+    "got": "^11.8.2",
     "lodash": "^4.17.20"
   },
   "devDependencies": {
