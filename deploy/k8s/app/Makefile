@@ -39,7 +39,8 @@ context:
 logs:
 	kubetail \
 		--selector app.kubernetes.io/instance=$(RELEASE) \
-		--namespace $(KUBE_NAMESPACE)
+		--namespace $(KUBE_NAMESPACE) \
+		--since 30m
 
 ## CI
 
