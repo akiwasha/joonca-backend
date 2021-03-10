@@ -107,6 +107,47 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
 
       return {ok: 1, n: 1};
     },
+    // @NOTE A worker is archiving a closed enrollment for a mission
+    workerArchive: async (enrollmentSid: string, user: Populated<User>) => {
+      assert(enrollmentSid, 'Missing required `enrollmentSid`');
+      const {username} = user;
+      assert(user.worker, 'Missing required `user.worker`');
+      const {_id: workerId} = user.worker;
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) is archiving enrollment=${chalkString(enrollmentSid)}`
+      );
+      // Fetch and check enrollment
+      const enrollment = await enrollmentModel.findOne(
+        {_sid: enrollmentSid},
+        {population: {mission: MISSION_QUERY_PROJECTION}}
+      );
+      if (!enrollment) {
+        throw createError(404);
+      }
+      const {_id: enrollmentId, isClosed} = enrollment;
+      // Check required statuses
+      if (!isClosed) {
+        throw createError(412, `Can't archive an open enrollment`);
+      }
+      // Perform operation
+      const {result} = await enrollmentModel.updateOne(
+        {_id: enrollmentId, isClosed: true},
+        {
+          $set: {isArchivedByWorker: true}
+        }
+      );
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `Worker with id=${chalkString(workerId)} (user.username=${chalkString(
+          username
+        )}) has archived its enrollment=${chalkString(enrollmentSid)}`
+      );
+      return {ok: 1, n: 1};
+    },
     clientCancel: async (
       enrollmentSid: ShortId,
       user: Pick<Populated<User>, '_id' | 'username' | 'client'>
