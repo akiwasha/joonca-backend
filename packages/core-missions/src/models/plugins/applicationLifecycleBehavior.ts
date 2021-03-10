@@ -347,8 +347,8 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       const application = await checkApplicationBySid(applicationSid);
       const {_id: applicationId, isClosed, clientStatus, workerStatus} = application;
       // Check required statuses
-      if (!isClosed) {
-        throw createError(412, `Can't reject an open application`);
+      if (isClosed) {
+        throw createError(412, `Can't reject a closed application`);
       }
       if (workerStatus !== 'applying') {
         throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
