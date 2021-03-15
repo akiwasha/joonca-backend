@@ -15,15 +15,18 @@ import scheduledMission from './scheduledMission.mjml';
 // @ts-ignore
 import rescheduledMission from './rescheduledMission.mjml';
 // @ts-ignore
+import revertedApplication from './revertedApplication.mjml';
+// @ts-ignore
 import submittedTimesheet from './submittedTimesheet.mjml';
 
 export default {
-  cancelledMission: template(cancelledMission),
   acceptedApplication: template(acceptedApplication),
+  cancelledMission: template(cancelledMission),
   queuedApplication: template(queuedApplication),
   rejectedApplication: template(rejectedApplication),
+  rescheduledMission: template(rescheduledMission),
+  revertedApplication: template(revertedApplication),
   scheduledApplication: template(scheduledApplication),
   scheduledMission: template(scheduledMission),
-  rescheduledMission: template(rescheduledMission),
   submittedTimesheet: template(submittedTimesheet)
 };

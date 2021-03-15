@@ -4,8 +4,8 @@ import {
   ApplicationClientStatus,
   ApplicationStatus,
   ApplicationStatusHistoryItem,
-  ApplicationWorkerStatus,
-  UserRole
+  ApplicationStatusPluginProps,
+  ApplicationWorkerStatus
 } from '@joonca/typings';
 import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 
@@ -46,24 +46,7 @@ export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHis
 };
 
 // Actual plugin schema
-
-export type ApplicationSchemaStatusProps = {
-  // Global status
-  status: ApplicationStatus;
-  statusDate: Date;
-  statusRole: UserRole;
-  statusHistory: Array<ApplicationStatusHistoryItem>;
-  // Worker status
-  workerStatus: ApplicationWorkerStatus;
-  workerStatusDate: Date;
-  // Client status
-  clientStatus: ApplicationClientStatus;
-  clientStatusDate: Date;
-  // Pseudo-Virtuals
-  isClosed: boolean;
-};
-
-const schemaProps: JsonSchemaProperties<ApplicationSchemaStatusProps> = {
+const schemaProps: JsonSchemaProperties<ApplicationStatusPluginProps> = {
   // Global status
   status: {bsonType: 'string', required: true, enum: APPLICATION_STATUS_ENUM, default: APPLICATION_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: () => new Date()},
@@ -85,6 +68,7 @@ const schemaProps: JsonSchemaProperties<ApplicationSchemaStatusProps> = {
     default: APPLICATION_CLIENT_DEFAULT_STATUS
   },
   clientStatusDate: {bsonType: 'date', required: true, default: () => new Date()},
+  clientStatusDeadline: {bsonType: 'date', required: false},
   // Pseudo-Virtuals
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };

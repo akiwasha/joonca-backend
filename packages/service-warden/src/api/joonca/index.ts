@@ -76,6 +76,12 @@ export const terminateApplication = async (sid: string): Promise<UnknownBody> =>
   return body;
 };
 
+export const revertApplication = async (sid: string): Promise<UnknownBody> => {
+  assert(sid);
+  const {body} = await client.post<UnknownBody>(`applications/${sid}/revert`, {json: {}});
+  return body;
+};
+
 export const getWorker = async (sid: string, queryParams: QueryParams = {}): Promise<Worker> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);

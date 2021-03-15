@@ -503,7 +503,7 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature non retenue.';
-  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
+  const text = `Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
 
   const templateOutput = templates.worker.rejectedApplication({firstName, lastName, locality, postalCode, startDate});
   const html = await mjml(templateOutput).html;
@@ -524,6 +524,66 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
     const to = devices.map((device) => device.notifications.userId);
     const route = `/applications/${applicationSid}`;
     log.info(`Sending an rejectedApplication notification to userIds=${chalkStringArray(to)}`);
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text},
+      collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
+      data: {route}
+    });
+  }
+
+  return {ok: 1};
+};
+
+export const notifyWorkerAboutRevertedApplication = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {applicationSid} = data;
+
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+  const application = await getApplication(applicationSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {clientStatus} = application;
+  if (clientStatus !== 'pending') {
+    log.warn(
+      `Client status for application=${chalkString(applicationSid)} is not pending anymore, clientStatus=${chalkString(
+        clientStatus
+      )} instead`
+    );
+    return {ok: 0};
+  }
+
+  const {mission, user} = application;
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
+
+  const subject = '😭 Candidature déprogrammée.';
+  const text = `Sans réponse de ta part dans les temps, ta candidature pour la mission se déroulant à <strong>${locality} (${postalCode}) à partir du ${startDate}</strong> a été déprogrammée.`;
+
+  const templateOutput = templates.worker.revertedApplication({firstName, lastName, locality, postalCode, startDate});
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an revertedApplication notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map((device) => device.notifications.userId);
+    const route = `/applications/${applicationSid}`;
+    log.info(`Sending an revertedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
@@ -563,7 +623,7 @@ export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature annulée.';
-  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée automatiquement...`;
+  const text = `Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée automatiquement...`;
 
   const templateOutput = templates.worker.terminatedApplication({firstName, lastName, locality, postalCode, startDate});
   const html = await mjml(templateOutput).html;

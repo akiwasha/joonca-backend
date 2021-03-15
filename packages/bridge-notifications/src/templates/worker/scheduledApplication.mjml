@@ -46,7 +46,7 @@
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Ta candidature a été acceptée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
-          <mj-text color="#637381" font-size="16px">La mission étant déjà programmée par la client, tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
+          <mj-text color="#637381" font-size="16px">La mission étant déjà programmée par le client, <strong>tu as désormais 48h pour répondre</strong> à ce dernier en te rendant sur l'application mobile, où tu pourras, au choix:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
               <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>

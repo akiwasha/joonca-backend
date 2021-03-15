@@ -240,6 +240,18 @@ router.post(
   })
 );
 
+router.post(
+  ['/applications/:_sid/revert', '/missions/:mission/applications/:_sid/revert'],
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid: applicationSid} = req.params;
+    const result = await Application.revert(applicationSid, req.user);
+    res.json(result);
+  })
+);
+
 // Client resource
 
 createResource('Application', {

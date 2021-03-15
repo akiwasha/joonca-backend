@@ -370,6 +370,42 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       await notificationsQueue.add('notifyWorkerAboutRejectedApplication', {applicationSid: application._sid});
       return {ok: 1, n: 1};
     },
+    // @NOTE A scheduled unresponsive application is reverted to "pending" status
+    revert: async (applicationSid: string, user: WithId<User>) => {
+      assert(applicationSid, 'Missing required `applicationSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is reverting application=${chalkString(applicationSid)}`
+      );
+      // Fetch and check application
+      const application = await checkApplicationBySid(applicationSid);
+      const {_id: applicationId, isClosed, clientStatus, workerStatus} = application;
+      // Check required statuses
+      if (isClosed) {
+        throw createError(412, `Can't revert a closed application`);
+      }
+      if (!['applying'].includes(workerStatus!)) {
+        throw createError(412, `Unhandled workerStatus="${workerStatus}"`);
+      }
+      if (!['scheduled'].includes(clientStatus!)) {
+        throw createError(412, `Unhandled clientStatus="${clientStatus}"`);
+      }
+      const nextStatus = 'pending';
+      // Perform operation
+      const {result} = await setClientStatus({_id: applicationId!, clientStatus, workerStatus}, nextStatus, userId);
+      if (!result.n) {
+        throw createError(412);
+      }
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) has reverted application=${chalkString(applicationSid)}`
+      );
+      await notificationsQueue.add('notifyWorkerAboutRevertedApplication', {applicationSid: application._sid});
+      return {ok: 1, n: 1};
+    },
     // Application is terminated due to being unscheduled and past
     terminate: async (applicationSid: string, user: User) => {
       assert(applicationSid, 'Missing required `applicationSid`');

@@ -20,6 +20,7 @@ import {
   getMission,
   getTimesheet,
   getWorker,
+  revertApplication,
   terminateApplication,
   terminateMission,
   updateInvoice,
@@ -37,6 +38,7 @@ import {
 } from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 import to from 'await-to-ts';
+import {Application} from '@joonca/typings';
 // import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
@@ -223,6 +225,41 @@ export const guardMissionDeadlines = async (job: Job) => {
   return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
 };
 
+export const guardApplicationDeadlines = async (job: Job) => {
+  // const {id, name, data, queue} = job;
+
+  const scheduledApplications = await fetchApplications({
+    filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
+    projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, clientStatusDeadline: 1}
+  });
+
+  log.info(`Fetched ${scheduledApplications.length}-length sscheduled applications`);
+
+  const currentDate = new Date();
+  const revertedApplications = await scheduledApplications.reduce(
+    async (promiseSoFar: Promise<AnyObject>, application: Application) => {
+      const soFar = await promiseSoFar;
+      const {_id: applicationId, _sid: applicationSid, clientStatus, clientStatusDate} = application;
+      const clientStatusDeadline =
+        application.clientStatusDeadline || new Date(new Date(clientStatusDate!).getTime() + 2 * 864e5);
+
+      if (clientStatusDeadline > currentDate) {
+        // @NOTE the mission was never scheduled, we can terminate it
+        log.info(
+          `About to revert unresponsive scheduled application="${applicationSid}" with clientStatus="${clientStatus}"`
+        );
+        soFar[applicationSid] = await revertApplication(applicationSid);
+        return soFar;
+      }
+      return soFar;
+    },
+    Promise.resolve({})
+  );
+
+  const revertedApplicationSids = Object.keys(revertedApplications);
+  return {ok: 1, n: revertedApplicationSids.length, result: revertedApplicationSids};
+};
+
 export const geocodeIvalisMissionPlace = async (job: Job) => {
   const {id, name: jobName, data} = job;
   const {missionSid} = data;
@@ -383,6 +420,11 @@ export default async (job: Job, done: DoneCallback) => {
     switch (name) {
       case 'guardMissionDeadlines': {
         const res = await guardMissionDeadlines(job);
+        done(null, res);
+        break;
+      }
+      case 'guardApplicationDeadlines': {
+        const res = await guardApplicationDeadlines(job);
         done(null, res);
         break;
       }

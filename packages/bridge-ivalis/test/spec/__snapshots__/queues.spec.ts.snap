@@ -63,6 +63,15 @@ Array [
 ]
 `;
 
+exports[`workersQueue should handle a "createTimesheetFromIvalis" job with a missing timesheet 2`] = `
+Array [
+  "ok",
+  "n",
+  "_id",
+  "_sid",
+]
+`;
+
 exports[`workersQueue should handle a "enrollWorkerToIvalisOrder" job 1`] = `
 Array [
   "ok",

@@ -25,6 +25,7 @@ export type ApplicationStatusPluginProps = {
   statusRole?: UserRole;
   clientStatus?: ApplicationClientStatus;
   clientStatusDate?: DateLike;
+  clientStatusDeadline?: DateLike;
   workerStatus?: ApplicationWorkerStatus;
   workerStatusDate?: DateLike;
   statusHistory?: ApplicationStatusHistoryItem[];
