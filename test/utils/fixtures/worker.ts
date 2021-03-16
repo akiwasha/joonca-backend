@@ -169,7 +169,7 @@ export const worker_olouvignes = {
   },
   bankAccount: {
     holder: 'Olivier Louvignes',
-    iban: 'FR7640618800000000000000000',
+    iban: 'FR5310096000507695734824F36',
     bic: 'BOUSFRPPXXX'
   }
 };

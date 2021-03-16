@@ -25,6 +25,7 @@ Object {
   "ofVariableDuration": true,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
+    "address": "75000 Paris",
     "country": "France",
     "locality": "Paris",
     "location": Object {
@@ -34,8 +35,8 @@ Object {
       ],
       "type": "Point",
     },
-    "name": "75000 Paris, France",
     "postalCode": "75000",
+    "provider": "none",
     "query": "SEPHORA SAINT MALO, C.C. Carrefour La Madeleine - avenue de la Flaudais, 35400 SAINT-MALO, FRANCE",
   },
   "placeDetails": "Venir en tongs",
@@ -80,6 +81,7 @@ Object {
   "ofVariableDuration": true,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
+    "address": "75000 Paris",
     "country": "France",
     "locality": "Paris",
     "location": Object {
@@ -89,8 +91,8 @@ Object {
       ],
       "type": "Point",
     },
-    "name": "75000 Paris, France",
     "postalCode": "75000",
+    "provider": "none",
     "query": "BURTON COLMAR, 27, RUE DES BOULANGERS, 68000 COLMAR, FRANCE",
   },
   "placeDetails": "",
@@ -135,6 +137,7 @@ Object {
   "ofVariableDuration": true,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
+    "address": "75000 Paris",
     "country": "France",
     "locality": "Paris",
     "location": Object {
@@ -144,8 +147,8 @@ Object {
       ],
       "type": "Point",
     },
-    "name": "75000 Paris, France",
     "postalCode": "75000",
+    "provider": "none",
     "query": "LEROY MERLIN NANCY NORD, 35 ROUTE DE FROUARD, 54250 CHAMPIGNEULLES, FRANCE",
   },
   "placeDetails": "Chaussures de sécurité obligatoire",
@@ -190,6 +193,7 @@ Object {
   "ofVariableDuration": true,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
+    "address": "75000 Paris",
     "country": "France",
     "locality": "Paris",
     "location": Object {
@@ -199,8 +203,8 @@ Object {
       ],
       "type": "Point",
     },
-    "name": "75000 Paris, France",
     "postalCode": "75000",
+    "provider": "none",
     "query": "AUCHAN ROISSY, Rue des Buissons, 95700 ROISSY EN FRANCE, FRANCE",
   },
   "placeDetails": "",
@@ -245,6 +249,7 @@ Object {
   "ofVariableDuration": true,
   "organization": "5c4ac9bc0405f793cf059a65",
   "place": Object {
+    "address": "75000 Paris",
     "country": "France",
     "locality": "Paris",
     "location": Object {
@@ -254,8 +259,8 @@ Object {
       ],
       "type": "Point",
     },
-    "name": "75000 Paris, France",
     "postalCode": "75000",
+    "provider": "none",
     "query": "MR BRICOLAGE ANET, ZAC DU DEBUCHER, 28260 ANET, FRANCE",
   },
   "placeDetails": "",
