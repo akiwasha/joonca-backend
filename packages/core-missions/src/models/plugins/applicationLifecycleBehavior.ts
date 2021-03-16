@@ -35,7 +35,7 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
   const missionModel = applicationModel.otherModel<Mission>('Mission');
   const enrollmentModel = applicationModel.otherModel<Enrollment>('Enrollment');
 
-  const validateMission = (mission: Mission | null, {checkEnrollmentDate = false} = {}): void => {
+  const validateMission = (mission: Mission | null, {checkEnrollmentDeadline = true} = {}): void => {
     // Missing?
     if (!mission) {
       throw createError(404, 'Mission not found');
@@ -46,10 +46,12 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       throw createError(400, 'Mission is closed');
     }
     // Deadline?
-    const {enrollmentDeadline} = mission;
-    const currentDate = createUTCDate();
-    if (enrollmentDeadline && currentDate.getTime() > enrollmentDeadline.getTime()) {
-      throw createError(400, 'Enrollment deadline passed');
+    if (checkEnrollmentDeadline) {
+      const {enrollmentDeadline} = mission;
+      const currentDate = createUTCDate();
+      if (enrollmentDeadline && currentDate.getTime() > enrollmentDeadline.getTime()) {
+        throw createError(400, 'Enrollment deadline passed');
+      }
     }
   };
 
@@ -65,13 +67,16 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
     }
   };
 
-  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDate = false} = {}): Promise<Mission> => {
+  const checkMissionBySid = async (missionSid: string, {checkEnrollmentDeadline = true} = {}): Promise<Mission> => {
     const mission = await missionModel.findOne({_sid: missionSid}, {projection: MISSION_QUERY_PROJECTION});
-    validateMission(mission, {checkEnrollmentDate});
+    validateMission(mission, {checkEnrollmentDeadline});
     return mission!;
   };
 
-  const checkApplicationBySid = async (applicationSid: string): Promise<Populated<Application>> => {
+  const checkApplicationBySid = async (
+    applicationSid: string,
+    {checkEnrollmentDeadline = true} = {}
+  ): Promise<Populated<Application>> => {
     const application = await applicationModel.findOne<Populated<Application>>(
       {_sid: applicationSid},
       {population: {mission: MISSION_QUERY_PROJECTION}}
@@ -79,7 +84,7 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
     // Check if not missing nor closed
     validateApplication(application);
     // Check if not missing nor closed nor deadline passed
-    validateMission(application!.mission);
+    validateMission(application!.mission, {checkEnrollmentDeadline});
     return application!;
   };
 
@@ -380,7 +385,13 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
         )}) is reverting application=${chalkString(applicationSid)}`
       );
       // Fetch and check application
-      const application = await checkApplicationBySid(applicationSid);
+      const application = await applicationModel.findOne(
+        {_sid: applicationSid},
+        {projection: {_id: 1, _sid: 1, isClosed: 1, clientStatus: 1, workerStatus: 1}}
+      );
+      if (!application) {
+        throw createError(404);
+      }
       const {_id: applicationId, isClosed, clientStatus, workerStatus} = application;
       // Check required statuses
       if (isClosed) {
@@ -419,7 +430,7 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       // @TODO Use session?
       const application = await applicationModel.findOne(
         {_sid: applicationSid},
-        {projection: {_id: 1, status: 1, isClosed: 1}}
+        {projection: {_id: 1, _sid: 1, isClosed: 1, clientStatus: 1}}
       );
       if (!application) {
         throw createError(404);
