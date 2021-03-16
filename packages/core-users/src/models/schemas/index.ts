@@ -264,7 +264,7 @@ export const bankAccountSchema = {
     holder: {bsonType: 'string', required: true},
     iban: {
       bsonType: 'string',
-      pattern: IBAN_REGEX,
+      pattern: IBAN_REGEX.toString(),
       required: true,
       validate: [validateIbanChecksum, 'invalid iban checksum']
     },
