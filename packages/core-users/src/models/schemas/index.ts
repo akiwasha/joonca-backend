@@ -239,12 +239,35 @@ export const legalIdentitySchema = {
   }
 };
 
+const IBAN_REGEX = /^([A-Z]{2})([0-9]{2})([A-Z0-9]{9,30})$/;
+
+const validateIbanChecksum = (iban: string): boolean => {
+  const sanitizedIban = iban.replace(/[^A-Z0-9]+/gi, '').toUpperCase();
+  const matches = sanitizedIban.match(/^([A-Z]{2})([0-9]{2})([A-Z0-9]{9,30})$/);
+  if (!matches) {
+    return false;
+  }
+  // Replace upper-case characters by numbers from 10 to 35
+  const numberedIban = (matches[3] + matches[1] + matches[2]).replace(/[A-Z]/g, (ch) =>
+    (ch.charCodeAt(0) - 55).toString()
+  );
+  // The resulting number would be to long for javascript to handle without loosing precision.
+  // so the trick is to chop the string up in smaller parts.
+  const mod97 = numberedIban.match(/\d{1,7}/g)!.reduce<number>((total, curr) => Number(total + curr) % 97, 0);
+  return mod97 === 1;
+};
+
 export const bankAccountSchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
     holder: {bsonType: 'string', required: true},
-    iban: {bsonType: 'string', pattern: '^(FR)([0-9]{2})([0-9]{5})([0-9]{5})([A-Z0-9]{11})([0-9]{2})$', required: true},
+    iban: {
+      bsonType: 'string',
+      pattern: IBAN_REGEX,
+      required: true,
+      validate: [validateIbanChecksum, 'invalid iban checksum']
+    },
     bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z0-9]{2})([A-Z0-9]{3})?$'}
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   }
