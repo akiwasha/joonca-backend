@@ -240,6 +240,7 @@ export const legalIdentitySchema = {
 };
 
 const IBAN_REGEX = /^([A-Z]{2})([0-9]{2})([A-Z0-9]{9,30})$/;
+const BIC_REGEX = /^([A-Z]{4})([A-Z]{2})([A-Z0-9]{2})([A-Z0-9]{3})?$/;
 
 const validateIbanChecksum = (iban: string): boolean => {
   const sanitizedIban = iban.replace(/[^A-Z0-9]+/gi, '').toUpperCase();
@@ -268,7 +269,7 @@ export const bankAccountSchema = {
       required: true,
       validate: [validateIbanChecksum, 'invalid iban checksum']
     },
-    bic: {bsonType: 'string', pattern: '^([A-Z]{4})(FR)([A-Z0-9]{2})([A-Z0-9]{3})?$'}
+    bic: {bsonType: 'string', pattern: BIC_REGEX.toString().slice(1, -1)}
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
   }
 };
