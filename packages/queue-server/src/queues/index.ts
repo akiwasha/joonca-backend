@@ -12,8 +12,6 @@ import {wardenQueue} from '@joonca/service-warden';
 import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
-  // bridge-notifications
-  notificationsQueue.defaultProcess('*', 1);
   // bridge-ivalis
   if (IS_PROD) {
     ivalisNotificationsQueue.defaultProcess('*', 1);
@@ -23,10 +21,8 @@ export const start = async () => {
     ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
   }
 
-  // warden
-  wardenQueue.defaultProcess('*', 1);
-
   if (IS_DEV) {
+    ivalisOrdersQueues.defaultProcess('*', 1);
     // ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
     //   recordId: 'a0K1p00000eUL15EAG',
     //   notificationIds: ['a0F0800000McvwvEAB']
@@ -35,20 +31,22 @@ export const start = async () => {
     //   recordId: 'a0K0800000fJO63EAG',
     //   notificationIds: []
     // });
-    ivalisOrdersQueues.defaultProcess('*', 1);
   }
 
-  // ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
-  // ivalisOrdersQueues.add('rebuildMissionDetailsFromIvalis', {});
-  // if (IS_DEV) {
-  //   ivalisNotificationsQueue.add('fetchIvalisNotifications', {});
-  // }
+  // bridge-notifications
+  if (IS_PROD) {
+    notificationsQueue.defaultProcess('*', 1);
+  }
 
-  await wardenQueue.cleanRepeatableJobs();
-  if (!IS_DEV) {
+  // service-warden
+  if (IS_PROD) {
+    wardenQueue.defaultProcess('*', 1);
+    await wardenQueue.cleanRepeatableJobs();
     wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
+    wardenQueue.add('guardApplicationDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   }
   if (IS_DEV) {
+    wardenQueue.defaultProcess('*', 1);
     // wardenQueue.add('guardMissionDeadlines', {});
     wardenQueue.add('guardApplicationDeadlines', {});
   }
