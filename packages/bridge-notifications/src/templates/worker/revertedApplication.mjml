@@ -47,7 +47,7 @@
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">Sans réponse de ta part dans les temps, ta candidature pour la mission se déroulant à <strong>${locality} (${postalCode}) à partir du ${startDate}</strong> a été déprogrammée.</mj-text>
           <mj-text color="#637381" font-size="16px">🤝 Une réponse rapide (sous 48h) est nécessaire pour le client afin de lui permettre de s'organiser.</mj-text>
-          <mj-text color="#637381" font-size="16px">Ta candidature est donc désormais à nouveau en attente d'acceptation par le client, en fonction des besoins, il est possible que ce dernier l'acceptes à nouveau.</mj-text>
+          <mj-text color="#637381" font-size="16px">Ta candidature est donc désormais à nouveau en attente d'acceptation par le client, en fonction des besoins, il est possible que ce dernier l'accepte à nouveau.</mj-text>
           <mj-text color="#637381" font-size="16px">A l'avenir, pense à répondre plus vite!</mj-text>
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://missions" width="300px">Postuler à d'autres missions</mj-button>
         </mj-column>
