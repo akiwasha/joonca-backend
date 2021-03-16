@@ -31,11 +31,17 @@
       "country": "France",
       "location": {
         "type": "Point",
-        "coordinates": [1.812775, 47.939583],
+        "coordinates": [
+          1.812775,
+          47.939583
+        ],
         "interpolated": true
       }
     },
-    "availableRegions": ["FR-45", "FR-75"],
+    "availableRegions": [
+      "FR-45",
+      "FR-75"
+    ],
     "availableSlots": {
       "mondayMorning": true,
       "mondayAfternoon": true,
@@ -103,14 +109,18 @@
     "username": "+33934620000",
     "phoneNumber": "+33934620000",
     "role": "worker",
-    "groups": ["5c41cbaaddbc28171a289f38"],
+    "groups": [
+      "5c41cbaaddbc28171a289f38"
+    ],
     "isVerified": true,
     "createdAt": "2019-05-16T23:27:55.999Z",
     "updatedAt": "2019-05-16T23:28:37.331Z",
     "_sid": "uuAFE-TBK",
     "isBlocked": false,
     "verificationAttempts": 1,
-    "devices": ["5cc77065f8237b1e282ddea3"],
+    "devices": [
+      "5cc77065f8237b1e282ddea3"
+    ],
     "verificationCodeDate": "2019-05-16T23:27:56.007Z",
     "verificationAttemptDate": "2019-05-16T23:27:59.425Z",
     "verifiedAt": "2019-05-16T23:27:59.429Z",
@@ -137,7 +147,15 @@
         "endDate": "2019-05-17T00:00:00.000Z",
         "startTime": "1970-01-01T12:00:00.000Z",
         "endTime": "1970-01-01T19:00:00.000Z",
-        "weekDays": [0, 1, 2, 3, 4, 5, 6],
+        "weekDays": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
         "meetingDeltaTime": "1970-01-01T00:10:00.000Z"
       }
     ],
@@ -152,7 +170,10 @@
       "country": "France",
       "location": {
         "type": "Point",
-        "coordinates": [2.353612, 48.857112]
+        "coordinates": [
+          2.353612,
+          48.857112
+        ]
       }
     },
     "placeDetails": "Se présenter au PC sécurité du BHV, petite porte de derrière",
@@ -234,7 +255,9 @@
     "updatedAt": "2019-06-11T17:34:09.784Z",
     "_sid": "-CXmq09Dy",
     "picture": "public/positions/-CXmq09Dy/picture.jpg?t=1560274447454",
-    "skills": ["119391"],
+    "skills": [
+      "119391"
+    ],
     "updatedBy": "5c41cbaaddbc28b60e289f37"
   },
   "enrollment": {
@@ -266,11 +289,6 @@
     "timesheet": "5cffd66aa8ea636ad01eaa84"
   },
   "isValidated": false,
-  "workHours": {
-    "day": 7.84,
-    "night": 0,
-    "total": 7.84
-  },
   "workPeriods": [
     {
       "startDate": "2019-04-29T12:02:00.000Z",
@@ -281,6 +299,8 @@
       "endDate": "2019-04-29T19:57:00.000Z"
     }
   ],
+  "minuteCount": 296,
+  "hourCount": 4.933333333333334,
   "workBlames": {
     "wasLateArrival": false,
     "wasEarlyDeparture": false,

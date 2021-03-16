@@ -123,6 +123,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
       totalAmountIncludingTaxes
     }
   ];
+  d({items});
 
   const date = getStartOfDay();
   const {startsAt, endsAt, place} = mission;
