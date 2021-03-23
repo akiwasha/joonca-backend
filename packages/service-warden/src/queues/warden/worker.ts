@@ -8,7 +8,7 @@ import {DoneCallback, Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
-import {deburr, get, lowerCase, min, pick} from 'lodash';
+import {deburr, get, lowerCase, map, min, pick, uniq} from 'lodash';
 import {HTTPError} from 'got';
 import puppeteer from 'puppeteer-core';
 import {
@@ -23,6 +23,7 @@ import {
   revertApplication,
   terminateApplication,
   terminateMission,
+  updateApplication,
   updateInvoice,
   updateMission,
   updateWorker,
@@ -228,6 +229,30 @@ export const guardMissionDeadlines = async (job: Job) => {
 
 export const guardApplicationDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
+
+  const penalizedApplications = await fetchApplications({
+    filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'pending'},
+    projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1, clientStatusDeadline: 1}
+  });
+  for (const application of penalizedApplications) {
+    const statusHistory = application.statusHistory!;
+    if (statusHistory!.length <= 2) {
+      continue;
+    }
+    const firstSchedule = statusHistory!.find(({status}) => status === 'scheduled');
+    const firstPending = statusHistory!.find(({status}) => status === 'pending');
+    if (!firstPending || !firstSchedule) {
+      continue;
+    }
+    const firstScheduleDate = new Date(firstSchedule.date);
+    const firstPendingDate = new Date(firstPending.date);
+    const diff = firstPendingDate.getTime() - firstScheduleDate.getTime();
+    if (diff < 2 * 864e5) {
+      const nextStatusHistory = statusHistory.slice(0, statusHistory.indexOf(firstSchedule) + 1);
+      await updateApplication(application._sid, {clientStatus: 'scheduled', statusHistory: nextStatusHistory});
+      console.dir({diff, nextStatusHistory});
+    }
+  }
 
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},

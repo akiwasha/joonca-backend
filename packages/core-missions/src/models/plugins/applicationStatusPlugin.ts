@@ -116,11 +116,13 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
     if (update.$set && update.$set.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForClientStatus(clientStatus));
-      if (!update.$push) {
-        update.$push = {};
-      }
       const date = new Date();
-      update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
+      if (!update.$set.statusHistory) {
+        if (!update.$push) {
+          update.$push = {};
+        }
+        update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
+      }
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';
@@ -129,11 +131,13 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
     if (update.$set && update.$set.workerStatus) {
       const {workerStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForWorkerStatus(workerStatus));
-      if (!update.$push) {
-        update.$push = {};
-      }
       const date = new Date();
-      update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy!};
+      if (!update.$set.statusHistory) {
+        if (!update.$push) {
+          update.$push = {};
+        }
+        update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy!};
+      }
       update.$set.status = workerStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'worker';

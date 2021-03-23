@@ -82,6 +82,12 @@ export const revertApplication = async (sid: string): Promise<UnknownBody> => {
   return body;
 };
 
+export const updateApplication = async (sid: string, application: Partial<Application>): Promise<UnknownBody> => {
+  assert(sid);
+  const {body} = await client.patch<UnknownBody>(`applications/${sid}`, {json: application});
+  return body;
+};
+
 export const getWorker = async (sid: string, queryParams: QueryParams = {}): Promise<Worker> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
