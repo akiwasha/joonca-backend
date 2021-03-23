@@ -230,6 +230,7 @@ export const guardMissionDeadlines = async (job: Job) => {
 export const guardApplicationDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
 
+  /*
   const penalizedApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'pending'},
     projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1, clientStatusDeadline: 1}
@@ -253,6 +254,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
       console.dir({diff, nextStatusHistory});
     }
   }
+  */
 
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
