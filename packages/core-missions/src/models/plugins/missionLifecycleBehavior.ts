@@ -236,20 +236,29 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       // Then terminate related applications
       const {_id: missionId} = mission;
-      // List applications still active // @NOTE boolean flag?
-      const appplications = await applicationModel.find(
+      // List applications still active
+      const applications = await applicationModel.find(
         {mission: missionId, isClosed: false},
         {projection: {_id: 1, _sid: 1}}
       );
-      const applicationIds = appplications.map((application) => application._id!);
+      const applicationUpdates = [];
+      for (const application of applications) {
+        const {value: updatedValue} = await applicationModel.findOneAndUpdate(
+          {_id: application._id},
+          {$set: {clientStatus: nextStatus, updatedBy: user._id}},
+          {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
+        );
+        applicationUpdates.push(updatedValue);
+      }
+      // const applicationIds = appplications.map((application) => application._id!);
       // const applicationSids = appplications.map((application) => application._sid);
       // Then update them
-      const {result: updateResult} = await applicationModel.updateMany(
-        {_id: {$in: applicationIds}},
-        {$set: {clientStatus: nextStatus, updatedBy: user._id}}
-      );
+      // const {result: updateResult} = await applicationModel.updateMany(
+      //   {_id: {$in: applicationIds}},
+      //   {$set: {clientStatus: nextStatus, updatedBy: user._id}}
+      // );
       log.info(
-        `${chalkNumber(updateResult.nModified)} applications have been terminated along mission=${chalkString(
+        `${chalkNumber(applicationUpdates.length)} applications have been terminated along mission=${chalkString(
           missionSid
         )}`
       );
