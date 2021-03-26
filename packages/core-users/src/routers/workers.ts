@@ -279,6 +279,27 @@ router.get(
   })
 );
 
+router.get(
+  '/client/workers/:worker',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const workerModel = db.model('Worker');
+    const {worker: sid} = req.params;
+    const id = await workerModel.lazyIdFromSid(sid);
+    const worker = await workerModel.findById(id, {
+      projection: CLIENT_WORKER_PROJECTION,
+      population: {user: CLIENT_WORKER_USER_PROJECTION}
+    });
+    if (!worker) {
+      throw createError(404);
+    }
+    // @TODO check existing link/application?
+    res.json(worker);
+  })
+);
+
 router.post(
   ['/client/workers/:_sid/block', '/client/missions/:mission/workers/:_sid/block'],
   requireClientUser,
