@@ -229,6 +229,7 @@ Object {
     "email": "olouvignes@gmail.com",
     "firstName": "Olivier",
     "lastName": "Louvignes",
+    "phoneNumber": "+33612345676",
   },
 }
 `;
@@ -249,6 +250,7 @@ exports[`registration Identity PATCH /workers/me/user should return 200 1`] = `
 Array [
   "_id",
   "_sid",
+  "phoneNumber",
   "email",
   "firstName",
   "lastName",
@@ -260,6 +262,7 @@ Object {
   "email": "olouvignes@gmail.com",
   "firstName": "Olivier",
   "lastName": "Louvignes",
+  "phoneNumber": "+33612345676",
 }
 `;
 
