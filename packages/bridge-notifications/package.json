@@ -19,16 +19,16 @@
     "@joonca/utils-comms": "1.3.0",
     "@joonca/utils-logger": "1.3.0",
     "@joonca/utils-queues": "1.3.0",
-    "dayjs": "^1.9.4",
+    "dayjs": "^1.10.4",
     "got": "^11.8.2",
-    "lodash": "^4.17.20"
+    "lodash": "^4.17.21"
   },
   "devDependencies": {
-    "@babel/cli": "^7.12.1",
-    "@babel/core": "^7.12.3",
-    "@types/lodash": "^4.14.163",
+    "@babel/cli": "^7.13.10",
+    "@babel/core": "^7.13.10",
+    "@types/lodash": "^4.14.168",
     "bluebird": "^3.7.2",
-    "jest": "^26.6.1",
-    "typescript": "^4.1.2"
+    "jest": "^26.6.3",
+    "typescript": "^4.2.3"
   }
 }

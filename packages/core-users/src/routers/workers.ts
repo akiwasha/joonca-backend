@@ -12,6 +12,7 @@ import createError from 'http-errors';
 import {has, mapValues, keyBy} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins} from './plugins';
+import {ObjectId} from '@mongozest/core';
 
 const router = createRouter();
 export default router;
@@ -176,6 +177,11 @@ router.get(
         $group: {
           _id: '$worker',
           applicationCount: {$sum: 1},
+          confirmedApplicationCount: {
+            $sum: {
+              $cond: [{$eq: ['$workerStatus', 'confirmed']}, 1, 0]
+            }
+          },
           firstApplicationDate: {$min: '$createdAt'},
           lastApplicationDate: {$min: '$createdAt'}
         }
@@ -195,6 +201,7 @@ router.get(
               $project: {
                 worker: '$_id',
                 applicationCount: 1,
+                confirmedApplicationCount: 1,
                 firstApplicationDate: 1,
                 lastApplicationDate: 1
               }
@@ -286,8 +293,8 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const workerModel = db.model('Worker');
-    const {worker: sid} = req.params;
-    const id = await workerModel.lazyIdFromSid(sid);
+    const {worker: paramId} = req.params;
+    const id = ObjectId.isValid(paramId) ? new ObjectId(paramId) : await workerModel.lazyIdFromSid(paramId);
     const worker = await workerModel.findById(id, {
       projection: CLIENT_WORKER_PROJECTION,
       population: {user: CLIENT_WORKER_USER_PROJECTION}
@@ -297,6 +304,135 @@ router.get(
     }
     // @TODO check existing link/application?
     res.json(worker);
+  })
+);
+
+router.get(
+  '/client/workers/:worker/stats',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const applicationModel = db.model('Application');
+    const workerModel = db.model('Worker');
+    const {organization: organizationId} = req.user!.client;
+    const {worker: paramId} = req.params;
+    const id = ObjectId.isValid(paramId) ? new ObjectId(paramId) : await workerModel.lazyIdFromSid(paramId);
+    const results = await applicationModel.aggregate([
+      {
+        $match: {organization: organizationId, worker: id}
+      },
+      {$sort: {createdAt: -1}},
+      {
+        $group: {
+          _id: '$worker',
+          applicationCount: {$sum: 1},
+          confirmedApplicationCount: {
+            $sum: {
+              $cond: [{$eq: ['$workerStatus', 'confirmed']}, 1, 0]
+            }
+          },
+          firstApplicationDate: {$min: '$createdAt'},
+          lastApplicationDate: {$min: '$createdAt'}
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      {
+        $facet: {
+          applicationStats: [
+            {
+              $project: {
+                worker: '$_id',
+                applicationCount: 1,
+                confirmedApplicationCount: 1,
+                firstApplicationDate: 1,
+                lastApplicationDate: 1
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          enrollmentStats: [
+            {
+              $lookup: {
+                from: 'enrollments',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'enrollments'
+              }
+            },
+            {$unwind: '$enrollments'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                enrollmentCount: {$sum: 1},
+                firstEnrollmentDate: {$min: '$enrollments.createdAt'},
+                lastEnrollmentDate: {$min: '$enrollments.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          timesheetStats: [
+            {
+              $lookup: {
+                from: 'timesheets',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'timesheets'
+              }
+            },
+            {$unwind: '$timesheets'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                timesheetCount: {$sum: 1},
+                firstTimesheetDate: {$min: '$timesheets.createdAt'},
+                lastTimesheetDate: {$min: '$timesheets.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          invoiceStats: [
+            {
+              $lookup: {
+                from: 'invoices',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'invoices'
+              }
+            },
+            {$unwind: '$invoices'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                invoiceCount: {$sum: 1},
+                firstinvoiceDate: {$min: '$invoices.createdAt'},
+                lastinvoiceDate: {$min: '$invoices.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ]
+        }
+      }
+    ]);
+    res.json(mapValues(results[0], (value) => value[0]));
   })
 );
 

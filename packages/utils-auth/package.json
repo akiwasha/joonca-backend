@@ -15,13 +15,13 @@
   "license": "UNLICENSED",
   "dependencies": {
     "http-errors": "^1.8.0",
-    "lodash": "^4.17.20"
+    "lodash": "^4.17.21"
   },
   "devDependencies": {
-    "@babel/cli": "^7.12.1",
-    "@babel/core": "^7.12.3",
+    "@babel/cli": "^7.13.10",
+    "@babel/core": "^7.13.10",
     "@types/bunyan": "^1.8.6",
     "@types/through2": "^2.0.36",
-    "typescript": "^4.1.2"
+    "typescript": "^4.2.3"
   }
 }
