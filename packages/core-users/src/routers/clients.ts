@@ -3,7 +3,7 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import defaultPlugins from './plugins/defaultPlugins';
+import {defaultPlugins} from './plugins';
 import log, {chalkString} from '@joonca/utils-logger';
 import {sendEmail} from '@joonca/utils-comms';
 

@@ -1,3 +1,4 @@
-import {debugPlugin, queryPlugin, shortIdPlugin, createdByPlugin} from '@mongozest/resource';
+import {/* queryPlugin, */ shortIdPlugin, createdByPlugin} from '@mongozest/resource';
+import {resolveShortIdPlugin} from './resolveShortIdPlugin';
 
-export default [queryPlugin, shortIdPlugin, createdByPlugin, debugPlugin];
+export const defaultPlugins = [shortIdPlugin, createdByPlugin, resolveShortIdPlugin];

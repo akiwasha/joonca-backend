@@ -63,7 +63,7 @@ export const populateUserWorker = memoize(
 );
 
 export const populateUserClient = memoize(
-  (projection: UnknownObject): RequestHandler => async (
+  (projection: UnknownObject, population: UnknownObject = {}): RequestHandler => async (
     req: Request,
     _res: Response,
     next: NextFunction
@@ -71,7 +71,7 @@ export const populateUserClient = memoize(
     assert(req.user && req.user._id, 'Missing req.user._id');
     const {mongo: db} = req.app.locals;
     const Client = db.model('Client');
-    const client = await Client.findOne({user: req.user!._id}, {projection});
+    const client = await Client.findOne({user: req.user!._id}, {projection, population});
     if (!client) {
       next(createError(500, `Client with user="${req.user!._id}" not found!`));
       return;

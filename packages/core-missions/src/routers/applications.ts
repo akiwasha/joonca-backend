@@ -29,7 +29,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
-    const {_id: workerId} = req.user.worker;
+    const {_id: workerId} = req.user!.worker;
     // const applications = await Application.find(
     //   {worker: workerId},
     //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
@@ -87,69 +87,6 @@ router.get(
           organization: WORKER_ORGANIZATIONS_PROJECTION
         }
       }
-      // {
-      //   $replaceRoot: {newRoot: {$mergeObjects: [{$arrayElemAt: ['$missions', 0]}, '$$ROOT']}}
-      // }
-
-      // { $lookup: { from: 'roles', localField: 'grantedRequesters.role', foreignField: '_id', as: '_resultingRolesArray' } }, { $addFields: { 'grantedRequesters.role': { $arrayElemAt: ['$_resultingRolesArray', 0] } } },
-      // {
-      //   $facet: {
-      //     mission: [
-      //       {
-      //         $lookup: {
-      //           from: 'missions',
-      //           localField: 'mission',
-      //           foreignField: '_id',
-      //           as: 'mission'
-      //         }
-      //       }
-      //       // {
-      //       //   $project: WORKER_MISSIONS_PROJECTION
-      //       // }
-      //     ],
-      //     position: [
-      //       {
-      //         $lookup: {
-      //           from: 'positions',
-      //           localField: 'position',
-      //           foreignField: '_id',
-      //           as: 'position'
-      //         }
-      //       },
-      //       {
-      //         $project: WORKER_POSITIONS_PROJECTION
-      //       }
-      //     ],
-      //     organization: [
-      //       {
-      //         $lookup: {
-      //           from: 'organizations',
-      //           localField: 'organization',
-      //           foreignField: '_id',
-      //           as: 'organization'
-      //         }
-      //       },
-      //       {
-      //         $project: WORKER_ORGANIZATIONS_PROJECTION
-      //       }
-      //     ]
-      //   }
-      // }
-
-      // {
-      //   $project: {
-      //     ...WORKER_APPLICATIONS_PROJECTION,
-      //     mission: {$arrayElemAt: ['$application_mission', 0]},
-      //     position: {$arrayElemAt: ['$application_mission_position', 0]}
-      //   }
-      // },
-      // {
-      //   $project: {
-      //     ...WORKER_APPLICATIONS_PROJECTION,
-      //     mission: 1,
-      //     position: WORKER_POSITIONS_PROJECTION
-      //   }
-      // }
     ]);
     applications.forEach((application) => {
       const {salary} = application.mission;

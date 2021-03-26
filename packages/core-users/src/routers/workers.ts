@@ -1,10 +1,18 @@
-import {populateUserWorker, requireAdminUser, requireWorkerUser} from '@joonca/utils-auth';
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireWorkerUser
+} from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
+import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {has} from 'lodash';
-import defaultPlugins from './plugins/defaultPlugins';
+import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
+import {defaultPlugins, clientWorkerPlugin} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -74,16 +82,91 @@ router.post(
   })
 );
 
-// router.get(
-//   '/workers/fake',
-//   // requireUser({role: 'worker'}),
-//   asyncHandler(async (req, res) => {
-//     const {mongo: db} = req.app.locals;
-//     const Worker = db.model('Worker');
-//     const createdWorker = await Worker.insertFakeOne();
-//     res.json(createdWorker);
-//   })
-// );
+// Client resource
+
+router.get(
+  '/client/workers',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {organization: organizationId} = req.user!.client;
+    // const applications = await Application.find(
+    //   {worker: workerId},
+    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
+    // );
+    const applications = await Application.aggregate([
+      {
+        $match: {organization: organizationId}
+      },
+      {
+        $group: {
+          _id: '$worker'
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      {
+        $replaceRoot: {newRoot: {$arrayElemAt: ['$workers', 0]}}
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'user',
+          foreignField: '_id',
+          as: 'users'
+        }
+      },
+      {
+        $addFields: {
+          user: {$arrayElemAt: ['$users', 0]}
+        }
+      },
+      {
+        $project: {
+          ...CLIENT_WORKER_PROJECTION,
+          user: CLIENT_WORKER_USER_PROJECTION
+        }
+      }
+    ]);
+    res.json(applications);
+  })
+);
+
+router.post(
+  ['/client/workers/:_sid/block', '/client/missions/:mission/workers/:_sid/block'],
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    // const {mongo: db} = req.app.locals;
+    // const Application = db.model('Application');
+    // const {_sid} = req.params;
+    // const result = await Application.clientAccept(_sid, req.user);
+    // res.json(result);
+    res.status(405).end();
+  })
+);
+
+router.post(
+  ['/client/workers/:_sid/unblock', '/client/missions/:mission/workers/:_sid/unblock'],
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    // const {mongo: db} = req.app.locals;
+    // const Application = db.model('Application');
+    // const {_sid} = req.params;
+    // const result = await Application.clientAccept(_sid, req.user);
+    // res.json(result);
+    res.status(405).end();
+  })
+);
+
+// Admin resource
 
 // @TODO
 // {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user!.worker}]}
