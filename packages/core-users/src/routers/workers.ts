@@ -6,13 +6,12 @@ import {
   requireWorkerUser
 } from '@joonca/utils-auth';
 import createResource from '@mongozest/resource';
-import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has} from 'lodash';
+import {has, omit} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
-import {defaultPlugins, clientWorkerPlugin} from './plugins';
+import {defaultPlugins} from './plugins';
 
 const router = createRouter();
 export default router;
@@ -100,9 +99,13 @@ router.get(
       {
         $match: {organization: organizationId}
       },
+      {$sort: {createdAt: -1}},
       {
         $group: {
-          _id: '$worker'
+          _id: '$worker',
+          applicationCount: {$sum: 1},
+          firstApplicationDate: {$min: '$createdAt'},
+          lastApplicationDate: {$min: '$createdAt'}
         }
       },
       {
@@ -114,7 +117,19 @@ router.get(
         }
       },
       {
-        $replaceRoot: {newRoot: {$arrayElemAt: ['$workers', 0]}}
+        $project: {
+          worker: {$arrayElemAt: ['$workers', 0]},
+          applicationCount: 1,
+          firstApplicationDate: 1,
+          lastApplicationDate: 1,
+          enrollmentCount: 1,
+          firstEnrollmentDate: 1,
+          lastEnrollmentDate: 1
+        }
+      },
+      {$sort: {firstApplicationDate: -1}},
+      {
+        $replaceRoot: {newRoot: {$mergeObjects: ['$$ROOT', '$worker']}}
       },
       {
         $lookup: {
@@ -133,6 +148,130 @@ router.get(
         $project: {
           ...CLIENT_WORKER_PROJECTION,
           user: CLIENT_WORKER_USER_PROJECTION
+        }
+      }
+    ]);
+    res.json(applications);
+  })
+);
+
+router.get(
+  '/client/workers/stats',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {organization: organizationId} = req.user!.client;
+    // const applications = await Application.find(
+    //   {worker: workerId},
+    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
+    // );
+    const applications = await Application.aggregate([
+      {
+        $match: {organization: organizationId}
+      },
+      {$sort: {createdAt: -1}},
+      {
+        $group: {
+          _id: '$worker',
+          applicationCount: {$sum: 1},
+          firstApplicationDate: {$min: '$createdAt'},
+          lastApplicationDate: {$min: '$createdAt'}
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      {
+        $facet: {
+          applicationStats: [
+            {
+              $project: {
+                worker: '$_id',
+                applicationCount: 1,
+                firstApplicationDate: 1,
+                lastApplicationDate: 1
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          enrollmentStats: [
+            {
+              $lookup: {
+                from: 'enrollments',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'enrollments'
+              }
+            },
+            {$unwind: '$enrollments'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                enrollmentCount: {$sum: 1},
+                firstEnrollmentDate: {$min: '$enrollments.createdAt'},
+                lastEnrollmentDate: {$min: '$enrollments.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          timesheetStats: [
+            {
+              $lookup: {
+                from: 'timesheets',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'timesheets'
+              }
+            },
+            {$unwind: '$timesheets'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                timesheetCount: {$sum: 1},
+                firstTimesheetDate: {$min: '$timesheets.createdAt'},
+                lastTimesheetDate: {$min: '$timesheets.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
+          invoiceStats: [
+            {
+              $lookup: {
+                from: 'invoices',
+                localField: '_id',
+                foreignField: 'worker',
+                as: 'invoices'
+              }
+            },
+            {$unwind: '$invoices'},
+            {
+              $group: {
+                _id: {worker: '$_id'},
+                worker: {$first: '$_id'},
+                invoiceCount: {$sum: 1},
+                firstinvoiceDate: {$min: '$invoices.createdAt'},
+                lastinvoiceDate: {$min: '$invoices.createdAt'}
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ]
         }
       }
     ]);
