@@ -7,6 +7,7 @@ export const WORKER_USER_PROJECTION: Projection<User> = {
   avatar: 1,
   firstName: 1,
   lastName: 1,
+  phoneNumber: 1,
   email: 1
 };
 
@@ -15,6 +16,7 @@ export const CLIENT_USER_PROJECTION: Projection<User> = {
   avatar: 1,
   firstName: 1,
   lastName: 1,
+  phoneNumber: 1,
   email: 1
 };
 
@@ -88,7 +90,8 @@ export const CLIENT_WORKER_PROJECTION: Projection<Worker> = {
   nationality: 1,
   user: 1,
   hasAcceptedTerms: 1,
-  hasAcceptedPrivacy: 1
+  hasAcceptedPrivacy: 1,
+  createdAt: 1
 };
 
 export const CLIENT_WORKER_USER_PROJECTION: Projection<Worker> = {
@@ -96,5 +99,6 @@ export const CLIENT_WORKER_USER_PROJECTION: Projection<Worker> = {
   avatar: 1,
   firstName: 1,
   lastName: 1,
+  phoneNumber: 1,
   email: 1
 };

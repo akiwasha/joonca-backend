@@ -108,7 +108,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
   const {salary: amount} = mission;
-  const quantity = new Big(minuteCount).div(60);
+  const quantity = new Big(minuteCount).div(60).round(2);
   const totalAmount = quantity.times(new Big(mission.salary)).round(2).toString();
   const taxPercent = 0;
   const taxAmount = 0;

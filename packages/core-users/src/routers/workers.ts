@@ -9,7 +9,7 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has, omit} from 'lodash';
+import {has, mapValues, keyBy} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins} from './plugins';
 
@@ -167,7 +167,7 @@ router.get(
     //   {worker: workerId},
     //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
     // );
-    const applications = await Application.aggregate([
+    const results = await Application.aggregate([
       {
         $match: {organization: organizationId}
       },
@@ -275,7 +275,7 @@ router.get(
         }
       }
     ]);
-    res.json(applications);
+    res.json(mapValues(results[0], (value) => keyBy(value, 'worker')));
   })
 );
 
