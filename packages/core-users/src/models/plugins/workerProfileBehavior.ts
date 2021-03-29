@@ -1,7 +1,7 @@
 import {wardenQueue} from '@joonca/service-warden';
 import {User, Worker} from '@joonca/typings';
 import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
-import {FilterQuery, Model, Projection, WriteableUpdateQuery} from '@mongozest/core';
+import {FilterQuery, Model, Populated, Projection, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import {omit, pick, pickBy} from 'lodash';
@@ -239,6 +239,50 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       });
       delete updatedWorker!._id;
       return updatedWorker;
+    },
+    // @NOTE A client is blocking a worker
+    clientBlock: async (workerSid: string, user: Populated<User>) => {
+      assert(workerSid, 'Missing required `workerSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
+          workerSid
+        )}`
+      );
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {$addToSet: {blacklistedOrganizations: organizationId}},
+        {
+          returnOriginal: false,
+          projection: {blacklistedOrganizations: 1}
+        }
+      );
+      d({updatedWorker});
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A client is unblocking a worker
+    clientUnblock: async (workerSid: string, user: Populated<User>) => {
+      assert(workerSid, 'Missing required `workerSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
+          workerSid
+        )}`
+      );
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {$pull: {blacklistedOrganizations: organizationId}},
+        {
+          returnOriginal: false,
+          projection: {blacklistedOrganizations: 1}
+        }
+      );
+      d({updatedWorker});
+      return {ok: 1, n: 1};
     }
   });
 };

@@ -9,7 +9,7 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has, mapValues, keyBy} from 'lodash';
+import {has, mapValues, keyBy, omit, create} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins} from './plugins';
 import {ObjectId} from '@mongozest/core';
@@ -194,8 +194,41 @@ router.get(
           as: 'workers'
         }
       },
+      // {
+      //   $match: {
+      //     'workers._sid': {$eq: 'tNMFJxGxo'}
+      //   }
+      // },
       {
         $facet: {
+          workerStats: [
+            {
+              $project: {
+                worker: {$first: '$workers'}
+              }
+            },
+            {
+              $project: {
+                _sid: '$worker._sid',
+                worker: '$worker._id',
+                blacklisted: {
+                  $in: [
+                    organizationId,
+                    {
+                      $cond: {
+                        if: {$eq: [{$type: '$worker.blacklistedOrganizations'}, 'array']},
+                        then: '$worker.blacklistedOrganizations',
+                        else: []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
           applicationStats: [
             {
               $project: {
@@ -282,7 +315,23 @@ router.get(
         }
       }
     ]);
-    res.json(mapValues(results[0], (value) => keyBy(value, 'worker')));
+    if (!results.length) {
+      throw createError(400);
+    }
+    const stats = mapValues(results[0], (value) => keyBy(value, 'worker'));
+    const sanitizedStats = Object.keys(stats.workerStats).reduce((soFar, id) => {
+      soFar[id] = {
+        ...omit(stats.workerStats[id], 'worker'),
+        ...omit(stats.applicationStats[id], 'worker'),
+        ...omit(stats.enrollmentStats[id], 'worker'),
+        ...omit(stats.timesheetStats[id], 'worker'),
+        ...omit(stats.invoiceStats[id], 'worker')
+      };
+      return soFar;
+    }, {});
+    res.json(sanitizedStats);
+    // .res
+    //   .json());
   })
 );
 
@@ -294,7 +343,7 @@ router.get(
     const {mongo: db} = req.app.locals;
     const workerModel = db.model('Worker');
     const {worker: paramId} = req.params;
-    const id = ObjectId.isValid(paramId) ? new ObjectId(paramId) : await workerModel.lazyIdFromSid(paramId);
+    const id = await workerModel.lazyIdFromSid(paramId);
     const worker = await workerModel.findById(id, {
       projection: CLIENT_WORKER_PROJECTION,
       population: {user: CLIENT_WORKER_USER_PROJECTION}
@@ -317,7 +366,7 @@ router.get(
     const workerModel = db.model('Worker');
     const {organization: organizationId} = req.user!.client;
     const {worker: paramId} = req.params;
-    const id = ObjectId.isValid(paramId) ? new ObjectId(paramId) : await workerModel.lazyIdFromSid(paramId);
+    const id = await workerModel.lazyIdFromSid(paramId);
     const results = await applicationModel.aggregate([
       {
         $match: {organization: organizationId, worker: id}
@@ -346,6 +395,34 @@ router.get(
       },
       {
         $facet: {
+          workerStats: [
+            {
+              $project: {
+                worker: {$first: '$workers'}
+              }
+            },
+            {
+              $project: {
+                _sid: '$worker._sid',
+                worker: '$worker._id',
+                blacklisted: {
+                  $in: [
+                    organizationId,
+                    {
+                      $cond: {
+                        if: {$eq: [{$type: '$worker.blacklistedOrganizations'}, 'array']},
+                        then: '$worker.blacklistedOrganizations',
+                        else: []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              $unset: ['_id']
+            }
+          ],
           applicationStats: [
             {
               $project: {
@@ -430,35 +507,55 @@ router.get(
             }
           ]
         }
+      },
+      {
+        $project: {
+          workerStats: {$first: '$workerStats'},
+          applicationStats: {$first: '$applicationStats'},
+          enrollmentStats: {$first: '$enrollmentStats'},
+          timesheetStats: {$first: '$timesheetStats'},
+          invoiceStats: {$first: '$invoiceStats'}
+        }
       }
     ]);
-    res.json(mapValues(results[0], (value) => value[0]));
+    if (!results.length) {
+      throw createError(400);
+    }
+    const stats = results[0];
+    const sanitizedStats = {
+      ...omit(stats.workerStats, 'worker'),
+      ...omit(stats.applicationStats, 'worker'),
+      ...omit(stats.enrollmentStats, 'worker'),
+      ...omit(stats.timesheetStats, 'worker'),
+      ...omit(stats.invoiceStats, 'worker')
+    };
+    res.json(sanitizedStats);
   })
 );
 
 router.post(
-  ['/client/workers/:_sid/block', '/client/missions/:mission/workers/:_sid/block'],
+  '/client/workers/:_sid/block',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
-    // const {mongo: db} = req.app.locals;
-    // const Application = db.model('Application');
-    // const {_sid} = req.params;
-    // const result = await Application.clientAccept(_sid, req.user);
-    // res.json(result);
-    res.status(405).end();
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid} = req.params;
+    const result = await Worker.clientBlock(_sid, req.user);
+    res.json(result);
   })
 );
 
 router.post(
-  ['/client/workers/:_sid/unblock', '/client/missions/:mission/workers/:_sid/unblock'],
+  '/client/workers/:_sid/unblock',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
-    // const {mongo: db} = req.app.locals;
-    // const Application = db.model('Application');
-    // const {_sid} = req.params;
-    // const result = await Application.clientAccept(_sid, req.user);
-    // res.json(result);
-    res.status(405).end();
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid} = req.params;
+    const result = await Worker.clientUnblock(_sid, req.user);
+    res.json(result);
   })
 );
 

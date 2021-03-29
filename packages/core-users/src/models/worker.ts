@@ -46,6 +46,7 @@ const schema: Schema<Worker> = {
   hasAcceptedTermsAt: {bsonType: 'date', required: false},
   hasAcceptedPrivacy: {bsonType: 'bool', required: false},
   hasAcceptedPrivacyAt: {bsonType: 'date', required: false},
+  blacklistedOrganizations: {bsonType: 'array', default: [], items: {bsonType: 'objectId'}},
   providers: {
     bsonType: 'object',
     additionalProperties: false,
