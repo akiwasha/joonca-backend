@@ -183,7 +183,7 @@ router.get(
             }
           },
           firstApplicationDate: {$min: '$createdAt'},
-          lastApplicationDate: {$min: '$createdAt'}
+          lastApplicationDate: {$max: '$createdAt'}
         }
       },
       {
@@ -259,7 +259,7 @@ router.get(
                 worker: {$first: '$_id'},
                 enrollmentCount: {$sum: 1},
                 firstEnrollmentDate: {$min: '$enrollments.createdAt'},
-                lastEnrollmentDate: {$min: '$enrollments.createdAt'}
+                lastEnrollmentDate: {$max: '$enrollments.createdAt'}
               }
             },
             {
@@ -282,7 +282,7 @@ router.get(
                 worker: {$first: '$_id'},
                 timesheetCount: {$sum: 1},
                 firstTimesheetDate: {$min: '$timesheets.createdAt'},
-                lastTimesheetDate: {$min: '$timesheets.createdAt'}
+                lastTimesheetDate: {$max: '$timesheets.createdAt'}
               }
             },
             {
@@ -304,8 +304,8 @@ router.get(
                 _id: {worker: '$_id'},
                 worker: {$first: '$_id'},
                 invoiceCount: {$sum: 1},
-                firstinvoiceDate: {$min: '$invoices.createdAt'},
-                lastinvoiceDate: {$min: '$invoices.createdAt'}
+                firstInvoiceDate: {$min: '$invoices.createdAt'},
+                lastInvoiceDate: {$max: '$invoices.createdAt'}
               }
             },
             {
@@ -382,7 +382,7 @@ router.get(
             }
           },
           firstApplicationDate: {$min: '$createdAt'},
-          lastApplicationDate: {$min: '$createdAt'}
+          lastApplicationDate: {$max: '$createdAt'}
         }
       },
       {
@@ -453,7 +453,7 @@ router.get(
                 worker: {$first: '$_id'},
                 enrollmentCount: {$sum: 1},
                 firstEnrollmentDate: {$min: '$enrollments.createdAt'},
-                lastEnrollmentDate: {$min: '$enrollments.createdAt'}
+                lastEnrollmentDate: {$max: '$enrollments.createdAt'}
               }
             },
             {
@@ -476,7 +476,7 @@ router.get(
                 worker: {$first: '$_id'},
                 timesheetCount: {$sum: 1},
                 firstTimesheetDate: {$min: '$timesheets.createdAt'},
-                lastTimesheetDate: {$min: '$timesheets.createdAt'}
+                lastTimesheetDate: {$max: '$timesheets.createdAt'}
               }
             },
             {
@@ -498,8 +498,8 @@ router.get(
                 _id: {worker: '$_id'},
                 worker: {$first: '$_id'},
                 invoiceCount: {$sum: 1},
-                firstinvoiceDate: {$min: '$invoices.createdAt'},
-                lastinvoiceDate: {$min: '$invoices.createdAt'}
+                firstInvoiceDate: {$min: '$invoices.createdAt'},
+                lastInvoiceDate: {$max: '$invoices.createdAt'}
               }
             },
             {
