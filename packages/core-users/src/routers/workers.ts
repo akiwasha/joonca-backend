@@ -211,7 +211,7 @@ router.get(
               $project: {
                 _sid: '$worker._sid',
                 worker: '$worker._id',
-                blacklisted: {
+                isBlacklisted: {
                   $in: [
                     organizationId,
                     {
@@ -405,7 +405,7 @@ router.get(
               $project: {
                 _sid: '$worker._sid',
                 worker: '$worker._id',
-                blacklisted: {
+                isBlacklisted: {
                   $in: [
                     organizationId,
                     {
