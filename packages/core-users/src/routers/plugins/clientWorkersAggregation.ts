@@ -71,6 +71,15 @@ export const getClientWorkerStatsFacetForOrganization = (organizationId: ObjectI
               }
             }
           },
+          lastDesertedEnrollmentDate: {
+            $max: {
+              $cond: {
+                if: {$eq: ['$enrollments.status', 'deserted']},
+                then: '$enrollments.statusDate',
+                else: null
+              }
+            }
+          },
           firstEnrollmentDate: {$min: '$enrollments.createdAt'},
           lastEnrollmentDate: {$max: '$enrollments.createdAt'}
         }
