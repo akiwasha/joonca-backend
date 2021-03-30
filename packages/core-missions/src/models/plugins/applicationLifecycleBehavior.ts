@@ -126,7 +126,7 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       const Worker = model.otherModel('Worker');
       // Check if able to apply
       // @ts-expect-error requires model declaration merging
-      await Worker.checkIfAllowedToApply(workerId);
+      await Worker.checkIfAllowedToApply(workerId, organization);
 
       const {ops} = await applicationModel.insertOne({
         mission: missionId!,

@@ -1,33 +1,32 @@
-import log, {chalkNumber, chalkString} from 'src/utils/logger';
 import assert from 'assert';
+import {ObjectId} from 'bson';
 import {Job} from 'bull';
 import {HTTPError} from 'got';
-import createError from 'http-errors';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
-  getTimesheet as getIvalisTimesheet,
-  getPerson as getIvalisPerson,
-  getEnrollment as getIvalisEnrollment,
+  correctTimesheetById as correctIvalisTimesheetById,
   createEnrollment as createIvalisEnrollment,
-  deleteEnrollment as deleteIvalisEnrollment,
   createPerson as createIvalisPerson,
-  validateTimesheetById as validateIvalisTimesheetById,
-  correctTimesheetById as correctIvalisTimesheetById
+  deleteEnrollment as deleteIvalisEnrollment,
+  getEnrollment as getIvalisEnrollment,
+  getPerson as getIvalisPerson,
+  getTimesheet as getIvalisTimesheet,
+  validateTimesheetById as validateIvalisTimesheetById
 } from 'src/api/ivalis';
 import {
-  findApplication,
   createTimesheet,
-  getTimesheet,
-  getEnrollment,
   findEnrollment,
   findTimesheet,
-  updateTimesheet,
-  updateWorker,
   findWorker,
-  updateEnrollment
+  getEnrollment,
+  getTimesheet,
+  updateEnrollment,
+  updateTimesheet,
+  updateWorker
 } from 'src/api/joonca';
-import {MINIMUM_SALARY} from 'src/config/env';
-import {castIvalisTimesheet, castWorkerAsIvalisPerson, stringifyWorkPeriods} from 'src/utils/casting';
+import {IVALIS_ORGANIZATION_ID} from 'src/config/env';
+import {castIvalisTimesheet, castWorkerAsIvalisPerson} from 'src/utils/casting';
+import log, {chalkString} from 'src/utils/logger';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -65,7 +64,8 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   // Grab related enrollmeent
   const enrollments = await findEnrollment({
     filter: {provider: 'ivalis', providerId: ivalisTimesheet.enrollmentId},
-    projection: {_id: 1, _sid: 1, mission: 1, organization: 1, position: 1, worker: 1, user: 1}
+    projection: {_id: 1, _sid: 1, mission: 1, organization: 1, position: 1, worker: 1, user: 1},
+    population: {worker: {_sid: 1}}
   });
   if (!enrollments.length) {
     log.warn(
@@ -84,7 +84,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
   let timesheet;
   try {
     timesheet = await castIvalisTimesheet(ivalisTimesheet, {
-      worker,
+      worker: worker._id,
       user,
       mission,
       organization,
@@ -116,7 +116,19 @@ export const createTimesheetFromIvalis = async (job: Job) => {
     throw err;
   }
   const {_id: timesheetId, _sid: timesheetSid} = result;
-  job.progress(75);
+  job.progress(65);
+
+  // Update worker if blacklisted
+  const {wasBlacklisted} = timesheet;
+  const {_sid: workerSid} = worker;
+  if (wasBlacklisted) {
+    log.info(`About to blacklist worker=${chalkString(workerSid)} in Joonca ...`);
+    await updateWorker(workerSid, {
+      $addToSet: {blacklistedOrganizations: IVALIS_ORGANIZATION_ID}
+    });
+    log.info(`Successfully blacklist worker=${chalkString(workerSid)} in Joonca`);
+    job.progress(70);
+  }
 
   // Update enrollment
   log.info(`About to update enrollment=${chalkString(enrollmentSid)} in Joonca ...`);
@@ -375,11 +387,14 @@ export const updatePersonFromIvalis = async (job: Job) => {
   const worker = workers[0];
 
   const {status} = ivalisPerson;
-  // Worker got blacklisted by Joonca
+  // Worker got blacklisted by Ivalis
   if (status === 'blacklisted') {
     job.progress(50);
-    log.warn(`Worker with sid=${chalkString(worker._sid)} got blacklisted by Joonca!`);
-    await updateWorker(worker._sid, {$set: {'providers.ivalis.isBlacklisted': true}});
+    log.warn(`Worker with sid=${chalkString(worker._sid)} got blacklisted by Ivalis!`);
+    await updateWorker(worker._sid, {
+      $set: {'providers.ivalis.isBlacklisted': true},
+      $addToSet: {blacklistedOrganizations: ObjectId.createFromHexString(IVALIS_ORGANIZATION_ID)}
+    });
   }
 
   // Return final result

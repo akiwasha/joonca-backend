@@ -1,11 +1,12 @@
 import {Worker} from '@joonca/typings';
+import {includesObjectId} from '@mongozest/core';
 import {Model, ObjectId, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {has, isEmpty, pick} from 'lodash';
+import {create, has, isEmpty, pick} from 'lodash';
 import {ObjectID} from 'mongodb';
 import {WORKER_USER_PROJECTION} from 'src/config/api';
-import {IS_PROD} from 'src/config/env';
+import {IS_PROD, IS_TEST} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 
 type UserInput = {
@@ -17,7 +18,7 @@ type UserInput = {
 export const workerLifecycleBehavior = (model: Model<Worker>): void => {
   const workerModel = model;
   model.addStatics({
-    checkIfAllowedToApply: async (workerId: ObjectId) => {
+    checkIfAllowedToApply: async (workerId: ObjectId, organizationId: ObjectId) => {
       assert(workerId, 'Missing required `workerId`');
       log.info(`Worker with id=${chalkString(workerId.toHexString())} is being checked if allowed to apply`);
 
@@ -26,8 +27,8 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
         throw createError(404);
       }
 
-      // Skip checks unless we are in production
-      if (!IS_PROD) {
+      // Skip checks when testing for now...
+      if (IS_TEST) {
         return true;
       }
 
@@ -37,6 +38,12 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
       // if (isEmpty(worker.experiences)) {
       //   errors.push('Worker must have filled at least one experience to apply');
       // }
+
+      // Must not be blacklisted
+      const {blacklistedOrganizations = []} = worker;
+      if (includesObjectId(blacklistedOrganizations, organizationId)) {
+        errors.push('Worker is not eligible to apply');
+      }
       // Must have a certificate
       if (isEmpty(worker.certificates)) {
         errors.push('Worker must have filled at least one experience to apply');
