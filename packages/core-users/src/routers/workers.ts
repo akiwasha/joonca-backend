@@ -11,7 +11,7 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {has, mapValues, keyBy, omit, create} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
-import {defaultPlugins} from './plugins';
+import {defaultPlugins, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
 
 const router = createRouter();
@@ -200,126 +200,14 @@ router.get(
       //   }
       // },
       {
-        $facet: {
-          workerStats: [
-            {
-              $project: {
-                worker: {$first: '$workers'}
-              }
-            },
-            {
-              $project: {
-                _sid: '$worker._sid',
-                worker: '$worker._id',
-                isBlacklisted: {
-                  $in: [
-                    organizationId,
-                    {
-                      $cond: {
-                        if: {$eq: [{$type: '$worker.blacklistedOrganizations'}, 'array']},
-                        then: '$worker.blacklistedOrganizations',
-                        else: []
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          applicationStats: [
-            {
-              $project: {
-                worker: '$_id',
-                applicationCount: 1,
-                confirmedApplicationCount: 1,
-                firstApplicationDate: 1,
-                lastApplicationDate: 1
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          enrollmentStats: [
-            {
-              $lookup: {
-                from: 'enrollments',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'enrollments'
-              }
-            },
-            {$unwind: '$enrollments'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                enrollmentCount: {$sum: 1},
-                firstEnrollmentDate: {$min: '$enrollments.createdAt'},
-                lastEnrollmentDate: {$max: '$enrollments.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          timesheetStats: [
-            {
-              $lookup: {
-                from: 'timesheets',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'timesheets'
-              }
-            },
-            {$unwind: '$timesheets'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                timesheetCount: {$sum: 1},
-                firstTimesheetDate: {$min: '$timesheets.createdAt'},
-                lastTimesheetDate: {$max: '$timesheets.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          invoiceStats: [
-            {
-              $lookup: {
-                from: 'invoices',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'invoices'
-              }
-            },
-            {$unwind: '$invoices'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                invoiceCount: {$sum: 1},
-                firstInvoiceDate: {$min: '$invoices.createdAt'},
-                lastInvoiceDate: {$max: '$invoices.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ]
-        }
+        $facet: getClientWorkerStatsFacetForOrganization(organizationId)
       }
     ]);
     if (!results.length) {
       throw createError(400);
     }
     const stats = mapValues(results[0], (value) => keyBy(value, 'worker'));
-    const sanitizedStats = Object.keys(stats.workerStats).reduce((soFar, id) => {
+    const sanitizedStats = Object.keys(stats.workerStats).reduce<Record<string, unknown>>((soFar, id) => {
       soFar[id] = {
         ...omit(stats.workerStats[id], 'worker'),
         ...omit(stats.applicationStats[id], 'worker'),
@@ -394,119 +282,7 @@ router.get(
         }
       },
       {
-        $facet: {
-          workerStats: [
-            {
-              $project: {
-                worker: {$first: '$workers'}
-              }
-            },
-            {
-              $project: {
-                _sid: '$worker._sid',
-                worker: '$worker._id',
-                isBlacklisted: {
-                  $in: [
-                    organizationId,
-                    {
-                      $cond: {
-                        if: {$eq: [{$type: '$worker.blacklistedOrganizations'}, 'array']},
-                        then: '$worker.blacklistedOrganizations',
-                        else: []
-                      }
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          applicationStats: [
-            {
-              $project: {
-                worker: '$_id',
-                applicationCount: 1,
-                confirmedApplicationCount: 1,
-                firstApplicationDate: 1,
-                lastApplicationDate: 1
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          enrollmentStats: [
-            {
-              $lookup: {
-                from: 'enrollments',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'enrollments'
-              }
-            },
-            {$unwind: '$enrollments'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                enrollmentCount: {$sum: 1},
-                firstEnrollmentDate: {$min: '$enrollments.createdAt'},
-                lastEnrollmentDate: {$max: '$enrollments.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          timesheetStats: [
-            {
-              $lookup: {
-                from: 'timesheets',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'timesheets'
-              }
-            },
-            {$unwind: '$timesheets'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                timesheetCount: {$sum: 1},
-                firstTimesheetDate: {$min: '$timesheets.createdAt'},
-                lastTimesheetDate: {$max: '$timesheets.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ],
-          invoiceStats: [
-            {
-              $lookup: {
-                from: 'invoices',
-                localField: '_id',
-                foreignField: 'worker',
-                as: 'invoices'
-              }
-            },
-            {$unwind: '$invoices'},
-            {
-              $group: {
-                _id: {worker: '$_id'},
-                worker: {$first: '$_id'},
-                invoiceCount: {$sum: 1},
-                firstInvoiceDate: {$min: '$invoices.createdAt'},
-                lastInvoiceDate: {$max: '$invoices.createdAt'}
-              }
-            },
-            {
-              $unset: ['_id']
-            }
-          ]
-        }
+        $facet: getClientWorkerStatsFacetForOrganization(organizationId)
       },
       {
         $project: {
