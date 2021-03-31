@@ -1,15 +1,17 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {googleCombinedSearch} from '@joonca/utils-maps';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 // import * as Sentry from '@sentry/node';
 import assert from 'assert';
+import to from 'await-to-ts';
 import Big from 'big.js';
 import {DoneCallback, Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
-import {deburr, get, lowerCase, map, min, pick, uniq} from 'lodash';
 import {HTTPError} from 'got';
+import {deburr, get, groupBy, lowerCase, pick} from 'lodash';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
@@ -21,7 +23,6 @@ import {
   getTimesheet,
   getWorker,
   revertApplication,
-  terminateApplication,
   terminateMission,
   updateApplication,
   updateInvoice,
@@ -30,15 +31,8 @@ import {
   uploadInvoice
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
-import {
-  IS_PROD,
-  JOONCA_ADMIN_API_KEY,
-  JOONCA_API_ENDPOINT,
-  PUPPETEER_EXECUTABLE_PATH,
-  USER_AGENT
-} from 'src/config/env';
-import log, {chalkString} from 'src/utils/logger';
-import to from 'await-to-ts';
+import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
+import log, {chalkNumber, chalkString} from 'src/utils/logger';
 import {Application} from '@joonca/typings';
 // import createHttpError from 'http-errors';
 
@@ -277,7 +271,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
         log.info(
           `About to revert unresponsive scheduled application="${applicationSid}" with clientStatus="${clientStatus}"`
         );
-        soFar[applicationSid] = await revertApplication(applicationSid);
+        soFar[applicationSid!] = await revertApplication(applicationSid!);
         return soFar;
       } else {
         log.info(`clientStatusDeadline=${clientStatusDeadline.toISOString()} is not past, skipping ...`);
@@ -286,9 +280,50 @@ export const guardApplicationDeadlines = async (job: Job) => {
     },
     Promise.resolve({})
   );
-
   const revertedApplicationSids = Object.keys(revertedApplications);
-  return {ok: 1, n: revertedApplicationSids.length, result: revertedApplicationSids};
+
+  const allQueuedApplications = await fetchApplications({
+    filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'queued'},
+    projection: {_id: 1, _sid: 1, mission: 1, clientStatus: 1, clientStatusDate: 1},
+    sort: {clientStatusDate: 1}
+  });
+  const queuedApplicationsByMission = groupBy(allQueuedApplications, 'mission');
+  const dequeuedApplicationSids = [];
+  for (const missionId of Object.keys(queuedApplicationsByMission)) {
+    const mission = await getMission(missionId, {
+      projection: {_id: 1, _sid: 1, headCount: 1, status: 1}
+    });
+    const confirmedApplications = await fetchApplications({
+      filter: {mission: missionId, workerStatus: 'confirmed', clientStatus: 'scheduled'},
+      projection: {_id: 1, _sid: 1}
+    });
+    if (confirmedApplications.length >= mission.headCount) {
+      continue;
+    }
+    const availableHeadCount = mission.headCount - confirmedApplications.length;
+    const queuedApplications = queuedApplicationsByMission[missionId];
+    log.info(
+      `Warden detected that ${chalkNumber(availableHeadCount)}-application(s) can be dequeued for mission=${chalkString(
+        mission._sid
+      )}`
+    );
+    for (const application of queuedApplications.slice(0, availableHeadCount)) {
+      log.info(
+        `Warden is dequeuing application with _sid=${chalkString(application._sid)} for mission=${chalkString(
+          mission._id
+        )} ...`
+      );
+      const nextClientStatus = mission.status === 'scheduled' ? 'scheduled' : 'accepted';
+      await updateApplication(application._sid!, {clientStatus: nextClientStatus});
+      dequeuedApplicationSids.push(application._sid);
+      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+    }
+  }
+  if (dequeuedApplicationSids.length) {
+    log.info(`${chalkNumber(dequeuedApplicationSids.length)}-application(s) have been dequeued`);
+  }
+
+  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
