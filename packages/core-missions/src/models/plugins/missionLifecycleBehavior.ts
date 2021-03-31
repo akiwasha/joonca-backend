@@ -548,10 +548,24 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         }
         const applications = await applicationModel.find(
           {mission: _id},
-          {projection: {_sid: 1, status: 1, statusDate: 1}, sort: {statusDate: 1}}
+          {
+            projection: {
+              _sid: 1,
+              status: 1,
+              statusDate: 1,
+              workerStatus: 1,
+              workerStatusDate: 1,
+              clientStatus: 1,
+              clientStatusDate: 1
+            },
+            sort: {clientStatusDate: 1}
+          }
         );
-        const activeApplications = applications.filter(({status}) => ['accepted', 'confirmed'].includes(status!));
-        const queuedApplications = applications.filter(({status}) => status === 'queued');
+        const activeApplications = applications.filter(
+          ({workerStatus, clientStatus}) =>
+            clientStatus === 'scheduled' && ['applying', 'confirmed'].includes(workerStatus!)
+        );
+        const queuedApplications = applications.filter(({clientStatus}) => clientStatus === 'queued');
         const availableCount = headCount - activeApplications.length;
         if (availableCount > 0 && queuedApplications.length > 0) {
           log.info(

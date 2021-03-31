@@ -11,12 +11,13 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {HTTPError} from 'got';
-import {deburr, get, groupBy, lowerCase, pick} from 'lodash';
+import {deburr, get, groupBy, keyBy, lowerCase, pick} from 'lodash';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
   fetchApplications,
   fetchEnrollments,
+  fetchMissions,
   fetchPastMissions,
   getInvoice,
   getMission,
@@ -247,6 +248,36 @@ export const guardApplicationDeadlines = async (job: Job) => {
   //     console.dir({diff, nextStatusHistory});
   //   }
   // }
+
+  const allScheduledMissions = await fetchMissions({
+    filter: {isClosed: false, status: 'scheduled'},
+    projection: {_sid: 1, headCount: 1}
+  });
+  const allScheduledMissionsById = keyBy(allScheduledMissions, '_id');
+  for (const scheduledMissionId of Object.keys(allScheduledMissionsById)) {
+    const mission = allScheduledMissionsById[scheduledMissionId];
+    const activeApplications = await fetchApplications({
+      filter: {isClosed: false, workerStatus: {$in: ['applying', 'confirmed']}, clientStatus: 'scheduled'},
+      projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1},
+      sort: {clientStatusDate: -1}
+    });
+    if (activeApplications.length > mission.headCount) {
+      const overloadCount = activeApplications.length - mission.headCount;
+      const overloadApplications = activeApplications.slice(0, overloadCount);
+      for (const application of overloadApplications) {
+        const statusHistory = application.statusHistory!;
+        const nextStatusHistory = statusHistory.slice(0, statusHistory.length - 1);
+        const lastStatus = nextStatusHistory[nextStatusHistory.length - 1];
+        assert(lastStatus.status === 'queued' && lastStatus.role == 'client');
+        log.warn(
+          `About to revert overloaded application=${chalkString(application._sid)} for mission=${chalkString(
+            mission._sid
+          )} ...`
+        );
+        await updateApplication(application._sid!, {clientStatus: 'queued', statusHistory: nextStatusHistory});
+      }
+    }
+  }
 
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
