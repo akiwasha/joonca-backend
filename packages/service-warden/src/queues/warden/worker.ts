@@ -1,7 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {googleCombinedSearch} from '@joonca/utils-maps';
-import {notificationsQueue} from '@joonca/bridge-notifications';
+// import {notificationsQueue} from '@joonca/bridge-notifications';
 // import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import to from 'await-to-ts';
@@ -356,7 +356,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
       const nextClientStatus = mission.status === 'scheduled' ? 'scheduled' : 'accepted';
       await updateApplication(application._sid!, {clientStatus: nextClientStatus});
       dequeuedApplicationSids.push(application._sid);
-      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+      // await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
     }
   }
   if (dequeuedApplicationSids.length) {
