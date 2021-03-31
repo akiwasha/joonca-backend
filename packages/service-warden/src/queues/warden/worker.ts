@@ -322,6 +322,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
   );
   const revertedApplicationSids = Object.keys(revertedApplications);
 
+  /*
   const allQueuedApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'queued'},
     projection: {_id: 1, _sid: 1, mission: 1, clientStatus: 1, clientStatusDate: 1},
@@ -362,8 +363,9 @@ export const guardApplicationDeadlines = async (job: Job) => {
   if (dequeuedApplicationSids.length) {
     log.info(`${chalkNumber(dequeuedApplicationSids.length)}-application(s) have been dequeued`);
   }
+  */
 
-  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids};
+  return {ok: 1, dequeuedApplicationSids: [], revertedApplicationSids};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
