@@ -48,7 +48,7 @@ export const start = async () => {
   if (IS_DEV) {
     wardenQueue.defaultProcess('*', 1);
     // wardenQueue.add('guardMissionDeadlines', {});
-    wardenQueue.add('guardApplicationDeadlines', {});
+    wardenQueue.add('sanitizeApplications', {});
   }
 };
 

@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {HTTPError} from 'got';
-import {deburr, get, groupBy, keyBy, lowerCase, over, pick} from 'lodash';
+import {deburr, get, groupBy, isEqual, keyBy, lowerCase, over, pick, toString, uniq} from 'lodash';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
@@ -34,7 +34,9 @@ import {
 import {getSirenDetails} from 'src/api/sirene';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
 import log, {chalkJson, chalkNumber, chalkString} from 'src/utils/logger';
-import {Application, ApplicationClientStatus} from '@joonca/typings';
+import {Application, ApplicationClientStatus, Mission} from '@joonca/typings';
+import {all} from 'bluebird';
+import {sanitizeApplications} from './workers';
 // import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
@@ -225,89 +227,6 @@ export const guardMissionDeadlines = async (job: Job) => {
 export const guardApplicationDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
 
-  // const penalizedApplications = await fetchApplications({
-  //   filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'pending'},
-  //   projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1, clientStatusDeadline: 1}
-  // });
-  // for (const application of penalizedApplications) {
-  //   const statusHistory = application.statusHistory!;
-  //   if (statusHistory!.length <= 2) {
-  //     continue;
-  //   }
-  //   const firstSchedule = statusHistory!.find(({status}) => status === 'scheduled');
-  //   const firstPending = statusHistory!.find(({status}) => status === 'pending');
-  //   if (!firstPending || !firstSchedule) {
-  //     continue;
-  //   }
-  //   const firstScheduleDate = new Date(firstSchedule.date);
-  //   const firstPendingDate = new Date(firstPending.date);
-  //   const diff = firstPendingDate.getTime() - firstScheduleDate.getTime();
-  //   if (diff < 2 * 864e5) {
-  //     const nextStatusHistory = statusHistory.slice(0, statusHistory.indexOf(firstSchedule) + 1);
-  //     await updateApplication(application._sid!, {clientStatus: 'scheduled', statusHistory: nextStatusHistory});
-  //     console.dir({diff, nextStatusHistory});
-  //   }
-  // }
-
-  const allScheduledMissions = await fetchMissions({
-    filter: {isClosed: false, status: 'scheduled'},
-    projection: {_sid: 1, headCount: 1}
-  });
-  const allScheduledMissionsById = keyBy(allScheduledMissions, '_id');
-  const overloadApplicationSids = [];
-  for (const scheduledMissionId of Object.keys(allScheduledMissionsById)) {
-    const mission = allScheduledMissionsById[scheduledMissionId];
-    const activeApplications = await fetchApplications({
-      filter: {
-        mission: mission._id,
-        isClosed: false,
-        workerStatus: {$in: ['applying', 'confirmed']},
-        clientStatus: 'scheduled'
-      },
-      projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1},
-      sort: {clientStatusDate: -1}
-    });
-    const {headCount} = mission;
-    if (activeApplications.length > headCount) {
-      const overloadCount = activeApplications.length - headCount;
-      const overloadApplications = activeApplications.slice(0, overloadCount);
-      for (const application of overloadApplications) {
-        const statusHistory = application.statusHistory!;
-        const nextStatusHistory = statusHistory.slice(0, statusHistory.length - 1);
-        const lastStatus = nextStatusHistory[nextStatusHistory.length - 1];
-        if (lastStatus.role !== 'client') {
-          log.warn(
-            `About to queue overloaded application=${chalkString(application._sid)} for mission=${chalkString(
-              mission._sid
-            )} ...`
-          );
-          overloadApplicationSids.push(application._sid);
-          await updateApplication(application._sid!, {clientStatus: 'queued'});
-          continue;
-        }
-        // assert(
-        //   lastStatus.role == 'client',
-        //   `Unexpected last status=${lastStatus.status} for application=${application._sid}`
-        // );
-        log.warn(
-          `About to revert overloaded application=${chalkString(application._sid)} for mission=${chalkString(
-            mission._sid
-          )} ...`
-        );
-        // overloadApplicationSids.push({
-        //   application: application._sid,
-        //   headCount,
-        //   missionId: mission._id,
-        //   missionSid: mission._sid,
-        //   currentHeadCount: activeApplications.length,
-        //   nextStatus: lastStatus.status
-        // });
-        overloadApplicationSids.push(application._sid);
-        await updateApplication(application._sid!, {clientStatus: lastStatus.status as ApplicationClientStatus});
-      }
-    }
-  }
-
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
     projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, clientStatusDeadline: 1}
@@ -384,11 +303,10 @@ export const guardApplicationDeadlines = async (job: Job) => {
     `guardApplicationDeadlines job ended with result=${chalkJson({
       ok: 1,
       dequeuedApplicationSids,
-      revertedApplicationSids,
-      overloadApplicationSids
+      revertedApplicationSids
     })}`
   );
-  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids, overloadApplicationSids};
+  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
@@ -556,6 +474,11 @@ export default async (job: Job, done: DoneCallback) => {
       }
       case 'guardApplicationDeadlines': {
         const res = await guardApplicationDeadlines(job);
+        done(null, res);
+        break;
+      }
+      case 'sanitizeApplications': {
+        const res = await sanitizeApplications(job);
         done(null, res);
         break;
       }
