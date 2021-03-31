@@ -261,8 +261,9 @@ export const guardApplicationDeadlines = async (job: Job) => {
       projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1},
       sort: {clientStatusDate: -1}
     });
-    if (activeApplications.length > mission.headCount) {
-      const overloadCount = activeApplications.length - mission.headCount;
+    const {headCount} = mission;
+    if (activeApplications.length > headCount) {
+      const overloadCount = activeApplications.length - headCount;
       const overloadApplications = activeApplications.slice(0, overloadCount);
       for (const application of overloadApplications) {
         const statusHistory = application.statusHistory!;
@@ -270,10 +271,11 @@ export const guardApplicationDeadlines = async (job: Job) => {
         const lastStatus = nextStatusHistory[nextStatusHistory.length - 1];
         if (lastStatus.role !== 'client') {
           log.warn(
-            `Unable to revert overloaded application=${chalkString(application._sid)} for mission=${chalkString(
+            `About to queue overloaded application=${chalkString(application._sid)} for mission=${chalkString(
               mission._sid
             )} ...`
           );
+          await updateApplication(application._sid!, {clientStatus: 'queued'});
           continue;
         }
         // assert(
@@ -285,7 +287,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
             mission._sid
           )} ...`
         );
-        await updateApplication(application._sid!, {clientStatus: lastStatus.status, statusHistory: nextStatusHistory});
+        await updateApplication(application._sid!, {clientStatus: lastStatus.status});
       }
     }
   }
