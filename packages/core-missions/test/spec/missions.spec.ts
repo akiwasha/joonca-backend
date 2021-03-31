@@ -426,7 +426,10 @@ describe('/missions', () => {
         position: positionId,
         user: userId,
         worker: workerId,
-        status: 'confirmed'
+        status: 'confirmed',
+        statusDate: new Date(),
+        workerStatus: 'confirmed',
+        workerStatusDate: new Date()
       });
       await insertFixture('Application', {
         mission: missionId,
@@ -434,7 +437,10 @@ describe('/missions', () => {
         position: positionId,
         user: userIdB,
         worker: workerIdB,
-        status: 'queued'
+        status: 'queued',
+        statusDate: new Date(),
+        clientStatus: 'queued',
+        clientStatusDate: new Date()
       });
       const res = await fetch(`/missions/${missionSid}?$user=${adminUserId}`, {
         method: 'patch',

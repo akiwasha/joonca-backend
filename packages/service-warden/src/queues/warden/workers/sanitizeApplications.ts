@@ -122,7 +122,7 @@ export const sanitizeApplications = async (job: Job) => {
       continue;
     }
 
-    // Bug queue->scheduled bugged dance
+    // Bug scheduled->queued
     if (isEqual(allStatuses, ['applying', 'scheduled', 'queued'])) {
       const nextStatusHistory = [statusHistory![0], statusHistory![2]];
       // Reset to first scheduled

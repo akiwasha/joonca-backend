@@ -101,6 +101,7 @@ module.exports = {
       // watch: path.resolve('./dist'),
       ignore: ['*.js.map'],
       verbose: true,
+      // nodeArgs: ['--trace-warnings'],
       // nodeArgs: ['--inspect=9333', '--inspect-brk'],
       // If using more than one entry, you can specify
       // which output file will be restarted.
