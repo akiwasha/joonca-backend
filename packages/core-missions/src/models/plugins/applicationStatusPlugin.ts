@@ -123,6 +123,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
         }
         update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
       }
+      update.$set.clientStatusDate = date;
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';
@@ -138,6 +139,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
         }
         update.$push.statusHistory = {status: workerStatus, role: 'worker', date, user: updatedBy!};
       }
+      update.$set.workerStatusDate = date;
       update.$set.status = workerStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'worker';
