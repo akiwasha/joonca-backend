@@ -1,7 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {googleCombinedSearch} from '@joonca/utils-maps';
-// import {notificationsQueue} from '@joonca/bridge-notifications';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 // import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import to from 'await-to-ts';
@@ -11,7 +11,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {HTTPError} from 'got';
-import {deburr, get, groupBy, keyBy, lowerCase, pick} from 'lodash';
+import {deburr, get, groupBy, keyBy, lowerCase, over, pick} from 'lodash';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
@@ -33,8 +33,8 @@ import {
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
-import log, {chalkNumber, chalkString} from 'src/utils/logger';
-import {Application} from '@joonca/typings';
+import log, {chalkJson, chalkNumber, chalkString} from 'src/utils/logger';
+import {Application, ApplicationClientStatus} from '@joonca/typings';
 // import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
@@ -254,10 +254,16 @@ export const guardApplicationDeadlines = async (job: Job) => {
     projection: {_sid: 1, headCount: 1}
   });
   const allScheduledMissionsById = keyBy(allScheduledMissions, '_id');
+  const overloadApplicationSids = [];
   for (const scheduledMissionId of Object.keys(allScheduledMissionsById)) {
     const mission = allScheduledMissionsById[scheduledMissionId];
     const activeApplications = await fetchApplications({
-      filter: {isClosed: false, workerStatus: {$in: ['applying', 'confirmed']}, clientStatus: 'scheduled'},
+      filter: {
+        mission: mission._id,
+        isClosed: false,
+        workerStatus: {$in: ['applying', 'confirmed']},
+        clientStatus: 'scheduled'
+      },
       projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1},
       sort: {clientStatusDate: -1}
     });
@@ -275,6 +281,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
               mission._sid
             )} ...`
           );
+          overloadApplicationSids.push(application._sid);
           await updateApplication(application._sid!, {clientStatus: 'queued'});
           continue;
         }
@@ -287,7 +294,16 @@ export const guardApplicationDeadlines = async (job: Job) => {
             mission._sid
           )} ...`
         );
-        await updateApplication(application._sid!, {clientStatus: lastStatus.status});
+        // overloadApplicationSids.push({
+        //   application: application._sid,
+        //   headCount,
+        //   missionId: mission._id,
+        //   missionSid: mission._sid,
+        //   currentHeadCount: activeApplications.length,
+        //   nextStatus: lastStatus.status
+        // });
+        overloadApplicationSids.push(application._sid);
+        await updateApplication(application._sid!, {clientStatus: lastStatus.status as ApplicationClientStatus});
       }
     }
   }
@@ -322,7 +338,6 @@ export const guardApplicationDeadlines = async (job: Job) => {
   );
   const revertedApplicationSids = Object.keys(revertedApplications);
 
-  /*
   const allQueuedApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'queued'},
     projection: {_id: 1, _sid: 1, mission: 1, clientStatus: 1, clientStatusDate: 1},
@@ -334,14 +349,15 @@ export const guardApplicationDeadlines = async (job: Job) => {
     const mission = await getMission(missionId, {
       projection: {_id: 1, _sid: 1, headCount: 1, status: 1}
     });
+    const {headCount} = mission;
     const confirmedApplications = await fetchApplications({
       filter: {mission: missionId, workerStatus: {$in: ['applying', 'confirmed']}, clientStatus: 'scheduled'},
       projection: {_id: 1, _sid: 1}
     });
-    if (confirmedApplications.length >= mission.headCount) {
+    if (confirmedApplications.length >= headCount) {
       continue;
     }
-    const availableHeadCount = mission.headCount - confirmedApplications.length;
+    const availableHeadCount = headCount - confirmedApplications.length;
     const queuedApplications = queuedApplicationsByMission[missionId];
     log.info(
       `Warden detected that ${chalkNumber(availableHeadCount)}-application(s) can be dequeued for mission=${chalkString(
@@ -356,16 +372,23 @@ export const guardApplicationDeadlines = async (job: Job) => {
       );
       const nextClientStatus = mission.status === 'scheduled' ? 'scheduled' : 'accepted';
       await updateApplication(application._sid!, {clientStatus: nextClientStatus});
+      // dequeuedApplicationSids.push({application: application._sid, headCount, missionId, missionSid: mission._sid});
       dequeuedApplicationSids.push(application._sid);
-      // await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
     }
   }
   if (dequeuedApplicationSids.length) {
     log.info(`${chalkNumber(dequeuedApplicationSids.length)}-application(s) have been dequeued`);
   }
-  */
-
-  return {ok: 1, dequeuedApplicationSids: [], revertedApplicationSids};
+  log.debug(
+    `guardApplicationDeadlines job ended with result=${chalkJson({
+      ok: 1,
+      dequeuedApplicationSids,
+      revertedApplicationSids,
+      overloadApplicationSids
+    })}`
+  );
+  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids, overloadApplicationSids};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
