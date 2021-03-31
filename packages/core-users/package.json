@@ -17,9 +17,9 @@
   "dependencies": {
     "@joonca/utils-auth": "1.3.0",
     "@joonca/utils-comms": "1.3.0",
-    "@mongozest/core": "^0.9.5",
-    "@mongozest/plugins": "^0.9.5",
-    "@mongozest/resource": "^0.9.5",
+    "@mongozest/core": "^0.9.6",
+    "@mongozest/plugins": "^0.9.6",
+    "@mongozest/resource": "^0.9.6",
     "bcrypt": "^5.0.1",
     "express": "^4.17.1",
     "express-async-handler": "^1.1.4",
@@ -27,8 +27,8 @@
     "validator": "^13.5.2"
   },
   "devDependencies": {
-    "@babel/cli": "^7.13.10",
-    "@babel/core": "^7.13.10",
+    "@babel/cli": "^7.13.14",
+    "@babel/core": "^7.13.14",
     "@types/bcrypt": "^3.0.0",
     "@types/http-errors": "^1.8.0",
     "@types/jest": "^26.0.22",
