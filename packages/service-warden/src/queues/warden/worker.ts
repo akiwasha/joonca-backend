@@ -224,7 +224,6 @@ export const guardMissionDeadlines = async (job: Job) => {
 export const guardApplicationDeadlines = async (job: Job) => {
   // const {id, name, data, queue} = job;
 
-  /*
   const penalizedApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'pending'},
     projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, statusHistory: 1, clientStatusDeadline: 1}
@@ -244,11 +243,10 @@ export const guardApplicationDeadlines = async (job: Job) => {
     const diff = firstPendingDate.getTime() - firstScheduleDate.getTime();
     if (diff < 2 * 864e5) {
       const nextStatusHistory = statusHistory.slice(0, statusHistory.indexOf(firstSchedule) + 1);
-      await updateApplication(application._sid, {clientStatus: 'scheduled', statusHistory: nextStatusHistory});
+      await updateApplication(application._sid!, {clientStatus: 'scheduled', statusHistory: nextStatusHistory});
       console.dir({diff, nextStatusHistory});
     }
   }
-  */
 
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
@@ -257,30 +255,30 @@ export const guardApplicationDeadlines = async (job: Job) => {
 
   log.info(`Fetched ${scheduledApplications.length}-length scheduled applications`);
 
-  const currentDate = new Date();
-  const revertedApplications = await scheduledApplications.reduce(
-    async (promiseSoFar: Promise<AnyObject>, application: Application) => {
-      const soFar = await promiseSoFar;
-      const {_id: applicationId, _sid: applicationSid, clientStatus, clientStatusDate} = application;
-      const clientStatusDeadline = new Date(
-        application.clientStatusDeadline || new Date(clientStatusDate!).getTime() + 2 * 864e5
-      );
+  // const currentDate = new Date();
+  // const revertedApplications = await scheduledApplications.reduce(
+  //   async (promiseSoFar: Promise<AnyObject>, application: Application) => {
+  //     const soFar = await promiseSoFar;
+  //     const {_id: applicationId, _sid: applicationSid, clientStatus, clientStatusDate} = application;
+  //     const clientStatusDeadline = new Date(
+  //       application.clientStatusDeadline || new Date(clientStatusDate!).getTime() + 2 * 864e5
+  //     );
 
-      if (clientStatusDeadline < currentDate) {
-        // @NOTE the mission was never scheduled, we can terminate it
-        log.info(
-          `About to revert unresponsive scheduled application="${applicationSid}" with clientStatus="${clientStatus}"`
-        );
-        soFar[applicationSid!] = await revertApplication(applicationSid!);
-        return soFar;
-      } else {
-        log.info(`clientStatusDeadline=${clientStatusDeadline.toISOString()} is not past, skipping ...`);
-      }
-      return soFar;
-    },
-    Promise.resolve({})
-  );
-  const revertedApplicationSids = Object.keys(revertedApplications);
+  //     if (clientStatusDeadline < currentDate) {
+  //       // @NOTE the mission was never scheduled, we can terminate it
+  //       log.info(
+  //         `About to revert unresponsive scheduled application="${applicationSid}" with clientStatus="${clientStatus}"`
+  //       );
+  //       soFar[applicationSid!] = await revertApplication(applicationSid!);
+  //       return soFar;
+  //     } else {
+  //       log.info(`clientStatusDeadline=${clientStatusDeadline.toISOString()} is not past, skipping ...`);
+  //     }
+  //     return soFar;
+  //   },
+  //   Promise.resolve({})
+  // );
+  // const revertedApplicationSids = Object.keys(revertedApplications);
 
   const allQueuedApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'queued'},
@@ -323,7 +321,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
     log.info(`${chalkNumber(dequeuedApplicationSids.length)}-application(s) have been dequeued`);
   }
 
-  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids};
+  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids: []};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
