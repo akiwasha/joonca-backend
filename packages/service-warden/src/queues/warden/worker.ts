@@ -268,13 +268,24 @@ export const guardApplicationDeadlines = async (job: Job) => {
         const statusHistory = application.statusHistory!;
         const nextStatusHistory = statusHistory.slice(0, statusHistory.length - 1);
         const lastStatus = nextStatusHistory[nextStatusHistory.length - 1];
-        assert(lastStatus.status === 'queued' && lastStatus.role == 'client');
+        if (lastStatus.role !== 'client') {
+          log.warn(
+            `Unable to revert overloaded application=${chalkString(application._sid)} for mission=${chalkString(
+              mission._sid
+            )} ...`
+          );
+          continue;
+        }
+        // assert(
+        //   lastStatus.role == 'client',
+        //   `Unexpected last status=${lastStatus.status} for application=${application._sid}`
+        // );
         log.warn(
           `About to revert overloaded application=${chalkString(application._sid)} for mission=${chalkString(
             mission._sid
           )} ...`
         );
-        await updateApplication(application._sid!, {clientStatus: 'queued', statusHistory: nextStatusHistory});
+        await updateApplication(application._sid!, {clientStatus: lastStatus.status, statusHistory: nextStatusHistory});
       }
     }
   }
