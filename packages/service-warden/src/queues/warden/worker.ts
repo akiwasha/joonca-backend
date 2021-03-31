@@ -290,7 +290,7 @@ export const guardApplicationDeadlines = async (job: Job) => {
       projection: {_id: 1, _sid: 1, headCount: 1, status: 1}
     });
     const confirmedApplications = await fetchApplications({
-      filter: {mission: missionId, workerStatus: 'confirmed', clientStatus: 'scheduled'},
+      filter: {mission: missionId, workerStatus: {$in: ['applying', 'confirmed']}, clientStatus: 'scheduled'},
       projection: {_id: 1, _sid: 1}
     });
     if (confirmedApplications.length >= mission.headCount) {
