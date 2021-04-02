@@ -70,11 +70,16 @@ export const timesheetStatusPlugin = (model: Model<Timesheet>): void => {
 
   const getVirtualsForStatus = (status: TimesheetStatus) => {
     assert(TIMESHEET_STATUS_ENUM.includes(status), `Unexpected timesheet status="${status}"`);
-    if (TIMESHEET_CLOSED_STATUS_ENUM.includes(status as TimesheetClosedStatus)) {
-      return {isClosed: true};
-    }
-    if (TIMESHEET_OPENED_STATUS_ENUM.includes(status as TimesheetOpenedStatus)) {
-      return {isClosed: false};
+    switch (status) {
+      case 'validated': {
+        return {isClosed: true, isValidated: true, validatedAt: new Date()};
+      }
+      case 'terminated': {
+        return {isClosed: true};
+      }
+      default: {
+        return {};
+      }
     }
   };
 
@@ -94,16 +99,15 @@ export const timesheetStatusPlugin = (model: Model<Timesheet>): void => {
         return;
       }
       const {status, statusRole, updatedBy} = update.$set;
-      if (!update.$push) {
-        update.$push = {};
-      }
       const updateDate = new Date();
-      Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
+      if (!update.$set.statusHistory) {
+        if (!update.$push) {
+          update.$push = {};
+        }
+        Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
+      }
       Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status));
-      if (status === 'validated') {
-        Object.assign(update.$set, {isValidated: true, validatedAt: new Date()});
-      }
     }
   });
 };

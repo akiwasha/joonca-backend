@@ -8,6 +8,7 @@ import {
   ApplicationWorkerStatus
 } from '@joonca/typings';
 import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
+import assert from 'assert';
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature créée
@@ -77,6 +78,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
   model.addSchemaProperties(schemaProps);
 
   const getVirtualsForClientStatus = (status: ApplicationClientStatus) => {
+    assert(APPLICATION_STATUS_ENUM.includes(status), `Unexpected application status="${status}"`);
     switch (status) {
       case 'rejected':
       case 'cancelled':
