@@ -185,6 +185,12 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
         )}) has aborted its enrollment=${chalkString(enrollmentSid)}`
       );
 
+      // Notify providers
+      const {provider, providerId} = enrollment;
+      if (provider === 'ivalis') {
+        await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid, providerId});
+      }
+
       // Notify worker
       // @TODO
 
