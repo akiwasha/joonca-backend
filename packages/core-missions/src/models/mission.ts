@@ -44,7 +44,7 @@ const schema: Schema<Mission> = {
     bsonType: 'array',
     required: true,
     minItems: 1,
-    maxItems: 9,
+    maxItems: 99,
     items: dateSlotSchema
   },
   scheduleDetails: {bsonType: 'string'},
