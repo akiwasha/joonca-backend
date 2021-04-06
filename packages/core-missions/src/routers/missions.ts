@@ -278,6 +278,30 @@ router.get(
   })
 );
 
+router.post(
+  '/client/missions/:_sid/publish',
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.publish(missionSid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/missions/:_sid/schedule',
+  requireClientUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.schedule(missionSid, req.user);
+    res.json(result);
+  })
+);
+
 createResource('Mission', {
   router,
   middleware: compose([requireClientUser, populateUserClient({})]),
