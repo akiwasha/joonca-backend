@@ -507,6 +507,7 @@ Array [
   "estimatedDriftHours",
   "ofVariableDuration",
   "isPublished",
+  "scheduledAt",
   "isClosed",
   "isScheduled",
   "statusDate",

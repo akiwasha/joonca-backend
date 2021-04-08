@@ -28,6 +28,7 @@ Array [
 exports[`api-server GET /robots.txt should return 200 with a valid robots.txt 1`] = `
 "User-agent: *
 Disallow: /
+Allow: /public
 "
 `;
 
