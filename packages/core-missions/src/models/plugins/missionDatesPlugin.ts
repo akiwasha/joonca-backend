@@ -47,9 +47,12 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
 
       return soFar;
     },
-    ({startsAt: undefined, endsAt: undefined, dayCount: 0, hourCount: 0} as unknown) as Required<
-      MissionDateSlotsVirtuals
-    >
+    ({
+      startsAt: undefined,
+      endsAt: undefined,
+      dayCount: 0,
+      hourCount: 0
+    } as unknown) as Required<MissionDateSlotsVirtuals>
   );
   // Checks
   assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt), 'Invalid dateSlotsDetails.startsAt');
@@ -62,9 +65,9 @@ const reduceOtherVirtuals = ({
   // dateSlots,
   enrollmentDeadlineHours,
   meetingTimeMinutes
-}: Required<Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>>): Required<
-  MissionOtherVirtuals
-> => {
+}: Required<
+  Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>
+>): Required<MissionOtherVirtuals> => {
   const enrollmentDeadline = dayjs(startsAt)
     .subtract(enrollmentDeadlineHours || 0, 'hour')
     .toDate();

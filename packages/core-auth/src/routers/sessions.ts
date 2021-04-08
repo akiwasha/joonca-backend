@@ -1,13 +1,12 @@
 // @docs https://github.com/expressjs/multer
 
 import {requireAdminUser, requireUser} from '@joonca/utils-auth';
-import {ErrorRequestHandler, Request, Response, Router as createRouter} from 'express';
+import {Request, Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import passport from 'passport';
+import {USER_PROJECTION} from 'src/strategies/local';
 import log from 'src/utils/logger';
 import {promisify} from 'util';
-
-// import log from './../utils/logger';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
 const authenticateDeviceAsync = promisify(passport.authenticate('device', {session: true}));
@@ -82,6 +81,27 @@ router.post(
     //   }
     //   handleLogInSuccess(user, req, res, next);
     // })(req, res, next);
+  })
+);
+
+router.post(
+  '/users/:_id/impersonate',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {_id: userId} = req.params;
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const user = await User.findById(userId, {
+      projection: USER_PROJECTION
+    });
+    await new Promise<void>((resolve, reject) => {
+      req.logIn(user, (err) => {
+        err ? reject(err) : resolve();
+      });
+    });
+    res.json({
+      ok: 1
+    });
   })
 );
 

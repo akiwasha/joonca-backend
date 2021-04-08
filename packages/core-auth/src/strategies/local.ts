@@ -18,7 +18,7 @@ import {mapValues, pickBy, toString} from 'lodash';
 // }
 
 const toStringWithoutSpaces = (value: any) => toString(value).replace(/\s/g, '');
-const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1};
+export const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1};
 
 export default class LocalStrategy extends Strategy {
   name = 'local';
