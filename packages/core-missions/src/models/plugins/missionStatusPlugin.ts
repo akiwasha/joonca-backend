@@ -44,7 +44,9 @@ export interface MissionSchemaStatusProps {
   statusHistory: Array<MissionStatusHistoryItem>;
   isDraft: boolean;
   isPublished: boolean;
+  publishedAt: Date;
   isScheduled: boolean;
+  scheduledAt: Date;
   isClosed: boolean;
 }
 
@@ -55,8 +57,10 @@ const schemaProps: JsonSchemaProperties<MissionSchemaStatusProps> = {
   // Pseudo-Virtuals
   isDraft: {bsonType: 'bool', default: true},
   isPublished: {bsonType: 'bool', default: false}, // visible on the main website
+  publishedAt: {bsonType: 'date'}, // visible on the main website
   // isFullfilled: {bsonType: 'bool', default: true}, // ready to be scheduled
   isScheduled: {bsonType: 'bool', default: false}, // visible on the main website
+  scheduledAt: {bsonType: 'date'}, // visible on the main website
   isClosed: {bsonType: 'bool', default: false} // no more status changes allowed
 };
 
@@ -69,10 +73,10 @@ export const missionStatusPlugin = (model: Model<Mission>): void => {
         return {isDraft: true, isPublished: false, isClosed: false, isScheduled: false};
       }
       case 'published': {
-        return {isDraft: false, isPublished: true, isClosed: false, isScheduled: false};
+        return {isDraft: false, isPublished: true, publishedAt: new Date(), isClosed: false, isScheduled: false};
       }
       case 'scheduled': {
-        return {isDraft: false, isPublished: true, isClosed: false, isScheduled: true};
+        return {isDraft: false, isPublished: true, scheduledAt: new Date(), isClosed: false, isScheduled: true};
       }
       // ?
       case 'started': {
