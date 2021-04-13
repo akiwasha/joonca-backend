@@ -864,6 +864,75 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   return {ok: 1};
 };
 
+export const notifyWorkerAboutCancelledEnrollment = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});
+  const {enrollmentSid} = data;
+
+  assert(enrollmentSid, 'Missing `enrollmentSid` in job data');
+  const enrollment = await getEnrollment(enrollmentSid, {
+    population: {organization: 1, worker: 1, user: 1, mission: 1, position: 1}
+  });
+
+  const {status} = enrollment;
+  if (status !== 'cancelled') {
+    log.warn(
+      `Client status for enrollment=${chalkString(enrollmentSid)} is not cancelled anymore, status=${chalkString(
+        status
+      )} instead`
+    );
+    return {ok: 0};
+  }
+  const {mission, user} = enrollment;
+
+  const {startsAt, place} = mission;
+  const {locality, postalCode} = place;
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const {_sid: userSid, firstName, lastName, email} = user; // applicant
+
+  const subject = '⏰ Inscription annulée!';
+  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée!`;
+
+  const templateOutput = templates.worker.cancelledEnrollment({
+    enrollmentSid,
+    subject,
+    text,
+    firstName,
+    lastName,
+    locality,
+    postalCode,
+    startDate
+  });
+  const html = await mjml(templateOutput).html;
+  log.info(`Sending an cancelledEnrollment notification to email=${chalkString(email)}`);
+  const emailRes = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (devices.length) {
+    const to = devices.map((device) => device.notifications.userId);
+    log.info(`Sending an cancelledEnrollment notification to userIds=${chalkStringArray(to)}`);
+    const route = `/enrollments/${enrollmentSid}`;
+    const notifRes = await sendNotification({
+      to,
+      headings: {en: subject},
+      contents: {en: text},
+      collapse_id: route,
+      data: {route}
+    });
+  }
+
+  return {ok: 1};
+};
+
 export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
   const {id, name: jobName, data} = job;
   // d('notifyWorkerAboutRejectedApplication', {id, jobName, data});

@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 import {template} from 'lodash';
 // @ts-ignore
+import cancelledEnrollment from './cancelledEnrollment.mjml';
+// @ts-ignore
 import cancelledMission from './cancelledMission.mjml';
 // @ts-ignore
 import scheduledApplication from './scheduledApplication.mjml';
@@ -21,6 +23,7 @@ import submittedTimesheet from './submittedTimesheet.mjml';
 
 export default {
   acceptedApplication: template(acceptedApplication),
+  cancelledEnrollment: template(cancelledEnrollment),
   cancelledMission: template(cancelledMission),
   queuedApplication: template(queuedApplication),
   rejectedApplication: template(rejectedApplication),

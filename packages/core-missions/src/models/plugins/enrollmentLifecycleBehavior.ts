@@ -1,4 +1,6 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import {notificationsQueue} from '@joonca/bridge-notifications';
+import {wardenQueue} from '@joonca/service-warden';
 import type {Enrollment, Mission, ShortId, User} from '@joonca/typings';
 import {Input, Model, Populated} from '@mongozest/core';
 import assert from 'assert';
@@ -191,8 +193,11 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
         await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid, providerId});
       }
 
+      // Wait 5s to start application dequeue to prevent provider related race conditions
+      await wardenQueue.add('dequeueApplications', {missionSid: enrollment.mission._sid}, {delay: 5e3});
+
       // Notify worker
-      // @TODO
+      await notificationsQueue.add('notifyWorkerAboutCancelledEnrollment', {enrollmentSid});
 
       return {ok: 1, n: 1};
     },
