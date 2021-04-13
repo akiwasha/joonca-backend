@@ -107,6 +107,9 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
         await ivalisWorkersQueue.add('expelWorkerToIvalisOrder', {enrollmentSid: enrollment._sid, providerId});
       }
 
+      // Wait 5s to start application dequeue to prevent provider related race conditions
+      await wardenQueue.add('dequeueApplications', {missionSid: enrollment.mission._sid}, {delay: 5e3});
+
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is archiving a closed enrollment for a mission
