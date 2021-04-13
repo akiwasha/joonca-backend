@@ -44,11 +44,13 @@ export const start = async () => {
     await wardenQueue.cleanRepeatableJobs();
     wardenQueue.add('guardMissionDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('guardApplicationDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
+    wardenQueue.add('dequeueApplications', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   }
   if (IS_DEV) {
     wardenQueue.defaultProcess('*', 1);
     // wardenQueue.add('guardMissionDeadlines', {});
-    wardenQueue.add('sanitizeApplications', {});
+    // wardenQueue.add('sanitizeApplications', {});
+    wardenQueue.add('dequeueApplications', {});
   }
 };
 

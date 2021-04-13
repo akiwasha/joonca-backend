@@ -1,7 +1,6 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {googleCombinedSearch} from '@joonca/utils-maps';
-import {notificationsQueue} from '@joonca/bridge-notifications';
 // import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import to from 'await-to-ts';
@@ -11,21 +10,17 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {HTTPError} from 'got';
-import {deburr, get, groupBy, isEqual, keyBy, lowerCase, over, pick, toString, uniq} from 'lodash';
+import {deburr, get, lowerCase, pick} from 'lodash';
 import puppeteer from 'puppeteer-core';
 import {
   createInvoice,
-  fetchApplications,
   fetchEnrollments,
-  fetchMissions,
   fetchPastMissions,
   getInvoice,
   getMission,
   getTimesheet,
   getWorker,
-  revertApplication,
   terminateMission,
-  updateApplication,
   updateInvoice,
   updateMission,
   updateWorker,
@@ -33,10 +28,8 @@ import {
 } from 'src/api/joonca';
 import {getSirenDetails} from 'src/api/sirene';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
-import log, {chalkJson, chalkNumber, chalkString} from 'src/utils/logger';
-import {Application, ApplicationClientStatus, Mission} from '@joonca/typings';
-import {all} from 'bluebird';
-import {sanitizeApplications} from './workers';
+import log, {chalkString} from 'src/utils/logger';
+import {dequeueApplications, guardApplicationDeadlines, sanitizeApplications} from './workers';
 // import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
@@ -121,7 +114,6 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
       totalAmountIncludingTaxes
     }
   ];
-  d({items});
 
   const date = getStartOfDay();
   const {startsAt, endsAt, place} = mission;
@@ -222,91 +214,6 @@ export const guardMissionDeadlines = async (job: Job) => {
 
   const terminatedMissionSids = Object.keys(terminatedMissions);
   return {ok: 1, n: terminatedMissionSids.length, result: terminatedMissionSids};
-};
-
-export const guardApplicationDeadlines = async (job: Job) => {
-  // const {id, name, data, queue} = job;
-
-  const scheduledApplications = await fetchApplications({
-    filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
-    projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, clientStatusDeadline: 1}
-  });
-  log.info(`Fetched ${scheduledApplications.length}-length scheduled applications`);
-  const currentDate = new Date();
-  const revertedApplications = await scheduledApplications.reduce(
-    async (promiseSoFar: Promise<AnyObject>, application: Application) => {
-      const soFar = await promiseSoFar;
-      const {_id: applicationId, _sid: applicationSid, clientStatus, clientStatusDate} = application;
-      const clientStatusDeadline = new Date(
-        application.clientStatusDeadline || new Date(clientStatusDate!).getTime() + 2 * 864e5
-      );
-
-      if (clientStatusDeadline < currentDate) {
-        // @NOTE the mission was never scheduled, we can terminate it
-        log.info(
-          `About to revert unresponsive scheduled application="${applicationSid}" with clientStatus="${clientStatus}"`
-        );
-        soFar[applicationSid!] = await revertApplication(applicationSid!);
-        return soFar;
-      } else {
-        log.info(`clientStatusDeadline=${clientStatusDeadline.toISOString()} is not past, skipping ...`);
-      }
-      return soFar;
-    },
-    Promise.resolve({})
-  );
-  const revertedApplicationSids = Object.keys(revertedApplications);
-
-  const allQueuedApplications = await fetchApplications({
-    filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'queued'},
-    projection: {_id: 1, _sid: 1, mission: 1, clientStatus: 1, clientStatusDate: 1},
-    sort: {clientStatusDate: 1}
-  });
-  const queuedApplicationsByMission = groupBy(allQueuedApplications, 'mission');
-  const dequeuedApplicationSids = [];
-  for (const missionId of Object.keys(queuedApplicationsByMission)) {
-    const mission = await getMission(missionId, {
-      projection: {_id: 1, _sid: 1, headCount: 1, status: 1}
-    });
-    const {headCount} = mission;
-    const confirmedApplications = await fetchApplications({
-      filter: {mission: missionId, workerStatus: {$in: ['applying', 'confirmed']}, clientStatus: 'scheduled'},
-      projection: {_id: 1, _sid: 1}
-    });
-    if (confirmedApplications.length >= headCount) {
-      continue;
-    }
-    const availableHeadCount = headCount - confirmedApplications.length;
-    const queuedApplications = queuedApplicationsByMission[missionId];
-    log.info(
-      `Warden detected that ${chalkNumber(availableHeadCount)}-application(s) can be dequeued for mission=${chalkString(
-        mission._sid
-      )}`
-    );
-    for (const application of queuedApplications.slice(0, availableHeadCount)) {
-      log.info(
-        `Warden is dequeuing application with _sid=${chalkString(application._sid)} for mission=${chalkString(
-          mission._id
-        )} ...`
-      );
-      const nextClientStatus = mission.status === 'scheduled' ? 'scheduled' : 'accepted';
-      await updateApplication(application._sid!, {clientStatus: nextClientStatus});
-      // dequeuedApplicationSids.push({application: application._sid, headCount, missionId, missionSid: mission._sid});
-      dequeuedApplicationSids.push(application._sid);
-      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
-    }
-  }
-  if (dequeuedApplicationSids.length) {
-    log.info(`${chalkNumber(dequeuedApplicationSids.length)}-application(s) have been dequeued`);
-  }
-  log.debug(
-    `guardApplicationDeadlines job ended with result=${chalkJson({
-      ok: 1,
-      dequeuedApplicationSids,
-      revertedApplicationSids
-    })}`
-  );
-  return {ok: 1, dequeuedApplicationSids, revertedApplicationSids};
 };
 
 export const geocodeIvalisMissionPlace = async (job: Job) => {
@@ -469,6 +376,11 @@ export default async (job: Job, done: DoneCallback) => {
     switch (name) {
       case 'guardMissionDeadlines': {
         const res = await guardMissionDeadlines(job);
+        done(null, res);
+        break;
+      }
+      case 'dequeueApplications': {
+        const res = await dequeueApplications(job);
         done(null, res);
         break;
       }
