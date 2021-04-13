@@ -12,6 +12,7 @@ import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
+import {groupBy, map, pick} from 'lodash';
 import {throttle} from 'lodash';
 import {
   PUBLIC_MISSIONS_FILTER,
@@ -228,8 +229,8 @@ router.get(
                 foreignField: 'mission',
                 as: 'applications'
               }
-            },
-            {$project: {count: {$size: '$applications'}}}
+            }
+            // {$project: {count: {$size: '$applications'}}}
           ],
           enrollments: [
             {
@@ -239,8 +240,8 @@ router.get(
                 foreignField: 'mission',
                 as: 'enrollments'
               }
-            },
-            {$project: {count: {$size: '$enrollments'}}}
+            }
+            // {$project: {count: {$size: '$enrollments'}}}
           ],
           timesheets: [
             {
@@ -250,8 +251,8 @@ router.get(
                 foreignField: 'mission',
                 as: 'timesheets'
               }
-            },
-            {$project: {count: {$size: '$timesheets'}}}
+            }
+            // {$project: {count: {$size: '$timesheets'}}}
           ]
         }
       },
@@ -264,17 +265,27 @@ router.get(
       },
       {
         $project: {
-          applications: '$applications.count',
-          enrollments: '$enrollments.count',
-          timesheets: '$timesheets.count'
+          applications: '$applications.applications',
+          enrollments: '$enrollments.enrollments',
+          timesheets: '$timesheets.timesheets'
         }
       }
     ]);
-    // d({results});
     if (!results.length) {
       throw createError(404);
     }
-    res.json({_sid: missionSid, ...results[0]});
+    const counts = ['applications', 'enrollments', 'timesheets'].reduce((soFar, key) => {
+      const grouped = groupBy(results[0][key], 'status');
+      soFar[key] = Object.keys(grouped).reduce(
+        (soFar, status) => {
+          soFar[status] = grouped[status].map((value) => value._sid);
+          return soFar;
+        },
+        {count: results[0][key].length}
+      );
+      return soFar;
+    }, {});
+    res.json({_sid: missionSid, ...counts});
   })
 );
 
