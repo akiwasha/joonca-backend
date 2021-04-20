@@ -1,19 +1,12 @@
 import Logger, {createLogger as createBunyanLogger, LogLevel, Stream} from 'bunyan';
 import chalk, {Chalk} from 'chalk';
-import {BufferedInfluxDB, createSyslogStream, SYSLOG_SCHEMA} from 'influx-syslog';
+import got from 'got/dist/source';
+import {BunyanLogObject} from 'influx-syslog/lib/adapters/bunyan';
+import {SyslogLevel} from 'influx-syslog/lib/adapters/syslog';
+import {debounce} from 'lodash';
 import mkdirp from 'mkdirp';
-import {FILE_LOGS_PATH, INFLUXDB_URI, IS_PROD, IS_TEST, USE_FILE_LOGS, USE_INFLUX_LOGS} from 'src/config/env';
+import {FILE_LOGS_PATH, IS_PROD, IS_TEST, LOKI_URI, USE_FILE_LOGS} from 'src/config/env';
 import through2 from 'through2';
-
-interface LogObject {
-  level: LogLevel;
-  msg: string;
-  name: string;
-  pid: string;
-  time: Date;
-  hostname: string;
-  v: number;
-}
 
 export const colorizeForLevel = (level: LogLevel): Chalk => {
   switch (level) {
@@ -72,12 +65,12 @@ export const getColorizedLevelLabel = (level: LogLevel): string => {
   }
 };
 
-let influxSyslogStream;
-if (USE_INFLUX_LOGS) {
-  const influx = new BufferedInfluxDB(INFLUXDB_URI, {debounceWait: 1000});
-  influx.addSchema(SYSLOG_SCHEMA);
-  influxSyslogStream = createSyslogStream(influx);
-}
+// let influxSyslogStream;
+// if (USE_INFLUX_LOGS) {
+//   const influx = new BufferedInfluxDB(INFLUXDB_URI, {debounceWait: 1000});
+//   influx.addSchema(SYSLOG_SCHEMA);
+//   influxSyslogStream = createSyslogStream(influx);
+// }
 
 export const createLogger = ({name = 'logger'}): Logger => {
   let isPristine = true;
@@ -90,7 +83,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
     {
       level: 'trace',
       type: 'raw',
-      stream: through2.obj((chunkObj: LogObject, enc: string, callback: () => void) => {
+      stream: through2.obj((chunkObj: BunyanLogObject, enc: string, callback: () => void) => {
         const {time, level, name, pid, msg} = chunkObj;
         const {facility = name, icon = ''} = chunkObj;
         const prefix = IS_PROD ? `${chalk.gray(time.toISOString())} - [${pid}] ` : '';
@@ -130,13 +123,63 @@ export const createLogger = ({name = 'logger'}): Logger => {
     streams.push(...fileStreams);
   }
 
-  if (USE_INFLUX_LOGS) {
+  // if (USE_INFLUX_LOGS) {
+  //   streams.push({
+  //     level: 'trace',
+  //     type: 'raw',
+  //     stream: influxSyslogStream
+  //   });
+  // }
+  if (LOKI_URI) {
+    const lokiClient = got.extend({
+      prefixUrl: LOKI_URI,
+      responseType: 'json'
+    });
+    const lokiBuffer: BunyanLogObject[] = [];
+    const debouncedLokiPush = debounce(async () => {
+      const values = lokiBuffer.slice().map((logObject: BunyanLogObject) => {
+        const {time, level, msg} = logObject;
+        return [`${time.getTime()}000000`, `level=${getSyslogSeverityLevel(level)} msg="${msg}"`];
+      });
+      try {
+        const {appname: name, facility: component, pid} = lokiBuffer[0];
+        await lokiClient.post('loki/api/v1/push', {
+          json: {
+            streams: [{stream: {name, component, pid: `${pid}`}, values}]
+          }
+        });
+      } catch (err) {}
+      lokiBuffer.splice(0, values.length);
+    }, 2000);
     streams.push({
       level: 'trace',
       type: 'raw',
-      stream: influxSyslogStream
+      stream: through2.obj((chunkObj: BunyanLogObject, _enc: string, callback: () => void) => {
+        lokiBuffer.push(chunkObj);
+        debouncedLokiPush();
+        callback();
+      })
     });
   }
 
   return createBunyanLogger({name, streams});
+};
+
+export const getSyslogSeverityLevel = (level: Logger.LogLevel): SyslogLevel => {
+  switch (level) {
+    case Logger.TRACE:
+      return 'debug';
+    case Logger.DEBUG:
+      return 'debug';
+    case Logger.INFO:
+      return 'info';
+    case Logger.WARN:
+      return 'warning';
+    case Logger.ERROR:
+      return 'err';
+    case Logger.FATAL:
+      return 'crit';
+    default:
+      throw new Error(`Unhandled log level=${level}`);
+  }
 };

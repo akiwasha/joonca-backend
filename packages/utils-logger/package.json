@@ -16,8 +16,9 @@
   "dependencies": {
     "bunyan": "^1.8.15",
     "chalk": "^4.1.0",
-    "influx": "^5.8.0",
+    "got": "^11.8.2",
     "influx-syslog": "^0.2.4",
+    "influx": "^5.8.0",
     "lodash": "^4.17.21",
     "mkdirp": "^1.0.4",
     "strip-ansi": "^6.0.0",
