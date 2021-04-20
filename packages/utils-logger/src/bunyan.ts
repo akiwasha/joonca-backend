@@ -138,8 +138,11 @@ export const createLogger = ({name = 'logger'}): Logger => {
     const lokiBuffer: BunyanLogObject[] = [];
     const debouncedLokiPush = debounce(async () => {
       const values = lokiBuffer.slice().map((logObject: BunyanLogObject) => {
-        const {time, level, msg} = logObject;
-        return [`${time.getTime()}000000`, `lvl=${getSyslogSeverityLevel(level)} msg="${msg}"`];
+        const {time, level, msg, facility} = logObject;
+        return [
+          `${time.getTime()}000000`,
+          `app=${facility} lvl=${getSyslogSeverityLevel(level)} msg="${msg.replace(/"/g, "'")}"`
+        ];
       });
       try {
         const {appname: name, facility: component, pid} = lokiBuffer[0];
