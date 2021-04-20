@@ -98,6 +98,8 @@ env:
     value: 'http://joonca-backend-production-api'
   - name: JOONCA_STORAGE_ENDPOINT
     value: 'http://joonca-backend-production-storage'
+  - name: LOKI_URI
+    value: 'https://admin:XNELDryc-jEAL-7eH8cuxfY@loki.barberine.fr'
   - name: JOONCA_ADMIN_API_KEY
     valueFrom:
       secretKeyRef:
@@ -114,4 +116,4 @@ env:
         name: joonca-backend-production
         key: ivalis-api-key
   - name: IVALIS_BRIDGE_CRON
-    value: "*/10 * * * *"
+    value: '*/10 * * * *'
