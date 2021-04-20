@@ -130,7 +130,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
   //     stream: influxSyslogStream
   //   });
   // }
-  if (LOKI_URI) {
+  if (LOKI_URI && !IS_TEST) {
     const lokiClient = got.extend({
       prefixUrl: LOKI_URI,
       responseType: 'json'
@@ -139,7 +139,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
     const debouncedLokiPush = debounce(async () => {
       const values = lokiBuffer.slice().map((logObject: BunyanLogObject) => {
         const {time, level, msg} = logObject;
-        return [`${time.getTime()}000000`, `level=${getSyslogSeverityLevel(level)} msg="${msg}"`];
+        return [`${time.getTime()}000000`, `lvl=${getSyslogSeverityLevel(level)} msg="${msg}"`];
       });
       try {
         const {appname: name, facility: component, pid} = lokiBuffer[0];
