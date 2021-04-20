@@ -148,7 +148,9 @@ export const createLogger = ({name = 'logger'}): Logger => {
         const {appname: name, facility: component, pid} = lokiBuffer[0];
         await lokiClient.post('loki/api/v1/push', {
           json: {
-            streams: [{stream: {name, component, env: NODE_ENV, pid: `${pid}`}, values}]
+            streams: [
+              {stream: {name, instance: `${name}-${NODE_ENV}`, component, env: NODE_ENV, pid: `${pid}`}, values}
+            ]
           }
         });
         lokiBuffer.splice(0, values.length);
