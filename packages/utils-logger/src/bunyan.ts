@@ -148,8 +148,10 @@ export const createLogger = ({name = 'logger'}): Logger => {
             streams: [{stream: {name, component, env: NODE_ENV, pid: `${pid}`}, values}]
           }
         });
-      } catch (err) {}
-      lokiBuffer.splice(0, values.length);
+        lokiBuffer.splice(0, values.length);
+      } catch (err) {
+        d({err});
+      }
     }, 2000);
     streams.push({
       level: 'trace',
