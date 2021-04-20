@@ -5,7 +5,7 @@ import {BunyanLogObject} from 'influx-syslog/lib/adapters/bunyan';
 import {SyslogLevel} from 'influx-syslog/lib/adapters/syslog';
 import {debounce} from 'lodash';
 import mkdirp from 'mkdirp';
-import {FILE_LOGS_PATH, IS_PROD, IS_TEST, LOKI_URI, USE_FILE_LOGS} from 'src/config/env';
+import {FILE_LOGS_PATH, IS_PROD, IS_TEST, LOKI_URI, NODE_ENV, USE_FILE_LOGS} from 'src/config/env';
 import through2 from 'through2';
 
 export const colorizeForLevel = (level: LogLevel): Chalk => {
@@ -145,7 +145,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
         const {appname: name, facility: component, pid} = lokiBuffer[0];
         await lokiClient.post('loki/api/v1/push', {
           json: {
-            streams: [{stream: {name, component, pid: `${pid}`}, values}]
+            streams: [{stream: {name, component, env: NODE_ENV, pid: `${pid}`}, values}]
           }
         });
       } catch (err) {}
