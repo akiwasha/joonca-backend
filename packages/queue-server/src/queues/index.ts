@@ -50,7 +50,7 @@ export const start = async () => {
     wardenQueue.defaultProcess('*', 1);
     // wardenQueue.add('guardMissionDeadlines', {});
     // wardenQueue.add('sanitizeApplications', {});
-    wardenQueue.add('dequeueApplications', {});
+    // wardenQueue.add('dequeueApplications', {});
   }
 };
 

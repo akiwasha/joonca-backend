@@ -66,7 +66,10 @@ export const dequeueApplications = async (job: Job<{missionSid?: string}>) => {
         mission._sid
       )}`
     );
-    for (const application of queuedApplications.slice(0, headCountToDequeue)) {
+    const eligibleApplications = queuedApplications.slice(0, headCountToDequeue);
+    d({eligibleApplications});
+    return;
+    for (const application of eligibleApplications) {
       log.info(
         `Warden is dequeuing application with _sid=${chalkString(application._sid)} for mission=${chalkString(
           mission._id
