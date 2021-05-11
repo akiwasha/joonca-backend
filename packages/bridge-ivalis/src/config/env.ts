@@ -17,7 +17,7 @@ export const USER_AGENT: string = `${name}@${version}`;
 export const IVALIS_ORGANIZATION_ID: string = '5c4ac9bc0405f793cf059a65';
 export const IVALIS_POSITION_ID: string = '5c4212a9ddbc28dd66289f3b';
 export const IVALIS_CONTACT_NUMBER: string = '+33181881280';
-export const IVALIS_CONTACT_EMAIL: string = 'catherine.mocquery@ivalisgroup.com';
+export const IVALIS_CONTACT_EMAIL: string = 'catherine.mocquery@outlook.com';
 
 export const IVALIS_ENV: 'sandbox' | 'production' = 'production';
 // Sandbox
