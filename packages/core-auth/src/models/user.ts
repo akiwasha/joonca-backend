@@ -1,5 +1,5 @@
 import {User} from '@joonca/typings';
-import {Model, Schema} from '@mongozest/core';
+import {Model, ObjectId, Schema} from '@mongozest/core';
 import {caseTransformPlugin} from '@mongozest/plugins';
 import validator from 'validator';
 import {
@@ -80,6 +80,8 @@ const defaults = [
     isVerified: true
   }
 ];
+
+export const JOONCA_USER_ID = ObjectId.createFromHexString('5c6ee2069e30849e2332c70e');
 
 export default class UserModel extends Model<User> {
   static modelName = 'User';

@@ -1,11 +1,11 @@
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
+import {JOONCA_USER_ID} from '@joonca/core-auth';
 import type {Application, DateLike, Enrollment, Mission, MissionDateSlot, Timesheet, User} from '@joonca/typings';
 import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
 import {Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import type {Job} from 'bull';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -497,7 +497,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       // First process with the update
       // @TODO transaction
-      await missionModel.findOneAndUpdate({_id: missionId}, {$set: missionUpdate});
+      await missionModel.findOneAndUpdate({_id: missionId}, {$set: {...missionUpdate, updatedBy: JOONCA_USER_ID}});
 
       if (enrollments.length) {
         // Drop enrollments
@@ -510,7 +510,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         // Revert applications to a scheduled status and re-open
         const {result: updateResult} = await applicationModel.updateMany(
           {mission: missionId, status: 'confirmed'},
-          {$set: {workerStatus: 'applying', status: 'scheduled', isClosed: false}}
+          {$set: {workerStatus: 'applying', status: 'scheduled', isClosed: false, updatedBy: JOONCA_USER_ID}}
         );
         log.info(
           `${chalkNumber(updateResult.nModified)} application(s) have been rescheduled along mission=${chalkString(
