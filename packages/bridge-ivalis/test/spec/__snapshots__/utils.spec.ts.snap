@@ -51,7 +51,7 @@ Object {
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "draft",
-  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportEmail": "catherine.mocquery@outlook.com",
   "supportPhoneNumber": "+33181881280",
 }
 `;
@@ -107,7 +107,7 @@ Object {
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "draft",
-  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportEmail": "catherine.mocquery@outlook.com",
   "supportPhoneNumber": "+33181881280",
 }
 `;
@@ -163,7 +163,7 @@ Object {
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "draft",
-  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportEmail": "catherine.mocquery@outlook.com",
   "supportPhoneNumber": "+33181881280",
 }
 `;
@@ -219,7 +219,7 @@ Object {
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "draft",
-  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportEmail": "catherine.mocquery@outlook.com",
   "supportPhoneNumber": "+33181881280",
 }
 `;
@@ -275,7 +275,7 @@ Object {
   "salaryType": "hourly",
   "scheduleDetails": "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
   "status": "draft",
-  "supportEmail": "catherine.mocquery@ivalisgroup.com",
+  "supportEmail": "catherine.mocquery@outlook.com",
   "supportPhoneNumber": "+33181881280",
 }
 `;
