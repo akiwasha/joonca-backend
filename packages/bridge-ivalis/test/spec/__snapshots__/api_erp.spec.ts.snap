@@ -1,0 +1,329 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ivalis-erp clients should properly access "WSJOONCA" webservice 1`] = `
+Object {
+  "WSJOONCA": Object {
+    "WSJOONCA_Port": Object {
+      "CreateDocument": Object {
+        "input": Object {
+          "_XmlPort": Object {
+            "Document": Object {
+              "DocumentDate": "date",
+              "IvalisResourceNo": "string",
+              "JobNo": "string",
+              "JooncaID": "string",
+              "Lines": Object {
+                "Line[]": Object {
+                  "Description": "string",
+                  "No": "string",
+                  "Quantity": "decimal",
+                  "Type": "string",
+                  "UnitCost": "decimal",
+                  "VATIdentifier": "string",
+                  "targetNSAlias": "tns",
+                  "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+                },
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "No": "string",
+              "PaymentTerms": "string",
+              "PostingDescription": "string",
+              "ReferenceID": "string",
+              "Type": "string",
+              "Vendor": Object {
+                "Address": "string",
+                "Address2": "string",
+                "City": "string",
+                "CountryRegionCode": "string",
+                "County": "string",
+                "Name": "string",
+                "PostCode": "string",
+                "SirenNo": "string",
+                "VATRegistrationNo": "string",
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "VendorBankAccount": Object {
+                "IBAN": "string",
+                "RIB": "string",
+                "SwiftCode": "string",
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "targetNSAlias": "tns",
+              "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+            },
+            "targetNSAlias": "q1",
+            "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+          },
+        },
+        "output": Object {
+          "_XmlPort": Object {
+            "Document": Object {
+              "DocumentDate": "date",
+              "IvalisResourceNo": "string",
+              "JobNo": "string",
+              "JooncaID": "string",
+              "Lines": Object {
+                "Line[]": Object {
+                  "Description": "string",
+                  "No": "string",
+                  "Quantity": "decimal",
+                  "Type": "string",
+                  "UnitCost": "decimal",
+                  "VATIdentifier": "string",
+                  "targetNSAlias": "tns",
+                  "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+                },
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "No": "string",
+              "PaymentTerms": "string",
+              "PostingDescription": "string",
+              "ReferenceID": "string",
+              "Type": "string",
+              "Vendor": Object {
+                "Address": "string",
+                "Address2": "string",
+                "City": "string",
+                "CountryRegionCode": "string",
+                "County": "string",
+                "Name": "string",
+                "PostCode": "string",
+                "SirenNo": "string",
+                "VATRegistrationNo": "string",
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "VendorBankAccount": Object {
+                "IBAN": "string",
+                "RIB": "string",
+                "SwiftCode": "string",
+                "targetNSAlias": "tns",
+                "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+              },
+              "targetNSAlias": "tns",
+              "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+            },
+            "targetNSAlias": "q1",
+            "targetNamespace": "urn:microsoft-dynamics-nav/xmlports/x50001",
+          },
+          "return_value": "string",
+        },
+      },
+    },
+  },
+}
+`;
+
+exports[`ivalis-erp clients should properly access "WSJOONCAJOBS" webservice 1`] = `
+Object {
+  "WSJOONCAJOBS_Service": Object {
+    "WSJOONCAJOBS_Port": Object {
+      "GetRecIdFromKey": Object {
+        "input": Object {
+          "Key": "xsd:string",
+        },
+        "output": Object {
+          "GetRecIdFromKey_Result": "xsd:string",
+        },
+      },
+      "IsUpdated": Object {
+        "input": Object {
+          "Key": "xsd:string",
+        },
+        "output": Object {
+          "IsUpdated_Result": "xsd:boolean",
+        },
+      },
+      "Read": Object {
+        "input": Object {
+          "No": "xsd:string",
+        },
+        "output": Object {
+          "WSJOONCAJOBS": Object {
+            "Blocked": "Blocked|xsd:string|_blank_,Posting,All",
+            "Creation_Date": "xsd:date",
+            "Description": "xsd:string",
+            "Ending_Date": "xsd:date",
+            "Global_Dimension_1_Code": "xsd:string",
+            "Global_Dimension_2_Code": "xsd:string",
+            "Key": "xsd:string",
+            "Last_Date_Modified": "xsd:date",
+            "No": "xsd:string",
+            "Starting_Date": "xsd:date",
+            "Status": "Status|xsd:string|Planning,Quote,Order,Completed",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncajobs",
+          },
+        },
+      },
+      "ReadByRecId": Object {
+        "input": Object {
+          "recId": "xsd:string",
+        },
+        "output": Object {
+          "WSJOONCAJOBS": Object {
+            "Blocked": "Blocked|xsd:string|_blank_,Posting,All",
+            "Creation_Date": "xsd:date",
+            "Description": "xsd:string",
+            "Ending_Date": "xsd:date",
+            "Global_Dimension_1_Code": "xsd:string",
+            "Global_Dimension_2_Code": "xsd:string",
+            "Key": "xsd:string",
+            "Last_Date_Modified": "xsd:date",
+            "No": "xsd:string",
+            "Starting_Date": "xsd:date",
+            "Status": "Status|xsd:string|Planning,Quote,Order,Completed",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncajobs",
+          },
+        },
+      },
+      "ReadMultiple": Object {
+        "input": Object {
+          "bookmarkKey": "xsd:string",
+          "filter[]": Object {
+            "Criteria": "xsd:string",
+            "Field": "WSJOONCAJOBS_Fields|xsd:string|No,Description,Status,Blocked,Creation_Date,Starting_Date,Ending_Date,Last_Date_Modified,Global_Dimension_1_Code,Global_Dimension_2_Code",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncajobs",
+          },
+          "setSize": "xsd:int",
+        },
+        "output": Object {
+          "ReadMultiple_Result": Object {
+            "WSJOONCAJOBS[]": Object {
+              "Blocked": "Blocked|xsd:string|_blank_,Posting,All",
+              "Creation_Date": "xsd:date",
+              "Description": "xsd:string",
+              "Ending_Date": "xsd:date",
+              "Global_Dimension_1_Code": "xsd:string",
+              "Global_Dimension_2_Code": "xsd:string",
+              "Key": "xsd:string",
+              "Last_Date_Modified": "xsd:date",
+              "No": "xsd:string",
+              "Starting_Date": "xsd:date",
+              "Status": "Status|xsd:string|Planning,Quote,Order,Completed",
+              "targetNSAlias": "tns",
+              "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncajobs",
+            },
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncajobs",
+          },
+        },
+      },
+    },
+  },
+}
+`;
+
+exports[`ivalis-erp clients should properly access "WSJOONCAVLE" webservice 1`] = `
+Object {
+  "WSJOONCAVLE_Service": Object {
+    "WSJOONCAVLE_Port": Object {
+      "GetRecIdFromKey": Object {
+        "input": Object {
+          "Key": "xsd:string",
+        },
+        "output": Object {
+          "GetRecIdFromKey_Result": "xsd:string",
+        },
+      },
+      "IsUpdated": Object {
+        "input": Object {
+          "Key": "xsd:string",
+        },
+        "output": Object {
+          "IsUpdated_Result": "xsd:boolean",
+        },
+      },
+      "Read": Object {
+        "input": Object {
+          "Entry_No": "xsd:int",
+        },
+        "output": Object {
+          "WSJOONCAVLE": Object {
+            "Amount": "xsd:decimal",
+            "Currency_Code": "xsd:string",
+            "Document_Date": "xsd:date",
+            "Document_No": "xsd:string",
+            "Document_Type": "Document_Type|xsd:string|_blank_,Payment,Invoice,Credit_Memo,Finance_Charge_Memo,Reminder,Refund",
+            "Entry_No": "xsd:int",
+            "Global_Dimension_1_Code": "xsd:string",
+            "Global_Dimension_2_Code": "xsd:string",
+            "Key": "xsd:string",
+            "Open": "xsd:boolean",
+            "Posting_Date": "xsd:date",
+            "Remaining_Amount": "xsd:decimal",
+            "Vendor_No": "xsd:string",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncavle",
+          },
+        },
+      },
+      "ReadByRecId": Object {
+        "input": Object {
+          "recId": "xsd:string",
+        },
+        "output": Object {
+          "WSJOONCAVLE": Object {
+            "Amount": "xsd:decimal",
+            "Currency_Code": "xsd:string",
+            "Document_Date": "xsd:date",
+            "Document_No": "xsd:string",
+            "Document_Type": "Document_Type|xsd:string|_blank_,Payment,Invoice,Credit_Memo,Finance_Charge_Memo,Reminder,Refund",
+            "Entry_No": "xsd:int",
+            "Global_Dimension_1_Code": "xsd:string",
+            "Global_Dimension_2_Code": "xsd:string",
+            "Key": "xsd:string",
+            "Open": "xsd:boolean",
+            "Posting_Date": "xsd:date",
+            "Remaining_Amount": "xsd:decimal",
+            "Vendor_No": "xsd:string",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncavle",
+          },
+        },
+      },
+      "ReadMultiple": Object {
+        "input": Object {
+          "bookmarkKey": "xsd:string",
+          "filter[]": Object {
+            "Criteria": "xsd:string",
+            "Field": "WSJOONCAVLE_Fields|xsd:string|Entry_No,Vendor_No,Posting_Date,Document_Date,Document_Type,Document_No,Currency_Code,Amount,Remaining_Amount,Open,Global_Dimension_1_Code,Global_Dimension_2_Code",
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncavle",
+          },
+          "setSize": "xsd:int",
+        },
+        "output": Object {
+          "ReadMultiple_Result": Object {
+            "WSJOONCAVLE[]": Object {
+              "Amount": "xsd:decimal",
+              "Currency_Code": "xsd:string",
+              "Document_Date": "xsd:date",
+              "Document_No": "xsd:string",
+              "Document_Type": "Document_Type|xsd:string|_blank_,Payment,Invoice,Credit_Memo,Finance_Charge_Memo,Reminder,Refund",
+              "Entry_No": "xsd:int",
+              "Global_Dimension_1_Code": "xsd:string",
+              "Global_Dimension_2_Code": "xsd:string",
+              "Key": "xsd:string",
+              "Open": "xsd:boolean",
+              "Posting_Date": "xsd:date",
+              "Remaining_Amount": "xsd:decimal",
+              "Vendor_No": "xsd:string",
+              "targetNSAlias": "tns",
+              "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncavle",
+            },
+            "targetNSAlias": "tns",
+            "targetNamespace": "urn:microsoft-dynamics-schemas/page/wsjooncavle",
+          },
+        },
+      },
+    },
+  },
+}
+`;
