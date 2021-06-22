@@ -318,7 +318,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
 //         return soFar;
 //       } catch (err) {
 //         if (err instanceof HTTPError) {
-//           const {body = {}} = err as HTTPErrorWithBody;
+//           const {body = {}} = err.response;
 //           assert(body && body.error && body.error.code, 'Unexpected HTTPError body format');
 //           if (body.error.code === 'ERR-createEnrollment-0015') {
 //             // @TODO fetch back the enrollment id

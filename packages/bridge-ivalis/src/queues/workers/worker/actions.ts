@@ -116,7 +116,7 @@ export const createTimesheetFromIvalis = async (job: Job) => {
     result = await createTimesheet(timesheet);
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {statusCode} = err as HTTPErrorWithBody;
+      const {statusCode} = err.response;
       // Timesheet already exists
       if (statusCode === 409) {
         job.progress(100);

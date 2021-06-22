@@ -22,7 +22,6 @@ export const start = async () => {
   }
 
   if (IS_DEV) {
-    ivalisOrdersQueues.defaultProcess('*', 1);
     // ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
     //   recordId: 'a0K1p00000eUL15EAG',
     //   notificationIds: ['a0F0800000McvwvEAB']
@@ -31,6 +30,12 @@ export const start = async () => {
     //   recordId: 'a0K0800000fJO63EAG',
     //   notificationIds: []
     // });
+    // ivalisOrdersQueues.defaultProcess('*', 1);
+    ivalisWorkersQueue.add('createTimesheetFromIvalis', {
+      recordId: 'a0U0800000Q4MWpEAN',
+      notificationIds: []
+    });
+    ivalisWorkersQueue.defaultProcess('*', 1);
   }
 
   // bridge-notifications
@@ -48,6 +53,7 @@ export const start = async () => {
   }
   if (IS_DEV) {
     wardenQueue.defaultProcess('*', 1);
+
     // wardenQueue.add('guardMissionDeadlines', {});
     // wardenQueue.add('sanitizeApplications', {});
     // wardenQueue.add('dequeueApplications', {});

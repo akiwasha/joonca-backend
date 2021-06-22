@@ -39,8 +39,12 @@ export const sendSms = async ({from = 'Joonca', to, text}: SmsRequest) => {
     return resBody.Status;
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {code, message} = err;
-      log.error(`Failed to send SMS, HTTPError code=${chalkNumber(code)}, message=${chalkString(message)}`);
+      const {statusCode, statusMessage} = err.response;
+      log.error(
+        `Failed to send SMS, HTTPError statusCode=${chalkNumber(statusCode)}, statusMessage=${chalkString(
+          statusMessage
+        )}`
+      );
       throw err;
     }
     log.error(`Failed to send SMS with unknown error`, err);

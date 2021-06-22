@@ -79,13 +79,13 @@ export const sendNotification = async ({
     return {ok: 1};
   } catch (err) {
     if (err instanceof HTTPError) {
-      const {code, message, response} = err;
+      const {statusCode, statusMessage, body} = err.response;
       log.warn(
-        `Failed to send notification via onesignal, HTTPError code=${chalkNumber(code)}, message=${chalkString(
-          message
-        )}, body=${JSON.stringify(response.body)}`
+        `Failed to send notification via onesignal, HTTPError code=${chalkNumber(statusCode)}, message=${chalkString(
+          statusMessage
+        )}, body=${JSON.stringify(body)}`
       );
-      return {ok: 0, err: {code: code, message: message}};
+      return {ok: 0, err: {code: statusCode, message: statusCode}};
     }
     log.warn(`Failed to send notification via onesignal, with unknown error`, err);
     return {ok: 0};
