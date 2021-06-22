@@ -59,11 +59,23 @@ export const createTimesheetFromIvalis = async (job: Job) => {
     throw err;
   }
   job.progress(25);
-  assert(ivalisTimesheet && ivalisTimesheet.enrollmentId, 'enrollmentId not found in ivalis timesheet');
+
+  // Setup filter
+  const filter: {provider: string; providerId?: string; badgeNumber?: string} = {provider: 'ivalis'};
+  if (ivalisTimesheet.enrollmentId) {
+    filter.providerId = ivalisTimesheet.enrollmentId;
+  } else {
+    log.warn(
+      `Missing enrollmentId in ivalis timesheet=${chalkString(recordId)}, try to find via badgeNumber=${chalkString(
+        ivalisTimesheet.acronym
+      )}`
+    );
+    filter.badgeNumber = ivalisTimesheet.acronym;
+  }
 
   // Grab related enrollmeent
   const enrollments = await findEnrollment({
-    filter: {provider: 'ivalis', providerId: ivalisTimesheet.enrollmentId},
+    filter,
     projection: {_id: 1, _sid: 1, mission: 1, organization: 1, position: 1, worker: 1, user: 1},
     population: {worker: {_sid: 1}}
   });
