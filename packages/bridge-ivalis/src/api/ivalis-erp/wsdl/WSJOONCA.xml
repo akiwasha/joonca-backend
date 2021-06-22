@@ -2,7 +2,7 @@
   xmlns="http://schemas.xmlsoap.org/wsdl/"
   xmlns:tns="urn:microsoft-dynamics-schemas/codeunit/WSJOONCA">
   <types>
-    <schema elementFormDefault="qualified" targetNamespace="urn:microsoft-dynamics-nav/xmlports/x50001"
+    <schema elementFormDefault="unqualified" targetNamespace="urn:microsoft-dynamics-nav/xmlports/x50001"
       xmlns="http://www.w3.org/2001/XMLSchema"
       xmlns:tns="urn:microsoft-dynamics-nav/xmlports/x50001">
       <complexType name="Vendor" mixed="true">

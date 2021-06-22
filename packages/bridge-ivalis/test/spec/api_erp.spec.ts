@@ -48,6 +48,9 @@ describe('ivalis-erp', () => {
       const params = {
         _XmlPort: {
           Document: {
+            attributes: {
+              xmlns: 'urn:microsoft-dynamics-nav/xmlports/x50001'
+            },
             Type: 'Invoice',
             No: '201208107200',
             JooncaID: 'NEYVhT7WG',
@@ -87,10 +90,11 @@ describe('ivalis-erp', () => {
         }
       };
       d({params});
+      await writeFile(`${__dirname}/../../tmp/request.xml`, '');
       const results = await client.CreateDocumentAsync(params);
       d({results});
       expect(results.length).toEqual(4);
-      await writeFile(`${__dirname}/../../tmp/request.xml`, results[3]);
+      await writeFile(`${__dirname}/../../tmp/request.xml`, results[3].replace(/>/g, '>\n'));
     });
   });
 });

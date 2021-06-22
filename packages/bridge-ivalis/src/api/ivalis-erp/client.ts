@@ -45,7 +45,26 @@ export const createIvalisErpClient = async (service: IvalisErpService): Promise<
   const wsdl = await getWSDL(service);
   const path = getServicePath(service);
   const endpoint = `${IVALIS_ERP_DOMAIN}/${path}`;
-  const client = await createClientAsync(wsdl, {endpoint, wsdl_headers: {connection: 'keep-alive'}});
+  const client = await createClientAsync(wsdl, {
+    endpoint,
+    wsdl_headers: {connection: 'keep-alive'},
+    wsdl_options: {
+      ignoredNamespaces: true,
+      overrideRootElement: {
+        // namespace: 'xmlns:tns'
+        // xmlnsAttributes: [
+        //   {
+        //     name: 'xmlns:ns2',
+        //     value: 'http://tempuri.org/'
+        //   },
+        //   {
+        //     name: 'xmlns:ns3',
+        //     value: 'http://sillypets.com/xsd'
+        //   }
+        // ]
+      }
+    }
+  });
   d(client.describe());
   client.setSecurity(
     new NTLMSecurity({

@@ -2,7 +2,7 @@
 # @docs https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Nodejs.gitlab-ci.yml
 # cache.key: ${CI_COMMIT_REF_SLUG} ?
 
-image: node:12 # current lts
+image: node:16 # current lts
 
 variables:
   CI_PROJECT_LONG_ID: '${CI_PROJECT_NAMESPACE}_${CI_PROJECT_NAME}_${CI_PROJECT_ID}'
