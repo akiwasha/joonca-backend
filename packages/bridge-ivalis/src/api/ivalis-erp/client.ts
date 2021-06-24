@@ -49,20 +49,20 @@ export const createIvalisErpClient = async (service: IvalisErpService): Promise<
     endpoint,
     wsdl_headers: {connection: 'keep-alive'},
     wsdl_options: {
-      ignoredNamespaces: true,
-      overrideRootElement: {
-        // namespace: 'xmlns:tns'
-        // xmlnsAttributes: [
-        //   {
-        //     name: 'xmlns:ns2',
-        //     value: 'http://tempuri.org/'
-        //   },
-        //   {
-        //     name: 'xmlns:ns3',
-        //     value: 'http://sillypets.com/xsd'
-        //   }
-        // ]
-      }
+      // ignoredNamespaces: true,
+      // overrideRootElement: {
+      // namespace: 'xmlns:tns'
+      // xmlnsAttributes: [
+      //   {
+      //     name: 'xmlns:ns2',
+      //     value: 'http://tempuri.org/'
+      //   },
+      //   {
+      //     name: 'xmlns:ns3',
+      //     value: 'http://sillypets.com/xsd'
+      //   }
+      // ]
+      // }
     }
   });
   d(client.describe());

@@ -42,12 +42,16 @@ describe('ivalis-erp', () => {
     });
   });
 
+  // urn:microsoft-dynamics-nav/xmlports/x50001
+  // urn:microsoft-dynamics-nav/xmlports/x50001
+
   describe.only('WSJOONCA CreateDocumentAsync', () => {
     it('should properly access "WSJOONCA" webservice', async () => {
       const client = await createIvalisErpClient('WSJOONCA');
       const params = {
         _XmlPort: {
           Document: {
+            // @NOTE namespace override
             attributes: {
               xmlns: 'urn:microsoft-dynamics-nav/xmlports/x50001'
             },
@@ -55,11 +59,11 @@ describe('ivalis-erp', () => {
             No: '201208107200',
             JooncaID: 'NEYVhT7WG',
             DocumentDate: '2020-12-08',
-            JobNo: 'a0K0800000fHeI3EAK',
+            JobNo: '10449', // idValis (id du projet idValis: ex. 928097 / a0K0800000fBP08EAG)
             PostingDescription: 'string',
             ReferenceID: 'id907376/1710616',
             PaymentTerms: 'CPT',
-            IvalisResourceNo: 'string',
+            IvalisResourceNo: 'FNE0FR', // idValis
             Vendor: {
               Name: 'Surya Kudikala',
               Address: '41 Rue Auguste Blanqui',
@@ -76,16 +80,18 @@ describe('ivalis-erp', () => {
               IBAN: 'FR7610278061630002045830165',
               SwiftCode: 'CMCIFR2A'
             },
-            Lines: [
-              {
-                Type: 'Item',
-                No: '1_0001',
-                Quantity: '1.8',
-                Description: 'Inventoriste: heures de travail réalisées',
-                VATIdentifier: 'EXO',
-                UnitCost: '14'
-              }
-            ]
+            Lines: {
+              Line: [
+                {
+                  Type: '1', // 'Item'
+                  No: 'Item', // '1_0001'
+                  Quantity: '1.8', // '1.8'
+                  Description: 'TEST OLH', // 'Inventoriste: heures de travail réalisées',
+                  VATIdentifier: '20', // 'EXO'
+                  UnitCost: '120' // 14
+                }
+              ]
+            }
           }
         }
       };

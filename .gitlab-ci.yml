@@ -94,6 +94,9 @@ jest:
 
 build:
   stage: build
+  before_script:
+    - ls -l node_modules/
+    - ls -l node_modules/.bin
   script:
     - yarn build
   artifacts:
