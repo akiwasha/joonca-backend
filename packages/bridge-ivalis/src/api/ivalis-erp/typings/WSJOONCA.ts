@@ -20,8 +20,8 @@ export type IvalisEprVendorBankAccount = {
 };
 
 export type IvalisEprLines = {
-  Type: 'Item';
-  No: '1_0001' | '1_0002' | '1_0003';
+  Type: '0';
+  No: `0_${number}`;
   Quantity: IvalisErpDecimal;
   Description: string;
   VATIdentifier: 'EXO';
@@ -29,7 +29,7 @@ export type IvalisEprLines = {
 };
 
 export type IvalisEprDocument = {
-  Type: 'Invoice' | 'Credit Memo';
+  Type: '0';
   No: string;
   JooncaID: string;
   DocumentDate: IvalisErpDate;
@@ -40,14 +40,14 @@ export type IvalisEprDocument = {
   IvalisResourceNo: string;
   Vendor: IvalisErpVendor;
   VendorBankAccount: IvalisEprVendorBankAccount;
-  Lines: IvalisEprLines[];
+  Lines: {Line: IvalisEprLines[]};
 };
 
 export const documentFixture: IvalisEprDocument = {
-  Type: 'Invoice',
-  No: '201208107200', 
+  Type: '0',
+  No: '201208107200',
   JooncaID: 'NEYVhT7WG',
-  DocumentDate: '2020-12-08', 
+  DocumentDate: '2020-12-08',
   JobNo: 'a0K0800000fHeI3EAK',
   PostingDescription: 'string',
   ReferenceID: 'id907376/1710616',
@@ -69,16 +69,18 @@ export const documentFixture: IvalisEprDocument = {
     IBAN: 'FR7610278061630002045830165',
     SwiftCode: 'CMCIFR2A'
   },
-  Lines: [
-    {
-      Type: 'Item',
-      No: '1_0001',
-      Quantity: '1.8',
-      Description: 'Inventoriste: heures de travail réalisées',
-      VATIdentifier: 'EXO',
-      UnitCost: '14'
-    }
-  ]
+  Lines: {
+    Line: [
+      {
+        Type: '0',
+        No: '0_0001',
+        Quantity: '1.8',
+        Description: 'Inventoriste: heures de travail réalisées',
+        VATIdentifier: 'EXO',
+        UnitCost: '14'
+      }
+    ]
+  }
 };
 
 // Caption	Data Type	Length	Obligatoire	Option String	Commentaire JOONCA

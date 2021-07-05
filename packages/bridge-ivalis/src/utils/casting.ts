@@ -13,8 +13,9 @@ import {
 } from 'src/config/env';
 import log from 'src/utils/logger';
 import * as Sentry from '@sentry/node';
-import type {IvalisTimesheet, TimesheetWorkPeriod, Timesheet, ISODate} from '@joonca/typings';
+import type {IvalisTimesheet, TimesheetWorkPeriod, Timesheet, ISODate, Invoice, Populated} from '@joonca/typings';
 import {IvalisOrder} from 'src/api/ivalis/typings';
+import {IvalisEprDocument} from 'src/api/ivalis-erp/typings';
 
 const LOCAL_DATE_REGEX = new RegExp(
   '^((?:2|1)\\d{3}(?:-|\\/)(?:(?:0[1-9])|(?:1[0-2]))(?:-|\\/)(?:(?:0[1-9])|(?:[1-2][0-9])|(?:3[0-1]))(?:T|\\s)(?:(?:[0-1][0-9])|(?:2[0-3])):(?:[0-5][0-9]):(?:[0-5][0-9]))\\.(?:[0-9]{3})$',
@@ -268,3 +269,49 @@ export const stringifyWorkPeriods = (workPeriods: TimesheetWorkPeriod<Date>): Ti
     startDate: isDate(startDate) ? startDate.toISOString() : startDate,
     endDate: isDate(endDate) ? endDate.toISOString() : endDate
   }));
+
+export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocument => {
+  const {date, data, items} = invoice;
+  const {_sid: workerSid, homePlace} = invoice.worker;
+  const projectId = data.mission.internalReference.substr(2).split('/')[0];
+  const projectDate = date.substr(0, 10);
+  assert(projectId, `Failed to extract projectId from internalReference "${data.mission.internalReference}"`);
+  const document: IvalisEprDocument = {
+    Type: '0',
+    No: invoice.number,
+    JooncaID: invoice._sid!,
+    DocumentDate: projectDate,
+    JobNo: projectId,
+    PostingDescription: `Mission réalisée le ${projectDate}`,
+    ReferenceID: `id${projectId}/1710616`,
+    PaymentTerms: 'CPT',
+    IvalisResourceNo: `J_${workerSid}`,
+    Vendor: {
+      Name: `${data.user.firstName} ${data.user.lastName}`,
+      Address: `${homePlace.streetNumber} ${homePlace.route}`,
+      Address2: '',
+      City: homePlace.locality,
+      PostCode: homePlace.postalCode,
+      County: homePlace.country,
+      CountryRegionCode: 'FR',
+      SirenNo: data.worker.legalEntity.number,
+      VATRegistrationNo: ''
+    },
+    VendorBankAccount: {
+      RIB: data.worker.bankAccount.iban.substr(4),
+      IBAN: data.worker.bankAccount.iban,
+      SwiftCode: data.worker.bankAccount.bic
+    },
+    Lines: {
+      Line: items.map((item, index) => ({
+        Type: '0', // 'Item'
+        No: `0_000${index + 1}`, // '1_0001'
+        Quantity: item.quantity, // '1.8'
+        Description: 'Heures de Travail', // 'Inventoriste: heures de travail réalisées',
+        VATIdentifier: 'EXO', // 'EXO'
+        UnitCost: item.amount // 14
+      }))
+    }
+  };
+  return document;
+};
