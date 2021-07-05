@@ -43,6 +43,11 @@ uninstall:
 		$(RELEASE) \
 		--namespace $(KUBE_NAMESPACE)
 
+status:
+	helm status \
+		$(RELEASE) \
+		--namespace $(KUBE_NAMESPACE)
+
 watch:
 	@nodemon -w . --ext "yaml,tpl" -x "make build 2>&1"
 

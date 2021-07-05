@@ -19,6 +19,10 @@ repo:
 version:
 	helm search repo $(REPO)/$(CHART)
 
+values:
+	@helm show values $(REPO)/$(CHART) > $(CHART)-values.default.yaml
+	@cat $(CHART)-values.default.yaml
+
 build:
 	helm upgrade --install \
 		$(RELEASE) \
