@@ -24,7 +24,7 @@
         <mj-text align="right" font-weight="regular" line-height="0px" padding="20px 40px 0 0" color="#ddd"
           >Facture émise par
         </mj-text>
-        <mj-image src="https://admin.beta.joonca.com/images/joonca-logo.svg"></mj-image>
+        <mj-image src="https://joonca.com/images/joonca-logo.svg"></mj-image>
       </mj-column>
     </mj-section>
     <mj-section padding="20px 0">
