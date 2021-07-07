@@ -144,18 +144,17 @@ export const createLogger = ({name = 'logger'}): Logger => {
           `app=${facility} lvl=${getSyslogSeverityLevel(level)} msg="${msg.replace(/"/g, "'")}"`
         ];
       });
+      const {appname: name, facility: component, pid} = lokiBuffer[0];
+      const json = {
+        streams: [{stream: {name, instance: `${name}-${NODE_ENV}`, component, env: NODE_ENV, pid: `${pid}`}, values}]
+      };
       try {
-        const {appname: name, facility: component, pid} = lokiBuffer[0];
         await lokiClient.post('loki/api/v1/push', {
-          json: {
-            streams: [
-              {stream: {name, instance: `${name}-${NODE_ENV}`, component, env: NODE_ENV, pid: `${pid}`}, values}
-            ]
-          }
+          json: json
         });
         lokiBuffer.splice(0, values.length);
       } catch (err) {
-        d({err});
+        d({LOKI_URI, json, err});
       }
     }, 2000);
     streams.push({
