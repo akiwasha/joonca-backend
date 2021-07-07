@@ -1,10 +1,10 @@
-import type {Invoice, ObjectId} from '@joonca/typings';
+import type {Invoice, ObjectId, Populated} from '@joonca/typings';
 
-type Static<T, K extends keyof T = keyof T> = {
+type Static<T> = {
   [P in keyof T]: T[P] extends ObjectId ? string : T[P];
 };
 
-export const invoice: Invoice = {
+export const invoice: Populated<Invoice> = {
   _id: '60e2dcd865327c4b3dc68277',
   _sid: 'dH8x1MfpI',
   enrollment: '60d99d6ef705fd78085fc919',

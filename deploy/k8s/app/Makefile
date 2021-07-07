@@ -40,7 +40,7 @@ logs:
 	kubetail \
 		--selector app.kubernetes.io/instance=$(RELEASE) \
 		--namespace $(KUBE_NAMESPACE) \
-		--since 30m
+		--since 1m
 
 ## CI
 
