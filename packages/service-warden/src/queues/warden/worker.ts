@@ -36,7 +36,7 @@ dayjs.extend(utc);
 
 type AnyObject = {[s: string]: any};
 
-const waitFor =
+const waitFor = async (ms: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, ms));
 
 const getStartOfDay = (date = new Date()) => {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
@@ -70,7 +70,7 @@ export const generateInvoicePdf = async (job: Job) => {
     await page.setExtraHTTPHeaders(headers);
     log.info(`Opening url=${chalkString(url)} to generate pdf`);
     await page.goto(`${JOONCA_API_ENDPOINT}/invoices/${invoiceSid}/view`, {waitUntil: 'networkidle2'});
-    await waitFor(1000);
+    await waitFor(500);
     const buffer = await page.pdf({format: 'A4'});
     // Then upload the pdf file to storage
     const fileName = `invoice_${invoiceSid}`;
