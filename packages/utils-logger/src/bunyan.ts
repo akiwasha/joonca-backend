@@ -1,6 +1,6 @@
 import Logger, {createLogger as createBunyanLogger, LogLevel, Stream} from 'bunyan';
 import chalk, {Chalk} from 'chalk';
-import got from 'got/dist/source';
+import got, {HTTPError} from 'got/dist/source';
 import {BunyanLogObject} from 'influx-syslog/lib/adapters/bunyan';
 import {SyslogLevel} from 'influx-syslog/lib/adapters/syslog';
 import {debounce} from 'lodash';
@@ -155,7 +155,10 @@ export const createLogger = ({name = 'logger'}): Logger => {
         });
         lokiBuffer.splice(0, values.length);
       } catch (err) {
-        d({LOKI_URI, err});
+        if (err instanceof HTTPError) {
+          const {response} = err;
+          d({LOKI_URL, rawBody: response.rawBody});
+        }
       }
     }, 2000);
     streams.push({
