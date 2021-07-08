@@ -157,7 +157,7 @@ export const createLogger = ({name = 'logger'}): Logger => {
       } catch (err) {
         if (err instanceof HTTPError) {
           const {response} = err;
-          d({LOKI_URL, rawBody: response.rawBody});
+          d({LOKI_URI, rawBody: response.rawBody});
         }
       }
     }, 2000);
