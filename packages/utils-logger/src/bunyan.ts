@@ -144,6 +144,8 @@ export const createLogger = ({name = 'logger'}): Logger => {
           `app=${facility} lvl=${getSyslogSeverityLevel(level)} msg="${msg.replace(/"/g, "'")}"`
         ];
       });
+      // Prevent "entry out of order" rejections
+      values.sort((a, b) => parseInt(a[0], 10) - parseInt(b[0], 10));
       try {
         const {appname: name, facility: component, pid} = lokiBuffer[0];
         await lokiClient.post('loki/api/v1/push', {
