@@ -154,7 +154,7 @@
           >${user.firstName} ${user.lastName}</mj-text
         >
         <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
-          >SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text
+          ><span id="end">SIREN ${worker.legalEntity.number.slice(0, 9)}</span></mj-text
         >
       </mj-column>
       <!-- <mj-column width="20%">
