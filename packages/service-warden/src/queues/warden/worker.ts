@@ -77,6 +77,7 @@ export const generateInvoicePdf = async (job: Job) => {
     log.info(`Opening url=${chalkString(url)} to generate pdf`);
     await page.goto(`${JOONCA_API_ENDPOINT}/invoices/${invoiceSid}/view`, {waitUntil: 'networkidle2'});
     await page.waitForSelector('#end');
+    await waitFor(500);
     const buffer = await page.pdf({format: 'a4'});
     // Then upload the pdf file to storage
     const fileName = `invoice_${invoiceSid}`;
