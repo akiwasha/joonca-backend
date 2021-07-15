@@ -6,7 +6,7 @@ image: node:16 # current lts
 
 variables:
   PUPPETEER_VERSION: ^10.1.0
-  PUPPETEER_DOWNLOAD_PATH: ~/.npm/chromium
+  # PUPPETEER_DOWNLOAD_PATH: ~/.npm/chromium
   CI_PROJECT_LONG_ID: '${CI_PROJECT_NAMESPACE}_${CI_PROJECT_NAME}_${CI_PROJECT_ID}'
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   TERM: xterm-256color
@@ -34,9 +34,9 @@ cache: &global_cache
 install:
   stage: install
   script:
-    - env
-    - echo mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
-    - mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
+    # - env
+    # - echo mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
+    # - mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
     - npm i -g puppeteer@${PUPPETEER_VERSION}
     - yarn config set registry https://registry.npmjs.org/ # https://registry.yarnpkg.com
     - yarn cache dir

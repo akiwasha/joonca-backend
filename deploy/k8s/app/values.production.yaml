@@ -117,3 +117,7 @@ env:
         key: ivalis-api-key
   - name: IVALIS_BRIDGE_CRON
     value: '*/10 * * * *'
+  - name: PUPPETEER_DOWNLOAD_PATH
+    value: '/usr/local/lib/node_modules/puppeteer/.local-chromium'
+  - name: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
+    value: 'true'
