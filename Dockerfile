@@ -1,10 +1,10 @@
 # @see https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#running-puppeteer-in-docker
 FROM node:16-slim
 
-ENV PUPPETEER_VERSION=^10.1.0
+# ENV PUPPETEER_VERSION=^10.1.0
 
-RUN set -ex \
-  && npm i -g puppeteer@${PUPPETEER_VERSION}
+# RUN set -ex \
+#   && npm i -g puppeteer@${PUPPETEER_VERSION}
 
 # Install latest chrome dev package and fonts to support major charsets (Chinese, Japanese, Arabic, Hebrew, Thai and a few others)
 # Note: this installs the necessary libs to make the bundled version of Chromium that Puppeteer
