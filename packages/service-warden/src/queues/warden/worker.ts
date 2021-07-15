@@ -1,6 +1,7 @@
 // import dayjs from 'dayjs';
 // import assert from 'assert';
 import {googleCombinedSearch} from '@joonca/utils-maps';
+import {IS_TEST} from '@joonca/utils-maps/src/config/env';
 // import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import to from 'await-to-ts';
@@ -58,6 +59,11 @@ export const generateInvoicePdf = async (job: Job) => {
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
   assert(browser, 'puppeteer.launch() failed silently');
+
+  if (IS_TEST) {
+    await browser.close();
+    return {ok: 1, value};
+  }
 
   try {
     // First generate pdf via puppeteer
