@@ -29,6 +29,7 @@ cache: &global_cache
   paths:
     - node_modules/
     - packages/*/node_modules
+    - /usr/local/lib/node_modules/puppeteer
   policy: pull
 
 install:
