@@ -1,5 +1,5 @@
 # @see https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#running-puppeteer-in-docker
-FROM node:16-slim
+FROM node:16
 
 # ENV PUPPETEER_VERSION=^10.1.0
 
