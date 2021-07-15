@@ -5,6 +5,8 @@
 image: node:16 # current lts
 
 variables:
+  PUPPETEER_SKIP_CHROMIUM_DOWNLOAD: 'true'
+  PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome-stable
   CI_PROJECT_LONG_ID: '${CI_PROJECT_NAMESPACE}_${CI_PROJECT_NAME}_${CI_PROJECT_ID}'
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   TERM: xterm-256color
@@ -54,6 +56,7 @@ install:
 
 jest:
   stage: test
+  image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
   services:
     - name: mgcrea/mongo-rs:4
       alias: mongo
