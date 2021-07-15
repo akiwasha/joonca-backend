@@ -2,9 +2,11 @@
 # @docs https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Nodejs.gitlab-ci.yml
 # cache.key: ${CI_COMMIT_REF_SLUG} ?
 
-image: node:16 # current lts
+image: node:16-slim # current lts
 
 variables:
+  PUPPETEER_VERSION: ^10.1.0
+  PUPPETEER_DOWNLOAD_PATH: ~/.npm/chromium
   CI_PROJECT_LONG_ID: '${CI_PROJECT_NAMESPACE}_${CI_PROJECT_NAME}_${CI_PROJECT_ID}'
   YARN_CACHE_FOLDER: /cache/$CI_PROJECT_PATH/$CI_PROJECT_ID/yarn
   TERM: xterm-256color
@@ -32,6 +34,7 @@ cache: &global_cache
 install:
   stage: install
   script:
+    - npm i -g puppeteer@${PUPPETEER_VERSION}
     - yarn config set registry https://registry.npmjs.org/ # https://registry.yarnpkg.com
     - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
