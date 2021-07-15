@@ -2,7 +2,7 @@
 # @docs https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Nodejs.gitlab-ci.yml
 # cache.key: ${CI_COMMIT_REF_SLUG} ?
 
-image: node:16-slim # current lts
+image: node:16 # current lts
 
 variables:
   PUPPETEER_VERSION: ^10.1.0
