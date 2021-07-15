@@ -11,7 +11,7 @@ import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
 import {HTTPError} from 'got';
 import {deburr, get, lowerCase, pick} from 'lodash';
-import puppeteer from 'puppeteer-core';
+import puppeteer from 'puppeteer';
 import {
   createInvoice,
   fetchEnrollments,
