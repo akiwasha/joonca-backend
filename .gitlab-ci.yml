@@ -38,7 +38,7 @@ install:
     # - env
     # - echo mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
     # - mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
-    - npm i -g puppeteer@${PUPPETEER_VERSION}
+    - npm i -g puppeteer@${PUPPETEER_VERSION} --verbose
     - yarn config set registry https://registry.npmjs.org/ # https://registry.yarnpkg.com
     - yarn cache dir
     - yarn install --pure-lockfile --link-duplicates
