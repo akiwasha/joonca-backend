@@ -5,6 +5,7 @@ ENV PUPPETEER_VERSION=^10.1.0 \
   PUPPETEER_DOWNLOAD_PATH=~/.npm/chromium
 
 RUN set -ex \
+  && mkdir -p ${PUPPETEER_DOWNLOAD_PATH} \
   && npm i -g puppeteer@${PUPPETEER_VERSION}
 
 # Install latest chrome dev package and fonts to support major charsets (Chinese, Japanese, Arabic, Hebrew, Thai and a few others)

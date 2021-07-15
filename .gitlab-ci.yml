@@ -34,6 +34,7 @@ cache: &global_cache
 install:
   stage: install
   script:
+    - mkdir -p ${PUPPETEER_DOWNLOAD_PATH}
     - npm i -g puppeteer@${PUPPETEER_VERSION}
     - yarn config set registry https://registry.npmjs.org/ # https://registry.yarnpkg.com
     - yarn cache dir
@@ -43,6 +44,7 @@ install:
     policy: push
   rules:
     - changes:
+        - Dockerfile
         - yarn.lock
     - when: manual
       allow_failure: true

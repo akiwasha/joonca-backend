@@ -32,8 +32,8 @@ describe('wardenQueue', () => {
     const data = await testQueueJob(queue, 'createInvoiceFromTimesheet', {timesheetSid: 'foobar'});
     expect(Object.keys(data)).toMatchSnapshot();
   });
-  // it('should handle a "generateInvoicePdf" job', async () => {
-  //   const data = await testQueueJob(queue, 'generateInvoicePdf', {invoiceSid: 'foobar'});
-  //   expect(Object.keys(data)).toMatchSnapshot();
-  // });
+  it('should handle a "generateInvoicePdf" job', async () => {
+    const data = await testQueueJob(queue, 'generateInvoicePdf', {invoiceSid: 'foobar'});
+    expect(Object.keys(data)).toMatchSnapshot();
+  });
 });
