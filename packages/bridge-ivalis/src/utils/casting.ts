@@ -281,14 +281,15 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
     No: invoice.number,
     JooncaID: invoice._sid!,
     DocumentDate: projectDate,
-    JobNo: projectId,
+    JobNo: '714157' || projectId,
     PostingDescription: `Mission réalisée le ${projectDate}`,
     ReferenceID: `id${projectId}/1710616`,
     PaymentTerms: 'CPT',
     IvalisResourceNo: `J_${workerSid}`,
+    // IvalisResourceNo: `J_${get(invoice.worker, 'providers.ivalis.id', workerSid)}`,
     Vendor: {
       Name: `${data.user.firstName} ${data.user.lastName}`,
-      Address: `${homePlace.streetNumber} ${homePlace.route}`,
+      Address: `${homePlace.streetNumber ?? ''} ${homePlace.route}`.trim().slice(0, 30),
       Address2: '',
       City: homePlace.locality,
       PostCode: homePlace.postalCode,
@@ -306,7 +307,7 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
       Line: items.map((item, index) => ({
         Type: '0', // 'Item'
         No: `0_000${index + 1}`, // '1_0001'
-        Quantity: item.quantity, // '1.8'
+        Quantity: item.quantity.toFixed(2) * 1, // '1.8'
         Description: 'Heures de Travail', // 'Inventoriste: heures de travail réalisées',
         VATIdentifier: 'EXO', // 'EXO'
         UnitCost: item.amount // 14

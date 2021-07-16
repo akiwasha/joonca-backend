@@ -4,12 +4,15 @@ import assert from 'assert';
 import {Job} from 'bull';
 import {HTTPError} from 'got';
 import createError from 'http-errors';
-import {pick} from 'lodash';
+import {get, pick} from 'lodash';
+import {writeFile} from 'node:fs';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
   getOrder as getIvalisOrder,
   replyOrder as replyIvalisOrder
 } from 'src/api/ivalis';
+import {createIvalisErpClient} from 'src/api/ivalis-erp';
+import {IvalisEprDocument} from 'src/api/ivalis-erp/typings';
 import {
   cancelMission,
   createMission,
@@ -19,12 +22,14 @@ import {
   getMission,
   scheduleMission,
   rescheduleMission,
-  updateMission
+  updateMission,
+  fetchInvoices,
+  getInvoice
 } from 'src/api/joonca';
 import client from 'src/api/joonca/client';
 import {IS_PROD} from 'src/config/env';
-import {castIvalisOrderAsMission} from 'src/utils/casting';
-import log, {chalkString} from 'src/utils/logger';
+import {castIvalisOrderAsMission, castJooncaInvoice} from 'src/utils/casting';
+import log, {chalk, chalkString} from 'src/utils/logger';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -363,4 +368,81 @@ export const unscheduleMissionFromIvalisOrder = async (job: Job) => {
 
   job.progress(100);
   return {ok: 1};
+};
+
+export const publishInvoiceToIvalis = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  const {invoiceSid} = data;
+  let value = null;
+
+  assert(invoiceSid, `Missing invoiceSid in job data`);
+  const invoice = await getInvoice(invoiceSid, {
+    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
+  });
+  assert(invoice, `Invoice with _sid=${invoiceSid} not found`);
+
+  const ivalisInvoice = castJooncaInvoice(invoice);
+  const results = await publishIvalisInvoice(ivalisInvoice);
+
+  return {ok: results.ok, value};
+};
+
+export const publishAllInvoicesToIvalis = async (job: Job) => {
+  const {id, name: jobName, data} = job;
+  let value = null;
+
+  const invoices = await fetchInvoices({
+    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1},
+    sort: {createdAt: 1}
+  });
+  assert(Array.isArray(invoices) && invoices.length, `Invalid invoices array`);
+
+  let n = 0;
+  for (const invoice of invoices) {
+    const ivalisInvoice = castJooncaInvoice(invoice);
+    const results = await publishIvalisInvoice(ivalisInvoice);
+    n++;
+  }
+  return {ok: 1, n, value};
+};
+
+const publishIvalisInvoice = async (invoice: IvalisEprDocument): Promise<{ok: 0 | 1}> => {
+  const client = await createIvalisErpClient('WSJOONCA');
+  const params = {
+    _XmlPort: {
+      Document: {
+        // @NOTE namespace override
+        attributes: {
+          xmlns: 'urn:microsoft-dynamics-nav/xmlports/x50001'
+        },
+        ...invoice
+      }
+    }
+  };
+  try {
+    const results = await client.CreateDocumentAsync(params);
+    assert(Array.isArray(results), 'Unexpected non-array SOAP client response');
+    // assert(results.length === 4);
+    const [result] = results;
+    d({results});
+    assert(result.return_value === 'OK', `Unexpected non-OK return_value ${result.return_value}`);
+    return {ok: 1};
+  } catch (err) {
+    const {faultcode, faultstring} = get(err, 'root.Envelope.Body.Fault', {});
+    switch (faultcode) {
+      case 'a:Microsoft.Dynamics.Nav.Types.Exceptions.NavCSideException': {
+        if (faultstring.$value.startsWith('The JOONCA Doc. Line already exists.')) {
+          log.warn(
+            `Invoice with sid ${chalkString(invoice.JooncaID)} already exists in the ERP database, skipping ...`
+          );
+          return {ok: 1};
+        }
+        d({params});
+        throw err;
+      }
+      default:
+        d({params});
+        throw err;
+    }
+  }
 };

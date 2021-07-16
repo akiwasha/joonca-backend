@@ -1,7 +1,7 @@
 import assert from 'assert';
 import client from './client';
 import {URLSearchParams} from 'url';
-import {Mission} from '@joonca/typings';
+import {Invoice, Mission, Populated} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type UnknownBody = UnknownObject;
@@ -151,5 +151,18 @@ export const fetchMissionApplications = async (sid: string, queryParams: QueryPa
 export const fetchMissions = async (queryParams: QueryParams = {}): Promise<UnknownBody> => {
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<UnknownBody>(`missions`, {searchParams});
+  return body;
+};
+
+export const getInvoice = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Invoice>> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Populated<Invoice>>(`invoices/${sid}`, {searchParams});
+  return body;
+};
+
+export const fetchInvoices = async (queryParams: QueryParams = {}): Promise<Populated<Invoice>[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Populated<Invoice>[]>('invoices', {searchParams});
   return body;
 };

@@ -65,7 +65,7 @@ export const createIvalisErpClient = async (service: IvalisErpService): Promise<
       // }
     }
   });
-  d(client.describe());
+  // d(client.describe());
   client.setSecurity(
     new NTLMSecurity({
       username: IVALIS_ERP_USERNAME,
