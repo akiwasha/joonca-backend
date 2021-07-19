@@ -30,12 +30,7 @@ import {
 import {getSirenDetails} from 'src/api/sirene';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
-import {
-  dequeueApplications,
-  guardApplicationDeadlines,
-  sanitizeApplications,
-  geocodeIvalisMissionPlace
-} from './workers';
+import * as workers from './workers';
 // import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
@@ -356,30 +351,17 @@ export const checkWorkerLegalEntity = async (job: Job): Promise<JobResult> => {
 export default async (job: Job, done: DoneCallback) => {
   const {id, name, data} = job;
   log.info(`Processing job with id="${id}" and name="${name}"...`);
+
+  const worker = workers[name as keyof typeof workers];
+  if (worker) {
+    const res = await worker(job);
+    done(null, res);
+    return;
+  }
   try {
     switch (name) {
       case 'guardMissionDeadlines': {
         const res = await guardMissionDeadlines(job);
-        done(null, res);
-        break;
-      }
-      case 'dequeueApplications': {
-        const res = await dequeueApplications(job);
-        done(null, res);
-        break;
-      }
-      case 'guardApplicationDeadlines': {
-        const res = await guardApplicationDeadlines(job);
-        done(null, res);
-        break;
-      }
-      case 'sanitizeApplications': {
-        const res = await sanitizeApplications(job);
-        done(null, res);
-        break;
-      }
-      case 'geocodeIvalisMissionPlace': {
-        const res = await geocodeIvalisMissionPlace(job);
         done(null, res);
         break;
       }
