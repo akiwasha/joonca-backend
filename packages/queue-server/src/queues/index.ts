@@ -33,9 +33,7 @@ export const start = async () => {
     //   recordId: 'a0U0800000Q4MWpEAN',
     //   notificationIds: []
     // });
-    ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {
-      // invoiceSid: 'dH8x1MfpI'
-    });
+    // ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {});
   }
 
   // bridge-notifications
@@ -51,6 +49,7 @@ export const start = async () => {
     wardenQueue.add('guardApplicationDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('dequeueApplications', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   } else if (IS_DEV) {
+    wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('guardMissionDeadlines', {});
     // wardenQueue.add('sanitizeApplications', {});
     // wardenQueue.add('dequeueApplications', {});
