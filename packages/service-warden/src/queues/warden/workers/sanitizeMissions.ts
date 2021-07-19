@@ -1,6 +1,7 @@
 import {Job} from 'bull';
 import {fetchMissions, updateMission} from 'src/api/joonca';
 import {geocodeMission} from 'src/utils';
+import log, {chalkNumber} from 'src/utils/logger';
 
 export const sanitizeMissions = async (job: Job<{missionSid?: string}>) => {
   const {missionSid} = job.data;
@@ -17,12 +18,15 @@ export const sanitizeMissions = async (job: Job<{missionSid?: string}>) => {
     }
   });
 
+  let n = 0;
   for (const mission of missions) {
     const {place} = mission;
     if (!place.provider || place.provider === 'none') {
-      d({mission});
       await geocodeMission(mission);
+      n++;
     }
-    break;
   }
+
+  log.warn(`Sanitized n=${chalkNumber(n)} missions`);
+  return {ok: 1, n};
 };
