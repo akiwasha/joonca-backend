@@ -33,6 +33,7 @@ export const start = async () => {
     //   recordId: 'a0U0800000Q4MWpEAN',
     //   notificationIds: []
     // });
+    // ivalisOrdersQueues.add('publishInvoiceToIvalis', {invoiceSid: '6pyNw_gBW'});
     // ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {});
   }
 

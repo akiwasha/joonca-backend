@@ -272,10 +272,11 @@ export const stringifyWorkPeriods = (workPeriods: TimesheetWorkPeriod<Date>): Ti
 
 export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocument => {
   const {date, data, items} = invoice;
-  const {_sid: workerSid, homePlace} = invoice.worker;
+  const {_sid: workerSid, homePlace, providers} = invoice.worker;
   const projectId = data.mission.internalReference.substr(2).split('/')[0];
   const projectDate = date.substr(0, 10);
   assert(projectId, `Failed to extract projectId from internalReference "${data.mission.internalReference}"`);
+  assert(providers.ivalis.id, `Mising providers.ivalis.id for worker "${workerSid}"`);
   const document: IvalisEprDocument = {
     Type: '0',
     No: invoice.number,
@@ -283,13 +284,13 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
     DocumentDate: projectDate,
     JobNo: '714157' || projectId,
     PostingDescription: `Mission réalisée le ${projectDate}`,
-    ReferenceID: `id${projectId}/1710616`,
+    ReferenceID: `id${projectId}/${providers.ivalis.id}`,
     PaymentTerms: 'CPT',
     IvalisResourceNo: `J_${workerSid}`,
     // IvalisResourceNo: `J_${get(invoice.worker, 'providers.ivalis.id', workerSid)}`,
     Vendor: {
       Name: `${data.user.firstName} ${data.user.lastName}`,
-      Address: `${homePlace.streetNumber ?? ''} ${homePlace.route}`.trim().slice(0, 30),
+      Address: `${homePlace.streetNumber ?? ''} ${homePlace.route}`.trim().slice(0, 50),
       Address2: '',
       City: homePlace.locality,
       PostCode: homePlace.postalCode,
@@ -306,7 +307,7 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
     Lines: {
       Line: items.map((item, index) => ({
         Type: '0', // 'Item'
-        No: `0_000${index + 1}`, // '1_0001'
+        No: `1_000${index + 1}`, // '1_0001'
         Quantity: item.quantity.toFixed(2) * 1, // '1.8'
         Description: 'Heures de Travail', // 'Inventoriste: heures de travail réalisées',
         VATIdentifier: 'EXO', // 'EXO'
