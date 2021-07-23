@@ -1,11 +1,15 @@
 ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 GITLAB_GROUP=joonca
 GITLAB_PROJECT=joonca-backend
-GITLAB_PROJECT_ID=6
+GITLAB_PROJECT_ID=2
 KUBE_ENV?=staging
 KUBE_CONTEXT?=$(GITLAB_GROUP)_$(GITLAB_PROJECT)_$(GITLAB_PROJECT_ID)
 KUBE_NAMESPACE?=$(GITLAB_PROJECT)-$(GITLAB_PROJECT_ID)-$(KUBE_ENV)
 RELEASE:="$(GITLAB_PROJECT)-$(KUBE_ENV)"
+
+CI_REGISTRY=registry.barberine.fr
+CI_REGISTRY_PULL_EMAIL=olivier@mgcrea.io
+CI_REGISTRY_PULL_PASSWORD=4eyh_3Gobc7sTX4Y7xoW
 
 all: build
 
@@ -58,7 +62,6 @@ deploy: ci_context
 		--values="$(ROOT_DIR)/values.$(KUBE_ENV).yaml" \
 		.
 
-# | kubectl apply -f -
 secret:
 	kubectl create secret \
 		docker-registry docker-registry-gitlab \
@@ -67,4 +70,5 @@ secret:
 		--docker-password="${CI_REGISTRY_PULL_PASSWORD}" \
 		--docker-email="${CI_REGISTRY_PULL_EMAIL}" \
 		--namespace ${KUBE_NAMESPACE} \
-		--dry-run=client -o yaml
+		--dry-run=client -o yaml \
+		| kubectl apply -f -
