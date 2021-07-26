@@ -37,7 +37,7 @@ export const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): Ti
     },
     {startsAt: new Date(12e12), endsAt: new Date(0), minuteCount: 0}
   );
-  const hourCount = Decimal.fromString(`${minuteCount / 60}`);
+  const hourCount = Decimal.fromString(`${(minuteCount / 60).toFixed(2)}`);
   // Checks
   assert(startsAt && isValidDate(startsAt), 'Invalid workPeriodsDetails.startsAt');
   assert(endsAt && isValidDate(endsAt), 'Invalid workPeriodsDetails.endsAt');
