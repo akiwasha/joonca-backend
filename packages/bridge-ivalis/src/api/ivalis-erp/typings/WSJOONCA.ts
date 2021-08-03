@@ -37,7 +37,8 @@ export type IvalisEprDocument = {
   PostingDescription: string;
   ReferenceID: string;
   PaymentTerms: 'CPT';
-  IvalisResourceNo: string;
+  // IvalisResourceNo: string;
+  VendorJooncaID: string;
   Vendor: IvalisErpVendor;
   VendorBankAccount: IvalisEprVendorBankAccount;
   Lines: {Line: IvalisEprLines[]};
