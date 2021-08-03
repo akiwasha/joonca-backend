@@ -50,7 +50,7 @@
           <element minOccurs="1" maxOccurs="1" name="PostingDescription" type="string"/>
           <element minOccurs="1" maxOccurs="1" name="ReferenceID" type="string"/>
           <element minOccurs="1" maxOccurs="1" name="PaymentTerms" type="string"/>
-          <element minOccurs="1" maxOccurs="1" name="IvalisResourceNo" type="string"/>
+          <element minOccurs="1" maxOccurs="1" name="VendorJooncaID" type="string"/>
           <element minOccurs="1" maxOccurs="1" name="Vendor" type="tns:Vendor"/>
           <element minOccurs="1" maxOccurs="1" name="VendorBankAccount" type="tns:VendorBankAccount"/>
           <element minOccurs="1" maxOccurs="1" name="Lines" type="tns:Lines"/>

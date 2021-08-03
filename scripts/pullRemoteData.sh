@@ -66,7 +66,7 @@ SSH_USER=${argsUser:-"mgcrea"}
 SSH_SERVER=${argsServer:-"ns3173882"}
 DOCKER_LOCALHOST=host.docker.internal
 KUBE_NAMESPACE="joonca-backend-2-${KUBE_ENV}"
-export KUBECONFIG="/Users/olivier/Projects/k8s-configs/servers/barberine/config/admin.conf"
+# export KUBECONFIG="/Users/olivier/Projects/k8s-configs/servers/barberine/config/admin.conf"
 
 ## MongoDB
 
