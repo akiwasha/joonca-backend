@@ -8,6 +8,7 @@ import {
 } from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
+import log from 'src/utils/logger';
 
 import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, IVALIS_BRIDGE_DISABLED, WARDEN_SERVICE_CRON} from 'src/config/env';
 
@@ -42,6 +43,8 @@ export const start = async () => {
     if (IS_PROD) {
       notificationsQueue.defaultProcess('*', 1);
     }
+  } else {
+    log.warn('Ivalis Bridge is disabled!');
   }
 
   // service-warden
