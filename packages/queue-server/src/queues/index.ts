@@ -9,37 +9,39 @@ import {
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 
-import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
+import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, IVALIS_BRIDGE_DISABLED, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
-  ivalisOrdersQueues.defaultProcess('*', 1);
-  ivalisWorkersQueue.defaultProcess('*', 1);
-  // bridge-ivalis
-  if (IS_PROD) {
-    ivalisNotificationsQueue.defaultProcess('*', 1);
-    await ivalisNotificationsQueue.cleanRepeatableJobs();
-    ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
-  } else if (IS_DEV) {
-    // ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
-    //   recordId: 'a0K1p00000eUL15EAG',
-    //   notificationIds: ['a0F0800000McvwvEAB']
-    // });
-    // ivalisOrdersQueues.add('createMissionFromIvalisOrder', {
-    //   recordId: 'a0K0800000fJO63EAG',
-    //   notificationIds: []
-    // });
-    // ivalisOrdersQueues.defaultProcess('*', 1);
-    // ivalisWorkersQueue.add('createTimesheetFromIvalis', {
-    //   recordId: 'a0U0800000Q4MWpEAN',
-    //   notificationIds: []
-    // });
-    ivalisOrdersQueues.add('publishInvoiceToIvalis', {invoiceSid: 'pn0uyNXFh'});
-    // ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {});
-  }
+  if (!IVALIS_BRIDGE_DISABLED) {
+    ivalisOrdersQueues.defaultProcess('*', 1);
+    ivalisWorkersQueue.defaultProcess('*', 1);
+    // bridge-ivalis
+    if (IS_PROD) {
+      ivalisNotificationsQueue.defaultProcess('*', 1);
+      await ivalisNotificationsQueue.cleanRepeatableJobs();
+      ivalisNotificationsQueue.add('fetchIvalisNotifications', {}, {jobId: '1', repeat: {cron: IVALIS_BRIDGE_CRON}});
+    } else if (IS_DEV) {
+      // ivalisOrdersQueues.add('updateMissionFromIvalisOrder', {
+      //   recordId: 'a0K1p00000eUL15EAG',
+      //   notificationIds: ['a0F0800000McvwvEAB']
+      // });
+      // ivalisOrdersQueues.add('createMissionFromIvalisOrder', {
+      //   recordId: 'a0K0800000fJO63EAG',
+      //   notificationIds: []
+      // });
+      // ivalisOrdersQueues.defaultProcess('*', 1);
+      // ivalisWorkersQueue.add('createTimesheetFromIvalis', {
+      //   recordId: 'a0U0800000Q4MWpEAN',
+      //   notificationIds: []
+      // });
+      ivalisOrdersQueues.add('publishInvoiceToIvalis', {invoiceSid: 'pn0uyNXFh'});
+      // ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {});
+    }
 
-  // bridge-notifications
-  if (IS_PROD) {
-    notificationsQueue.defaultProcess('*', 1);
+    // bridge-notifications
+    if (IS_PROD) {
+      notificationsQueue.defaultProcess('*', 1);
+    }
   }
 
   // service-warden

@@ -7,5 +7,6 @@ export const PACKAGE_VERSION: string = version || process.env.npm_package_versio
 export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 
 export const SHOULD_START: boolean = process.argv.includes('start') && !process.argv.includes('--dev');
+export const IVALIS_BRIDGE_DISABLED = !!process.env.IVALIS_BRIDGE_DISABLED;
 export const IVALIS_BRIDGE_CRON = process.env.IVALIS_BRIDGE_CRON || '*/5 * * * *';
 export const WARDEN_SERVICE_CRON = process.env.WARDEN_SERVICE_CRON || '*/5 * * * *';
