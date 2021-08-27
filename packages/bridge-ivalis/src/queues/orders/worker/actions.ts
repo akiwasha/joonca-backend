@@ -153,7 +153,15 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   // Propagate cancellation to joonca
   // Mission has been cancelled by Ivalis
   if (status === 'cancelled') {
-    await cancelMission(missionSid);
+    try {
+      await cancelMission(missionSid);
+    } catch (err) {
+      if (err instanceof HTTPError && err.code === '400' && err.message.includes('Mission is already closed')) {
+        // Nothing to do
+      } else {
+        throw err;
+      }
+    }
     await safeAcknowledgeIvalisNotifications(notificationIds);
     job.progress(100);
     return {ok: 1, n: 1};
