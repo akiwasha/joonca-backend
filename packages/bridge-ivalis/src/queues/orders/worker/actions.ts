@@ -156,8 +156,9 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     try {
       await cancelMission(missionSid);
     } catch (err) {
-      log.warn(`ERROR: ${JSON.stringify([typeof err, err instanceof HTTPError, err.code, err.message])}`);
-      if (err instanceof HTTPError && err.code === '400' && err.message.includes('Mission is already closed')) {
+      if (err instanceof HTTPError) {
+        const {statusCode, statusMessage, body} = err.response;
+        log.warn(`ERROR: ${JSON.stringify([statusCode, statusMessage, body])}`);
         // Nothing to do
       } else {
         throw err;
