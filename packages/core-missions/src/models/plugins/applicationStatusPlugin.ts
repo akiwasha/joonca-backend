@@ -150,17 +150,25 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
 
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
-    if (update.$set?.status) {
-      const doc = await model.findOne(_filter, {projection: {status: 1}});
-      if (doc?.status === update.$set.status) {
-        logger.warn(`Ignoring identical enrollment status update=${chalkString(doc?.status)}`);
+    if (update.$set?.clientStatus) {
+      const doc = await model.findOne(_filter, {projection: {clientStatus: 1}});
+      if (doc?.status === update.$set.clientStatus) {
+        logger.warn(`Ignoring identical application clientStatus update=${chalkString(doc?.clientStatus)}`);
+        return;
+      }
+      setUpdateStatus(update);
+    }
+    if (update.$set?.workerStatus) {
+      const doc = await model.findOne(_filter, {projection: {workerStatus: 1}});
+      if (doc?.status === update.$set.workerStatus) {
+        logger.warn(`Ignoring identical application workerStatus update=${chalkString(doc?.workerStatus)}`);
         return;
       }
       setUpdateStatus(update);
     }
   });
 
-  model.pre('updateMany', async (operation, filter, update) => {
+  model.pre('updateMany', async (_operation, _filter, update) => {
     setUpdateStatus(update);
   });
 };

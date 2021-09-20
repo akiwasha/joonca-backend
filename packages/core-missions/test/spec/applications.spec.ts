@@ -261,7 +261,7 @@ describe('/applications', () => {
   });
 
   describe('POST /missions/:mission/applications/:_sid/accept', () => {
-    it('should return 200 when payload is valid', async () => {
+    it.only('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.admin');
       const {_id: workerUserId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});
@@ -292,6 +292,7 @@ describe('/applications', () => {
       const application = await mongo.model('Application').findOne({_sid: applicationSid});
       const {clientStatus, statusHistory} = application;
       expect(clientStatus).toEqual('accepted');
+      d({statusHistory});
       expect(statusHistory[statusHistory.length - 1].status).toEqual('accepted');
     });
     it('should return 412 if already accepted', async () => {

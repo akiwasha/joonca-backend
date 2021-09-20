@@ -9,14 +9,13 @@ Array [
 
 exports[`/applications /worker POST /missions/:_sid/cancel should return 200 when payload is valid 2`] = `
 Object {
-  "isClosed": true,
+  "isClosed": false,
 }
 `;
 
 exports[`/applications /worker POST /missions/:_sid/cancel should return 200 when payload is valid 3`] = `
 Array [
   "applying",
-  "cancelled",
 ]
 `;
 
