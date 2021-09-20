@@ -292,7 +292,6 @@ describe('/applications', () => {
       const application = await mongo.model('Application').findOne({_sid: applicationSid});
       const {clientStatus, statusHistory} = application;
       expect(clientStatus).toEqual('accepted');
-      d({statusHistory});
       expect(statusHistory[statusHistory.length - 1].status).toEqual('accepted');
     });
     it('should return 412 if already accepted', async () => {
