@@ -28,7 +28,9 @@ export const invoice: Populated<Invoice> = {
       }
     },
     providers: {
-      ivalis: 'FOOBAR'
+      ivalis: {
+        id: '0030800002GlRLuAAN'
+      }
     }
   },
   timesheet: '60e2d11a65327ce5c5c68274',
