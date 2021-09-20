@@ -8,7 +8,6 @@ export type EnrollmentStatus = EnrollmentOpenedStatus | EnrollmentClosedStatus;
 export type EnrollmentStatusHistoryItem = {
   status: EnrollmentStatus;
   date: Date;
-  role: UserRole;
   user: ForeignRef<User>;
 };
 

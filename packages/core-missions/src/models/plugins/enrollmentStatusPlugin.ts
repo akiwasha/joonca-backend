@@ -7,9 +7,9 @@ import type {
   EnrollmentStatusHistoryItem,
   EnrollmentStatusPluginProps
 } from '@joonca/typings';
-import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
+import {chalkString, JsonSchema, JsonSchemaProperties, Model, WriteableUpdateQuery} from '@mongozest/core';
 import createError from 'http-errors';
-import {FilterQuery, UpdateQuery} from 'mongodb';
+import logger from 'src/utils/logger';
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenedStatus> = [
   'confirmed', // confirmée
@@ -75,24 +75,37 @@ export const enrollmentStatusPlugin = (model: Model<Enrollment>): void => {
   model.pre('insert', async (_operation, document) => {
     const {status = ENROLLMENT_DEFAULT_STATUS, statusDate = new Date(), user} = document;
     Object.assign(document, getVirtualsForStatus(status));
-    document.statusHistory = [{status, date: statusDate, user /*, role: 'worker'*/}];
+    document.statusHistory = [{status, date: statusDate, user}];
   });
+
+  const setUpdateStatus = (update: WriteableUpdateQuery<Enrollment>) => {
+    if (update.$set?.status) {
+      const {status, updatedBy} = update.$set;
+      Object.assign(update.$set, getVirtualsForStatus(status));
+      const date = new Date();
+      if (!update.$set.statusHistory) {
+        if (!update.$push) {
+          update.$push = {};
+        }
+        update.$push.statusHistory = {status, date, user: updatedBy!};
+      }
+      update.$set.statusDate = date;
+    }
+  };
 
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
-    if (update.$set && update.$set.status) {
+    if (update.$set?.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
-      if (!doc || update.$set.status === doc.status) {
+      if (doc?.status === update.$set.status) {
+        logger.warn(`Ignoring identical enrollment status update=${chalkString(doc?.status)}`);
         return;
       }
-      const {status, updatedBy} = update.$set;
-      if (!update.$push) {
-        update.$push = {};
-      }
-      const updateDate = new Date();
-      Object.assign(update.$push, {statusHistory: {status, date: updateDate, user: updatedBy}});
-      Object.assign(update.$set, {statusDate: updateDate});
-      Object.assign(update.$set, getVirtualsForStatus(status));
+      setUpdateStatus(update);
     }
+  });
+
+  model.pre('updateMany', async (operation, filter, update) => {
+    setUpdateStatus(update);
   });
 };

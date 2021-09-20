@@ -7,8 +7,9 @@ import {
   ApplicationStatusPluginProps,
   ApplicationWorkerStatus
 } from '@joonca/typings';
-import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
+import {JsonSchema, JsonSchemaProperties, Model, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
+import logger, {chalkString} from 'src/utils/logger';
 
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature créée
@@ -112,10 +113,9 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
     document.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
   });
 
-  // Update virtuals
-  model.pre('updateOne', async (_operation, _filter, update) => {
+  const setUpdateStatus = (update: WriteableUpdateQuery<Application>) => {
     // clientStatus
-    if (update.$set && update.$set.clientStatus) {
+    if (update.$set?.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForClientStatus(clientStatus));
       const date = new Date();
@@ -131,7 +131,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
       update.$set.statusRole = 'client';
     }
     // workerStatus
-    if (update.$set && update.$set.workerStatus) {
+    if (update.$set?.workerStatus) {
       const {workerStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForWorkerStatus(workerStatus));
       const date = new Date();
@@ -146,5 +146,21 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
       update.$set.statusDate = date;
       update.$set.statusRole = 'worker';
     }
+  };
+
+  // Update virtuals
+  model.pre('updateOne', async (_operation, _filter, update) => {
+    if (update.$set?.status) {
+      const doc = await model.findOne(_filter, {projection: {status: 1}});
+      if (doc?.status === update.$set.status) {
+        logger.warn(`Ignoring identical enrollment status update=${chalkString(doc?.status)}`);
+        return;
+      }
+      setUpdateStatus(update);
+    }
+  });
+
+  model.pre('updateMany', async (operation, filter, update) => {
+    setUpdateStatus(update);
   });
 };
