@@ -26,6 +26,9 @@ export const invoice: Populated<Invoice> = {
         type: 'Point',
         coordinates: [3.055882, 50.278052]
       }
+    },
+    providers: {
+      ivalis: 'FOOBAR'
     }
   },
   timesheet: '60e2d11a65327ce5c5c68274',

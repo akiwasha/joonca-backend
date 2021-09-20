@@ -2,7 +2,7 @@ import type {Mission} from '@joonca/typings';
 import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import {Job} from 'bull';
-import {HTTPError} from 'got';
+import {HTTPError, Response} from 'got';
 import createError from 'http-errors';
 import {get, pick} from 'lodash';
 import {writeFile} from 'node:fs';
@@ -157,9 +157,13 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
       await cancelMission(missionSid);
     } catch (err) {
       if (err instanceof HTTPError) {
-        const {statusCode, statusMessage, body} = err.response;
-        log.warn(`ERROR: ${JSON.stringify([statusCode, statusMessage, body])}`);
-        // Nothing to do
+        const {statusCode, statusMessage, body} = err.response as Response<{error: string}>; // {"error":"Mission is already closed"}
+        // log.warn(`ERROR: ${JSON.stringify([statusCode, statusMessage, body])}`);
+        if (statusCode === 400 && String(body?.error).includes('Mission is already closed')) {
+          // Nothing to do
+        } else {
+          throw err;
+        }
       } else {
         throw err;
       }

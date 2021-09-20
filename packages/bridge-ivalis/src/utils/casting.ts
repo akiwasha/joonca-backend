@@ -276,7 +276,7 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
   const projectId = data.mission.internalReference.substr(2).split('/')[0];
   const projectDate = date.substr(0, 10);
   assert(projectId, `Failed to extract projectId from internalReference "${data.mission.internalReference}"`);
-  assert(providers.ivalis.id, `Mising providers.ivalis.id for worker "${workerSid}"`);
+  assert(providers?.ivalis?.id, `Mising providers.ivalis.id for worker "${workerSid}"`);
   const document: IvalisEprDocument = {
     Type: '0',
     No: invoice.number,
