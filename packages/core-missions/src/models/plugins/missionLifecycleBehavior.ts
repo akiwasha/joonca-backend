@@ -507,10 +507,20 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
           )} enrollment(s) have been rescheduled and dropped along mission=${chalkString(missionSid)}`
         );
         await enrollmentModel.deleteMany({mission: missionId});
+        // Extend current deadline
+        const clientStatusDeadline = new Date(Date.now() + 2 * 864e5);
         // Revert applications to a scheduled status and re-open
         const {result: updateResult} = await applicationModel.updateMany(
           {mission: missionId, status: 'confirmed'},
-          {$set: {workerStatus: 'applying', status: 'scheduled', isClosed: false, updatedBy: JOONCA_USER_ID}}
+          {
+            $set: {
+              workerStatus: 'applying',
+              status: 'scheduled',
+              clientStatusDeadline,
+              isClosed: false,
+              updatedBy: JOONCA_USER_ID
+            }
+          }
         );
         log.info(
           `${chalkNumber(updateResult.nModified)} application(s) have been rescheduled along mission=${chalkString(

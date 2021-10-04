@@ -35,6 +35,7 @@ const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
 export const APPLICATION_WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
 export const APPLICATION_CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
 export const APPLICATION_DEFAULT_STATUS: ApplicationStatus = APPLICATION_WORKER_DEFAULT_STATUS;
+export const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5;
 
 export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHistoryItem> = {
   bsonType: 'object',
@@ -126,6 +127,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
         update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
       }
       update.$set.clientStatusDate = date;
+      update.$set.clientStatusDeadline = new Date(date.getTime() + CLIENT_DEFAULT_DEADLINE_WINDOW);
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';

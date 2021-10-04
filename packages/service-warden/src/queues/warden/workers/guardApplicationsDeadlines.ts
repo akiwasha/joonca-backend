@@ -6,6 +6,8 @@ import log, {chalkJson} from 'src/utils/logger';
 
 type AnyObject = {[s: string]: any};
 
+const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5;
+
 export const guardApplicationDeadlines = async (_job: Job) => {
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: 'scheduled'},
@@ -18,7 +20,7 @@ export const guardApplicationDeadlines = async (_job: Job) => {
       const soFar = await promiseSoFar;
       const {_sid: applicationSid, clientStatus, clientStatusDate} = application;
       const clientStatusDeadline = new Date(
-        application.clientStatusDeadline || new Date(clientStatusDate!).getTime() + 2 * 864e5
+        application.clientStatusDeadline || new Date(clientStatusDate!).getTime() + CLIENT_DEFAULT_DEADLINE_WINDOW
       );
 
       if (clientStatusDeadline < currentDate) {
