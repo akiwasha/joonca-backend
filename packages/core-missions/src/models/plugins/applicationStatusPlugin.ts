@@ -116,7 +116,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
 
   const setUpdateStatus = (update: WriteableUpdateQuery<Application>) => {
     // clientStatus
-    if (update.$set?.clientStatus) {
+    if (!update.$set?.status && update.$set?.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForClientStatus(clientStatus));
       const date = new Date();
@@ -133,7 +133,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
       update.$set.statusRole = 'client';
     }
     // workerStatus
-    if (update.$set?.workerStatus) {
+    if (!update.$set?.status && update.$set?.workerStatus) {
       const {workerStatus, updatedBy} = update.$set;
       Object.assign(update.$set, getVirtualsForWorkerStatus(workerStatus));
       const date = new Date();

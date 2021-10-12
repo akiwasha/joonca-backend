@@ -6,6 +6,7 @@ import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
 import {Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
+import {CLIENT_DEFAULT_DEADLINE_WINDOW} from '.';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -508,18 +509,23 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         );
         await enrollmentModel.deleteMany({mission: missionId});
         // Extend current deadline
-        const clientStatusDeadline = new Date(Date.now() + 2 * 864e5);
+        const clientStatusDeadline = new Date(Date.now() + CLIENT_DEFAULT_DEADLINE_WINDOW);
         // Revert applications to a scheduled status and re-open
+        const date = new Date();
         const {result: updateResult} = await applicationModel.updateMany(
           {mission: missionId, status: 'confirmed'},
           {
             $set: {
+              clientStatus: 'scheduled',
               workerStatus: 'applying',
               status: 'scheduled',
+              statusDate: date,
+              statusRole: 'client',
               clientStatusDeadline,
               isClosed: false,
               updatedBy: JOONCA_USER_ID
-            }
+            },
+            $push: {statusHistory: {status: 'scheduled', role: 'client', date, user: JOONCA_USER_ID}}
           }
         );
         log.info(
