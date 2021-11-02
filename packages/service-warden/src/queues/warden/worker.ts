@@ -1,8 +1,5 @@
-// import dayjs from 'dayjs';
-// import assert from 'assert';
-import {googleCombinedSearch} from '@joonca/utils-maps';
+import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 import {IS_TEST} from '@joonca/utils-maps/src/config/env';
-// import * as Sentry from '@sentry/node';
 import assert from 'assert';
 import to from 'await-to-ts';
 import Big from 'big.js';
@@ -18,12 +15,10 @@ import {
   fetchEnrollments,
   fetchPastMissions,
   getInvoice,
-  getMission,
   getTimesheet,
   getWorker,
   terminateMission,
   updateInvoice,
-  updateMission,
   updateWorker,
   uploadInvoice
 } from 'src/api/joonca';
@@ -31,7 +26,6 @@ import {getSirenDetails} from 'src/api/sirene';
 import {JOONCA_ADMIN_API_KEY, JOONCA_API_ENDPOINT, PUPPETEER_EXECUTABLE_PATH, USER_AGENT} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 import * as workers from './workers';
-// import createHttpError from 'http-errors';
 
 dayjs.extend(utc);
 
@@ -174,6 +168,11 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   };
 
   const {_sid} = await createInvoice(invoiceInput);
+
+  const {provider} = timesheet;
+  if (provider === 'ivalis') {
+    await ivalisWorkersQueue.add('publishInvoiceToIvalis', {invoiceSid: _sid});
+  }
 
   return {ok: 1, n: 1, value: {_sid}};
 };
