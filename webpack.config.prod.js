@@ -85,6 +85,7 @@ module.exports = {
       patterns: [
         // {from: 'packages/**/*.mjml', to: '.'},
         {from: 'packages/*-server/public/*', to: '.'},
+        {from: 'packages/bridge-ivalis/src/api/ivalis-erp/wsdl/*.xml', to: '.'},
         {from: 'packages/*-server/tmp/.gitkeep', to: '.'}
       ]
     })
