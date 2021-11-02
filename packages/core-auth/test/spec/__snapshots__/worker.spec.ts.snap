@@ -4,6 +4,7 @@ exports[`Worker signUp POST /devices/checkin should return 200 when payload is v
 Array [
   "_id",
   "_sid",
+  "udid",
   "isBlocked",
 ]
 `;
@@ -11,6 +12,7 @@ Array [
 exports[`Worker signUp POST /devices/checkin should return 200 when payload is valid 2`] = `
 Object {
   "isBlocked": false,
+  "udid": "167B2AEC-F7CD-4FD1-AAD3-17401F1D5FCB",
 }
 `;
 
