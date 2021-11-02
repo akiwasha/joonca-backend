@@ -3,14 +3,17 @@ import httpntlm from 'httpntlm';
 import {resolve} from 'path';
 import {promisify} from 'util';
 import {readFile, writeFile} from 'fs/promises';
+import {IS_PROD} from 'src/config/env';
 
 const httpntlmGet = promisify(httpntlm.get);
 
-const IVALIS_ERP_DOMAIN = 'https://erpfrtest.ivalisgroup.com';
+// curl https://erpfr.ivalisgroup.com/DynamicsNAV/WS/IVALIS_FR/Codeunit/WSJOONCA -v --ntlm --negotiate -u absys.cyborg:tdrX226D
+// curl https://erpfr.ivalisgroup.com/DynamicsNAV/WS/IVALIS_FR/Codeunit/WSJOONCA -v --ntlm --negotiate -u nav.joonca:YxL62t2h
+const IVALIS_ERP_DOMAIN = true || IS_PROD ? 'https://erpfr.ivalisgroup.com' : 'https://erpfrtest.ivalisgroup.com';
 const IVALIS_ERP_USERNAME = 'absys.cyborg';
 const IVALIS_ERP_PASSWORD = 'tdrX226D';
-// const username = 'nav.joonca';
-// const password = 'YxL62t2h';
+// const IVALIS_ERP_USERNAME = 'nav.joonca';
+// const IVALIS_ERP_PASSWORD = 'YxL62t2h';
 
 export const getWSDL = async (service: IvalisErpService): Promise<string> => {
   const filepath = resolve(`${__dirname}/wsdl/${service}.xml`);

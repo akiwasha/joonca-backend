@@ -5,7 +5,7 @@ import {Job} from 'bull';
 import {HTTPError, Response} from 'got';
 import createError from 'http-errors';
 import {get, pick} from 'lodash';
-import {writeFile} from 'node:fs';
+import {writeFile} from 'fs/promises';
 import {
   acknowledgeNotifications as acknowledgeIvalisNotifications,
   getOrder as getIvalisOrder,
@@ -407,15 +407,20 @@ export const publishAllInvoicesToIvalis = async (job: Job) => {
 
   const invoices = await fetchInvoices({
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1},
-    sort: {createdAt: 1}
+    sort: {createdAt: -1}
   });
   assert(Array.isArray(invoices) && invoices.length, `Invalid invoices array`);
 
   let n = 0;
   for (const invoice of invoices) {
     const ivalisInvoice = castJooncaInvoice(invoice);
+    d({ivalisInvoice});
+    // writeFile(`./tmp/${ivalisInvoice.DocumentDate}-${ivalisInvoice.No}.json`, JSON.stringify(ivalisInvoice, null, 2));
     const results = await publishIvalisInvoice(ivalisInvoice);
     n++;
+    if (n >= 1) {
+      break;
+    }
   }
   return {ok: 1, n, value};
 };
