@@ -12,8 +12,8 @@ const httpntlmGet = promisify(httpntlm.get);
 const IVALIS_ERP_DOMAIN = true || IS_PROD ? 'https://erpfr.ivalisgroup.com' : 'https://erpfrtest.ivalisgroup.com';
 const IVALIS_ERP_USERNAME = 'absys.cyborg';
 const IVALIS_ERP_PASSWORD = 'tdrX226D';
-// const IVALIS_ERP_USERNAME = 'nav.joonca';
-// const IVALIS_ERP_PASSWORD = 'YxL62t2h';
+// const IVALIS_ERP_USERNAME = nav.joonca';
+// const IVALIS_ERP_PASSWORD = 'YxL62t2h';'
 
 export const getWSDL = async (service: IvalisErpService): Promise<string> => {
   const filepath = resolve(`${__dirname}/wsdl/${service}.xml`);

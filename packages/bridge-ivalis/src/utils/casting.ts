@@ -286,8 +286,8 @@ export const castJooncaInvoice = (invoice: Populated<Invoice>): IvalisEprDocumen
     PostingDescription: `Mission réalisée le ${projectDate}`,
     ReferenceID: `id${projectId}/${providers.ivalis.id}`,
     PaymentTerms: 'CPT',
-    IvalisResourceNo: `J_${workerSid}`,
-    // VendorJooncaID: `J_${workerSid}`,
+    // IvalisResourceNo: `J_${workerSid}`,
+    VendorJooncaID: `J_${workerSid}`,
     // IvalisResourceNo: `J_${get(invoice.worker, 'providers.ivalis.id', workerSid)}`,
     Vendor: {
       Name: `${data.user.firstName} ${data.user.lastName}`,
