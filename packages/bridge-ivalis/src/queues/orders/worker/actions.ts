@@ -29,7 +29,7 @@ import {
 import client from 'src/api/joonca/client';
 import {IS_PROD} from 'src/config/env';
 import {castIvalisOrderAsMission, castJooncaInvoice} from 'src/utils/casting';
-import log, {chalk, chalkJson, chalkString} from 'src/utils/logger';
+import log, {chalk, chalkError, chalkJson, chalkString} from 'src/utils/logger';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -40,7 +40,7 @@ const safeAcknowledgeIvalisNotifications = async (notificationIds: {[s: string]:
   try {
     await acknowledgeIvalisNotifications(notificationIds);
   } catch (err) {
-    log.warn(`Failed to acknowledge notifications! with err=${err.message}`);
+    log.warn(`Failed to acknowledge notifications! with err=${chalkError(err)}`);
   }
 };
 
@@ -61,7 +61,7 @@ export const createMissionFromIvalisOrder = async (job: Job) => {
   try {
     mission = await castIvalisOrderAsMission(order);
   } catch (err) {
-    log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
+    log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkError(err)}`);
     if (IS_PROD) {
       Sentry.captureException(err);
     }
@@ -152,6 +152,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
   }
   assert(missions.length <= 1, `Found multiple missions for recordId=${recordId}`);
   const {_id: missionId, _sid: missionSid, isClosed, dateSlots: existingDateSlots} = missions[0];
+  assert(missionSid);
   // Propagate cancellation to joonca
   // Mission has been cancelled by Ivalis
   if (status === 'cancelled') {
@@ -184,7 +185,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
       log.warn(
         `Failed to schedule order=${chalkString(recordId)} related mission=${chalkString(
           missionSid
-        )} with err=${chalkString(err.message)}`
+        )} with err=${chalkError(err)}`
       );
     }
     await safeAcknowledgeIvalisNotifications(notificationIds);
@@ -199,7 +200,7 @@ export const updateMissionFromIvalisOrder = async (job: Job) => {
     try {
       mission = await castIvalisOrderAsMission(order);
     } catch (err) {
-      log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkString(err.message)}`);
+      log.warn(`Failed to cast order=${chalkString(recordId)} as a mission from err=${chalkError(err)}`);
       job.progress(100);
       return {ok: 0, n: 0};
     }
@@ -400,12 +401,15 @@ export const publishInvoiceToIvalis = async (job: Job) => {
   assert(invoice, `Invoice with _sid=${invoiceSid} not found`);
 
   const ivalisInvoice = castJooncaInvoice(invoice);
-  const results = await publishIvalisInvoice(ivalisInvoice);
-  log.info(
-    `Successfully published invoice with sid=${chalkString(invoiceSid)} to ivalis, got results=${chalkJson(results)}`
-  );
-
-  return {ok: results.ok, value};
+  try {
+    const results = await publishIvalisInvoice(ivalisInvoice);
+    log.info(
+      `Successfully published invoice with sid=${chalkString(invoiceSid)} to ivalis, got results=${chalkJson(results)}`
+    );
+    return {ok: results.ok, value};
+  } catch (err) {
+    log.info(`Failed to publish invoice with sid=${chalkString(invoiceSid)} to ivalis, got error=${chalkError(err)}`);
+  }
 };
 
 export const publishAllInvoicesToIvalis = async (job: Job) => {
@@ -422,7 +426,7 @@ export const publishAllInvoicesToIvalis = async (job: Job) => {
   let n = 0;
   for (const invoice of invoices) {
     const ivalisInvoice = castJooncaInvoice(invoice);
-    d({ivalisInvoice});
+    // d({ivalisInvoice});
     // writeFile(`./tmp/${ivalisInvoice.DocumentDate}-${ivalisInvoice.No}.json`, JSON.stringify(ivalisInvoice, null, 2));
     const results = await publishIvalisInvoice(ivalisInvoice);
     n++;

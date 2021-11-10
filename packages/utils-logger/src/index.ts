@@ -12,6 +12,13 @@ export const chalkNumber = (n: unknown): string => chalk.yellow(toString(n));
 export const chalkJson = (s: unknown): string => chalk.grey(JSON.stringify(s));
 export const chalkBoolean = (b: unknown): string => chalk.yellow(b ? 'true' : 'false');
 export const chalkDate = (d: Date): string => chalk.magenta(d.toISOString());
+export const chalkError = (e: unknown): string => {
+  if (e instanceof Error) {
+    return chalk.red(`${e.name} ${e.message}`);
+  } else {
+    return chalkString(e);
+  }
+};
 
 export const inspect = (maybeObject: unknown): string =>
   defaultInspect(maybeObject, {compact: true, colors: true, depth: Infinity, breakLength: Infinity});
