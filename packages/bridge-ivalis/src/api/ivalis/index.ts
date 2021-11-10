@@ -51,7 +51,7 @@ type NotificationAcknowledgeResponse = {
   };
 };
 
-export const acknowledgeNotifications = async (list: Array<string> = []): Promise<{ok: 1}> => {
+export const acknowledgeNotifications = async (list: string[] = []): Promise<{ok: 1}> => {
   assert(Array.isArray(list), 'Invalid notificationIdList');
   // Manual retry jobs could have no notifications to acknowledge
   if (list.length === 0) {
