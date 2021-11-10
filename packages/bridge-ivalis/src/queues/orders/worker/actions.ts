@@ -409,6 +409,7 @@ export const publishInvoiceToIvalis = async (job: Job) => {
     return {ok: results.ok, value};
   } catch (err) {
     log.info(`Failed to publish invoice with sid=${chalkString(invoiceSid)} to ivalis, got error=${chalkError(err)}`);
+    throw err;
   }
 };
 
@@ -462,7 +463,10 @@ const publishIvalisInvoice = async (invoice: IvalisEprDocument): Promise<{ok: 0 
     const {faultcode, faultstring} = get(err, 'root.Envelope.Body.Fault', {});
     switch (faultcode) {
       case 'a:Microsoft.Dynamics.Nav.Types.Exceptions.NavCSideException': {
-        if (faultstring.$value.startsWith('The JOONCA Doc. Line already exists.')) {
+        if (
+          faultstring.$value.startsWith('The JOONCA Doc. Line already exists.') ||
+          faultstring.$value.startsWith('The JOONCA Doc. Header already exists.')
+        ) {
           log.warn(
             `Invoice with sid ${chalkString(invoice.JooncaID)} already exists in the ERP database, skipping ...`
           );
