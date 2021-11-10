@@ -1,4 +1,4 @@
-import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
+import {ordersQueue as ivalisOrdersQueues} from '@joonca/bridge-ivalis';
 import {IS_TEST} from '@joonca/utils-maps/src/config/env';
 import assert from 'assert';
 import to from 'await-to-ts';
@@ -171,7 +171,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
 
   const {provider} = timesheet;
   if (provider === 'ivalis') {
-    await ivalisWorkersQueue.add('publishInvoiceToIvalis', {invoiceSid: _sid});
+    await ivalisOrdersQueues.add('publishInvoiceToIvalis', {invoiceSid: _sid});
   }
 
   return {ok: 1, n: 1, value: {_sid}};
