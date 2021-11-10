@@ -29,7 +29,7 @@ import {
 import client from 'src/api/joonca/client';
 import {IS_PROD} from 'src/config/env';
 import {castIvalisOrderAsMission, castJooncaInvoice} from 'src/utils/casting';
-import log, {chalk, chalkString} from 'src/utils/logger';
+import log, {chalk, chalkJson, chalkString} from 'src/utils/logger';
 
 interface HTTPErrorWithBody extends HTTPError {
   body?: {[s: string]: any};
@@ -47,6 +47,7 @@ const safeAcknowledgeIvalisNotifications = async (notificationIds: {[s: string]:
 export const createMissionFromIvalisOrder = async (job: Job) => {
   const {id, name, data} = job;
   const {recordId, notificationIds} = data;
+  log.debug(`About to create mission from ivalis order=${chalkString(recordId)} `);
   const order = await getIvalisOrder(recordId);
   const {status} = order;
   job.progress(25);
@@ -106,6 +107,7 @@ const REBUILD_DEFAULT_PROJECTION = {
 export const rebuildMissionDetailsFromIvalis = async (job: Job) => {
   const {id, name, data} = job;
   const projection = data.projection || REBUILD_DEFAULT_PROJECTION;
+  log.debug(`About to rebuild mission details from ivalis with projection order=${chalkJson(projection)} `);
   const missions = await fetchMissions({
     filter: {provider: 'ivalis'},
     projection: {...projection, _sid: 1, provier: 1, providerId: 1}
@@ -363,6 +365,7 @@ export const unscheduleMissionFromIvalisOrder = async (job: Job) => {
   const {id, name, data} = job;
   const {missionSid} = data;
   assert(missionSid, 'Missing "missionSid" in job data');
+  log.debug(`About to unschedule mission with sid=${chalkString(missionSid)} from ivalis order`);
   const mission = await getMission(missionSid, {
     population: {organization: 1, position: 1}
   });
@@ -389,6 +392,7 @@ export const publishInvoiceToIvalis = async (job: Job) => {
   const {invoiceSid} = data;
   let value = null;
 
+  log.debug(`About to publish invoice with sid=${chalkString(invoiceSid)} to ivalis`);
   assert(invoiceSid, `Missing invoiceSid in job data`);
   const invoice = await getInvoice(invoiceSid, {
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
@@ -397,6 +401,9 @@ export const publishInvoiceToIvalis = async (job: Job) => {
 
   const ivalisInvoice = castJooncaInvoice(invoice);
   const results = await publishIvalisInvoice(ivalisInvoice);
+  log.info(
+    `Successfully published invoice with sid=${chalkString(invoiceSid)} to ivalis, got results=${chalkJson(results)}`
+  );
 
   return {ok: results.ok, value};
 };
@@ -405,6 +412,7 @@ export const publishAllInvoicesToIvalis = async (job: Job) => {
   const {id, name: jobName, data} = job;
   let value = null;
 
+  log.debug(`About to publish all invoices to ivalis`);
   const invoices = await fetchInvoices({
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1},
     sort: {createdAt: -1}
@@ -443,7 +451,7 @@ const publishIvalisInvoice = async (invoice: IvalisEprDocument): Promise<{ok: 0 
     assert(Array.isArray(results), 'Unexpected non-array SOAP client response');
     // assert(results.length === 4);
     const [result] = results;
-    d({results});
+    // d({results});
     assert(result.return_value === 'OK', `Unexpected non-OK return_value ${result.return_value}`);
     return {ok: 1};
   } catch (err) {
@@ -456,11 +464,11 @@ const publishIvalisInvoice = async (invoice: IvalisEprDocument): Promise<{ok: 0 
           );
           return {ok: 1};
         }
-        d({params});
+        // d({params});
         throw err;
       }
       default:
-        d({params});
+        // d({params});
         throw err;
     }
   }

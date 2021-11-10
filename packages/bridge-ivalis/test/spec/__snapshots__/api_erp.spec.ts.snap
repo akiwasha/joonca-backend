@@ -331,7 +331,6 @@ Object {
 exports[`ivalis-erp utils should properly cast a joonca invoice 1`] = `
 Object {
   "DocumentDate": "2021-07-05",
-  "IvalisResourceNo": "J_nH8gIQBLl",
   "JobNo": "940132",
   "JooncaID": "dH8x1MfpI",
   "Lines": Object {
@@ -367,5 +366,6 @@ Object {
     "RIB": "40618803260004093808311",
     "SwiftCode": "BOUSFRPPXXX",
   },
+  "VendorJooncaID": "J_nH8gIQBLl",
 }
 `;
