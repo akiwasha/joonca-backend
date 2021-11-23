@@ -4,7 +4,7 @@ import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
 import {FilterQuery, Model, Populated, Projection, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {omit, pick, pickBy} from 'lodash';
+import {omit, omitBy, pick, pickBy} from 'lodash';
 import {ObjectId} from 'mongodb';
 import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/config/api';
 import log, {chalkString} from 'src/utils/logger';
@@ -194,8 +194,10 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its worker`);
       // Sanitize update
       const sanitizedUpdate = pick(update, ['$set', '$unset', '$push', '$pull']);
-      if (!Object.keys(update).length) {
-        throw createError(400);
+      const remainingUpdate = omitBy(update, (value, key) => key.startsWith('$'));
+      sanitizedUpdate.$set = Object.assign(remainingUpdate, sanitizedUpdate.$set);
+      if (!Object.keys(sanitizedUpdate).length) {
+        throw createError(400, 'Empty update');
       }
       const updatedKeys = [];
       if (sanitizedUpdate.$push) {
@@ -207,8 +209,10 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         updatedKeys.push(...Object.keys(sanitizedUpdate.$pull));
       }
       if (sanitizedUpdate.$set) {
-        sanitizedUpdate.$set = pickBy(sanitizedUpdate.$set, (_value, key) =>
-          WORKER_SET_UNSET_FIELDS.some((regExp) => regExp.test(key))
+        sanitizedUpdate.$set = pickBy(
+          sanitizedUpdate.$set,
+          (_value, key) =>
+            WORKER_SET_UNSET_FIELDS.some((regExp) => regExp.test(key)) || WORKER_UPDATEABLE_FIELDS.includes(key)
         );
         updatedKeys.push(...Object.keys(sanitizedUpdate.$set));
       }
@@ -219,7 +223,7 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         updatedKeys.push(...Object.keys(sanitizedUpdate.$unset));
       }
       if (!updatedKeys.length) {
-        throw createError(400);
+        throw createError(400, 'Invalid update');
       }
 
       // Filter projection to given update

@@ -1,9 +1,9 @@
 import type {Mission} from '@joonca/typings';
-import {chalkString, chalkStringArray} from '@mongozest/core';
 import {Resource} from '@mongozest/resource';
 import {Request} from 'express';
 import createError from 'http-errors';
 import {difference, omit, pick} from 'lodash';
+import log, {chalkString, chalkStringArray} from 'src/utils/logger';
 
 const MISSION_CREATE_VALID_KEYS = [
   'dateSlots',
@@ -44,7 +44,7 @@ export const clientMissionPlugin = (resource: Resource<Mission>): void => {
     const forbiddenKeys = difference(bodyKeys, MISSION_CREATE_VALID_KEYS);
     if (forbiddenKeys.length) {
       // d({forbiddenKeys});
-      console.warn(
+      log.warn(
         `User with id=${chalkString(userId)} is trying to save forbidden keys=${chalkStringArray(forbiddenKeys)}`
       );
       throw createError(400);

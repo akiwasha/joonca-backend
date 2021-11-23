@@ -20,6 +20,7 @@ import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 import {parse} from 'url';
 import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
 import {storageClient} from 'src/api/storage';
+import {filter, groupBy, omit, pick} from 'lodash';
 
 const router: Router = createRouter();
 export default router;
@@ -137,6 +138,41 @@ createResource('Invoice', {
     }
   }
 }).build();
+
+// router.get(
+//   '/invoices_debug',
+//   // requireAdminUser,
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const Invoice = db.model('Invoice');
+//     const {_sid: workerSid} = req.params;
+//     const invoices = await Invoice.findMany({}, {population: {worker: 1, mission: 1, user: 1}});
+//     const invoicesByWorker = groupBy(invoices, (v) => `${v.worker._sid}.${v.user.firstName}_${v.user.lastName}`);
+//     const results = Object.keys(invoicesByWorker).reduce((soFar, key) => {
+//       const value = invoicesByWorker[key];
+//       soFar[key] = groupBy(value, (v) => {
+//         const {internalReference} = v.mission;
+//         return internalReference.split('/')[0];
+//       });
+//       for (const key2 in soFar[key]) {
+//         soFar[key][key2] = groupBy(soFar[key][key2], (v) => {
+//           const {internalReference} = v.mission;
+//           return internalReference.split('/')[1];
+//         });
+//         if (Object.keys(soFar[key][key2]).length <= 1) {
+//           delete soFar[key][key2];
+//           continue;
+//         }
+
+//         for (const key3 in soFar[key][key2]) {
+//           soFar[key][key2][key3] = soFar[key][key2][key3].map((value) => pick(value, '_sid', 'number', 'amount'));
+//         }
+//       }
+//       return soFar;
+//     }, {});
+//     res.json(results);
+//   })
+// );
 
 router.get(
   '/invoices/:_sid/download',
