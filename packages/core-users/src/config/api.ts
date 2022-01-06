@@ -100,5 +100,6 @@ export const CLIENT_WORKER_USER_PROJECTION: Projection<Worker> = {
   firstName: 1,
   lastName: 1,
   phoneNumber: 1,
-  email: 1
+  email: 1,
+  isBlocked: 1
 };

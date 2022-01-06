@@ -30,7 +30,7 @@ export const requireUser = memoize(
       return;
     }
     if (filter && !isMatch(req.user, filter)) {
-      // d({url: req.url, filter, user: req.user});
+      d({url: req.url, filter, user: req.user});
       log.warn(`User with _id="${req.user._id}" is requesting url="${req.url}" with a non-matching auth!`);
       next(createError(401));
       return;
@@ -39,6 +39,7 @@ export const requireUser = memoize(
   }
 );
 
+export const requireAnyUser = requireUser({isBlocked: false});
 export const requireAdminUser = requireUser({role: 'admin', isVerified: true, isBlocked: false});
 export const requireWorkerUser = requireUser({role: 'worker', isVerified: true, isBlocked: false});
 export const requireClientUser = requireUser({role: 'client', isVerified: true, isBlocked: false});

@@ -11,7 +11,7 @@ import {
   getOrder as getIvalisOrder,
   replyOrder as replyIvalisOrder
 } from 'src/api/ivalis';
-import {createIvalisErpClient} from 'src/api/ivalis-erp';
+import {createIvalisErpClient, NTLMSecurityAuth} from 'src/api/ivalis-erp';
 import {IvalisEprDocument} from 'src/api/ivalis-erp/typings';
 import {
   cancelMission,
@@ -390,7 +390,7 @@ export const unscheduleMissionFromIvalisOrder = async (job: Job) => {
 
 export const publishInvoiceToIvalis = async (job: Job) => {
   const {id, name: jobName, data} = job;
-  const {invoiceSid} = data;
+  const {invoiceSid, auth} = data;
   let value = null;
 
   log.debug(`About to publish invoice with sid=${chalkString(invoiceSid)} to ivalis`);
@@ -402,7 +402,7 @@ export const publishInvoiceToIvalis = async (job: Job) => {
 
   const ivalisInvoice = castJooncaInvoice(invoice);
   try {
-    const results = await publishIvalisInvoice(ivalisInvoice);
+    const results = await publishIvalisInvoice(ivalisInvoice, auth);
     log.info(
       `Successfully published invoice with sid=${chalkString(invoiceSid)} to ivalis, got results=${chalkJson(results)}`
     );
@@ -438,8 +438,8 @@ export const publishAllInvoicesToIvalis = async (job: Job) => {
   return {ok: 1, n, value};
 };
 
-const publishIvalisInvoice = async (invoice: IvalisEprDocument): Promise<{ok: 0 | 1}> => {
-  const client = await createIvalisErpClient('WSJOONCA');
+const publishIvalisInvoice = async (invoice: IvalisEprDocument, auth?: NTLMSecurityAuth): Promise<{ok: 0 | 1}> => {
+  const client = await createIvalisErpClient('WSJOONCA', auth);
   const params = {
     _XmlPort: {
       Document: {

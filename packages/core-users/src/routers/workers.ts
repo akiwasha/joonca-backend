@@ -9,7 +9,7 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has, mapValues, keyBy, omit, create} from 'lodash';
+import {has, mapValues, keyBy, omit, create, pick} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
@@ -92,6 +92,14 @@ router.get(
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
     const {organization: organizationId} = req.user!.client;
+    const {sort, limit, filter, projection, population} = req.query;
+    const workerProjection = projection
+      ? pick(JSON.parse(projection), Object.keys(CLIENT_WORKER_PROJECTION))
+      : CLIENT_WORKER_PROJECTION;
+
+    const workerUserPopulation = population
+      ? pick(JSON.parse(population).user, Object.keys(CLIENT_WORKER_USER_PROJECTION))
+      : CLIENT_WORKER_USER_PROJECTION;
     // const applications = await Application.find(
     //   {worker: workerId},
     //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
@@ -147,8 +155,8 @@ router.get(
       },
       {
         $project: {
-          ...CLIENT_WORKER_PROJECTION,
-          user: CLIENT_WORKER_USER_PROJECTION
+          ...workerProjection,
+          user: workerUserPopulation
         }
       }
     ]);
