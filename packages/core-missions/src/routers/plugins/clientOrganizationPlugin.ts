@@ -33,7 +33,7 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
   resource.pre('patchCollection', () => {
     throw createError(405);
   });
-  resource.pre('deleteDocument', (operation) => {
+  resource.pre('deleteDocument', async (operation) => {
     const req: Request = operation.get('request');
     const {client} = req.user;
     if (!client) {
@@ -42,7 +42,24 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
     if (!client!.organization) {
       throw createError(400);
     }
+
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const Application = db.model('Application');
+
+    const mission = await Mission.findBySid(req.params._id, {projection: {_id: 1, status: 1}});
+    if (!mission) {
+      throw createError(404);
+    }
+    if (mission.status === 'draft') {
+      return;
+    }
+    if (mission.status === 'published') {
+      const count = await Application.count({mission: mission._id});
+      if (count === 0) {
+        return;
+      }
+    }
     throw createError(405);
-    // @TODO
   });
 };
