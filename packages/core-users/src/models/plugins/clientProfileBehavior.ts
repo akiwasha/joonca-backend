@@ -16,7 +16,7 @@ const CLIENT_UPDATEABLE_FIELDS: (keyof Client)[] = [
   'hasAcceptedPrivacy'
 ];
 
-const CLIENT_USER_UPDATEABLE_FIELDS: (keyof User)[] = ['avatar', 'firstName', 'lastName', 'email'];
+const CLIENT_USER_UPDATEABLE_FIELDS: (keyof User)[] = ['avatar', 'firstName', 'lastName', 'email', 'phoneNumber'];
 
 type UserInput = Required<Pick<User, 'firstName' | 'lastName' | 'email'>>;
 

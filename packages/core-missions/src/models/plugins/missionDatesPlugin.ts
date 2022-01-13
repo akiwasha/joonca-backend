@@ -43,6 +43,7 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
       const slotHourCount = Math.ceil(slotMinuteCount / 60);
 
       soFar.dayCount += slotDayCount;
+      soFar.minuteCount += slotMinuteCount;
       soFar.hourCount += slotDayCount * slotHourCount;
 
       return soFar;
@@ -51,7 +52,8 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
       startsAt: undefined,
       endsAt: undefined,
       dayCount: 0,
-      hourCount: 0
+      hourCount: 0,
+      minuteCount: 0
     } as unknown) as Required<MissionDateSlotsVirtuals>
   );
   // Checks
@@ -85,6 +87,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     endsAt: {bsonType: 'date', required: true},
     dayCount: {bsonType: 'int', required: true},
     hourCount: {bsonType: 'double', required: true},
+    minuteCount: {bsonType: 'double', required: true},
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
     estimatedFlexibleHours: {bsonType: 'double', required: true, default: 0},
@@ -105,7 +108,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       estimatedDriftHours = MISSION_DEFAULTS.estimatedDriftHours,
       ofVariableDuration
     } = insert;
-    const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
+    const {startsAt, endsAt, dayCount, hourCount, minuteCount} = reduceDateSlotsDetails(dateSlots);
     const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
       startsAt,
       dateSlots,
@@ -117,6 +120,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       endsAt,
       dayCount,
       hourCount,
+      minuteCount,
       enrollmentDeadline,
       meetingTime,
       estimatedDriftHours,
@@ -129,7 +133,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
     if (update.$set && update.$set.dateSlots) {
       assert(['findOneAndUpdate'].includes(method), 'Multiple dateSlots updates is not supported');
       const {dateSlots, enrollmentDeadlineHours, meetingTimeMinutes} = update.$set;
-      const {startsAt, endsAt, dayCount, hourCount} = reduceDateSlotsDetails(dateSlots);
+      const {startsAt, endsAt, dayCount, hourCount, minuteCount} = reduceDateSlotsDetails(dateSlots);
       const existingMission = await model.findOne(filter, {
         projection: {enrollmentDeadlineHours: 1, meetingTimeMinutes: 1}
       });
@@ -149,6 +153,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
         endsAt,
         dayCount,
         hourCount,
+        minuteCount,
         enrollmentDeadline,
         meetingTime,
         estimatedDriftHours

@@ -7,9 +7,16 @@ import createError from 'http-errors';
 import {pick} from 'lodash';
 import {FindOneAndReplaceOption, ObjectId} from 'mongodb';
 
+const castAsMongoUpdate = <T>(payload: Record<string, unknown>): WriteableUpdateQuery<T> => {
+  const isOperatorUpdate = Object.keys(payload).some((key) => key.startsWith('$'));
+  const update: WriteableUpdateQuery<T> = isOperatorUpdate ? payload : {$set: payload};
+  return update;
+};
+
 const ORGANIZATION_SET_FIELDS = [
   'avatar',
   'name',
+  'description',
   'legal.name',
   // 'legal.number',
   'legal.form',
@@ -23,7 +30,7 @@ const ORGANIZATION_UNSET_FIELDS = ['avatar'];
 export const userOrganizationBehavior = (model: Model<Organization>): void => {
   model.addStatics({
     updateOrganization: async (
-      update: WriteableUpdateQuery<Organization>,
+      payload: WriteableUpdateQuery<Organization>,
       organizationId: ObjectId,
       userId: ObjectId
     ) => {
@@ -31,6 +38,7 @@ export const userOrganizationBehavior = (model: Model<Organization>): void => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its organization`);
       // Sanitize update
+      const update = castAsMongoUpdate<Organization>(payload);
       const sanitizedUpdate = pick(update, ['$set', '$unset']);
       if (!Object.keys(update).length) {
         throw createError(400, 'Invalid update operators');

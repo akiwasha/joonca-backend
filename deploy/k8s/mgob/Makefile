@@ -9,6 +9,9 @@ RELEASE:="joonca-mgob-$(KUBE_ENV)"
 
 all: build
 
+version:
+	@helm search repo $(REPO)/$(CHART)
+
 build:
 	helm upgrade --install \
 		$(RELEASE) \

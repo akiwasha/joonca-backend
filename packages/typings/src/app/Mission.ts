@@ -2,7 +2,7 @@ import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Posi
 import type {DateLike, Document, Place, ForeignRef} from '../utils';
 import type {MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
 
-export type MissionSalaryType = 'hourly' | 'daily' | 'monthly';
+export type MissionSalaryType = 'flat' | 'hourly' | 'daily' | 'monthly';
 
 export type MissionDateSlot = {
   startDate: DateLike;
