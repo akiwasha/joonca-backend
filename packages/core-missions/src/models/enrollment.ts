@@ -1,7 +1,11 @@
 import type {Enrollment} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
-import shortid from 'shortid';
+import {nanoid} from 'nanoid';
 import {defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin} from './plugins';
+
+const generateBadgeNumber = () => {
+  return nanoid().replace(/[_-]/g, '').slice(0, 6).toUpperCase();
+};
 
 const schema: Schema<Enrollment> = {
   application: {bsonType: 'objectId', ref: 'Application', required: true},
@@ -16,7 +20,7 @@ const schema: Schema<Enrollment> = {
   wasFullfilled: {bsonType: 'bool', default: false},
   wasBlacklisted: {bsonType: 'bool', default: false},
 
-  badgeNumber: {bsonType: 'string', required: false, default: shortid.generate},
+  badgeNumber: {bsonType: 'string', required: false, default: generateBadgeNumber},
   // Archive
   isArchivedByWorker: {bsonType: 'bool', default: false}, // hidden in front for worker
   isArchivedByClient: {bsonType: 'bool', default: false}, // hidden in front for client
