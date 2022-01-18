@@ -6,6 +6,7 @@ import asyncHandler from 'express-async-handler';
 import passport from 'passport';
 import {USER_PROJECTION} from 'src/strategies/local';
 import log from 'src/utils/logger';
+import createError from 'http-errors';
 import {promisify} from 'util';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
@@ -69,6 +70,9 @@ router.post(
       await authenticateLocalAsync(req, res);
       const {sessionID, user} = req;
       const session = {id: sessionID};
+      if (user?.passwordExpiresAt && user?.passwordExpiresAt < Date.now()) {
+        throw createError(403, 'Password expired');
+      }
       res.json({user, session});
     } catch (err) {
       await handleLogInError(err, req);
@@ -131,6 +135,31 @@ router.get(
     log.info(`Successful refresh from ip="${req.ip}" with username="${user.username}"`);
     // setTimeout(() => {
     res.json({user, session});
+    // }, 5 * 1000);
+  })
+);
+
+router.post(
+  '/new-password',
+  requireUser({isBlocked: false}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const user = await User.updateById(
+      req.user!._id,
+      {
+        $set: {
+          password: req.body.password
+        },
+        $unset: {
+          passwordExpiresAt: 1
+        }
+      },
+      {projection: {password: 0}}
+    );
+    log.info(`Successful password change from ip="${req.ip}" with username="${user.username}"`);
+    // setTimeout(() => {
+    res.json({user});
     // }, 5 * 1000);
   })
 );

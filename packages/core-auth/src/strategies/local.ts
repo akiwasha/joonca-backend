@@ -53,9 +53,9 @@ export default class LocalStrategy extends Strategy {
     if (!user.isVerified) {
       throw createError(401, 'Requires verification');
     }
-    if (user.passwordExpiresAt > 0 && user.passwordExpiresAt < Date.now()) {
-      throw createError(403, 'Password expired');
-    }
+    // if (user.passwordExpiresAt && user.passwordExpiresAt < Date.now()) {
+    //   throw createError(403, 'Password expired');
+    // }
     const deserializedUser = await User.deserializeFromSession(user._id.toString(), req.session);
     req._passport._currentStrategy = this.name;
     return deserializedUser;

@@ -29,9 +29,15 @@ export const requireUser = memoize(
       next(createError(401));
       return;
     }
+    if (req.user.passwordExpiresAt && req.user.passwordExpiresAt.getTime() < Date.now()) {
+      if (req.url !== '/new-password') {
+        next(createError(403, 'Password expired'));
+        return;
+      }
+    }
     if (filter && !isMatch(req.user, filter)) {
-      d({url: req.url, filter, user: req.user});
       log.warn(`User with _id="${req.user._id}" is requesting url="${req.url}" with a non-matching auth!`);
+      log.trace(JSON.stringify({user: req.user, filter}));
       next(createError(401));
       return;
     }

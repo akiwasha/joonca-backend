@@ -15,6 +15,7 @@ export const AUTH_USER_PROJECTION = {
   role: 1,
   isVerified: 1,
   isBlocked: 1,
+  passwordExpiresAt: 1,
   worker: 1
 };
 
