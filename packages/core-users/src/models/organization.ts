@@ -12,6 +12,7 @@ const isValidMobilePhone = (value: string): boolean => isMobilePhone(value, 'fr-
 const schema: Schema<Organization> = {
   name: {bsonType: 'string', required: true},
   description: {bsonType: 'string', required: false},
+  website: {bsonType: 'string', required: false},
   avatar: {bsonType: 'string', file: true, required: false},
   // legalName: {bsonType: 'string', required: true},
   // legalCountry: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},

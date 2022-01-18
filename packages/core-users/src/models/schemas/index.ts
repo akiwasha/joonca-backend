@@ -204,7 +204,7 @@ export const legalEntitySchema = {
   additionalProperties: false,
   properties: {
     name: {bsonType: 'string'},
-    form: {bsonType: 'string', enum: ['CFE', 'AE', 'EI', 'EURL', 'SA', 'SARL', 'SAS']},
+    form: {bsonType: 'string', enum: ['CFE', 'AE', 'EI', 'EURL', 'SA', 'SARL', 'SAS', 'SASU']},
     sector: {bsonType: 'string'},
     // country: {bsonType: 'string', minLength: 3, maxLength: 3, validate: [isISO31661Alpha3, 'invalid nationality']},
     number: {bsonType: 'string', pattern: '^[0-9]{14}$', required: true},

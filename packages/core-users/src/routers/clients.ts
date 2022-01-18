@@ -45,10 +45,11 @@ router.patch(
 router.get(
   '/clients/me/organization',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Organization = db.model('Organization');
-    const organization = await Organization.findOne({ownedBy: req.user!._id}, {});
+    const organization = await Organization.findOne({_id: req.user.client.organization}, {});
     if (!organization) {
       throw createError(404);
     }
@@ -59,10 +60,11 @@ router.get(
 router.patch(
   '/clients/me/organization',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Organization = db.model('Organization');
-    const organization = await Organization.findOne({ownedBy: req.user!._id}, {projection: {_id: 1}});
+    const organization = await Organization.findOne({_id: req.user.client.organization}, {});
     if (!organization) {
       throw createError(404);
     }
