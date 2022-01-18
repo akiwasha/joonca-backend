@@ -55,7 +55,7 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
       return;
     }
     if (['published', 'scheduled'].includes(mission.status)) {
-      const count = await Application.count({mission: mission._id});
+      const count = await Application.countDocuments({mission: mission._id});
       if (count === 0) {
         return;
       }
