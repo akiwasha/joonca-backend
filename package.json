@@ -69,5 +69,6 @@
     "projects": [
       "<rootDir>/packages/*"
     ]
-  }
+  },
+  "dependencies": {}
 }
