@@ -5,7 +5,7 @@ import {
   requireClientUser,
   requireWorkerUser
 } from '@joonca/utils-auth';
-import {Model} from '@mongozest/core';
+import {Model, ObjectId} from '@mongozest/core';
 import createResource from '@mongozest/resource';
 import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
@@ -206,8 +206,22 @@ createResource('Enrollment', {
   router,
   middleware: requireAdminUser,
   plugins: defaultPlugins,
-  paths: ['/enrollments', '/missions/:mission/enrollments', '/workers/:worker/enrollments'],
+  paths: [
+    '/enrollments',
+    '/organizations/:organization/enrollments',
+    '/missions/:mission/enrollments',
+    '/workers/:worker/enrollments'
+  ],
   params: {
+    organization: async (idOrSid: string, model: Model) => {
+      const organizationId = ObjectId.isValid(idOrSid)
+        ? ObjectId.createFromHexString(idOrSid)
+        : await model.otherModel('Organization').lazyIdFromSid(idOrSid);
+      if (!organizationId) {
+        throw createError(404);
+      }
+      return {organization: organizationId};
+    },
     mission: async (_sid: string, model: Model) => {
       const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
       if (!missionId) {

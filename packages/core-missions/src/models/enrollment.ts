@@ -1,6 +1,6 @@
 import type {Enrollment} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
-import {nanoid} from 'nanoid';
+import nanoid from 'nanoid';
 import {defaultPlugins, enrollmentLifecycleBehavior, enrollmentStatusPlugin} from './plugins';
 
 const generateBadgeNumber = () => {

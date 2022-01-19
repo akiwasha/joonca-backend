@@ -303,7 +303,8 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       }
       log.info(`mission=${chalkString(missionSid)} has been ended`);
       // Notify client
-      await notificationsQueue.add('notifyClientAboutEndedMission', {missionSid});
+      // @NOTE client is performing the action already (post ivalis) so no need to spam
+      // await notificationsQueue.add('notifyClientAboutEndedMission', {missionSid});
 
       // Then terminate any non-closed applications
       const appplications = await applicationModel.find(

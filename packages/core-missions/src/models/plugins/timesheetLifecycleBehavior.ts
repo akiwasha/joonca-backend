@@ -11,6 +11,7 @@ import log, {chalkString} from 'src/utils/logger';
 export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
   const timesheetModel = model;
   const enrollmentModel = model.otherModel<Enrollment>('Enrollment');
+  const missionModel = model.otherModel<Mission>('Mission');
 
   model.addStatics({
     // @NOTE A worker is correcting an existing timesheet
@@ -228,15 +229,22 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       if (!enrollmentSid) {
         throw createError(400, 'Missing enrollment');
       }
-      const enrollment = await timesheetModel
-        .otherModel('Enrollment')
-        .findOne<Vacated<Enrollment>>(
-          {_sid: enrollmentSid},
-          {projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1}}
-        );
+      const enrollment = await timesheetModel.otherModel('Enrollment').findOne<Vacated<Enrollment>>(
+        {_sid: enrollmentSid},
+        {
+          projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1},
+          population: {mission: {_sid: 1, status: 1}}
+        }
+      );
       if (!enrollment) {
         throw createError(404, 'Enrollment not found');
       }
+      // First end mission
+      const {_sid: missionSid, status: missionStatus} = enrollment.mission;
+      if (missionStatus !== 'ended') {
+        await missionModel.end(missionSid, user);
+      }
+
       // const {status} = enrollment;
       // if (status !== 'confirmed') {
       //   throw createError(412, `Unhandled status="${status}"`);
@@ -253,8 +261,9 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
               wasFullfilled,
               wasBlacklisted,
               ...otherProps,
-              ...pick(enrollment, 'mission', 'position', 'organization', 'worker'),
+              ...pick(enrollment, 'position', 'organization', 'worker'),
               status: 'draft',
+              mission: enrollment.mission._id!,
               enrollment: enrollment._id!,
               worker: enrollment.worker,
               user: enrollment.user
