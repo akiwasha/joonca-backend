@@ -367,7 +367,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         throw createError(400, 'Mission is already published');
       }
       const {startsAt} = mission;
-      if (startsAt! < new Date()) {
+      if (startsAt < new Date()) {
         throw createError(400, 'Mission startDate is in the past');
       }
 
@@ -404,7 +404,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       // @TODO Use session?
       const mission = await missionModel.findOne(
         {_sid: missionSid},
-        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1}}
+        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
         throw createError(404);
@@ -412,6 +412,10 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       const {isClosed} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is closed');
+      }
+      const {startsAt} = mission;
+      if (startsAt < new Date()) {
+        throw createError(400, 'Mission startDate is in the past');
       }
 
       // First let's schedule the mission.
