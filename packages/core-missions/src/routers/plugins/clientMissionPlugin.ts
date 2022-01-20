@@ -11,6 +11,7 @@ const MISSION_CREATE_VALID_KEYS = [
   'educationLevel',
   'experienceLevel',
   'hasFlexibleHours',
+  'estimatedFlexibleHours',
   'hasMultipleDates',
   'headCount',
   'internalDetails',
