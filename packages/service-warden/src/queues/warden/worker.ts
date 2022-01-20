@@ -105,9 +105,9 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     position,
     user,
     worker,
-    minuteCount,
-    dayCount = 1,
-    monthCount = 1
+    minuteCount
+    // dayCount = 1,
+    // monthCount = 1
   } = timesheet;
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
@@ -133,7 +133,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     ];
   } else if (mission.salaryType === 'daily') {
     const {salary: amount} = mission;
-    const quantity = new Big(dayCount).div(60).round(2);
+    const quantity = new Big(minuteCount).div(60 * 7).round(2);
     totalAmount = quantity.times(new Big(amount)).round(2).toString();
     const totalAmountIncludingTaxes = totalAmount;
     items = [
@@ -148,7 +148,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     ];
   } else if (mission.salaryType === 'monthly') {
     const {salary: amount} = mission;
-    const quantity = new Big(monthCount).div(60).round(2);
+    const quantity = new Big(minuteCount).div(60 * 7 * 35).round(2);
     totalAmount = quantity.times(new Big(amount)).round(2).toString();
     const totalAmountIncludingTaxes = totalAmount;
     items = [
