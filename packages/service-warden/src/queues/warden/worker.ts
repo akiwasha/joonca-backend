@@ -109,7 +109,6 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     // dayCount = 1,
     // monthCount = 1
   } = timesheet;
-  assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
   const taxPercent = 0;
   const taxAmount = 0;
@@ -176,6 +175,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
         totalAmountIncludingTaxes
       }
     ];
+  } else {
+    throw new Error(`Unexpected salaryType=${mission.salaryType}`);
   }
 
   const date = getStartOfDay();
