@@ -55,9 +55,9 @@ export const getClientWorkerStatsFacetForOrganization = (organizationId: ObjectI
       },
       {$unwind: '$enrollments'},
       {
-        $match: {organization: organizationId}
+        $match: {'enrollments.organization': organizationId}
       },
-      {$sort: {createdAt: -1}},
+      {$sort: {'enrollments.createdAt': -1}},
       {
         $group: {
           _id: {worker: '$_id'},
@@ -103,9 +103,9 @@ export const getClientWorkerStatsFacetForOrganization = (organizationId: ObjectI
       },
       {$unwind: '$timesheets'},
       {
-        $match: {organization: organizationId}
+        $match: {'timesheets.organization': organizationId}
       },
-      {$sort: {createdAt: -1}},
+      {$sort: {'timesheets.createdAt': -1}},
       {
         $group: {
           _id: {worker: '$_id'},
