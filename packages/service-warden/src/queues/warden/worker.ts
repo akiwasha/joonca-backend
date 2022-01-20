@@ -98,26 +98,85 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   });
   assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
-  const {enrollment, mission, organization, position, user, worker, minuteCount} = timesheet;
+  const {
+    enrollment,
+    mission,
+    organization,
+    position,
+    user,
+    worker,
+    minuteCount,
+    dayCount = 1,
+    monthCount = 1
+  } = timesheet;
   assert(mission.salaryType === 'hourly', 'Expected hourly salaryType');
 
-  const {salary: amount} = mission;
-  const quantity = new Big(minuteCount).div(60).round(2);
-  const totalAmount = quantity.times(new Big(mission.salary)).round(2).toString();
   const taxPercent = 0;
   const taxAmount = 0;
-  const totalAmountIncludingTaxes = totalAmount;
 
-  const items = [
-    {
-      description: `${position.name}: heures de travail réalisées`,
-      quantity: quantity.toString(),
-      amount,
-      taxPercent,
-      totalAmount,
-      totalAmountIncludingTaxes
-    }
-  ];
+  let totalAmount;
+  let items;
+  if (mission.salaryType === 'hourly') {
+    const {salary: amount} = mission;
+    const quantity = new Big(minuteCount).div(60).round(2);
+    totalAmount = quantity.times(new Big(amount)).round(2).toString();
+    const totalAmountIncludingTaxes = totalAmount;
+    items = [
+      {
+        description: `${position.name}: heures de travail réalisées`,
+        quantity: quantity.toString(),
+        amount,
+        taxPercent,
+        totalAmount,
+        totalAmountIncludingTaxes
+      }
+    ];
+  } else if (mission.salaryType === 'daily') {
+    const {salary: amount} = mission;
+    const quantity = new Big(dayCount).div(60).round(2);
+    totalAmount = quantity.times(new Big(amount)).round(2).toString();
+    const totalAmountIncludingTaxes = totalAmount;
+    items = [
+      {
+        description: `${position.name}: jours de travail réalisées`,
+        quantity: quantity.toString(),
+        amount,
+        taxPercent,
+        totalAmount,
+        totalAmountIncludingTaxes
+      }
+    ];
+  } else if (mission.salaryType === 'monthly') {
+    const {salary: amount} = mission;
+    const quantity = new Big(monthCount).div(60).round(2);
+    totalAmount = quantity.times(new Big(amount)).round(2).toString();
+    const totalAmountIncludingTaxes = totalAmount;
+    items = [
+      {
+        description: `${position.name}: mois de travail réalisées`,
+        quantity: quantity.toString(),
+        amount,
+        taxPercent,
+        totalAmount,
+        totalAmountIncludingTaxes
+      }
+    ];
+  } else if (mission.salaryType === 'flat') {
+    const {salary: amount} = mission;
+    const quantity = 1;
+    totalAmount = new Big(amount).round(2).toString();
+    const totalAmountIncludingTaxes = totalAmount;
+    items = [
+      {
+        description: `${position.name}: forfait`,
+        quantity: quantity.toString(),
+        amount,
+        taxPercent,
+        totalAmount,
+        totalAmountIncludingTaxes
+      }
+    ];
+  }
 
   const date = getStartOfDay();
   const {startsAt, endsAt, place} = mission;
