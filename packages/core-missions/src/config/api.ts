@@ -19,6 +19,8 @@ export const PUBLIC_MISSIONS_PROJECTION = {
   dayCount: 1,
   salary: 1,
   ofVariableDuration: 1,
+  hasFlexibleHours: 1,
+  estimatedFlexibleHours: 1,
   estimatedDriftHours: 1,
   enrollmentDeadline: 1,
   experienceLevel: 1,
@@ -50,7 +52,7 @@ export const PUBLIC_POSITIONS_THROTTLE = 30 * 1e3;
 
 // ## Filters
 export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
-export const WORKER_TIMESHEETS_FILTER = {};
+export const WORKER_TIMESHEETS_FILTER = {status: {$ne: 'draft'}};
 
 // ## Projections
 export const WORKER_APPLICATIONS_PROJECTION = {
@@ -88,6 +90,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   educationLevel: 1,
   endsAt: 1,
   enrollmentDeadlineHours: 1,
+  hasFlexibleHours: 1,
+  estimatedFlexibleHours: 1,
   estimatedDriftHours: 1,
   experienceLevel: 1,
   hourCount: 1,
