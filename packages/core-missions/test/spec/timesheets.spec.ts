@@ -89,7 +89,8 @@ describe('/timesheets', () => {
         await insertFixture('Client.someClient', {user: clientUserId, organization: organizationId});
         const {_id: missionId, _sid: missionSid} = await insertFixture('Mission', {
           position: positionId,
-          organization: organizationId
+          organization: organizationId,
+          status: 'scheduled'
         });
         const {_id: applicationId} = await insertFixture('Application', {
           mission: missionId,
