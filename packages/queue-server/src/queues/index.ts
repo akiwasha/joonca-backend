@@ -42,6 +42,8 @@ export const start = async () => {
     // bridge-notifications
     if (IS_PROD) {
       notificationsQueue.defaultProcess('*', 1);
+    } else if (IS_DEV) {
+      notificationsQueue.defaultProcess('*', 1);
     }
   } else {
     log.warn('Ivalis Bridge is disabled!');

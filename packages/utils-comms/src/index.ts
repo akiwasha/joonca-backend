@@ -7,6 +7,8 @@ import {
   notifyAboutCreatedUser as notifySlackAboutCreatedUser,
   notifyAboutCreatedWorker as notifySlackAboutCreatedWorker
 } from './providers/slack';
+import * as templates from './templates';
+import {eta, defaults as etaDefaults} from './config/eta';
 
 // import {promisify} from 'util';
 // import {memoize} from 'lodash';
@@ -30,7 +32,11 @@ import {
 //   return html;
 // };
 
+export * from './utils';
+
 export {
+  eta,
+  etaDefaults,
   sendSms,
   sendEmail,
   sendNotification,
@@ -38,5 +44,6 @@ export {
   sendSlackMessage,
   notifySlackAboutCreatedUser,
   notifySlackAboutCreatedWorker,
+  templates,
   mjml
 };

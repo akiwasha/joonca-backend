@@ -343,6 +343,18 @@ router.post(
   })
 );
 
+router.post(
+  '/client/workers/invite',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Client = db.model('Client');
+    const result = await Client.inviteWorkers(req.body, req.user);
+    res.json(result);
+  })
+);
+
 // Admin resource
 
 // @TODO

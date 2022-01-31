@@ -1,7 +1,7 @@
 import {Job, DoneCallback} from 'bull';
 import log from 'src/utils/logger';
 
-import * as actions from './actions';
+import * as actions from './all';
 
 export default async (job: Job, done: DoneCallback) => {
   const {id, name, data} = job;

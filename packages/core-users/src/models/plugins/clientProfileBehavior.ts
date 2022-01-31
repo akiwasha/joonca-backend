@@ -1,3 +1,4 @@
+import {notificationsQueue} from '@joonca/bridge-notifications';
 import {Client, Optional, User} from '@joonca/typings';
 import {FilterQuery, Model, OptionalId, Populated, Projection, Vacated} from '@mongozest/core';
 import assert from 'assert';
@@ -19,6 +20,7 @@ const CLIENT_UPDATEABLE_FIELDS: (keyof Client)[] = [
 const CLIENT_USER_UPDATEABLE_FIELDS: (keyof User)[] = ['avatar', 'firstName', 'lastName', 'email', 'phoneNumber'];
 
 type UserInput = Required<Pick<User, 'firstName' | 'lastName' | 'email'>>;
+type WorkerInvite = {email: string; name?: string};
 
 export const clientProfileBehavior = (model: Model<Client>): void => {
   const Client = model;
@@ -129,6 +131,16 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
       // }
 
       return updatedProfile;
+    },
+    inviteWorkers: async (invites: WorkerInvite[], user: User) => {
+      for (const invite of invites) {
+        await notificationsQueue.add('sendNewWorkerInvite', {
+          invite,
+          clientId: user.client?._id,
+          organizationId: user.client?.organization
+        });
+      }
+      return {ok: 1};
     }
   });
 };

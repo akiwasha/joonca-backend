@@ -1,7 +1,7 @@
 import assert from 'assert';
 import client from './client';
 import {URLSearchParams} from 'url';
-import type {User, Mission, Application, Device, Timesheet, Enrollment} from '@joonca/typings';
+import type {User, Mission, Application, Device, Timesheet, Enrollment, Organization, Client} from '@joonca/typings';
 
 type UnknownObject = Record<string, unknown>;
 type QueryParams = UnknownObject;
@@ -53,5 +53,19 @@ export const getUserDevices = async (sid: string, queryParams: QueryParams = {})
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Device[]>(`users/${sid}/devices`, {searchParams});
+  return body;
+};
+
+export const getOrganization = async (sid: string, queryParams: QueryParams = {}): Promise<Organization> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Organization>(`organizations/${sid}`, {searchParams});
+  return body;
+};
+
+export const getClient = async (sid: string, queryParams: QueryParams = {}): Promise<Client> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Client>(`clients/${sid}`, {searchParams});
   return body;
 };

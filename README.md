@@ -26,6 +26,11 @@ $ cat bridge-ivalis_orders-completed-dump.json | jq -c '.[] | select(.returnvalu
 "a0K1p00000aoLdMEAU"
 ```
 
+### Pics
+
+https://www.freepik.com/stories
+https://emojipedia.org/apple/
+
 ## Authors
 
 **Olivier Louvignes**

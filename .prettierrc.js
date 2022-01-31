@@ -3,5 +3,11 @@ module.exports = {
   semi: true,
   singleQuote: true,
   bracketSpacing: false,
-  trailingComma: 'none'
+  trailingComma: 'none',
+  overrides: [
+    {
+      files: '*.eta',
+      options: {parser: 'html'}
+    }
+  ]
 };
