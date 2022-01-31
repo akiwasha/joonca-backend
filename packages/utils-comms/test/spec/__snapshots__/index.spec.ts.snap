@@ -3,6 +3,7 @@
 exports[`@joonca/utils-comms should export functions 1`] = `
 Array [
   "__esModule",
+  "templates",
   "mjml",
   "sendSms",
   "sendEmail",
@@ -11,12 +12,16 @@ Array [
   "sendSlackMessage",
   "notifySlackAboutCreatedUser",
   "notifySlackAboutCreatedWorker",
+  "eta",
+  "etaDefaults",
+  "stripEmojis",
 ]
 `;
 
 exports[`@joonca/utils-comms should export functions 2`] = `
 Array [
   "boolean",
+  "object",
   "function",
   "function",
   "function",
@@ -24,6 +29,9 @@ Array [
   "function",
   "function",
   "function",
+  "function",
+  "object",
+  "object",
   "function",
 ]
 `;
