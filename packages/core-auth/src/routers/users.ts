@@ -11,7 +11,10 @@ router.get(
   '/users/me',
   requireAnyUser,
   asyncHandler(async (req, res) => {
-    res.json(req.user);
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const user = await User.findOne(req.user!._id, {projection: {password: 0, verificationAttempts: 0, isBlocked: 0}});
+    res.json(user);
   })
 );
 

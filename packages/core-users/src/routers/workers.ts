@@ -9,9 +9,9 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has, mapValues, keyBy, omit, create, pick} from 'lodash';
+import {has, mapValues, keyBy, omit, create, pick, isEmpty} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
-import {defaultPlugins, getClientWorkerStatsFacetForOrganization} from './plugins';
+import {defaultPlugins, getClientWorkerStatsFacet, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
 
 const router = createRouter();
@@ -357,14 +357,6 @@ router.post(
 
 // Admin resource
 
-// @TODO
-// {$or: [{role: 'admin', isBlocked: false}, {role: 'worker', isBlocked: false, _id: req.user!.worker}]}
-createResource('Worker', {
-  router,
-  middleware: requireAdminUser,
-  plugins: defaultPlugins
-}).build();
-
 router.get(
   '/workers/:_sid/user',
   requireAdminUser,
@@ -416,3 +408,143 @@ router.get(
     return;
   })
 );
+
+router.get(
+  '/workers/stats',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {filter, limit = 2000} = req.query;
+    // const applications = await Application.find(
+    //   {worker: workerId},
+    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
+    // );
+    // d({filter, limit});
+    // const match =
+    //   filter && filter !== '{}'
+    //     ? [
+    //         {
+    //           $match: JSON.parse(filter as string)
+    //         }
+    //       ]
+    //     : [];
+    const results = await Application.aggregate([
+      {$limit: parseInt(limit as string, 10)},
+      {$sort: {createdAt: -1}},
+      {
+        $group: {
+          _id: '$worker',
+          applicationCount: {$sum: 1},
+          confirmedApplicationCount: {
+            $sum: {
+              $cond: [{$eq: ['$workerStatus', 'confirmed']}, 1, 0]
+            }
+          },
+          firstApplicationDate: {$min: '$createdAt'},
+          lastApplicationDate: {$max: '$createdAt'}
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      // {
+      //   $match: {
+      //     'workers._sid': {$eq: 'tNMFJxGxo'}
+      //   }
+      // },
+      {
+        $facet: getClientWorkerStatsFacet()
+      }
+    ]);
+    if (!results.length) {
+      throw createError(400);
+    }
+    const stats = mapValues(results[0], (value) => keyBy(value, 'worker'));
+    const sanitizedStats = Object.keys(stats.workerStats).reduce<Record<string, unknown>>((soFar, id) => {
+      soFar[id] = {
+        ...omit(stats.workerStats[id], 'worker'),
+        ...omit(stats.applicationStats[id], 'worker'),
+        ...omit(stats.enrollmentStats[id], 'worker'),
+        ...omit(stats.timesheetStats[id], 'worker'),
+        ...omit(stats.invoiceStats[id], 'worker')
+      };
+      return soFar;
+    }, {});
+    res.json(sanitizedStats);
+    // .res
+    //   .json());
+  })
+);
+
+router.get(
+  '/workers/:worker/stats',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const applicationModel = db.model('Application');
+    const workerModel = db.model('Worker');
+    const {worker: paramId} = req.params;
+    const id = await workerModel.lazyIdFromSid(paramId);
+    const results = await applicationModel.aggregate([
+      {$sort: {createdAt: -1}},
+      {
+        $group: {
+          _id: '$worker',
+          applicationCount: {$sum: 1},
+          confirmedApplicationCount: {
+            $sum: {
+              $cond: [{$eq: ['$workerStatus', 'confirmed']}, 1, 0]
+            }
+          },
+          firstApplicationDate: {$min: '$createdAt'},
+          lastApplicationDate: {$max: '$createdAt'}
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: '_id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      {
+        $facet: getClientWorkerStatsFacet()
+      },
+      {
+        $project: {
+          workerStats: {$first: '$workerStats'},
+          applicationStats: {$first: '$applicationStats'},
+          enrollmentStats: {$first: '$enrollmentStats'},
+          timesheetStats: {$first: '$timesheetStats'},
+          invoiceStats: {$first: '$invoiceStats'}
+        }
+      }
+    ]);
+    if (!results.length) {
+      throw createError(400);
+    }
+    const stats = results[0];
+    const sanitizedStats = {
+      ...omit(stats.workerStats, 'worker'),
+      ...omit(stats.applicationStats, 'worker'),
+      ...omit(stats.enrollmentStats, 'worker'),
+      ...omit(stats.timesheetStats, 'worker'),
+      ...omit(stats.invoiceStats, 'worker')
+    };
+    res.json(sanitizedStats);
+  })
+);
+
+// @TODO
+createResource('Worker', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins
+}).build();
