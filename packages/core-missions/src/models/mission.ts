@@ -67,6 +67,12 @@ const schema: Schema<Mission> = {
   internalDetails: {bsonType: 'string', required: false},
   privateDetails: {bsonType: 'string', required: false},
   publicDetails: {bsonType: 'string', required: false},
+  visibility: {
+    bsonType: 'string',
+    enum: ['public', 'protected', 'private'],
+    required: false,
+    default: 'public'
+  },
   // Contact
   supportEmail: emailSchema,
   supportPhoneNumber: phoneNumberSchema,
