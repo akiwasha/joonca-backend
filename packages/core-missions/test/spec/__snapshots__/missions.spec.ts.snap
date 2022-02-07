@@ -52,6 +52,7 @@ Array [
   "supportPhoneNumber",
   "updatedAt",
   "updatedBy",
+  "visibility",
   "weekDays",
 ]
 `;
@@ -128,6 +129,7 @@ Object {
   "status": "draft",
   "supportEmail": "foo@bar.com",
   "supportPhoneNumber": "0123456789",
+  "visibility": "public",
   "weekDays": Array [
     1,
     2,
@@ -191,6 +193,7 @@ Array [
   "supportPhoneNumber",
   "updatedAt",
   "updatedBy",
+  "visibility",
   "weekDays",
 ]
 `;
@@ -275,6 +278,7 @@ Object {
   "status": "draft",
   "supportEmail": "foo@bar.com",
   "supportPhoneNumber": "0123456789",
+  "visibility": "public",
   "weekDays": Array [
     1,
     2,
@@ -335,6 +339,7 @@ Array [
   "statusHistory",
   "createdAt",
   "updatedAt",
+  "visibility",
   "provider",
   "providerId",
   "hasMultipleDates",
@@ -395,6 +400,7 @@ Array [
   "statusHistory",
   "createdAt",
   "updatedAt",
+  "visibility",
   "provider",
   "providerId",
   "hasMultipleDates",
@@ -521,6 +527,7 @@ Array [
   "statusHistory",
   "createdAt",
   "updatedAt",
+  "visibility",
   "provider",
   "providerId",
   "hasMultipleDates",
