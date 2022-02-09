@@ -12,7 +12,7 @@ import {compose} from 'compose-middleware';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {groupBy, map, pick} from 'lodash';
+import {groupBy, map, mapValues, pick} from 'lodash';
 import {throttle} from 'lodash';
 import {
   PUBLIC_MISSIONS_FILTER,
@@ -24,6 +24,8 @@ import {
   WORKER_MISSIONS_PROJECTION
 } from 'src/config/api';
 import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins} from './plugins';
+import {parseQueryParams} from '@joonca/utils-server';
+import {pickBy} from 'lodash';
 
 const router = createRouter();
 export default router;
@@ -69,21 +71,83 @@ router.get(
 router.get(
   '/worker/missions',
   requireWorkerUser,
-  populateUserWorker({_id: 1}),
+  populateUserWorker({_id: 1, blacklistedOrganizations: 1, whitelistedOrganizations: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
+    const query = parseQueryParams(req.query);
+
     const Application = db.model('Application');
     // Filter out mission with applications
     const missionIds = await Application.distinct('mission', {user: req.user!._id});
+    const filters = [WORKER_MISSIONS_FILTER(), {_id: {$nin: missionIds}}];
+    const {blacklistedOrganizations = [], whitelistedOrganizations = []} = req.user.worker;
+    if (blacklistedOrganizations.length) {
+      // @TODO test me
+      filters.push({organization: {$nin: blacklistedOrganizations}});
+    }
+
     const missions = await Mission.find(
-      {$and: [WORKER_MISSIONS_FILTER(), {_id: {$nin: missionIds}}]},
+      {$and: filters},
       {
-        projection: WORKER_MISSIONS_PROJECTION,
-        population: WORKER_MISSIONS_POPULATION
+        projection: whitelistKeys(WORKER_MISSIONS_PROJECTION, query.projection),
+        population: whitelistPopulation(WORKER_MISSIONS_POPULATION, query.population)
       }
     );
     res.json(missions);
+  })
+);
+
+const whitelistKeys = (base: Record<string, unknown>, query?: Record<string, unknown>): Record<string, unknown> => {
+  if (!query) {
+    return base;
+  }
+  const whitelist = Object.keys(base);
+  return pickBy(query, (value, key) => whitelist.includes(key));
+};
+// @TODO safeguard one level down
+const whitelistPopulation = (
+  base: Record<string, 1 | Record<string, number>>,
+  query?: Record<string, 1 | Record<string, number>>
+) => {
+  const result = whitelistKeys(base, query);
+  return mapValues(result, (value, key) => {
+    const baseKeys = base[key];
+    // base whitelist all keys
+    if (baseKeys === 1) {
+      return value;
+    }
+    // query asks for all keys
+    if (value === 1) {
+      return baseKeys;
+    }
+    // whitelist one level down
+    return whitelistKeys(baseKeys, value);
+  });
+};
+
+router.get(
+  '/worker/missions/:_sid',
+  requireWorkerUser,
+  populateUserWorker({_id: 1, blacklistedOrganizations: 1, whitelistedOrganizations: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const query = parseQueryParams(req.query);
+    const {_sid} = req.params;
+    if (!_sid) {
+      throw createError(400);
+    }
+
+    const filters = [{_sid: req.params._sid}, WORKER_MISSIONS_FILTER()];
+    const mission = await Mission.findOne(
+      {$and: filters},
+      {
+        projection: whitelistKeys(WORKER_MISSIONS_PROJECTION, query.projection),
+        population: whitelistPopulation(WORKER_MISSIONS_POPULATION, query.population)
+      }
+    );
+    res.json(mission);
   })
 );
 

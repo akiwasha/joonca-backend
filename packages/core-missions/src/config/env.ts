@@ -7,6 +7,7 @@ export const PACKAGE_ICON: string = icon || process.env.npm_package_icon || '';
 
 export const NODE_ENV: string = process.env.NODE_ENV || 'development';
 
+export const IS_DEV: boolean = NODE_ENV === 'development';
 export const IS_TEST: boolean = NODE_ENV === 'test';
 export const IS_PRODUCTION: boolean = NODE_ENV === 'production';
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);

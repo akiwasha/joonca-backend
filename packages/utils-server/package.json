@@ -21,6 +21,7 @@
     "bluebird": "^3.7.2",
     "chalk": "^4.1.0",
     "express-error-slack": "^2.0.0",
+    "json5": "^2.2.0",
     "redis": "^3.0.2"
   },
   "devDependencies": {

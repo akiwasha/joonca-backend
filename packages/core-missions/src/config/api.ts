@@ -1,6 +1,8 @@
 //
 // # Public
 
+import {IS_DEV} from 'src/config/env';
+
 // ## Filters
 export const PUBLIC_MISSIONS_FILTER = () => ({
   isPublished: true,
@@ -51,7 +53,12 @@ export const PUBLIC_POSITIONS_THROTTLE = 30 * 1e3;
 // # Worker
 
 // ## Filters
-export const WORKER_MISSIONS_FILTER = () => ({isPublished: true, enrollmentDeadline: {$gte: new Date()}});
+export const WORKER_MISSIONS_FILTER = () =>
+  IS_DEV
+    ? {
+        enrollmentDeadline: {$gte: new Date('2021-12-01T00:00:00Z')}
+      }
+    : {isPublished: true, enrollmentDeadline: {$gte: new Date()}};
 export const WORKER_TIMESHEETS_FILTER = {status: {$ne: 'draft'}};
 
 // ## Projections
