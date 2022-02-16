@@ -158,6 +158,18 @@ export const getClientWorkerStatsFacetForOrganization = (organizationId: ObjectI
                 }
               }
             ]
+          },
+          isWhitelisted: {
+            $in: [
+              organizationId,
+              {
+                $cond: {
+                  if: {$eq: [{$type: '$worker.whitelistedOrganizations'}, 'array']},
+                  then: '$worker.whitelistedOrganizations',
+                  else: []
+                }
+              }
+            ]
           }
         }
       },

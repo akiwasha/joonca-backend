@@ -13,6 +13,7 @@ import {has, mapValues, keyBy, omit, create, pick, isEmpty} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins, getClientWorkerStatsFacet, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
+import {parseQueryParams} from '@joonca/utils-server';
 
 const router = createRouter();
 export default router;
@@ -344,6 +345,32 @@ router.post(
 );
 
 router.post(
+  '/client/workers/:_sid/favor',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid} = req.params;
+    const result = await Worker.clientFavor(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/workers/:_sid/unfavor',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid} = req.params;
+    const result = await Worker.clientUnfavor(_sid, req.user);
+    res.json(result);
+  })
+);
+
+router.post(
   '/client/workers/invite',
   requireClientUser,
   populateUserClient({_id: 1, organization: 1}),
@@ -384,7 +411,8 @@ router.get(
       throw createError(404);
     }
     const Device = db.model('Device');
-    const devices = await Device.find({_id: {$in: worker.user.devices}});
+    const query = parseQueryParams(req.query);
+    const devices = await Device.find({_id: {$in: worker.user.devices}}, query);
     res.json(devices);
   })
 );

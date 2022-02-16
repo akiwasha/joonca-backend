@@ -9,9 +9,9 @@ const MISSION_CREATE_VALID_KEYS = [
   'dateSlots',
   'designation',
   'educationLevel',
+  'estimatedFlexibleHours',
   'experienceLevel',
   'hasFlexibleHours',
-  'estimatedFlexibleHours',
   'hasMultipleDates',
   'headCount',
   'internalDetails',
@@ -30,6 +30,7 @@ const MISSION_CREATE_VALID_KEYS = [
   'scheduleDetails',
   'supportEmail',
   'supportPhoneNumber',
+  'visibility',
   'weekDays'
 ];
 

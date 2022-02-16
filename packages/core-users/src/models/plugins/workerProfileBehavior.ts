@@ -263,7 +263,6 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
           projection: {blacklistedOrganizations: 1}
         }
       );
-      d({updatedWorker});
       return {ok: 1, n: 1};
     },
     // @NOTE A client is unblocking a worker
@@ -285,7 +284,48 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
           projection: {blacklistedOrganizations: 1}
         }
       );
-      d({updatedWorker});
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A client is favoring a worker
+    clientFavor: async (workerSid: string, user: Populated<User>) => {
+      assert(workerSid, 'Missing required `workerSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
+          workerSid
+        )}`
+      );
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {$addToSet: {whitelistedOrganizations: organizationId}},
+        {
+          returnOriginal: false,
+          projection: {whitelistedOrganizations: 1}
+        }
+      );
+      return {ok: 1, n: 1};
+    },
+    // @NOTE A client is unfavoring a worker
+    clientUnfavor: async (workerSid: string, user: Populated<User>) => {
+      assert(workerSid, 'Missing required `workerSid`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
+          workerSid
+        )}`
+      );
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+      const {value: updatedWorker} = await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {$pull: {whitelistedOrganizations: organizationId}},
+        {
+          returnOriginal: false,
+          projection: {whitelistedOrganizations: 1}
+        }
+      );
       return {ok: 1, n: 1};
     }
   });

@@ -2,6 +2,7 @@ import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Posi
 import type {DateLike, Document, Place, ForeignRef} from '../utils';
 import type {MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
 
+export type MissionVisibility = 'public' | 'protected' | 'private';
 export type MissionSalaryType = 'flat' | 'hourly' | 'daily' | 'monthly';
 
 export type MissionDateSlot = {
@@ -52,4 +53,5 @@ export type Mission = Document &
     specificSkills?: string[];
     supportEmail?: string;
     supportPhoneNumber?: string;
+    visibility: MissionVisibility;
   };

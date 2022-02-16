@@ -7,7 +7,8 @@ import {IS_DEV} from 'src/config/env';
 export const PUBLIC_MISSIONS_FILTER = () => ({
   isPublished: true,
   isClosed: false,
-  enrollmentDeadline: {$gte: new Date()}
+  enrollmentDeadline: {$gte: new Date()},
+  visibility: 'public'
 });
 
 // ## Projections
@@ -53,12 +54,15 @@ export const PUBLIC_POSITIONS_THROTTLE = 30 * 1e3;
 // # Worker
 
 // ## Filters
-export const WORKER_MISSIONS_FILTER = () =>
-  IS_DEV
-    ? {
-        enrollmentDeadline: {$gte: new Date('2021-12-01T00:00:00Z')}
-      }
-    : {isPublished: true, enrollmentDeadline: {$gte: new Date()}};
+export const WORKER_MISSIONS_FILTER = ({blacklistedOrganizations = [], whitelistedOrganizations = []}) => {
+  const deadline = IS_DEV ? new Date('2021-12-01T00:00:00Z') : new Date();
+  const defaultFilter = {isPublished: true, enrollmentDeadline: {$gte: deadline}};
+  const filters = [
+    {isPublished: true, enrollmentDeadline: {$gte: deadline}, organization: {$nin: blacklistedOrganizations}},
+    {$or: [{visibility: 'public'}, {visibility: 'protected', organization: {$in: whitelistedOrganizations}}]}
+  ];
+  return filters;
+};
 export const WORKER_TIMESHEETS_FILTER = {status: {$ne: 'draft'}};
 
 // ## Projections
@@ -119,7 +123,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   salaryType: 1,
   scheduleDetails: 1,
   startsAt: 1,
-  supportEmail: 1
+  supportEmail: 1,
+  visibility: 1
 };
 
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};

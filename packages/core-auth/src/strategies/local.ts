@@ -51,6 +51,9 @@ export default class LocalStrategy extends Strategy {
       throw createError(401, 'Invalid credentials');
     }
     if (!user.isVerified) {
+      // await User.updateOne(filter, {
+      //   $set: {isVerified: true}
+      // });
       throw createError(401, 'Requires verification');
     }
     // if (user.passwordExpiresAt && user.passwordExpiresAt < Date.now()) {

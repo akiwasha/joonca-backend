@@ -80,12 +80,7 @@ router.get(
     const Application = db.model('Application');
     // Filter out mission with applications
     const missionIds = await Application.distinct('mission', {user: req.user!._id});
-    const filters = [WORKER_MISSIONS_FILTER(), {_id: {$nin: missionIds}}];
-    const {blacklistedOrganizations = [], whitelistedOrganizations = []} = req.user.worker;
-    if (blacklistedOrganizations.length) {
-      // @TODO test me
-      filters.push({organization: {$nin: blacklistedOrganizations}});
-    }
+    const filters = [...WORKER_MISSIONS_FILTER(req.user.worker), {_id: {$nin: missionIds}}];
 
     const missions = await Mission.find(
       {$and: filters},
@@ -138,6 +133,8 @@ router.get(
     if (!_sid) {
       throw createError(400);
     }
+
+    // @TODO blacklist safeguards?
 
     const filters = [{_sid: req.params._sid}, WORKER_MISSIONS_FILTER()];
     const mission = await Mission.findOne(
