@@ -22,7 +22,7 @@ Array [
 ]
 `;
 
-exports[`wardenQueue should handle a "guardMissionDeadlines" job 1`] = `
+exports[`wardenQueue should handle a "guardMissionsDeadlines" job 1`] = `
 Array [
   "ok",
   "n",

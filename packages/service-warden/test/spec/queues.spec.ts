@@ -20,8 +20,8 @@ describe('wardenQueue', () => {
     expect(typeof queue).toEqual('object');
     // expect(queue instanceof Queue).toBeTruthy(); // cross packages
   });
-  it('should handle a "guardMissionDeadlines" job', async () => {
-    const data = await testQueueJob(queue, 'guardMissionDeadlines', {});
+  it('should handle a "guardMissionsDeadlines" job', async () => {
+    const data = await testQueueJob(queue, 'guardMissionsDeadlines', {});
     expect(Object.keys(data)).toMatchSnapshot();
   });
   it('should handle a "checkWorkerLegalEntity" job', async () => {
