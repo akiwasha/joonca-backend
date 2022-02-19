@@ -1,4 +1,4 @@
-import type {Application, Enrollment, Mission, Populated, Timesheet, Worker} from '@joonca/typings';
+import type {Application, Enrollment, Invoice, Mission, Populated, Timesheet, Worker} from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
@@ -59,9 +59,15 @@ export const terminateMission = async (sid: string): Promise<UnknownBody> => {
   return body;
 };
 
-export const fetchApplications = async (queryParams: QueryParams = {}): Promise<Application[]> => {
+export const sanitizeMission = async (sid: string): Promise<UnknownBody> => {
+  assert(sid);
+  const {body} = await client.post<UnknownBody>(`missions/${sid}/sanitize`, {json: {}});
+  return body;
+};
+
+export const fetchApplications = async (queryParams: QueryParams = {}): Promise<Populated<Application>[]> => {
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<Application[]>('applications', {searchParams});
+  const {body} = await client.get<Populated<Application>[]>('applications', {searchParams});
   return body;
 };
 export const fetchEnrollments = async (queryParams: QueryParams = {}): Promise<Enrollment[]> => {
@@ -114,10 +120,10 @@ export const createInvoice = async (invoice: InvoiceInput): Promise<UnknownBody>
   return body;
 };
 
-export const getInvoice = async (sid: string, queryParams: QueryParams = {}): Promise<UnknownBody> => {
+export const getInvoice = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Invoice>> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
-  const {body} = await client.get<UnknownBody>(`invoices/${sid}`, {searchParams});
+  const {body} = await client.get<Populated<Invoice>>(`invoices/${sid}`, {searchParams});
   return body;
 };
 

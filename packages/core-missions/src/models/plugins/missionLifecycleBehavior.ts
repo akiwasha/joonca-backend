@@ -6,7 +6,7 @@ import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
 import {Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {CLIENT_DEFAULT_DEADLINE_WINDOW} from '.';
+import {CLIENT_DEFAULT_DEADLINE_WINDOW, reduceDateSlotsDetails} from '.';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -74,6 +74,27 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
   const timesheetModel = missionModel.otherModel<Timesheet>('Timesheet');
 
   model.addStatics({
+    sanitize: async (missionSid: string, user: User) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is cancelling mission=${chalkString(missionSid)}`
+      );
+      // @TODO Use session?
+      const mission = await missionModel.findOne({_sid: missionSid});
+      if (!mission) {
+        throw createError(404);
+      }
+      const details = reduceDateSlotsDetails(mission?.dateSlots);
+      if (!mission.estimatedDriftHours) {
+        d(mission.estimatedDriftHours);
+      }
+
+      const {result} = await missionModel.updateById(mission._id, {$set: details});
+    },
     cancel: async (missionSid: string, user: User) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
@@ -209,7 +230,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       if (isDraft) {
         throw createError(400, 'Mission is still a draft');
       }
-      if (!['published', 'scheduled'].includes(status!)) {
+      if (!['published', 'scheduled', 'started', 'elapsed'].includes(status!)) {
         throw createError(400, 'Mission must be published/scheduled to be terminated');
       }
       const missionEnrollments = await enrollmentModel.findMany(
@@ -288,13 +309,13 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
-      if (status !== 'scheduled') {
+      if (!['scheduled', 'started', 'elapsed'].includes(status!)) {
         throw createError(400, 'Mission must be scheduled to be ended');
       }
       const nextStatus = 'ended';
       // First let's end the mission.
       const {value: updatedValue} = await missionModel.findOneAndUpdate(
-        {_sid: missionSid, isClosed: false, status: 'scheduled'},
+        {_sid: missionSid, isClosed: false, status: mission.status},
         {$set: {status: nextStatus, updatedBy: user._id}},
         {projection: {_id: 1, statusHistory: 1}, returnOriginal: false}
       );

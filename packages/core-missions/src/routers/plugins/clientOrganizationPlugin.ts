@@ -60,6 +60,6 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
         return;
       }
     }
-    throw createError(405);
+    throw createError(405, `Unhandled mission status=${mission.status}`);
   });
 };

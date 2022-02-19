@@ -15,7 +15,8 @@ const MISSION_OPEN_STATUS_ENUM: Array<MissionOpenStatus> = [
   'draft', // mission en brouillon
   'published', // mission publiée
   'scheduled', // mission programmée
-  'started' // mission démarrée
+  'started', // mission démarrée
+  'elapsed' // mission écoulée
 ];
 const MISSION_CLOSED_STATUS_ENUM: Array<MissionClosedStatus> = [
   'cancelled', // mission annulée manuellement par le client
@@ -78,8 +79,10 @@ export const missionStatusPlugin = (model: Model<Mission>): void => {
       case 'scheduled': {
         return {isDraft: false, isPublished: true, scheduledAt: new Date(), isClosed: false, isScheduled: true};
       }
-      // ?
       case 'started': {
+        return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
+      }
+      case 'elapsed': {
         return {isDraft: false, isPublished: false, isClosed: false, isScheduled: false};
       }
       case 'terminated':

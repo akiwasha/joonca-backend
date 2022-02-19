@@ -245,6 +245,18 @@ router.post(
   })
 );
 
+router.post(
+  '/missions/:_sid/sanitize',
+  requireAdminUser, // @NOTE client API
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.sanitize(missionSid, req.user);
+    res.json(result);
+  })
+);
+
 // Client resource
 
 // router.post(
