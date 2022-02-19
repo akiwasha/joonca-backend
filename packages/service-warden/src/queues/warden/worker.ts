@@ -2,6 +2,7 @@ import {DoneCallback, Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import utc from 'dayjs/plugin/utc';
+import {IS_PROD} from 'src/config/env';
 import log from 'src/utils/logger';
 import * as workers from './workers';
 
@@ -22,6 +23,10 @@ export default async (job: Job, done: DoneCallback) => {
       return;
     }
   }
-  // done(null);
-  throw new Error(`Unhandled jobName="${name}"`);
+  log.warn(`Unhandled jobName="${name}"`);
+  if (IS_PROD) {
+    done(new Error(`Unhandled jobName="${name}"`));
+    return;
+  }
+  done(null);
 };
