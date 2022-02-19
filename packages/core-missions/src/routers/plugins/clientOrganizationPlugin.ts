@@ -54,11 +54,12 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
     if (mission.status === 'draft') {
       return;
     }
-    if (['published', 'scheduled'].includes(mission.status)) {
+    if (['published', 'scheduled', 'started', 'elapsed'].includes(mission.status)) {
       const count = await Application.countDocuments({mission: mission._id});
       if (count === 0) {
         return;
       }
+      throw createError(405, `Mission has applications and must be cancelled`);
     }
     throw createError(405, `Unhandled mission status=${mission.status}`);
   });

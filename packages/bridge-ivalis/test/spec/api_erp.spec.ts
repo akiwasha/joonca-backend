@@ -5,7 +5,7 @@ import {writeFile} from 'fs/promises';
 import {invoice} from '../fixtures/joonca/invoice';
 // jest.mock('src/api/ivalis');
 
-describe('ivalis-erp', () => {
+describe.skip('ivalis-erp', () => {
   it('should export functions', async () => {
     expect(typeof createIvalisErpClient).toEqual('function');
   });

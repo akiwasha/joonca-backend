@@ -21,6 +21,7 @@ export const guardMissionsDeadlines = async (job: Job) => {
     const {_id: missionId, _sid: missionSid, status: missionStatus} = mission;
     const currentDate = new Date();
 
+    d('in');
     if (missionStatus === 'published') {
       // @NOTE the mission was never scheduled, we can terminate it
       log.info(`About to terminate un-scheduled mission="${missionSid}" with missionStatus="${missionStatus}"`);
@@ -51,7 +52,7 @@ export const guardMissionsDeadlines = async (job: Job) => {
       if (endsAt.getTime() + ONE_HOUR <= currentDate.getTime()) {
         log.info(`Flagged mission="${missionSid}" as elapsed`);
         await updateMission(missionId, {$set: {status: 'elapsed'}});
-      } else if (startsAt.getTime() + ONE_HOUR <= currentDate.getTime()) {
+      } else if (startsAt.getTime() <= currentDate.getTime()) {
         log.info(`Flagged mission="${missionSid}" as started`);
         await updateMission(missionId, {$set: {status: 'started'}});
       }
@@ -60,6 +61,7 @@ export const guardMissionsDeadlines = async (job: Job) => {
     }
     return soFar;
   }, Promise.resolve({}));
+  d('out');
 
   const updatedMissionsSids = Object.keys(updatedMissions);
   return {ok: 1, n: updatedMissionsSids.length, result: updatedMissionsSids};

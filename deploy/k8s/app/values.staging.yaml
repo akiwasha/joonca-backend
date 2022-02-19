@@ -115,4 +115,6 @@ env:
         name: joonca-backend-staging
         key: ivalis-api-key
   - name: IVALIS_BRIDGE_CRON
-    value: "*/10 * * * *"
+    value: '*/10 * * * *'
+  - name: IVALIS_BRIDGE_DISABLED
+    value: '1'

@@ -1,13 +1,8 @@
 // @see https://sinonjs.org/releases/v7.3.2/fake-xhr-and-server/#fake-server
 
 import Queue from 'bull';
-import nock from 'nock';
-import sinon from 'sinon';
-
 import {__overrideMockedOrder, __overrideNamedFixture as __overrideIvalisFixture} from 'src/api/ivalis';
-import {__overrideMockedMission, __overrideNamedFixture as __overrideJooncaFixture} from 'src/api/joonca';
-import {JOONCA_API_ENDPOINT} from 'src/config/env';
-
+import {__overrideNamedFixture as __overrideJooncaFixture} from 'src/api/joonca';
 import {testQueueJob} from '../utils';
 
 jest.mock('src/api/ivalis');
@@ -24,7 +19,7 @@ afterAll(() => Promise.all([notificationsQueue.close(), ordersQueue.close(), wor
 
 afterEach(() => Promise.all([notificationsQueue.empty(), ordersQueue.empty(), workersQueue.empty()]));
 
-describe('notificationsQueue', () => {
+describe.skip('notificationsQueue', () => {
   it('should export functions', async () => {
     expect(typeof notificationsQueue).toEqual('object');
     expect(notificationsQueue instanceof Queue).toBeTruthy();
@@ -40,7 +35,7 @@ describe('notificationsQueue', () => {
   });
 });
 
-describe('ordersQueue', () => {
+describe.skip('ordersQueue', () => {
   it('should export functions', async () => {
     expect(typeof ordersQueue).toEqual('object');
     expect(ordersQueue instanceof Queue).toBeTruthy();
@@ -76,7 +71,7 @@ describe('ordersQueue', () => {
   // });
 });
 
-describe('workersQueue', () => {
+describe.skip('workersQueue', () => {
   it('should export functions', async () => {
     expect(typeof workersQueue).toEqual('object');
     expect(workersQueue instanceof Queue).toBeTruthy();

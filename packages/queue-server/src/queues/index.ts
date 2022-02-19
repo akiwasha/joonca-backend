@@ -56,8 +56,6 @@ export const start = async () => {
     wardenQueue.add('guardMissionsDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('guardApplicationDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('dequeueApplications', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
-    wardenQueue.add('sanitizeMissions', {});
-    wardenQueue.add('guardMissionsDeadlines', {});
   } else if (IS_DEV) {
     // wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('sanitizeMissions', {missionSid: '3wo7FbWds'});

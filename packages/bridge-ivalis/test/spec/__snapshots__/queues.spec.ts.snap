@@ -15,6 +15,15 @@ Array [
 ]
 `;
 
+exports[`notificationsQueue should handle a "fetchIvalisNotifications" job with replied worker related operations 2`] = `
+Array [
+  "timesheet",
+  "enrollment",
+  "person",
+  "order",
+]
+`;
+
 exports[`ordersQueue should handle a "createMissionFromIvalisOrder" job 1`] = `
 Array [
   "ok",
