@@ -54,14 +54,14 @@ export const start = async () => {
   if (IS_PROD) {
     await wardenQueue.cleanRepeatableJobs();
     wardenQueue.add('guardMissionsDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
-    wardenQueue.add('guardApplicationDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
+    wardenQueue.add('guardApplicationsDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('dequeueApplications', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
   } else if (IS_DEV) {
     // wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('sanitizeMissions', {missionSid: '3wo7FbWds'});
-    wardenQueue.add('sanitizeMissions', {});
+    // wardenQueue.add('sanitizeMissions', {});
     wardenQueue.add('guardMissionsDeadlines', {});
-    wardenQueue.add('guardApplicationDeadlines', {});
+    wardenQueue.add('guardApplicationsDeadlines', {});
     // wardenQueue.add('sanitizeApplications', {});
     // wardenQueue.add('dequeueApplications', {});
   }

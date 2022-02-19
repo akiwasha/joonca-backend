@@ -8,7 +8,7 @@ type AnyObject = {[s: string]: any};
 
 const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5;
 
-export const guardApplicationDeadlines = async (_job: Job) => {
+export const guardApplicationsDeadlines = async (_job: Job) => {
   const scheduledApplications = await fetchApplications({
     filter: {isClosed: false, workerStatus: 'applying', clientStatus: {$in: ['pending', 'scheduled']}},
     projection: {_id: 1, _sid: 1, clientStatus: 1, clientStatusDate: 1, clientStatusDeadline: 1},
@@ -50,6 +50,6 @@ export const guardApplicationDeadlines = async (_job: Job) => {
   const updatedApplicationsSids = Object.keys(updatedApplications);
 
   const result = {ok: 1, n: updatedApplicationsSids.length, _sids: updatedApplicationsSids};
-  log.debug(`guardApplicationDeadlines job ended with result=${chalkJson(result)}`);
+  log.debug(`guardApplicationsDeadlines job ended with result=${chalkJson(result)}`);
   return result;
 };
