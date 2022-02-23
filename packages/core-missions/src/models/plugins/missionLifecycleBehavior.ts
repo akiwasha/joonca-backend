@@ -1,9 +1,18 @@
 import {ordersQueue as ivalisOrdersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {JOONCA_USER_ID} from '@joonca/core-auth';
-import type {Application, DateLike, Enrollment, Mission, MissionDateSlot, Timesheet, User} from '@joonca/typings';
+import type {
+  Application,
+  DateLike,
+  Enrollment,
+  Mission,
+  MissionDateSlot,
+  Timesheet,
+  User,
+  Worker
+} from '@joonca/typings';
 import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
-import {Model, ObjectId, Vacated, WithId} from '@mongozest/core';
+import {FilterQuery, Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import {CLIENT_DEFAULT_DEADLINE_WINDOW, reduceDateSlotsDetails} from '.';
@@ -69,6 +78,7 @@ export const missionInputAsDateSlot = ({
 
 export const missionLifecycleBehavior = (model: Model<Mission>): void => {
   const missionModel = model;
+  const workerModel = missionModel.otherModel<Worker>('Worker');
   const applicationModel = missionModel.otherModel<Application>('Application');
   const enrollmentModel = missionModel.otherModel<Enrollment>('Enrollment');
   const timesheetModel = missionModel.otherModel<Timesheet>('Timesheet');
@@ -95,7 +105,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       const {result} = await missionModel.updateById(mission._id, {$set: details});
     },
-    cancel: async (missionSid: string, user: User) => {
+    cancel: async (missionSid: string, user: User, extraFilter: FilterQuery<Mission> = {}) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -106,7 +116,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       );
       // @TODO Use session?
       const mission = await missionModel.findOne(
-        {_sid: missionSid},
+        {_sid: missionSid, ...extraFilter},
         {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
@@ -363,7 +373,11 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       return {ok: 1, n: 1};
     },
-    publish: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
+    publish: async (
+      missionSid: string,
+      user: Pick<User, '_id' | 'username'>,
+      extraFilter: FilterQuery<Mission> = {}
+    ) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -374,7 +388,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       );
       // @TODO Use session?
       const mission = await missionModel.findOne(
-        {_sid: missionSid},
+        {_sid: missionSid, ...extraFilter},
         {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
@@ -413,7 +427,11 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       return {ok: 1, n: 1};
     },
-    schedule: async (missionSid: string, user: Pick<User, '_id' | 'username'>) => {
+    schedule: async (
+      missionSid: string,
+      user: Pick<User, '_id' | 'username'>,
+      extraFilter: FilterQuery<Mission> = {}
+    ) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
@@ -424,7 +442,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       );
       // @TODO Use session?
       const mission = await missionModel.findOne(
-        {_sid: missionSid},
+        {_sid: missionSid, ...extraFilter},
         {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
@@ -568,6 +586,67 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       }
 
       return {ok: 1, n: 1};
+    },
+    invite: async (
+      missionSid: string,
+      workerSid: string,
+      user: Pick<User, '_id' | 'username'>,
+      extraFilter: FilterQuery<Mission> = {}
+    ) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is inviting worker=${chalkString(
+          workerSid
+        )} to mission=${chalkString(missionSid)}`
+      );
+      // @TODO Use session?
+      const mission = await missionModel.findOne(
+        {_sid: missionSid, ...extraFilter},
+        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1, position: 1, organization: 1}}
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+      const {isClosed} = mission;
+      if (isClosed) {
+        throw createError(400, 'Mission is closed');
+      }
+      const {startsAt} = mission;
+      if (startsAt < new Date()) {
+        throw createError(400, 'Mission startDate is in the past');
+      }
+
+      const worker = await workerModel.findOne(
+        {_sid: workerSid},
+        {projection: {_id: 1}, population: {user: {_id: 1, firstName: 1, lastName: 1}}}
+      );
+      if (!worker) {
+        throw createError(404);
+      }
+
+      const date = new Date();
+      // Create accepted application from worker
+      const {ops} = await applicationModel.insertOne({
+        mission: mission._id,
+        position: mission.position,
+        organization: mission.organization,
+        worker: worker._id,
+        // statusHistory: [{status: 'accepted', role: 'client', date, user: userId!}],
+        workerStatusDate: date,
+        workerStatus: 'applying',
+        clientStatusDate: date,
+        clientStatus: 'accepted',
+        status: 'accepted',
+        statusRole: 'client',
+        user: worker.user._id
+      } as Application);
+      const application = ops[0];
+
+      await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
+
+      return {ok: 1, application: application._sid};
     }
   });
 

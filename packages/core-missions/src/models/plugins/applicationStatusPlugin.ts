@@ -108,10 +108,12 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
 
   // Insertion virtuals
   model.pre('insert', async (_operation, document) => {
-    const {status = APPLICATION_DEFAULT_STATUS, statusDate = new Date(), user} = document;
+    const {status = APPLICATION_DEFAULT_STATUS, statusRole = 'worker', statusDate = new Date(), user} = document;
     // @ts-expect-error wtf
     Object.assign(document, getVirtualsForWorkerStatus(status));
-    document.statusHistory = [{status, date: statusDate, user, role: 'worker'}];
+    if (!document.statusHistory || !document.statusHistory.length) {
+      document.statusHistory = [{status, date: statusDate, user, role: statusRole}];
+    }
   });
 
   const setUpdateStatus = (update: WriteableUpdateQuery<Application>) => {

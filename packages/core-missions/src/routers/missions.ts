@@ -363,13 +363,27 @@ router.get(
 );
 
 router.post(
-  '/client/missions/:_sid/publish',
+  '/client/missions/:_sid/cancel',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    const result = await Mission.publish(missionSid, req.user);
+    const result = await Mission.cancel(missionSid, req.user, {organization: req.user!.client.organization});
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/missions/:_sid/publish',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.publish(missionSid, req.user, {organization: req.user!.client.organization});
     res.json(result);
   })
 );
@@ -377,11 +391,26 @@ router.post(
 router.post(
   '/client/missions/:_sid/schedule',
   requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    const result = await Mission.schedule(missionSid, req.user);
+    const result = await Mission.schedule(missionSid, req.user, {organization: req.user!.client.organization});
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/missions/:_sid/invite',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const {worker} = req.body;
+    const result = await Mission.invite(missionSid, worker, req.user, {organization: req.user!.client.organization});
     res.json(result);
   })
 );
