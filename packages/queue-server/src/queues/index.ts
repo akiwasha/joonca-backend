@@ -60,8 +60,8 @@ export const start = async () => {
     // wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('sanitizeMissions', {missionSid: '3wo7FbWds'});
     // wardenQueue.add('sanitizeMissions', {});
-    wardenQueue.add('guardMissionsDeadlines', {});
-    wardenQueue.add('guardApplicationsDeadlines', {});
+    // wardenQueue.add('guardMissionsDeadlines', {});
+    // wardenQueue.add('guardApplicationsDeadlines', {});
     // wardenQueue.add('sanitizeApplications', {});
     // wardenQueue.add('dequeueApplications', {});
   }
