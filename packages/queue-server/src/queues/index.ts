@@ -38,15 +38,15 @@ export const start = async () => {
       // ivalisOrdersQueues.add('publishInvoiceToIvalis', {invoiceSid: 'UpJWF8XYX'});
       // ivalisOrdersQueues.add('publishAllInvoicesToIvalis', {});
     }
-
-    // bridge-notifications
-    if (IS_PROD) {
-      notificationsQueue.defaultProcess('*', 1);
-    } else if (IS_DEV) {
-      notificationsQueue.defaultProcess('*', 1);
-    }
   } else {
     log.warn('Ivalis Bridge is disabled!');
+  }
+
+  // bridge-notifications
+  if (IS_PROD) {
+    notificationsQueue.defaultProcess('*', 1);
+  } else if (IS_DEV) {
+    notificationsQueue.defaultProcess('*', 1);
   }
 
   // service-warden
