@@ -2,7 +2,7 @@ ROOT_DIR:=$(shell dirname $(realpath $(lastword $(MAKEFILE_LIST))))
 GITLAB_GROUP=joonca
 GITLAB_PROJECT=joonca-backend
 GITLAB_PROJECT_ID=2
-KUBE_ENV?=staging
+KUBE_ENV?=production
 KUBE_CONTEXT?=$(GITLAB_GROUP)_$(GITLAB_PROJECT)_$(GITLAB_PROJECT_ID)
 KUBE_NAMESPACE?=$(GITLAB_PROJECT)-$(GITLAB_PROJECT_ID)-$(KUBE_ENV)
 RELEASE:="joonca-mgob-$(KUBE_ENV)"
@@ -40,6 +40,6 @@ context:
 		--namespace $(KUBE_NAMESPACE)
 
 logs:
-	kubetail \
+	stern \
 		--selector app.kubernetes.io/instance=$(RELEASE) \
 		--namespace $(KUBE_NAMESPACE)
