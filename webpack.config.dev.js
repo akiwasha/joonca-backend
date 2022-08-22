@@ -49,12 +49,12 @@ module.exports = {
     extensions: ['.ts', '.js'],
     modules: ['src', 'node_modules'],
     mainFields: ['module', 'main'],
-    alias: {
-      // config.resolve.alias[pkgName] = `${modulesPath}/${pkgName}`;
-      '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
-      '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
-      '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
-    }
+    // alias: {
+    //   // config.resolve.alias[pkgName] = `${modulesPath}/${pkgName}`;
+    //   '@mongozest/resource': `${HOME}/Projects/github/mongozest/packages/resource/src`,
+    //   '@mongozest/plugins': `${HOME}/Projects/github/mongozest/packages/plugins/src`,
+    //   '@mongozest/core': `${HOME}/Projects/github/mongozest/packages/core/src`
+    // }
   },
   externals: [
     nodeExternals({
