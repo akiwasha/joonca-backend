@@ -41,9 +41,12 @@ install:
     <<: *global_cache
     policy: push
   rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
     - changes:
-        - .gitlab-ci.yml
+        - package-lock.json
         - yarn.lock
+        - patches/*
     - when: manual
       allow_failure: true
 
@@ -140,76 +143,46 @@ release:
     - echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - /kaniko/executor --cache=true --context $CI_PROJECT_DIR --dockerfile $CI_PROJECT_DIR/Dockerfile --destination $IMAGE_DEST
 
-deploy_app_staging:
+deploy_production:
   stage: deploy
   image: dtzar/helm-kubectl:latest
-  variables:
-    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
-    KUBE_ENV: $CI_ENVIRONMENT_SLUG
-  script:
-    - apk add --update make
-    - kubectl create secret docker-registry docker-registry-gitlab --docker-server="${CI_REGISTRY}" --docker-username="${CI_REGISTRY_PULL_EMAIL}" --docker-password="${CI_REGISTRY_PULL_PASSWORD}" --docker-email="${CI_REGISTRY_PULL_EMAIL}" --namespace ${KUBE_NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
-    - cd deploy/k8s/app && make deploy; cd -
-  environment:
-    name: staging
-    url: https://api.beta.joonca.com
-  when: manual
-  cache: {}
-  only:
-    - master
-    - deploy
-
-deploy_deps_staging:
-  stage: deploy
-  image: dtzar/helm-kubectl:latest
-  variables:
-    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
-    KUBE_ENV: $CI_ENVIRONMENT_SLUG
-  script:
-    - apk add --update make
-    - cd deploy/k8s/mongodb && make deploy; cd -
-    - cd deploy/k8s/redis && make deploy; cd -
-  environment:
-    name: staging
-  when: manual
-  cache: {}
-  only:
-    - master
-    - deploy
-
-deploy_app_production:
-  stage: deploy
-  image: dtzar/helm-kubectl:latest
-  variables:
-    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
-    KUBE_ENV: $CI_ENVIRONMENT_SLUG
-  script:
-    - apk add --update make
-    - kubectl create secret docker-registry docker-registry-gitlab --docker-server="${CI_REGISTRY}" --docker-username="${CI_REGISTRY_PULL_EMAIL}" --docker-password="${CI_REGISTRY_PULL_PASSWORD}" --docker-email="${CI_REGISTRY_PULL_EMAIL}" --namespace ${KUBE_NAMESPACE} --dry-run=client -o yaml | kubectl apply -f -
-    - cd deploy/k8s/app && make deploy; cd -
   environment:
     name: production
     url: https://api.joonca.com
+  variables:
+    KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
+    KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
+    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
+    KUBE_RELEASE: ${CI_PROJECT_NAME}-${KUBE_ENV}
+    KUBE_CHART: ./deploy/k8s/app
+  script:
+    - kubectl config use-context ${KUBE_CONTEXT}
+    - helm upgrade --install ${KUBE_RELEASE} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART}/values.yaml" --values="${KUBE_CHART}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART}
   when: manual
   cache: {}
   only:
-    - master
-    - deploy
+    variables:
+      - $CI_COMMIT_REF_PROTECTED
 
 deploy_deps_production:
   stage: deploy
   image: dtzar/helm-kubectl:latest
-  variables:
-    KUBE_CONTEXT: $CI_PROJECT_LONG_ID
-    KUBE_ENV: $CI_ENVIRONMENT_SLUG
-  script:
-    - apk add --update make
-    - cd deploy/k8s/mongodb && make deploy; cd -
-    - cd deploy/k8s/redis && make deploy; cd -
   environment:
     name: production
-  when: manual
+  variables:
+    KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
+    KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
+    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
+    KUBE_RELEASE_MONGODB: ${CI_PROJECT_NAME}-mongodb-${KUBE_ENV}
+    KUBE_CHART_MONGODB: ./deploy/k8s/mongodb
+    KUBE_RELEASE_REDIS: ${CI_PROJECT_NAME}-redis-${KUBE_ENV}
+    KUBE_CHART_REDIS: ./deploy/k8s/redis
+  script:
+    - kubectl config use-context ${KUBE_CONTEXT}
+    - helm upgrade --install ${KUBE_RELEASE_MONGODB} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_MONGODB}/values.yaml" --values="${KUBE_CHART_MONGODB}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_MONGODB}
+    - helm upgrade --install ${KUBE_RELEASE_REDIS} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_REDIS}/values.yaml" --values="${KUBE_CHART_REDIS}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_REDIS}
+  when: never
   cache: {}
   only:
-    - master
-    - deploy
+    variables:
+      - $CI_COMMIT_REF_PROTECTED
