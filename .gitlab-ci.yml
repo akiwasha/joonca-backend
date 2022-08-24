@@ -164,25 +164,25 @@ deploy_production:
     variables:
       - $CI_COMMIT_REF_PROTECTED
 
-deploy_deps_production:
-  stage: deploy
-  image: dtzar/helm-kubectl:latest
-  environment:
-    name: production
-  variables:
-    KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
-    KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
-    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
-    KUBE_RELEASE_MONGODB: ${CI_PROJECT_NAME}-mongodb-${KUBE_ENV}
-    KUBE_CHART_MONGODB: ./deploy/k8s/mongodb
-    KUBE_RELEASE_REDIS: ${CI_PROJECT_NAME}-redis-${KUBE_ENV}
-    KUBE_CHART_REDIS: ./deploy/k8s/redis
-  script:
-    - kubectl config use-context ${KUBE_CONTEXT}
-    - helm upgrade --install ${KUBE_RELEASE_MONGODB} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_MONGODB}/values.yaml" --values="${KUBE_CHART_MONGODB}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_MONGODB}
-    - helm upgrade --install ${KUBE_RELEASE_REDIS} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_REDIS}/values.yaml" --values="${KUBE_CHART_REDIS}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_REDIS}
-  when: never
-  cache: {}
-  only:
-    variables:
-      - $CI_COMMIT_REF_PROTECTED
+# deploy_deps_production:
+#   stage: deploy
+#   image: dtzar/helm-kubectl:latest
+#   environment:
+#     name: production
+#   variables:
+#     KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
+#     KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
+#     KUBE_CONTEXT: gitlab/k8s-agents:default-agent
+#     KUBE_RELEASE_MONGODB: ${CI_PROJECT_NAME}-mongodb-${KUBE_ENV}
+#     KUBE_CHART_MONGODB: ./deploy/k8s/mongodb
+#     KUBE_RELEASE_REDIS: ${CI_PROJECT_NAME}-redis-${KUBE_ENV}
+#     KUBE_CHART_REDIS: ./deploy/k8s/redis
+#   script:
+#     - kubectl config use-context ${KUBE_CONTEXT}
+#     - helm upgrade --install ${KUBE_RELEASE_MONGODB} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_MONGODB}/values.yaml" --values="${KUBE_CHART_MONGODB}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_MONGODB}
+#     - helm upgrade --install ${KUBE_RELEASE_REDIS} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART_REDIS}/values.yaml" --values="${KUBE_CHART_REDIS}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART_REDIS}
+#   when: manual
+#   cache: {}
+#   only:
+#     variables:
+#       - $CI_COMMIT_REF_PROTECTED
