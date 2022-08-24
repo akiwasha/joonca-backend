@@ -160,9 +160,9 @@ deploy_production:
     - helm upgrade --install ${KUBE_RELEASE} --namespace=${KUBE_NAMESPACE} --create-namespace --kube-context="${KUBE_CONTEXT}" --values="${KUBE_CHART}/values.yaml" --values="${KUBE_CHART}/values.${KUBE_ENV}.yaml" --set image.tag=${CI_COMMIT_REF_SLUG} ${KUBE_CHART}
   when: manual
   cache: {}
-  only:
-    variables:
-      - $CI_COMMIT_REF_PROTECTED
+  # only:
+  #   variables:
+  #     - $CI_COMMIT_REF_PROTECTED
 
 # deploy_deps_production:
 #   stage: deploy
