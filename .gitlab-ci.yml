@@ -152,8 +152,8 @@ deploy_production:
   variables:
     KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
     KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
-    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
     KUBE_RELEASE: ${CI_PROJECT_NAME}-${KUBE_ENV}
+    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
     KUBE_CHART: ./deploy/k8s/app
   script:
     - kubectl config use-context ${KUBE_CONTEXT}
