@@ -153,7 +153,7 @@ deploy_production:
     KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
     KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
     KUBE_RELEASE: ${CI_PROJECT_NAME}-${KUBE_ENV}
-    KUBE_CONTEXT: gitlab/k8s-agents:default-agent
+    KUBE_CONTEXT: joonca/k8s-agents:default-agent
     KUBE_CHART: ./deploy/k8s/app
   script:
     - kubectl config use-context ${KUBE_CONTEXT}
@@ -172,7 +172,7 @@ deploy_production:
 #   variables:
 #     KUBE_ENV: ${CI_ENVIRONMENT_SLUG}
 #     KUBE_NAMESPACE: ${CI_PROJECT_NAME}-${CI_PROJECT_ID}-${KUBE_ENV}
-#     KUBE_CONTEXT: gitlab/k8s-agents:default-agent
+#     KUBE_CONTEXT: joonca/k8s-agents:default-agent
 #     KUBE_RELEASE_MONGODB: ${CI_PROJECT_NAME}-mongodb-${KUBE_ENV}
 #     KUBE_CHART_MONGODB: ./deploy/k8s/mongodb
 #     KUBE_RELEASE_REDIS: ${CI_PROJECT_NAME}-redis-${KUBE_ENV}
