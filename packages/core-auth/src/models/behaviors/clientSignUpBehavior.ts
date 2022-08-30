@@ -217,6 +217,34 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         throw err;
       }
     },
+    signUpClientUserAndOrg: async (signUpInput: SignUpInput) => {
+      const {user: userInput} = signUpInput;
+      const session = model.startSession();
+      session.startTransaction();
+      try {
+        const user = await createUserWithGroup(userInput, 'client' as UserRole, session);
+        const userId = user._id;
+        const {organization: organizationInput} = signUpInput;
+        const {_id: organizationId} = await createOrganization(
+          Object.assign({contactEmail: userInput.email, invoiceEmail: userInput.email}, organizationInput),
+          userId,
+          session
+        );
+        await createClient({user: userId, organization: organizationId}, session);
+        await session.commitTransaction();
+        session.endSession();
+        await notificationsQueue.add(
+          'notifyClientAboutVerificationCode',
+          {userSid: user._sid, verificationCode: user.verificationCode},
+          {lifo: true} // or {priority: 1}
+        );
+        return userModel.sanitizeUser(user);
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
+    },
     requestCodeClient: async (username: string) => {
       log.info(`User with username="${username}" is trying to requestCode`);
       const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
