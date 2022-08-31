@@ -1,6 +1,7 @@
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import passport from 'passport';
+import log from 'src/utils/logger';
 import {promisify} from 'util';
 
 const authenticateLocalAsync = promisify(passport.authenticate('local', {session: true}));
@@ -57,6 +58,39 @@ router.post(
     const User = db.model('User');
     const {username} = req.body;
     const result = await User.requestCodeClient(username);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/clients/forgotPassword',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {username} = req.body;
+    const result = await User.forgotPasswordClient(username);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/clients/verifyCode',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {username, verificationCode} = req.body;
+    const result = await User.verifyCodeClient(username, verificationCode);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/clients/setNewPassword',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {username, password} = req.body;
+    const result = await User.setNewPasswordClient(username, password);
     res.json(result);
   })
 );

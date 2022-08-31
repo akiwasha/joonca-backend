@@ -317,6 +317,113 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
       const update = await userModel.updateOne({username}, {$set: {isVerified: true, verifiedAt: new Date()}});
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
+    },
+    forgotPasswordClient: async (username: string) => {
+      log.info(`Client with username="${username}" forgot its password and is requesting a verification code"`);
+      const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
+      if (!existingUser) {
+        throw createError(404);
+      }
+      const {verificationAttemptDate = new Date(0)} = existingUser;
+      const {value: user} = await userModel.findOneAndUpdate(
+        {username},
+        {
+          $inc: {verificationAttempts: 1},
+          $set: {verificationAttemptDate: new Date(), verificationCodeDate: new Date()}
+        },
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
+      );
+      if (!user) {
+        throw createError(404);
+      }
+      if (IS_PROD) {
+        // Rate-limiting throttle
+        const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
+        if (elapsedTimeSinceLastVerification < 2000) {
+          throw createError(429);
+        }
+        // Rate-limiting max attempts
+        if (user.verificationAttempts! > 100) {
+          throw createError(429);
+        }
+      }
+      await notificationsQueue.add(
+        'notifyClientAboutVerificationCode',
+        {userSid: user._sid, verificationCode: user.verificationCode},
+        {lifo: true} // or {priority: 1}
+      );
+      log.info(`Client with username="${username}" successfully requested a new code`);
+      return {ok: 1};
+    },
+    verifyCodeClient: async (username: string, verificationCode: string) => {
+      log.info(
+        `Client with username="${username}" forgot its password and wants to verify code with verificationCode="${verificationCode}"`
+      );
+      const existingUser = await userModel.findOne({username}, {projection: {verificationAttemptDate: 1}});
+      if (!existingUser) {
+        throw createError(404);
+      }
+      const {verificationAttemptDate = new Date(0)} = existingUser;
+      const {value: user} = await userModel.findOneAndUpdate(
+        {username},
+        {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
+        {projection: {_id: 1, verificationCode: 1, verificationCodeDate: 1, verificationAttempts: 1, createdAt: 1}}
+      );
+      if (!user) {
+        throw createError(404);
+      }
+
+      if (IS_PROD) {
+        // Rate-limiting throttle
+        const elapsedTimeSinceLastVerification = Date.now() - verificationAttemptDate.getTime();
+        if (elapsedTimeSinceLastVerification < 2000) {
+          throw createError(429);
+        }
+        // Rate-limiting max attempts
+        if (user.verificationAttempts! > 100) {
+          throw createError(429);
+        }
+
+        if (user.verificationCodeDate) {
+          const elapsedTimeSinceLastCode = Date.now() - user.verificationCodeDate.getTime();
+          // if verification code was sent more than 7 days ago, reject
+          if (elapsedTimeSinceLastCode > 1000 * 60 * 60 * 24 * 7) {
+            throw createError(429);
+          }
+        }
+      }
+      if (user.verificationCode !== verificationCode) {
+        log.warn(
+          `Client with username="${username}" failed to verify code with verificationCode="${verificationCode}"`
+        );
+        throw createError(403, 'Invalid verification code');
+      }
+      log.info(`Client with username="${username}" successfully verified code`);
+      const update = await userModel.updateOne({username}, {$set: {verifiedAt: new Date()}});
+      const {ok, n, nModified} = update.result;
+      return {ok, n, nModified};
+    },
+    setNewPasswordClient: async (username: string, password: string) => {
+      const {value: user} = await userModel.findOneAndUpdate(
+        {username},
+        {
+          $set: {
+            password: password
+          },
+          $unset: {
+            passwordExpiresAt: 1
+          }
+        },
+        {projection: {password: 0}}
+      );
+      if (!user) {
+        throw createError(404);
+      }
+      log.info(
+        `Client with username="${user.username}" successfully finished the "Forgot Password?" process and changed his password.`
+      );
+
+      return {ok: 1};
     }
   });
 };
