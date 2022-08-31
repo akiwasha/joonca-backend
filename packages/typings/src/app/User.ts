@@ -16,6 +16,7 @@ export type User = Document & {
   username: string;
   isVerified?: boolean;
   verificationCode?: string;
+  verificationCodeDate?: Date;
   verificationAttemptDate?: Date;
   verificationAttempts?: number;
   worker?: ForeignRef<Worker>;
