@@ -136,7 +136,7 @@ router.get(
 
     // @TODO blacklist safeguards?
 
-    const filters = [{_sid: req.params._sid}, WORKER_MISSIONS_FILTER()];
+    const filters = [...WORKER_MISSIONS_FILTER(req.user.worker), {_sid: req.params._sid}];
     const mission = await Mission.findOne(
       {$and: filters},
       {
