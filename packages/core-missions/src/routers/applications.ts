@@ -13,6 +13,7 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {Decimal128} from 'mongodb';
 import {
+  WORKER_APPLICATIONS_POPULATION,
   WORKER_APPLICATIONS_PROJECTION,
   WORKER_ORGANIZATIONS_PROJECTION,
   WORKER_POSITIONS_PROJECTION
@@ -95,6 +96,30 @@ router.get(
       }
     });
     res.json(applications);
+  })
+);
+
+router.get(
+  '/worker/applications/:_sid',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    if (!_sid) {
+      throw createError(400);
+    }
+
+    const filters = [{_sid: req.params._sid}];
+    const application = await Application.findOne(
+      {$and: filters},
+      {
+        projection: WORKER_APPLICATIONS_PROJECTION,
+        population: WORKER_APPLICATIONS_POPULATION
+      }
+    );
+    res.json(application);
   })
 );
 
