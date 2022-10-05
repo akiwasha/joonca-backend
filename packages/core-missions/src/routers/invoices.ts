@@ -60,6 +60,25 @@ router.get(
   })
 );
 
+router.get(
+  '/worker/invoices/:_sid',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Timesheet = db.model('Invoice');
+    const {_sid} = req.params;
+    const result = await Timesheet.findOne(
+      {_sid, user: req.user._id},
+      {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
+    );
+    if (!result) {
+      throw createError(404);
+    }
+    res.json(result);
+  })
+);
+
 // Client resource
 
 createResource('Invoice', {
