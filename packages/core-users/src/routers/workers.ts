@@ -520,6 +520,9 @@ router.get(
     const {worker: paramId} = req.params;
     const id = await workerModel.lazyIdFromSid(paramId);
     const results = await applicationModel.aggregate([
+      {
+        $match: {worker: id}
+      },
       {$sort: {createdAt: -1}},
       {
         $group: {
