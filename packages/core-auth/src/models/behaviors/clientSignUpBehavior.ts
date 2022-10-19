@@ -233,11 +233,13 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
         await createClient({user: userId, organization: organizationId}, session);
         await session.commitTransaction();
         session.endSession();
-        await notificationsQueue.add(
-          'notifyClientAboutVerificationCode',
-          {userSid: user._sid, verificationCode: user.verificationCode},
-          {lifo: true} // or {priority: 1}
-        );
+        if (!IS_DEV) {
+          await notificationsQueue.add(
+            'notifyClientAboutVerificationCode',
+            {userSid: user._sid, verificationCode: user.verificationCode},
+            {lifo: true} // or {priority: 1}
+          );
+        }
         return userModel.sanitizeUser(user);
       } catch (err) {
         await session.abortTransaction();

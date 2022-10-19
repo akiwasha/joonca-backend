@@ -13,7 +13,10 @@ import {defaultPlugins, hashPasswordPlugin} from './plugins';
 
 const {isEmail, isMobilePhone} = validator;
 export const isTestMobilePhone = (value: string): boolean => /^(\+?33|0)93462\d{4}$/.test(value);
-const isValidMobilePhone = (value: string): boolean => isTestMobilePhone(value) || isMobilePhone(value, 'fr-FR');
+// when a user wants to delete his account we actually add a prefix to his phone number so he can't use it anymore
+export const isDeletedMobilePhone = (value: string): boolean => /^(9999)(\+)/gm.test(value);
+const isValidMobilePhone = (value: string): boolean =>
+  isTestMobilePhone(value) || isMobilePhone(value, 'fr-FR') || isDeletedMobilePhone(value);
 
 const {JOONCA_ROOT_PASSWORD = 'pocus'} = process.env;
 
@@ -40,7 +43,7 @@ const schema: Schema<User> = {
   phoneNumber: {
     bsonType: 'string',
     required: false,
-    pattern: '^(\\+?33|0)[1234567]\\d{8}|(\\+?33|0)93462\\d{4}$', // 093462 is the testing prefix
+    pattern: '^(\\+?33|0)[1234567]\\d{8}|(\\+?33|0)93462\\d{4}$|^(9999)(\\+)', // 093462 is the testing prefix, 9999 is the deleted number prefix
     validate: [isValidMobilePhone, 'invalid phone number']
   },
   role: {bsonType: 'string', required: true, enum: ['admin', 'worker', 'client']},
