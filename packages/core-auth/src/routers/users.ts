@@ -18,6 +18,17 @@ router.get(
   })
 );
 
+router.get(
+  '/users/delete',
+  requireAnyUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const userDeletionResult = await User.deleteUser(req.user!._id);
+    res.json(userDeletionResult);
+  })
+);
+
 createResource('User', {
   router,
   middleware: requireAdminUser,
