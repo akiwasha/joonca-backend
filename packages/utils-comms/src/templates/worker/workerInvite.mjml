@@ -1,130 +1,209 @@
-{{ layout('layout.mjml') }}
-
-<mj-wrapper border-bottom="1px solid #eee" padding="0px">
-  <!-- <mj-section background-color="#fff" padding="0px 20px">
-    <mj-column>
-      <mj-image align="center" width="400px" padding="0px 25px" src="{{= STATIC_HOST }}/email_invitation_1.png"></mj-image>
-    </mj-column>
-  </mj-section> -->
-  <mj-hero
-    mode="fixed-height"
-    height="380px"
-    background-url="{{= STATIC_HOST }}/email_invitation_1.png"
-    background-width="800px"
-    background-height="800px"
-    background-color="#fff"
-    padding="0px"
-  >
-    <mj-image
-      border-radius="22%"
-      padding="24px"
-      width="64px"
-      alt="Joonca"
-      src="{{= STATIC_HOST }}/icon.jpg"
-      href="https://joonca.com"
-      target="_blank"
-    ></mj-image>
-  </mj-hero>
-  <mj-section background-color="#fff" padding="20px 20px">
-    <mj-group>
+<mjml owa="desktop" version="4.3.0">
+  <mj-head>
+    <mj-font href="https://fonts.googleapis.com/css?family=Montserrat" name="Montserrat"></mj-font>
+    <mj-font href="https://fonts.googleapis.com/css?family=Raleway" name="Raleway"></mj-font>
+    <mj-font href="https://fonts.googleapis.com/css?family=Open Sans" name="Open Sans"></mj-font>
+    <mj-preview></mj-preview>
+  </mj-head>
+  <mj-body background-color="#f8f8f8">
+  <mj-wrapper border-bottom="1px solid #eee" padding="0px">
+    <mj-hero
+      mode="fixed-height"
+      height="380px"
+      background-url="{{= STATIC_HOST }}/email_invitation_1.png"
+      background-width="800px"
+      background-height="800px"
+      background-color="#fff"
+      padding="0px"
+    >
+      <mj-image
+        border-radius="22%"
+        padding="24px"
+        width="64px"
+        alt="Joonca"
+        src="{{= STATIC_HOST }}/icon.jpg"
+        href="https://joonca.com"
+        target="_blank"
+      ></mj-image>
+    </mj-hero>
+    <mj-section background-color="#fff" padding="20px 20px">
+      <mj-group>
+        <mj-column>
+          <mj-text
+            align="right"
+            color="#000"
+            font-family="Open Sans, Helvetica, Arial, sans-serif"
+            font-size="24px"
+            line-height="22px"
+            padding="0px"
+          >
+            Bonjour,</mj-text
+          >
+        </mj-column>
+        <mj-column>
+          <mj-image
+            align="left"
+            width="32px"
+            padding="0px 0px 0px 6px"
+            src="{{= STATIC_HOST }}/emoji_waving-hand.png"
+          ></mj-image>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-section background-color="#fff" padding="0px 20px">
       <mj-column>
         <mj-text
-          align="right"
-          color="#000"
+          align="center"
+          color="#797e82"
           font-family="Open Sans, Helvetica, Arial, sans-serif"
-          font-size="24px"
+          font-size="16px"
           line-height="22px"
-          padding="0px"
+          padding="12px 64px"
         >
-          Bonjour,</mj-text
+          <b style="color: #128df8">{{= organizationName }}</b> vous invite à rejoindre Joonca!
+        </mj-text>
+        <mj-text
+          align="center"
+          color="#797e82"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="14px"
+          line-height="22px"
+          padding="12px 64px"
         >
-      </mj-column>
-      <mj-column>
-        <mj-image
-          align="left"
-          width="32px"
-          padding="0px 0px 0px 6px"
-          src="{{= STATIC_HOST }}/emoji_waving-hand.png"
-        ></mj-image>
-      </mj-column>
-    </mj-group>
-  </mj-section>
-  <mj-section background-color="#fff" padding="0px 20px">
-    <mj-column>
-      <mj-text
-        align="center"
-        color="#797e82"
-        font-family="Open Sans, Helvetica, Arial, sans-serif"
-        font-size="16px"
-        line-height="22px"
-        padding="12px 64px"
-      >
-        <b style="color: #128df8">{{= organizationName }}</b> vous invite à rejoindre Joonca!
-      </mj-text>
-      <mj-text
-        align="center"
-        color="#797e82"
-        font-family="Open Sans, Helvetica, Arial, sans-serif"
-        font-size="14px"
-        line-height="22px"
-        padding="12px 64px"
-      >
-        Joonca est une plateforme facilitant la réalisation de mission de courte durée offrant des rémunérations
-        attractives!<br /><br />Pour vous inscrire, téléchargez l'application!
-      </mj-text>
-      <!-- <mj-button
-        background-color="#797e82"
+          Joonca est une plateforme facilitant la réalisation de mission de courte durée offrant des rémunérations
+          attractives!<br /><br />Pour vous inscrire, téléchargez l'application!
+        </mj-text>
+        <!-- <mj-button
+          background-color="#797e82"
+          border-radius="100px"
+          color="#fff"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="14px"
+          font-weight="bold"
+          href="#"
+          inner-padding="16px 32px"
+          padding="12px"
+          >ZMXS</mj-button
+        > -->
+        <mj-text
+          align="center"
+          color="#797e82"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="14px"
+          line-height="22px"
+          padding="12px 64px"
+        >
+          Joonca est disponible sur les plateformes Apple & Android:
+        </mj-text>
+        <!-- <mj-button
+        background-color="#128df8"
         border-radius="100px"
-        color="#fff"
+        color="white"
         font-family="Open Sans, Helvetica, Arial, sans-serif"
         font-size="14px"
-        font-weight="bold"
         href="#"
         inner-padding="16px 32px"
         padding="12px"
-        >ZMXS</mj-button
+        >Go to ((var:product_name))</mj-button
       > -->
-      <mj-text
-        align="center"
-        color="#797e82"
-        font-family="Open Sans, Helvetica, Arial, sans-serif"
-        font-size="14px"
-        line-height="22px"
-        padding="12px 64px"
-      >
-        Joonca est disponible sur les plateformes Apple & Android:
-      </mj-text>
-      <!-- <mj-button
-      background-color="#128df8"
-      border-radius="100px"
-      color="white"
-      font-family="Open Sans, Helvetica, Arial, sans-serif"
-      font-size="14px"
-      href="#"
-      inner-padding="16px 32px"
-      padding="12px"
-      >Go to ((var:product_name))</mj-button
-    > -->
-    </mj-column>
-  </mj-section>
-  <mj-section background-color="#fff" padding="0px 20px 20px">
-    <mj-group>
-      <mj-column>
-        <mj-image
-          width="261px"
-          href="https://apps.apple.com/fr/app/joonca/id1469303961"
-          src="{{= STATIC_HOST }}/fr_app_badge_web_generic.png"
-          target="_blank"
-        ></mj-image>
       </mj-column>
+    </mj-section>
+    <mj-section background-color="#fff" padding="0px 20px 20px">
+      <mj-group>
+        <mj-column>
+          <mj-image
+            width="261px"
+            href="https://apps.apple.com/fr/app/joonca/id1469303961"
+            src="{{= STATIC_HOST }}/fr_app_badge_web_generic.png"
+            target="_blank"
+          ></mj-image>
+        </mj-column>
+        <mj-column>
+          <mj-image
+            width="282px"
+            href="https://play.google.com/store/apps/details?id=com.joonca.JooncaMobile"
+            src="{{= STATIC_HOST }}/fr_play_badge_web_generic.png"
+            target="_blank"
+          ></mj-image>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+  </mj-wrapper>
+
+  <mj-section padding="0px">
       <mj-column>
-        <mj-image
-          width="282px"
-          href="https://play.google.com/store/apps/details?id=com.joonca.JooncaMobile"
-          src="{{= STATIC_HOST }}/fr_play_badge_web_generic.png"
-          target="_blank"
-        ></mj-image>
+        <mj-text
+          align="center"
+          color="#797e82"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="11px"
+          padding="16px 0px"
+        >
+          {{= subject }}<!--&nbsp;|&nbsp;<a
+            target="_blank"
+            rel="noopener noreferrer"
+            href="#"
+          >
+           <span style="color: #797e82; text-decoration: underline">View online version</span></a> -->
+        </mj-text>
       </mj-column>
-    </mj-group>
-  </mj-section>
-</mj-wrapper>
+    </mj-section>
+    <mj-section padding="0px" background-color="#ffffff">
+      <mj-column>
+        <mj-divider border-color="#128df8" border-style="solid" border-width="7px" padding="0px"></mj-divider>
+        <!-- <mj-image
+          border-radius="22%"
+          padding="24px 0px 0px"
+          width="64px"
+          alt="Joonca"
+          src="{{= STATIC_HOST }}/icon.jpg"
+          href="https://joonca.com"
+          target="_blank"
+        ></mj-image> -->
+      </mj-column>
+    </mj-section>
+    {{~ it.body }}
+    <mj-section padding="20px 0px">
+      <mj-column>
+        <mj-text
+          align="center"
+          color="#797e82"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="12px"
+          padding="12px"
+        >
+          <a target="_blank" rel="noopener noreferrer" style="color: #077ee0" href="https://joonca.com/terms"
+            ><span style="color: #077ee0">Conditions d'utilisations</span></a
+          ><span style="color: #797e82">&nbsp; &nbsp;|&nbsp; &nbsp;</span
+          ><a target="_blank" rel="noopener noreferrer" style="color: #797e82" href="https://joonca.com/privacy"
+            ><span style="color: #797e82">Politique de confidentialité</span></a
+          ><span style="color: #797e82">&nbsp; &nbsp;|&nbsp; &nbsp;</span
+          ><a target="_blank" rel="noopener noreferrer" style="color: #797e82" href="https://joonca.com/contact"
+            ><span style="color: #797e82">Nous contacter</span></a
+          >
+        </mj-text>
+        <mj-social border-radius="6px" icon-size="32px" mode="horizontal" padding="6px">
+          <mj-social-element background-color="#077ee0" name="facebook-noshare"></mj-social-element>
+          <mj-social-element background-color="#077ee0" name="twitter-noshare"></mj-social-element>
+          <mj-social-element background-color="#077ee0" name="linkedin-noshare"></mj-social-element>
+        </mj-social>
+        <mj-text
+          align="center"
+          color="#797e82"
+          font-family="Open Sans, Helvetica, Arial, sans-serif"
+          font-size="10px"
+          padding="10px"
+        >
+          Ce mail est destiné à {{= email}}
+          <!-- <a
+            target="_blank"
+            rel="noopener noreferrer"
+            style="color: inherit; text-decoration: none"
+            href="[[UNSUB_LINK_EN]]"
+            >Cliquez <u style="color: #797e82">ici</u> pour vous désinscrire.</a
+          > -->
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
