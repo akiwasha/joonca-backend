@@ -44,7 +44,7 @@ export const EXPRESS_TRUST_PROXY = ['loopback', 'linklocal', 'uniquelocal'];
 
 const EXPRESS_CORS_ORIGINS = {
   test: [/localhost/, '127.0.0.1'],
-  development: [/localhost/, '127.0.0.1'],
+  development: [/localhost/, '127.0.0.1', 'http://127.0.0.1:9000'],
   staging: [/localhost/, '127.0.0.1', /(app\.|admin\.|)?beta\.joonca\.com$/],
   production: [/(app\.|admin\.|)?joonca\.com$/]
 };
