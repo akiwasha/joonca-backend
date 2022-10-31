@@ -133,12 +133,16 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
       return updatedProfile;
     },
     inviteWorkers: async (invites: WorkerInvite[], user: User) => {
+      log.info(`User with id=${chalkString(user._sid)} is inviting workers to join Joonca`);
       for (const invite of invites) {
-        await notificationsQueue.add('sendNewWorkerInvite', {
-          invite,
-          clientId: user.client?._id,
-          organizationId: user.client?.organization
-        });
+        const emailAlreadyBelongsToACurrentWorker = await userModel.findOne({email: invite.email});
+        if (!emailAlreadyBelongsToACurrentWorker) {
+          await notificationsQueue.add('sendNewWorkerInvite', {
+            invite,
+            clientId: user.client?._id,
+            organizationId: user.client?.organization
+          });
+        }
       }
       return {ok: 1};
     }
