@@ -1,0 +1,24 @@
+import type {User, UserRole} from '../';
+import type {DateLike, ForeignRef} from '../../utils';
+
+export type InvitationWorkerStatus = 'pending' | 'accepted' | 'declined';
+export type InvitationClientStatus = 'sent' | 'accepted' | 'declined';
+export type InvitationStatus = InvitationWorkerStatus | InvitationClientStatus;
+
+export type InvitationStatusHistoryItem = {
+  status: InvitationStatus;
+  role: UserRole;
+  date: DateLike;
+  user: ForeignRef<User>;
+};
+
+export type InvitationStatusPluginProps = {
+  status?: InvitationStatus;
+  statusDate?: Date;
+  statusRole?: UserRole;
+  clientStatus?: InvitationClientStatus;
+  clientStatusDate?: DateLike;
+  workerStatus?: InvitationWorkerStatus;
+  workerStatusDate?: DateLike;
+  statusHistory?: InvitationStatusHistoryItem[];
+};
