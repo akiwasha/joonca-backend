@@ -1,5 +1,5 @@
 import {notificationsQueue} from '@joonca/bridge-notifications';
-import {Client, Optional, User} from '@joonca/typings';
+import {Client, Invitation, Optional, User} from '@joonca/typings';
 import {FilterQuery, Model, OptionalId, Populated, Projection, Vacated} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -26,6 +26,7 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
   const Client = model;
   const clientModel = model.otherModel<Client>('Client');
   const userModel = model.otherModel<User>('User');
+  const invitationModel = model.otherModel<Invitation>('Invitation');
 
   // Hook to unbind client from user on deletion
   model.pre('deleteOne', async (_operation, filter) => {
@@ -135,8 +136,11 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
     inviteWorkers: async (invites: WorkerInvite[], user: User) => {
       log.info(`User with id=${chalkString(user._sid)} is inviting workers to join Joonca`);
       for (const invite of invites) {
-        const emailAlreadyBelongsToACurrentWorker = await userModel.findOne({email: invite.email});
-        if (!emailAlreadyBelongsToACurrentWorker) {
+        const existingUser = await userModel.findOne({email: invite.email});
+        if (existingUser) {
+          invitationModel.clientInvitesExistingUser(user, existingUser);
+        } else {
+          invitationModel.clientInvitesProspectUser(user, invite.email);
           await notificationsQueue.add('sendNewWorkerInvite', {
             invite,
             clientId: user.client?._id,
