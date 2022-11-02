@@ -2,7 +2,7 @@ import type {User, UserRole} from '../';
 import type {DateLike, ForeignRef} from '../../utils';
 
 export type InvitationWorkerStatus = 'pending' | 'accepted' | 'declined';
-export type InvitationClientStatus = 'sent' | 'accepted' | 'declined';
+export type InvitationClientStatus = 'sent' | 'acceptedByWorker' | 'declinedByWorker';
 export type InvitationStatus = InvitationWorkerStatus | InvitationClientStatus;
 
 export type InvitationStatusHistoryItem = {

@@ -136,7 +136,7 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
     inviteWorkers: async (invites: WorkerInvite[], user: User) => {
       log.info(`User with id=${chalkString(user._sid)} is inviting workers to join Joonca`);
       for (const invite of invites) {
-        const existingUser = await userModel.findOne({email: invite.email});
+        const existingUser = await userModel.findOne({email: invite.email, role: 'worker'});
         if (existingUser) {
           invitationModel.clientInvitesExistingUser(user, existingUser);
         } else {

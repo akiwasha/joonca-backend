@@ -17,9 +17,9 @@ const INVITATION_WORKER_STATUS_ENUM: Array<InvitationWorkerStatus> = [
 ];
 
 const INVITATION_CLIENT_STATUS_ENUM: Array<InvitationClientStatus> = [
-  'sent' // invitation envoyée au worker
-  // 'accepted', // invitation acceptée par le worker
-  // 'declined' /// invitation déclinée par le worker
+  'sent', // invitation envoyée au worker
+  'acceptedByWorker', // invitation acceptée par le worker
+  'declinedByWorker' /// invitation déclinée par le worker
 ];
 
 const INVITATION_STATUS_ENUM: Array<InvitationStatus> = [
@@ -73,12 +73,21 @@ export const invitationStatusPlugin = (model: Model<Invitation>): void => {
 
   // Insertion virtuals
   model.pre('insert', async (_operation, document) => {
-    const {status = INVITATION_DEFAULT_STATUS, statusRole = 'client', statusDate = new Date(), user, email} = document;
+    const {
+      status = INVITATION_DEFAULT_STATUS,
+      statusRole = 'client',
+      statusDate = new Date(),
+      user,
+      email,
+      createdBy
+    } = document;
     if (!document.statusHistory || !document.statusHistory.length) {
       if (user) {
         document.statusHistory = [{status, date: statusDate, user, email, role: statusRole}];
+        document.createdBy = createdBy;
       } else {
         document.statusHistory = [{status, date: statusDate, email, role: statusRole}];
+        document.createdBy = createdBy;
       }
     }
   });
@@ -121,7 +130,7 @@ export const invitationStatusPlugin = (model: Model<Invitation>): void => {
     if (update.$set?.clientStatus) {
       const doc = await model.findOne(_filter, {projection: {clientStatus: 1}});
       if (doc?.status === update.$set.clientStatus) {
-        logger.warn(`Ignoring identical application clientStatus update=${chalkString(doc?.clientStatus)}`);
+        logger.warn(`Ignoring identical invitation clientStatus update=${chalkString(doc?.clientStatus)}`);
         return;
       }
       setUpdateStatus(update);
@@ -129,7 +138,7 @@ export const invitationStatusPlugin = (model: Model<Invitation>): void => {
     if (update.$set?.workerStatus) {
       const doc = await model.findOne(_filter, {projection: {workerStatus: 1}});
       if (doc?.status === update.$set.workerStatus) {
-        logger.warn(`Ignoring identical application workerStatus update=${chalkString(doc?.workerStatus)}`);
+        logger.warn(`Ignoring identical invitation workerStatus update=${chalkString(doc?.workerStatus)}`);
         return;
       }
       setUpdateStatus(update);
