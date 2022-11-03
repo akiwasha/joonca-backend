@@ -270,9 +270,9 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       assert(workerSid, 'Missing required `workerSid`');
       const {_id: userId, username} = user;
       log.info(
-        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
-          workerSid
-        )}`
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is unblocking worker=${chalkString(workerSid)}`
       );
       const {organization: organizationId} = user.client;
       assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
@@ -291,7 +291,7 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       assert(workerSid, 'Missing required `workerSid`');
       const {_id: userId, username} = user;
       log.info(
-        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is favoring worker=${chalkString(
           workerSid
         )}`
       );
@@ -312,9 +312,9 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       assert(workerSid, 'Missing required `workerSid`');
       const {_id: userId, username} = user;
       log.info(
-        `User with id=${chalkString(userId)} (user.username=${chalkString(username)}) is blocking worker=${chalkString(
-          workerSid
-        )}`
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is unfavoring worker=${chalkString(workerSid)}`
       );
       const {organization: organizationId} = user.client;
       assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
