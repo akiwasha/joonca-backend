@@ -169,7 +169,7 @@ router.get(
     console.log({applicationWorkerIds});
     const filteredInvitations = invitations.filter((invitation) => {
       if (invitation.worker) {
-        return !applicationWorkerIds.includes(invitation.worker.toString());
+        return !applicationWorkerIds.includes(invitation.worker._id.toString());
       }
       return invitation;
     });
@@ -178,15 +178,15 @@ router.get(
       if (item.worker) {
         return {
           _id: item._id,
-          _sid: 'workerSid',
-          gender: 'worker gender',
-          nationality: 'worker nationality',
+          _sid: item.worker._sid,
+          gender: item.worker.gender,
+          nationality: item.worker.nationality,
           user: {
-            phoneNumber: 'user phone Number',
-            isBlocked: false,
-            firstName: 'user firstName',
-            lastName: 'user lastName',
-            avatar: 'user avatar'
+            phoneNumber: item.user.phoneNumber,
+            isBlocked: item.user.isBlocked,
+            firstName: item.user.firstName,
+            lastName: item.user.lastName,
+            avatar: item.user.avatar
           },
           createdAt: item.createdAt
         };
