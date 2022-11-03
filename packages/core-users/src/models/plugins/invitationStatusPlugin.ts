@@ -73,22 +73,10 @@ export const invitationStatusPlugin = (model: Model<Invitation>): void => {
 
   // Insertion virtuals
   model.pre('insert', async (_operation, document) => {
-    const {
-      status = INVITATION_DEFAULT_STATUS,
-      statusRole = 'client',
-      statusDate = new Date(),
-      user,
-      email,
-      createdBy
-    } = document;
+    const {status = INVITATION_DEFAULT_STATUS, statusRole = 'client', statusDate = new Date(), createdBy} = document;
     if (!document.statusHistory || !document.statusHistory.length) {
-      if (user) {
-        document.statusHistory = [{status, date: statusDate, user, email, role: statusRole}];
-        document.createdBy = createdBy;
-      } else {
-        document.statusHistory = [{status, date: statusDate, email, role: statusRole}];
-        document.createdBy = createdBy;
-      }
+      document.statusHistory = [{status, date: statusDate, user: createdBy, role: statusRole}];
+      document.createdBy = createdBy;
     }
   });
 

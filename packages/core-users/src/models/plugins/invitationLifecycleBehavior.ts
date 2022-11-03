@@ -1,4 +1,4 @@
-import {Invitation, InvitationClientStatus, InvitationWorkerStatus, User} from '@joonca/typings';
+import {Invitation, InvitationClientStatus, InvitationWorkerStatus, User, Worker} from '@joonca/typings';
 import {FilterQuery, Model, Populated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -9,11 +9,13 @@ const INVITATION_QUERY_PROJECTION = {
   _sid: 1,
   organization: 1,
   email: 1,
-  user: 1
+  user: 1,
+  worker: 1
 };
 
 export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
   const invitationModel = model;
+  const workerModel = model.otherModel<Worker>('Worker');
 
   const validateInvitation = (invitation: Populated<Invitation> | null): void => {
     // Missing?
@@ -57,7 +59,7 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
     //@NOTE A client is sending a new invitation to an existing user
     clientInvitesExistingUser: async (client: Populated<User>, invitedUser: WithId<User>) => {
       assert(invitedUser, 'Missing required `invitedUser`');
-      const {_id: userId, email} = invitedUser;
+      const {_id: userId, email, worker: workerId} = invitedUser;
       assert(client, 'Missing required `client`');
       const {_id: clientId} = client;
       const {organization: organizationId} = client.client;
@@ -67,13 +69,18 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
         )} is inviting user with id=${chalkString(userId)} to join his Favorite Jobers list`
       );
 
+      const {_sid: workerSid} = await workerModel.findById(workerId);
       const {ops} = await invitationModel.insertOne({
         organization: organizationId,
         email,
         user: userId,
+        worker: workerId,
         createdBy: clientId
       });
       console.log({ops});
+
+      //@NOTE Add the invited worker to the client's favorite jobers
+      workerModel.clientFavor(workerSid, client);
     },
     //@NOTE A client is sending a new invitation to a prospective user (ie with no Joonca account)
     clientInvitesProspectUser: async (client: Populated<User>, prospectUserEmail: string) => {
@@ -86,7 +93,11 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
           organizationId
         )} is inviting prospect user with email=${chalkString(prospectUserEmail)} to join his Favorite Jobers list`
       );
-      const {ops} = await invitationModel.insertOne({organization: organizationId, email: prospectUserEmail});
+      const {ops} = await invitationModel.insertOne({
+        organization: organizationId,
+        email: prospectUserEmail,
+        createdBy: clientId
+      });
       console.log({ops});
     },
     // @NOTE Joonca worker accepts the client's invitation

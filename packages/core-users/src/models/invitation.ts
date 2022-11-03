@@ -5,6 +5,7 @@ import {defaultPlugins, invitationLifecycleBehavior, invitationStatusPlugin} fro
 const schema: Schema<Invitation> = {
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: false},
+  worker: {bsonType: 'objectId', ref: 'Worker', required: false},
   email: {bsonType: 'string', required: false}
 };
 
