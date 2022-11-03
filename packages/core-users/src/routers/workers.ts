@@ -92,6 +92,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
+    const Invitation = db.model('Invitation');
     const {organization: organizationId} = req.user!.client;
     const {sort, limit, filter, projection, population} = req.query;
     const workerProjection = projection
@@ -161,7 +162,54 @@ router.get(
         }
       }
     ]);
-    res.json(applications);
+    //@TODO push the invitations in the response (only those not related to any workers present in applications)
+    const invitations = await Invitation.find({organization: organizationId});
+    // Remove invitations linked to workers already in applications list
+    const applicationWorkerIds = applications.map((app) => app._id.toString());
+    console.log({applicationWorkerIds});
+    const filteredInvitations = invitations.filter((invitation) => {
+      if (invitation.worker) {
+        return !applicationWorkerIds.includes(invitation.worker.toString());
+      }
+      return invitation;
+    });
+    console.log({filteredInvitations});
+    const formattedInvitations = filteredInvitations.map((item) => {
+      if (item.worker) {
+        return {
+          _id: item._id,
+          _sid: 'workerSid',
+          gender: 'worker gender',
+          nationality: 'worker nationality',
+          user: {
+            phoneNumber: 'user phone Number',
+            isBlocked: false,
+            firstName: 'user firstName',
+            lastName: 'user lastName',
+            avatar: 'user avatar'
+          },
+          createdAt: item.createdAt
+        };
+      } else {
+        return {
+          _id: item._id,
+          _sid: item._id,
+          gender: 'unknown',
+          nationality: '',
+          user: {
+            phoneNumber: '',
+            isBlocked: false,
+            firstName: item.email,
+            lastName: '',
+            avatar: ''
+          },
+          createdAt: item.createdAt
+        };
+      }
+    });
+    const combinedResult = [...applications, ...formattedInvitations];
+    res.json(combinedResult);
+    // const one =  [ 63512af767dcc6e13080e709, 6336cc45d22f69d9fa3cae89 ]
   })
 );
 
