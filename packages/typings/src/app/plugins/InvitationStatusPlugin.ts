@@ -10,7 +10,6 @@ export type InvitationStatusHistoryItem = {
   role: UserRole;
   date: DateLike;
   user: ForeignRef<User>;
-  worker: ForeignRef<Worker>;
 };
 
 export type InvitationStatusPluginProps = {
