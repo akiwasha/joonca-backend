@@ -9,7 +9,7 @@ import createResource from '@mongozest/resource';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
-import {has, mapValues, keyBy, omit, create, pick, isEmpty} from 'lodash';
+import {has, mapValues, keyBy, omit, pick} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
 import {defaultPlugins, getClientWorkerStatsFacet, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
@@ -102,10 +102,7 @@ router.get(
     const workerUserPopulation = population
       ? pick(JSON.parse(population).user, Object.keys(CLIENT_WORKER_USER_PROJECTION))
       : CLIENT_WORKER_USER_PROJECTION;
-    // const applications = await Application.find(
-    //   {worker: workerId},
-    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
-    // );
+
     const applications = await Application.aggregate([
       {
         $match: {organization: organizationId}
@@ -162,22 +159,22 @@ router.get(
         }
       }
     ]);
-    //@TODO push the invitations in the response (only those not related to any workers present in applications)
+    //**Add the invitations data in the response (only those not related to any workers present in applications)**
+    //@TODO refactor into aggregation to get gender, nationality, phoneNumber, isBlocked, firstName, lastName, avatar
     const invitations = await Invitation.find({organization: organizationId});
-    // Remove invitations linked to workers already in applications list
+    //get the worker ids present in the applications list
     const applicationWorkerIds = applications.map((app) => app._id.toString());
-    console.log({applicationWorkerIds});
+    // Remove invitations linked to workers already in applications list
     const filteredInvitations = invitations.filter((invitation) => {
       if (invitation.worker) {
         return !applicationWorkerIds.includes(invitation.worker._id.toString());
       }
       return invitation;
     });
-    console.log({filteredInvitations});
     const formattedInvitations = filteredInvitations.map((item) => {
       if (item.worker) {
         return {
-          _id: item._id,
+          _id: item.worker._id,
           _sid: item.worker._sid,
           gender: item.worker.gender,
           nationality: item.worker.nationality,
@@ -209,7 +206,6 @@ router.get(
     });
     const combinedResult = [...applications, ...formattedInvitations];
     res.json(combinedResult);
-    // const one =  [ 63512af767dcc6e13080e709, 6336cc45d22f69d9fa3cae89 ]
   })
 );
 
@@ -220,11 +216,9 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
+    const Invitation = db.model('Invitation');
     const {organization: organizationId} = req.user!.client;
-    // const applications = await Application.find(
-    //   {worker: workerId},
-    //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
-    // );
+
     const results = await Application.aggregate([
       {
         $match: {organization: organizationId}
@@ -274,9 +268,76 @@ router.get(
       };
       return soFar;
     }, {});
-    res.json(sanitizedStats);
-    // .res
-    //   .json());
+
+    //** Adding the sanitizedInvitedWorkersStats workers stats IF they are not already in sanitizedStats **
+    const invitations = await Invitation.aggregate([
+      {
+        $match: {
+          organization: organizationId
+        }
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: 'worker._id',
+          foreignField: '_id',
+          as: 'workers'
+        }
+      },
+      {
+        $unwind: {
+          path: '$workers',
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $project: {
+          _id: 1,
+          _sid: 1,
+          organization: 1,
+          email: 1,
+          user: 1,
+          worker: 1,
+          createdBy: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          status: 1,
+          statusDate: 1,
+          workerStatus: 1,
+          clientStatus: 1,
+          'workers.whitelistedOrganizations': 1,
+          'workers.blacklistedOrganizations': 1
+        }
+      }
+    ]);
+    //get the worker ids present in the applications list
+    const applicationWorkerIds = Object.keys(sanitizedStats);
+    //filter existing workers stats and raw email invites (ie users with no joonca accounts)
+    const filteredInvitations = invitations.filter((invitation) => {
+      if (invitation.worker) {
+        return !applicationWorkerIds.includes(invitation.worker._id.toString());
+      }
+    });
+    //format invitedWorkersStats according to sanitizedStats format
+    const invitedWorkers = keyBy(filteredInvitations, 'worker._id');
+
+    const sanitizedInvitedWorkersStats = Object.keys(invitedWorkers).reduce<Record<string, unknown>>((soFar, id) => {
+      const blacklistedOrganizations = invitedWorkers[id].workers.blacklistedOrganizations?.map((org: ObjectId) =>
+        org.toString()
+      );
+      const whitelistedOrganizations = invitedWorkers[id].workers.whitelistedOrganizations?.map((org: ObjectId) =>
+        org.toString()
+      );
+      soFar[id] = {
+        _sid: invitedWorkers[id].worker._sid,
+        isBlacklisted: blacklistedOrganizations?.includes(organizationId.toString()) ? true : false,
+        isWhitelisted: whitelistedOrganizations?.includes(organizationId.toString()) ? true : false
+      };
+      return soFar;
+    }, {});
+
+    const combinedResult = {...sanitizedStats, ...sanitizedInvitedWorkersStats};
+    res.json(combinedResult);
   })
 );
 
