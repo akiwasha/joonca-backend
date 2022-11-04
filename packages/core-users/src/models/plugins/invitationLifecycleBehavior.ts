@@ -59,17 +59,7 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
     //@NOTE A client is sending a new invitation to an existing user
     clientInvitesExistingUser: async (client: Populated<User>, invitedUser: WithId<User>) => {
       assert(invitedUser, 'Missing required `invitedUser`');
-      const {
-        _id: userId,
-        _sid: userSid,
-        firstName: userFirstName,
-        lastName: userLastName,
-        email,
-        phoneNumber: userPhoneNumber,
-        isBlocked: userIsBlocked = false,
-        avatar: userAvatar,
-        worker: workerId
-      } = invitedUser;
+      const {_id: userId, email, worker: workerId} = invitedUser;
       assert(client, 'Missing required `client`');
       const {_id: clientId} = client;
       const {organization: organizationId} = client.client;
@@ -79,35 +69,17 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
         )} is inviting user with id=${chalkString(userId)} to join his Favorite Jobers list`
       );
 
-      const {
-        _sid: workerSid,
-        gender: workerGender = 'male',
-        nationality: workerNationality = 'fr'
-      } = await workerModel.findById(workerId);
-
       const {ops} = await invitationModel.insertOne({
         organization: organizationId,
+        user: userId,
+        worker: workerId,
         email,
-        user: {
-          _id: userId,
-          _sid: userSid,
-          firstName: userFirstName,
-          lastName: userLastName,
-          phoneNumber: userPhoneNumber,
-          isBlocked: userIsBlocked,
-          avatar: userAvatar
-        },
-        worker: {
-          _id: workerId,
-          _sid: workerSid,
-          gender: workerGender,
-          nationality: workerNationality
-        },
         createdBy: clientId
       });
       console.log({ops});
 
       //@NOTE Add the invited worker to the client's favorite jobers
+      const {_sid: workerSid} = await workerModel.findById(workerId);
       workerModel.clientFavor(workerSid, client);
     },
     //@NOTE A client is sending a new invitation to a prospective user (ie with no Joonca account)
