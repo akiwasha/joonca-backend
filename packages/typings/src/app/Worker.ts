@@ -1,5 +1,7 @@
-import type {Document, DateLike, FileRef} from '../utils';
+import type {Document, DateLike, FileRef, ForeignRef} from '../utils';
 import type {Place} from '../utils';
+import {Organization} from './Organization';
+import {User} from './User';
 
 export type LanguageLevel = 'A1' | 'A2' | 'B1' | 'C1' | 'C2';
 export type LanguageLevels = Record<string, LanguageLevel>;
@@ -50,15 +52,27 @@ export type WorkerBankAccount = {
 };
 
 export type Worker = Document & {
+  user: ForeignRef<User>;
+  birthDate?: DateLike;
   nationality: string;
   gender: 'male' | 'female';
-  birthDate?: DateLike;
-  homePlace?: Place;
   experiences?: WorkerExperience[];
   certificates?: WorkerCertificate[];
   licenses?: WorkerLicenses;
   languages?: LanguageLevels;
+  // qualities: Quality[];
+  // availableSlots;
+  // availableRegions;
+  bankAccount?: WorkerBankAccount;
+  homePlace?: Place;
+  // legalStatus;
   legalEntity?: WorkerLegalEntity;
   legalIdentity?: WorkerLegalIdentity;
-  bankAccount?: WorkerBankAccount;
+  hasAcceptedTerms?: boolean;
+  hasAcceptedTermsAt?: DateLike;
+  hasAcceptedPrivacy?: boolean;
+  hasAcceptedPrivacyAt?: DateLike;
+  blacklistedOrganizations?: ForeignRef<Organization>[];
+  whitelistedOrganizations?: ForeignRef<Organization>[];
+  // providers;
 };
