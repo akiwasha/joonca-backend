@@ -248,10 +248,10 @@ router.get(
         };
       } else {
         return {
-          _id: item._id,
-          _sid: item._sid,
+          _id: item._id + 'pending-invitation',
+          _sid: item._sid + 'pending-invitation',
           gender: 'unknown',
-          nationality: '',
+          nationality: 'unknown',
           user: {
             phoneNumber: '',
             isBlocked: false,
