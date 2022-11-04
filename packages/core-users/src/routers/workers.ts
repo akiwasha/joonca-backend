@@ -161,36 +161,95 @@ router.get(
     ]);
     //**Add the invitations data in the response (only those not related to any workers present in applications)**
     //@TODO refactor into aggregation to get gender, nationality, phoneNumber, isBlocked, firstName, lastName, avatar
-    const invitations = await Invitation.find({organization: organizationId});
+    const invitations = await Invitation.aggregate([
+      {
+        $match: {organization: organizationId}
+      },
+      {
+        $lookup: {
+          from: 'workers',
+          localField: 'worker',
+          foreignField: '_id',
+          as: 'workerData'
+        }
+      },
+      {
+        $unwind: {
+          path: '$workerData',
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $lookup: {
+          from: 'users',
+          localField: 'user',
+          foreignField: '_id',
+          as: 'userData'
+        }
+      },
+      {
+        $unwind: {
+          path: '$userData',
+          preserveNullAndEmptyArrays: true
+        }
+      },
+      {
+        $project: {
+          _id: 1,
+          _sid: 1,
+          organization: 1,
+          email: 1,
+          user: 1,
+          worker: 1,
+          createdBy: 1,
+          createdAt: 1,
+          updatedAt: 1,
+          status: 1,
+          statusDate: 1,
+          workerStatus: 1,
+          clientStatus: 1,
+          'workerData._sid': 1,
+          'workerData.gender': 1,
+          'workerData.nationality': 1,
+          'userData.phoneNumber': 1,
+          'userData.isBlocked': 1,
+          'userData.firstName': 1,
+          'userData.lastName': 1,
+          'userData.avatar': 1
+        }
+      }
+    ]);
+    // const invitations = await Invitation.find({organization: organizationId});
+    console.log({invitations});
     //get the worker ids present in the applications list
     const applicationWorkerIds = applications.map((app) => app._id.toString());
     // Remove invitations linked to workers already in applications list
     const filteredInvitations = invitations.filter((invitation) => {
       if (invitation.worker) {
-        return !applicationWorkerIds.includes(invitation.worker._id.toString());
+        return !applicationWorkerIds.includes(invitation.worker.toString());
       }
       return invitation;
     });
     const formattedInvitations = filteredInvitations.map((item) => {
       if (item.worker) {
         return {
-          _id: item.worker._id,
-          _sid: item.worker._sid,
-          gender: item.worker.gender,
-          nationality: item.worker.nationality,
+          _id: item.worker,
+          _sid: item.workerData._sid,
+          gender: item.workerData.gender,
+          nationality: item.workerData.nationality,
           user: {
-            phoneNumber: item.user.phoneNumber,
-            isBlocked: item.user.isBlocked,
-            firstName: item.user.firstName,
-            lastName: item.user.lastName,
-            avatar: item.user.avatar
+            phoneNumber: item.userData.phoneNumber,
+            isBlocked: item.userData.isBlocked,
+            firstName: item.userData.firstName,
+            lastName: item.userData.lastName,
+            avatar: item.userData.avatar
           },
           createdAt: item.createdAt
         };
       } else {
         return {
           _id: item._id,
-          _sid: item._id,
+          _sid: item._sid,
           gender: 'unknown',
           nationality: '',
           user: {
@@ -279,14 +338,14 @@ router.get(
       {
         $lookup: {
           from: 'workers',
-          localField: 'worker._id',
+          localField: 'worker',
           foreignField: '_id',
-          as: 'workers'
+          as: 'workerData'
         }
       },
       {
         $unwind: {
-          path: '$workers',
+          path: '$workerData',
           preserveNullAndEmptyArrays: true
         }
       },
@@ -305,8 +364,9 @@ router.get(
           statusDate: 1,
           workerStatus: 1,
           clientStatus: 1,
-          'workers.whitelistedOrganizations': 1,
-          'workers.blacklistedOrganizations': 1
+          'workerData._sid': 1,
+          'workerData.whitelistedOrganizations': 1,
+          'workerData.blacklistedOrganizations': 1
         }
       }
     ]);
@@ -315,21 +375,21 @@ router.get(
     //filter existing workers stats and raw email invites (ie users with no joonca accounts)
     const filteredInvitations = invitations.filter((invitation) => {
       if (invitation.worker) {
-        return !applicationWorkerIds.includes(invitation.worker._id.toString());
+        return !applicationWorkerIds.includes(invitation.worker.toString());
       }
     });
     //format invitedWorkersStats according to sanitizedStats format
-    const invitedWorkers = keyBy(filteredInvitations, 'worker._id');
+    const invitedWorkers = keyBy(filteredInvitations, 'worker');
 
     const sanitizedInvitedWorkersStats = Object.keys(invitedWorkers).reduce<Record<string, unknown>>((soFar, id) => {
-      const blacklistedOrganizations = invitedWorkers[id].workers.blacklistedOrganizations?.map((org: ObjectId) =>
+      const blacklistedOrganizations = invitedWorkers[id].workerData.blacklistedOrganizations?.map((org: ObjectId) =>
         org.toString()
       );
-      const whitelistedOrganizations = invitedWorkers[id].workers.whitelistedOrganizations?.map((org: ObjectId) =>
+      const whitelistedOrganizations = invitedWorkers[id].workerData.whitelistedOrganizations?.map((org: ObjectId) =>
         org.toString()
       );
       soFar[id] = {
-        _sid: invitedWorkers[id].worker._sid,
+        _sid: invitedWorkers[id].workerData._sid,
         isBlacklisted: blacklistedOrganizations?.includes(organizationId.toString()) ? true : false,
         isWhitelisted: whitelistedOrganizations?.includes(organizationId.toString()) ? true : false
       };
