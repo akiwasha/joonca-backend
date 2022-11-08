@@ -211,6 +211,7 @@ router.get(
           'workerData._sid': 1,
           'workerData.gender': 1,
           'workerData.nationality': 1,
+          'workerData.homePlace': 1,
           'userData.phoneNumber': 1,
           'userData.isBlocked': 1,
           'userData.firstName': 1,
@@ -220,7 +221,6 @@ router.get(
       }
     ]);
     // const invitations = await Invitation.find({organization: organizationId});
-    console.log({invitations});
     //get the worker ids present in the applications list
     const applicationWorkerIds = applications.map((app) => app._id.toString());
     // Remove invitations linked to workers already in applications list
@@ -237,6 +237,7 @@ router.get(
           _sid: item.workerData._sid,
           gender: item.workerData.gender,
           nationality: item.workerData.nationality,
+          homePlace: item.workerData.homePlace,
           user: {
             phoneNumber: item.userData.phoneNumber,
             isBlocked: item.userData.isBlocked,
