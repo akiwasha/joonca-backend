@@ -144,7 +144,7 @@
           Facture établie au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text
         >
         <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >Marque commerciale de Barberine, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIRET 448917591</mj-text
+          >Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text
         >
       </mj-column>
     </mj-section>
