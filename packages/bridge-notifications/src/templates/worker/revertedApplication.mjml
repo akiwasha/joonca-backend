@@ -52,35 +52,6 @@
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://missions" width="300px">Postuler à d'autres missions</mj-button>
         </mj-column>
       </mj-section>
-
-      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px" padding-top="0">
-        <mj-column width="100%">
-          <mj-divider border-color="#DFE3E8" border-width="1px"></mj-divider>
-        </mj-column>
-      </mj-section>
-
-      <mj-section background-color="#ffffff" padding="0 15px 0 15px">
-        <mj-column width="100%">
-          <mj-text color="#212b35" font-weight="bold" font-size="20px" padding-bottom="0px">Venez nous voir!</mj-text>
-          <mj-text color="#637381" font-size="16px">Nos équipes se feront un plaisir de vous rencontrer.</mj-text>
-        </mj-column>
-      </mj-section>
-      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
-        <mj-column width="50%">
-          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Addresse<e/mj-text> <mj-text color="#637381" font-size="14px" padding-top="0">Joonca
-              <br /> 60 Avenue du Centre <br /> 78180 Montigny le Bretonneux</mj-text>
-        </mj-column>
-        <mj-column width="50%">
-          <mj-text color="#212b35" font-size="12px" text-transform="uppercase" font-weight="bold" padding-bottom="0px">Heures d'ouvertures</mj-text>
-          <mj-text color="#637381" font-size="14px" padding-top="0">Mardi: de 10h à 12h et 14h à 16h
-            <br /> Jeudi: de 14h à 16h</mj-text>
-        </mj-column>
-      </mj-section>
-      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
-        <mj-column width="100%">
-          <mj-image src="https://joonca.com/images/maps/map@0.5x.jpg" alt=""></mj-image>
-        </mj-column>
-      </mj-section>
     </mj-wrapper>
     <mj-wrapper full-width="full-width">
       <mj-section>
