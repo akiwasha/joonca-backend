@@ -37,7 +37,7 @@ router.get(
     // );
     const applications = await Application.aggregate([
       {
-        $match: {worker: workerId, isArchivedByWorker: false}
+        $match: {worker: workerId, isArchivedByWorker: false, enrollment: undefined}
       },
       {$sort: {createdAt: -1}},
       {
