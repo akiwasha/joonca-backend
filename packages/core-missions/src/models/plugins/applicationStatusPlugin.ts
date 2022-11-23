@@ -2,6 +2,7 @@
 import {
   Application,
   ApplicationClientStatus,
+  ApplicationSharedStatus,
   ApplicationStatus,
   ApplicationStatusHistoryItem,
   ApplicationStatusPluginProps,
@@ -11,10 +12,12 @@ import {JsonSchema, JsonSchemaProperties, Model, WriteableUpdateQuery} from '@mo
 import assert from 'assert';
 import logger, {chalkString} from 'src/utils/logger';
 
+const APPLICATION_SHARED_STATUS_ENUM: Array<ApplicationSharedStatus> = [
+  'withdrawn' // candidature retirée (eg. avant de confirmation de présence)
+];
 const APPLICATION_WORKER_STATUS_ENUM: Array<ApplicationWorkerStatus> = [
   'applying', // candidature créée
   // 'acknowledged', // prise en compte de la réponse du client
-  'withdrawn', // candidature retirée (eg. avant de confirmation de présence)
   'confirmed' // présence confirmée, création d'un enrollment (inscription)
 ];
 const APPLICATION_CLIENT_STATUS_ENUM: Array<ApplicationClientStatus> = [
@@ -27,9 +30,11 @@ const APPLICATION_CLIENT_STATUS_ENUM: Array<ApplicationClientStatus> = [
   'cancelled', // candidature annulée suite à l'annulation de la mission
   'terminated' // candidature annulée suite à la clôture automatique de la mission
 ];
+
 const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
   ...APPLICATION_WORKER_STATUS_ENUM,
-  ...APPLICATION_CLIENT_STATUS_ENUM
+  ...APPLICATION_CLIENT_STATUS_ENUM,
+  ...APPLICATION_SHARED_STATUS_ENUM
 ];
 
 export const APPLICATION_WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
@@ -59,7 +64,7 @@ const schemaProps: JsonSchemaProperties<ApplicationStatusPluginProps> = {
   workerStatus: {
     bsonType: 'string',
     required: true,
-    enum: APPLICATION_WORKER_STATUS_ENUM,
+    enum: APPLICATION_WORKER_STATUS_ENUM.concat(APPLICATION_SHARED_STATUS_ENUM),
     default: APPLICATION_WORKER_DEFAULT_STATUS
   },
   workerStatusDate: {bsonType: 'date', required: true, default: () => new Date()},
@@ -67,7 +72,7 @@ const schemaProps: JsonSchemaProperties<ApplicationStatusPluginProps> = {
   clientStatus: {
     bsonType: 'string',
     required: true,
-    enum: APPLICATION_CLIENT_STATUS_ENUM,
+    enum: APPLICATION_CLIENT_STATUS_ENUM.concat(APPLICATION_SHARED_STATUS_ENUM),
     default: APPLICATION_CLIENT_DEFAULT_STATUS
   },
   clientStatusDate: {bsonType: 'date', required: true, default: () => new Date()},
@@ -83,6 +88,9 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
     assert(APPLICATION_STATUS_ENUM.includes(status), `Unexpected application status="${status}"`);
     switch (status) {
       case 'rejected':
+      case 'withdrawn': {
+        return {isClosed: true};
+      }
       case 'cancelled':
       case 'terminated': {
         return {isClosed: true};
@@ -95,7 +103,9 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
 
   const getVirtualsForWorkerStatus = (status: ApplicationWorkerStatus) => {
     switch (status) {
-      case 'withdrawn':
+      case 'withdrawn': {
+        return {isClosed: true};
+      }
       case 'confirmed':
       case 'terminated': {
         return {isClosed: true};

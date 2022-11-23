@@ -171,7 +171,7 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
           $set: {
             workerStatus: 'withdrawn',
             workerStatusDate: date,
-            clientStatus: 'terminated',
+            clientStatus: 'withdrawn',
             clientStatusDate: date,
             updatedBy: userId
           }

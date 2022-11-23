@@ -1,7 +1,8 @@
 import type {User, UserRole} from '../';
 import type {DateLike, ForeignRef} from '../../utils';
 
-export type ApplicationWorkerStatus = 'applying' | 'pending' | 'withdrawn' | 'confirmed' | 'terminated';
+export type ApplicationSharedStatus = 'withdrawn';
+export type ApplicationWorkerStatus = 'applying' | 'pending' | 'confirmed' | 'terminated' | ApplicationSharedStatus;
 export type ApplicationClientStatus =
   | 'pending'
   | 'accepted'
@@ -9,7 +10,8 @@ export type ApplicationClientStatus =
   | 'scheduled'
   | 'queued'
   | 'cancelled'
-  | 'terminated';
+  | 'terminated'
+  | ApplicationSharedStatus;
 export type ApplicationStatus = ApplicationWorkerStatus | ApplicationClientStatus;
 
 export type ApplicationStatusHistoryItem = {
