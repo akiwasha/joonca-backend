@@ -222,7 +222,8 @@ export const legalEntitySchema = {
         'INACTIVE_COMPANY',
         'INVALID_COMPANY_CATEGORY',
         'LEGAL_NAME_MISMATCH',
-        'INVALID_LEGAL_NAME'
+        'INVALID_LEGAL_NAME',
+        'MANUAL_INVALIDATION'
       ]
     }
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
