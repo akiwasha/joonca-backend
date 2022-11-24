@@ -14,7 +14,7 @@ const listFiles = async (directory: PathLike): Promise<string[]> => {
 
 const fixtures = {
   ...defaults,
-  email: 'olivier@joonca.com',
+  email: 'pierre-laurent@joonca.com',
   subject: stripEmojis(`🎉 IVALIS vous invite à rejoindre Joonca!`),
   organizationName: 'IVALIS'
 };
