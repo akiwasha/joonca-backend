@@ -1,5 +1,5 @@
 import {wardenQueue} from '@joonca/service-warden';
-import {User, Worker} from '@joonca/typings';
+import {Invitation, User, Worker} from '@joonca/typings';
 import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
 import {FilterQuery, Model, Populated, Projection, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
@@ -36,6 +36,7 @@ type ProfileInput = Pick<Worker, 'gender' | 'nationality' | 'birthDate'> & UserI
 export const workerProfileBehavior = (model: Model<Worker>): void => {
   const workerModel = model;
   const userModel = model.otherModel<User>('User');
+  const invitationModel = model.otherModel<Invitation>('Invitation');
 
   // Hook to unbind worker from user on deletion
   model.pre('deleteOne', async (_operation, filter) => {
@@ -91,7 +92,10 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is creating its profile`);
 
-      const user = await User.findOne({_id: userId}, {projection: {_id: 1, firstName: 1, lastName: 1, worker: 1}});
+      const user = await User.findOne(
+        {_id: userId},
+        {projection: {_id: 1, firstName: 1, lastName: 1, worker: 1, email: 1}}
+      );
       if (!user) {
         throw createError(403);
       }
@@ -116,6 +120,22 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       // Then assign worker to user
       if (!user.worker) {
         await User.updateOne({_id: userId}, {$set: {worker: worker._id}});
+      }
+      //if user was invited by client(s), update the invitations objects
+      const updatedInvitations = await invitationModel.updateMany(
+        {email: user.email},
+        {$set: {user: userId, worker: worker._id}}
+      );
+      if (updatedInvitations.matchedCount > 0) {
+        log.info(
+          `User with id=${chalkString(userId.toHexString())} was linked to ${
+            updatedInvitations.matchedCount
+          } invitation(s)`
+        );
+        // update the whitelisted orgs in the worker object
+        const organizations = await invitationModel.find({email: user.email}, {projection: {organization: 1}});
+        const organizationsIds = organizations.map((org) => org.organization);
+        await workerModel.findOneAndUpdate({_id: worker._id}, {$set: {whitelistedOrganizations: organizationsIds}});
       }
 
       return worker;
