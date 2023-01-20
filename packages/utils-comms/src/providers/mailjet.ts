@@ -65,6 +65,7 @@ type EmailRequest = {
   subject: string;
   text: string;
   html?: string;
+  replyTo?: string;
 };
 type EmailResponse = {
   Messages: Array<{Status: string}>;
@@ -77,7 +78,8 @@ export const sendEmail = async ({
   bcc = [],
   subject,
   text,
-  html
+  html,
+  replyTo
 }: EmailRequest): Promise<{ok: 1 | 0}> => {
   assert(!IS_TEST);
   assert(
@@ -98,7 +100,20 @@ export const sendEmail = async ({
   } else {
     Bcc.push({Name: 'Joonca Developers', Email: DEV_EMAIL});
   }
-  const reqBody = {Messages: [{From, To, Cc, Bcc, Subject: actualSubject, TextPart: text, HtmlPart: html}]};
+  const reqBody = {
+    Messages: [
+      {
+        From,
+        To,
+        Cc,
+        Bcc,
+        Subject: actualSubject,
+        TextPart: text,
+        HtmlPart: html,
+        Headers: replyTo ? {'Reply-To': replyTo} : {}
+      }
+    ]
+  };
   try {
     const {body: resBody} = await got.post<EmailResponse>('https://api.mailjet.com/v3.1/send', {
       responseType: 'json',
