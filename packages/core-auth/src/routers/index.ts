@@ -3,5 +3,6 @@ import sessions from './sessions';
 import users from './users';
 import workers from './workers';
 import clients from './clients';
+import contact from './contact';
 
-export default {users, workers, devices, clients, sessions};
+export default {users, workers, devices, clients, sessions, contact};

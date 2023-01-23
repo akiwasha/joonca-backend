@@ -14,6 +14,7 @@ import {IS_PROD, EXPRESS_COOKIE_DOMAIN, EXPRESS_SESSION_SECRET} from './env';
 
 // @types
 import {Application} from 'express';
+import {rateLimiter} from 'src/middlewares/rateLimiter';
 
 const RedisStore = connectRedis(session);
 
@@ -72,4 +73,6 @@ export default (app: Application) => {
   app.use(authenticateMiddleware);
   // Add devices tracking in session
   app.use(deviceTrackingMiddleware);
+  // Apply rate limiter to specific endpointss
+  app.use('/contact/', rateLimiter);
 };
