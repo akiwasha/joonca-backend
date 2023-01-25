@@ -23,7 +23,9 @@ const WORKER_UPDATEABLE_FIELDS = [
   'licenses',
   'nationality',
   'hasAcceptedTerms',
-  'hasAcceptedPrivacy'
+  'hasAcceptedTermsAt',
+  'hasAcceptedPrivacy',
+  'hasAcceptedPrivacyAt'
 ];
 
 const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
@@ -215,6 +217,17 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       // Sanitize update
       const sanitizedUpdate = pick(update, ['$set', '$unset', '$push', '$pull']);
       const remainingUpdate = omitBy(update, (value, key) => key.startsWith('$'));
+
+      console.log(remainingUpdate)
+      if (remainingUpdate.hasAcceptedTerms) {
+        remainingUpdate.hasAcceptedTermsAt = new Date();
+        console.log(`new update - hasAcceptedTermsAt:${remainingUpdate.hasAcceptedTermsAt}`)
+      }
+      if (remainingUpdate.hasAcceptedPrivacy) {
+        remainingUpdate.hasAcceptedPrivacyAt = new Date();
+        console.log(`new update - hasAcceptedPrivacyAt:${remainingUpdate.hasAcceptedPrivacyAt}`)
+      }
+      
       sanitizedUpdate.$set = Object.assign(remainingUpdate, sanitizedUpdate.$set);
       if (!Object.keys(sanitizedUpdate).length) {
         throw createError(400, 'Empty update');
