@@ -7,6 +7,7 @@ import createError from 'http-errors';
 import {omit, omitBy, pick, pickBy} from 'lodash';
 import {ObjectId} from 'mongodb';
 import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/config/api';
+import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 
 const WORKER_UPDATEABLE_FIELDS = [
@@ -71,6 +72,11 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       if (worker.user) {
         delete worker.user._id;
       }
+
+      if (!worker.hasAcceptedTermsAt || worker.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
+        throw createError(403, 'Worker must accept last terms of use to use the app.');
+      }
+
       // d({query, projection, population, worker});
       return worker;
     },
@@ -218,16 +224,13 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       const sanitizedUpdate = pick(update, ['$set', '$unset', '$push', '$pull']);
       const remainingUpdate = omitBy(update, (value, key) => key.startsWith('$'));
 
-      console.log(remainingUpdate)
       if (remainingUpdate.hasAcceptedTerms) {
         remainingUpdate.hasAcceptedTermsAt = new Date();
-        console.log(`new update - hasAcceptedTermsAt:${remainingUpdate.hasAcceptedTermsAt}`)
       }
       if (remainingUpdate.hasAcceptedPrivacy) {
         remainingUpdate.hasAcceptedPrivacyAt = new Date();
-        console.log(`new update - hasAcceptedPrivacyAt:${remainingUpdate.hasAcceptedPrivacyAt}`)
       }
-      
+
       sanitizedUpdate.$set = Object.assign(remainingUpdate, sanitizedUpdate.$set);
       if (!Object.keys(sanitizedUpdate).length) {
         throw createError(400, 'Empty update');
