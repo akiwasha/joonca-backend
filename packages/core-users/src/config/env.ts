@@ -10,5 +10,7 @@ export const IS_TEST: boolean = NODE_ENV === 'test';
 export const IS_PROD: boolean = NODE_ENV === 'production';
 
 export const FIXTURES_PATH: string = resolve(`${__dirname}../../../test/fixtures`);
+// To track if the user accepted the last version of terms of use
+export const TERMS_OF_USE_LAST_VERSION_DATE = new Date(2023, 0, 17, 1); //17/01/2023
 // Others
 export const USER_AGENT: string = `${name}@${version}`;
