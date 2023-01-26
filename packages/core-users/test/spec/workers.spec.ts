@@ -135,12 +135,27 @@ describe('registration', () => {
       expect(omitDynamicFields(resBody)).toMatchSnapshot();
     });
   });
+  describe('Terms of Use: POST /workers/updateProfile', () => {
+    it('should return 200', async () => {
+      const reqBody = getFixture('worker.registrationAcceptTermsPayload');
+      const res = await fetch(`/workers/updateProfile?$user=${userId}`, {
+        method: 'post',
+        body: JSON.stringify(reqBody),
+        headers: {'Content-Type': 'application/json'}
+      })
+        .expect(200)
+        .expect('content-type', /^application\/json/);
+      const resBody = await res.json();
+      expect(Object.keys(resBody)).toMatchSnapshot();
+      expect(omitDynamicFields(resBody)).toMatchSnapshot();
+    });
+  });
 
   // End of onboarding
   describe('Home Screen: GET /workers/me', () => {
     it('should return 200', async () => {
       const res = await fetch(
-        `/workers/me?projection=%7B%22experiences%22:1,%22certificates%22:1,%22languages%22:1,%22legalEntity%22:1,%22legalIdentity%22:1,%22bankAccount%22:1,%22user%22:1%7D&population=%7B%22user%22:1%7D&$user=${userId}`,
+        `/workers/me?projection=%7B%22experiences%22:1,%22certificates%22:1,%22languages%22:1,%22legalEntity%22:1,%22legalIdentity%22:1,%22bankAccount%22:1,%22user%22:1,%22hasAcceptedTermsAt%22:1%7D&population=%7B%22user%22:1%7D&$user=${userId}`,
         {
           method: 'get',
           headers: {'Content-Type': 'application/json'}

@@ -217,6 +217,7 @@ Array [
   "user",
   "experiences",
   "certificates",
+  "hasAcceptedTermsAt",
 ]
 `;
 
@@ -334,5 +335,20 @@ Object {
   "nationality": "fr",
   "providers": Object {},
   "user": "5d2516c30e0a083c7657f68c",
+}
+`;
+
+exports[`registration Terms of Use: POST /workers/updateProfile should return 200 1`] = `
+Array [
+  "_sid",
+  "hasAcceptedPrivacy",
+  "hasAcceptedTerms",
+]
+`;
+
+exports[`registration Terms of Use: POST /workers/updateProfile should return 200 2`] = `
+Object {
+  "hasAcceptedPrivacy": true,
+  "hasAcceptedTerms": true,
 }
 `;

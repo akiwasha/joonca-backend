@@ -65,6 +65,12 @@ export const registrationAvailableSlotsPayload = {
     sundayNight: false
   }
 };
+
+export const registrationAcceptTermsPayload = {
+  hasAcceptedPrivacy: true,
+  hasAcceptedTerms: true
+};
+
 export const addExperiencePayload = {
   $push: {
     experiences: {
