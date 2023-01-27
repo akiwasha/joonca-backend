@@ -62,7 +62,9 @@ export const CLIENT_PROJECTION: Projection<Client> = {
   user: 1,
   organization: 1,
   hasAcceptedTerms: 1,
-  hasAcceptedPrivacy: 1
+  hasAcceptedTermsAt: 1,
+  hasAcceptedPrivacy: 1,
+  hasAcceptedPrivacyAt: 1
 };
 
 export const WORKER_POPULATION = {

@@ -6,6 +6,7 @@ import createError from 'http-errors';
 import {omit, pick} from 'lodash';
 import {ObjectId} from 'mongodb';
 import {CLIENT_POPULATION, CLIENT_PROJECTION, CLIENT_USER_PROJECTION} from 'src/config/api';
+import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 
 const CLIENT_UPDATEABLE_FIELDS: (keyof Client)[] = [
@@ -64,6 +65,11 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
       if (client.user) {
         delete client.user._id;
       }
+
+      if (!client.hasAcceptedTermsAt || client.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
+        throw createError(403, 'Client must accept last terms of use to use the app.');
+      }
+
       // d({query, projection, population, client});
       return client;
     },
