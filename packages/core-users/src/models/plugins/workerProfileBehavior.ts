@@ -72,10 +72,10 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       if (worker.user) {
         delete worker.user._id;
       }
-
-      if (!worker.hasAcceptedTermsAt || worker.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
-        throw createError(403, 'Worker must accept last terms of use to use the app.');
-      }
+      // Uncomment the if statement below once the mobile app has been published on the app stores
+      // if (!worker.hasAcceptedTermsAt || worker.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
+      //   throw createError(403, 'Worker must accept last terms of use to use the app.');
+      // }
 
       // d({query, projection, population, worker});
       return worker;
