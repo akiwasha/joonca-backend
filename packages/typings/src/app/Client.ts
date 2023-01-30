@@ -7,5 +7,7 @@ export type Client = Document & {
   nationality?: string;
   gender?: string;
   hasAcceptedTerms?: boolean;
+  hasAcceptedTermsAt?: Date;
   hasAcceptedPrivacy?: boolean;
+  hasAcceptedPrivacyAt?: Date;
 };
