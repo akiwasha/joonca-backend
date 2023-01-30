@@ -79,15 +79,14 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
       throw createError(409, 'Existing client');
     }
 
-    const [insertClientErr, insertResult] = await to(
-      clientModel.insertOne(
-        {
-          user,
-          organization
-        },
-        {session}
-      )
-    );
+    if (clientInput.hasAcceptedTerms) {
+      clientInput.hasAcceptedTermsAt = new Date();
+    }
+    if (clientInput.hasAcceptedPrivacy) {
+      clientInput.hasAcceptedPrivacyAt = new Date();
+    }
+
+    const [insertClientErr, insertResult] = await to(clientModel.insertOne(clientInput, {session}));
     if (insertClientErr) {
       log.debug(insertClientErr);
       throw createError(400, insertClientErr);
@@ -183,6 +182,8 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
     user: User;
     organization: Organization;
     mission: MissionInput;
+    hasAcceptedTerms: boolean;
+    hasAcceptedPrivacy: boolean;
   };
 
   // @TODO postInitialize
@@ -218,7 +219,7 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
       }
     },
     signUpClientUserAndOrg: async (signUpInput: SignUpInput) => {
-      const {user: userInput} = signUpInput;
+      const {user: userInput, hasAcceptedTerms, hasAcceptedPrivacy} = signUpInput;
       const session = model.startSession();
       session.startTransaction();
       try {
@@ -230,7 +231,7 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
           userId,
           session
         );
-        await createClient({user: userId, organization: organizationId}, session);
+        await createClient({user: userId, organization: organizationId, hasAcceptedTerms, hasAcceptedPrivacy}, session);
         await session.commitTransaction();
         session.endSession();
         if (!IS_DEV) {
