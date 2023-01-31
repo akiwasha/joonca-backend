@@ -71,7 +71,7 @@
           padding="12px 64px"
         >
           Joonca est une plateforme facilitant la réalisation de mission de courte durée offrant des rémunérations
-          attractives!<br /><br />Pour vous inscrire, téléchargez l'application!
+          attractives!<br /><br />Pour vous inscrire, téléchargez l'application et <b style="color: #128df8">indiquez votre adresse email {{= email}}</b> lors de la création du compte!
         </mj-text>
         <!-- <mj-button
           background-color="#797e82"
@@ -172,7 +172,7 @@
           font-size="12px"
           padding="12px"
         >
-          <a target="_blank" rel="noopener noreferrer" style="color: #077ee0" href="https://joonca.com/terms"
+          <a target="_blank" rel="noopener noreferrer" style="color: #077ee0" href="https://joonca.com/cgu"
             ><span style="color: #077ee0">Conditions d'utilisations</span></a
           ><span style="color: #797e82">&nbsp; &nbsp;|&nbsp; &nbsp;</span
           ><a target="_blank" rel="noopener noreferrer" style="color: #797e82" href="https://joonca.com/privacy"
