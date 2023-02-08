@@ -1,0 +1,1042 @@
+[
+    {
+        "Code": "0000",
+        "Libellé": "Organisme de placement collectif en valeurs mobilières sans personnalité morale"
+    },
+    {
+        "Code": "1000",
+        "Libellé": "Entrepreneur individuel"
+    },
+    {
+        "Code": "2110",
+        "Libellé": "Indivision entre personnes physiques "
+    },
+    {
+        "Code": "2120",
+        "Libellé": "Indivision avec personne morale "
+    },
+    {
+        "Code": "2210",
+        "Libellé": "Société créée de fait entre personnes physiques "
+    },
+    {
+        "Code": "2220",
+        "Libellé": "Société créée de fait avec personne morale "
+    },
+    {
+        "Code": "2310",
+        "Libellé": "Société en participation entre personnes physiques "
+    },
+    {
+        "Code": "2320",
+        "Libellé": "Société en participation avec personne morale "
+    },
+    {
+        "Code": "2385",
+        "Libellé": "Société en participation de professions libérales "
+    },
+    {
+        "Code": "2400",
+        "Libellé": "Fiducie "
+    },
+    {
+        "Code": "2700",
+        "Libellé": "Paroisse hors zone concordataire "
+    },
+    {
+        "Code": "2800",
+        "Libellé": "Assujetti unique à la TVA"
+    },
+    {
+        "Code": "2900",
+        "Libellé": "Autre groupement de droit privé non doté de la personnalité morale "
+    },
+    {
+        "Code": "3110",
+        "Libellé": "Représentation ou agence commerciale d'état ou organisme public étranger immatriculé au RCS "
+    },
+    {
+        "Code": "3120",
+        "Libellé": "Société commerciale étrangère immatriculée au RCS"
+    },
+    {
+        "Code": "3205",
+        "Libellé": "Organisation internationale "
+    },
+    {
+        "Code": "3210",
+        "Libellé": "État, collectivité ou établissement public étranger"
+    },
+    {
+        "Code": "3220",
+        "Libellé": "Société étrangère non immatriculée au RCS "
+    },
+    {
+        "Code": "3290",
+        "Libellé": "Autre personne morale de droit étranger "
+    },
+    {
+        "Code": "4110",
+        "Libellé": "Établissement public national à caractère industriel ou commercial doté d'un comptable public "
+    },
+    {
+        "Code": "4120",
+        "Libellé": "Établissement public national à caractère industriel ou commercial non doté d'un comptable public "
+    },
+    {
+        "Code": "4130",
+        "Libellé": "Exploitant public "
+    },
+    {
+        "Code": "4140",
+        "Libellé": "Établissement public local à caractère industriel ou commercial "
+    },
+    {
+        "Code": "4150",
+        "Libellé": "Régie d'une collectivité locale à caractère industriel ou commercial "
+    },
+    {
+        "Code": "4160",
+        "Libellé": "Institution Banque de France "
+    },
+    {
+        "Code": "5191",
+        "Libellé": "Société de caution mutuelle "
+    },
+    {
+        "Code": "5192",
+        "Libellé": "Société coopérative de banque populaire "
+    },
+    {
+        "Code": "5193",
+        "Libellé": "Caisse de crédit maritime mutuel "
+    },
+    {
+        "Code": "5194",
+        "Libellé": "Caisse (fédérale) de crédit mutuel "
+    },
+    {
+        "Code": "5195",
+        "Libellé": "Association coopérative inscrite (droit local Alsace Moselle) "
+    },
+    {
+        "Code": "5196",
+        "Libellé": "Caisse d'épargne et de prévoyance à forme coopérative "
+    },
+    {
+        "Code": "5202",
+        "Libellé": "Société en nom collectif "
+    },
+    {
+        "Code": "5203",
+        "Libellé": "Société en nom collectif coopérative "
+    },
+    {
+        "Code": "5306",
+        "Libellé": "Société en commandite simple "
+    },
+    {
+        "Code": "5307",
+        "Libellé": "Société en commandite simple coopérative "
+    },
+    {
+        "Code": "5308",
+        "Libellé": "Société en commandite par actions "
+    },
+    {
+        "Code": "5309",
+        "Libellé": "Société en commandite par actions coopérative "
+    },
+    {
+        "Code": "5310",
+        "Libellé": "Société en libre partenariat (SLP)"
+    },
+    {
+        "Code": "5370",
+        "Libellé": "Société de Participations Financières de Profession Libérale Société en commandite par actions (SPFPL SCA)"
+    },
+    {
+        "Code": "5385",
+        "Libellé": "Société d'exercice libéral en commandite par actions "
+    },
+    {
+        "Code": "5410",
+        "Libellé": "SARL nationale "
+    },
+    {
+        "Code": "5415",
+        "Libellé": "SARL d'économie mixte "
+    },
+    {
+        "Code": "5422",
+        "Libellé": "SARL immobilière pour le commerce et l'industrie (SICOMI) "
+    },
+    {
+        "Code": "5426",
+        "Libellé": "SARL immobilière de gestion"
+    },
+    {
+        "Code": "5430",
+        "Libellé": "SARL d'aménagement foncier et d'équipement rural (SAFER)"
+    },
+    {
+        "Code": "5431",
+        "Libellé": "SARL mixte d'intérêt agricole (SMIA) "
+    },
+    {
+        "Code": "5432",
+        "Libellé": "SARL d'intérêt collectif agricole (SICA) "
+    },
+    {
+        "Code": "5442",
+        "Libellé": "SARL d'attribution "
+    },
+    {
+        "Code": "5443",
+        "Libellé": "SARL coopérative de construction "
+    },
+    {
+        "Code": "5451",
+        "Libellé": "SARL coopérative de consommation "
+    },
+    {
+        "Code": "5453",
+        "Libellé": "SARL coopérative artisanale "
+    },
+    {
+        "Code": "5454",
+        "Libellé": "SARL coopérative d'intérêt maritime "
+    },
+    {
+        "Code": "5455",
+        "Libellé": "SARL coopérative de transport"
+    },
+    {
+        "Code": "5458",
+        "Libellé": "SARL coopérative de production (SCOP)"
+    },
+    {
+        "Code": "5459",
+        "Libellé": "SARL union de sociétés coopératives "
+    },
+    {
+        "Code": "5460",
+        "Libellé": "Autre SARL coopérative "
+    },
+    {
+        "Code": "5470",
+        "Libellé": "Société de Participations Financières de Profession Libérale Société à responsabilité limitée (SPFPL SARL)"
+    },
+    {
+        "Code": "5485",
+        "Libellé": "Société d'exercice libéral à responsabilité limitée "
+    },
+    {
+        "Code": "5499",
+        "Libellé": "Société à responsabilité limitée (sans autre indication)"
+    },
+    {
+        "Code": "5505",
+        "Libellé": "SA à participation ouvrière à conseil d'administration "
+    },
+    {
+        "Code": "5510",
+        "Libellé": "SA nationale à conseil d'administration "
+    },
+    {
+        "Code": "5515",
+        "Libellé": "SA d'économie mixte à conseil d'administration "
+    },
+    {
+        "Code": "5520",
+        "Libellé": "Fonds à forme sociétale à conseil d'administration"
+    },
+    {
+        "Code": "5522",
+        "Libellé": "SA immobilière pour le commerce et l'industrie (SICOMI) à conseil d'administration"
+    },
+    {
+        "Code": "5525",
+        "Libellé": "SA immobilière d'investissement à conseil d'administration"
+    },
+    {
+        "Code": "5530",
+        "Libellé": "SA d'aménagement foncier et d'équipement rural (SAFER) à conseil d'administration"
+    },
+    {
+        "Code": "5531",
+        "Libellé": "Société anonyme mixte d'intérêt agricole (SMIA) à conseil d'administration "
+    },
+    {
+        "Code": "5532",
+        "Libellé": "SA d'intérêt collectif agricole (SICA) à conseil d'administration"
+    },
+    {
+        "Code": "5542",
+        "Libellé": "SA d'attribution à conseil d'administration"
+    },
+    {
+        "Code": "5543",
+        "Libellé": "SA coopérative de construction à conseil d'administration"
+    },
+    {
+        "Code": "5546",
+        "Libellé": "SA de HLM à conseil d'administration "
+    },
+    {
+        "Code": "5547",
+        "Libellé": "SA coopérative de production de HLM à conseil d'administration "
+    },
+    {
+        "Code": "5548",
+        "Libellé": "SA de crédit immobilier à conseil d'administration "
+    },
+    {
+        "Code": "5551",
+        "Libellé": "SA coopérative de consommation à conseil d'administration "
+    },
+    {
+        "Code": "5552",
+        "Libellé": "SA coopérative de commerçants-détaillants à conseil d'administration"
+    },
+    {
+        "Code": "5553",
+        "Libellé": "SA coopérative artisanale à conseil d'administration "
+    },
+    {
+        "Code": "5554",
+        "Libellé": "SA coopérative (d'intérêt) maritime à conseil d'administration "
+    },
+    {
+        "Code": "5555",
+        "Libellé": "SA coopérative de transport à conseil d'administration"
+    },
+    {
+        "Code": "5558",
+        "Libellé": "SA coopérative de production  (SCOP) à conseil d'administration"
+    },
+    {
+        "Code": "5559",
+        "Libellé": "SA union de sociétés coopératives à conseil d'administration "
+    },
+    {
+        "Code": "5560",
+        "Libellé": "Autre SA coopérative à conseil d'administration "
+    },
+    {
+        "Code": "5570",
+        "Libellé": "Société de Participations Financières de Profession Libérale Société anonyme à conseil d'administration (SPFPL SA à conseil d'administration)"
+    },
+    {
+        "Code": "5585",
+        "Libellé": "Société d'exercice libéral à forme anonyme à conseil d'administration "
+    },
+    {
+        "Code": "5599",
+        "Libellé": "SA à conseil d'administration (s.a.i.)"
+    },
+    {
+        "Code": "5605",
+        "Libellé": "SA à participation ouvrière à directoire "
+    },
+    {
+        "Code": "5610",
+        "Libellé": "SA nationale à directoire "
+    },
+    {
+        "Code": "5615",
+        "Libellé": "SA d'économie mixte à directoire "
+    },
+    {
+        "Code": "5620",
+        "Libellé": "Fonds à forme sociétale à directoire"
+    },
+    {
+        "Code": "5622",
+        "Libellé": "SA immobilière pour le commerce et l'industrie (SICOMI) à directoire"
+    },
+    {
+        "Code": "5625",
+        "Libellé": "SA immobilière d'investissement à directoire "
+    },
+    {
+        "Code": "5630",
+        "Libellé": "Safer anonyme à directoire "
+    },
+    {
+        "Code": "5631",
+        "Libellé": "SA mixte d'intérêt agricole (SMIA)"
+    },
+    {
+        "Code": "5632",
+        "Libellé": "SA d'intérêt collectif agricole (SICA)"
+    },
+    {
+        "Code": "5642",
+        "Libellé": "SA d'attribution à directoire"
+    },
+    {
+        "Code": "5643",
+        "Libellé": "SA coopérative de construction à directoire"
+    },
+    {
+        "Code": "5646",
+        "Libellé": "SA de HLM à directoire"
+    },
+    {
+        "Code": "5647",
+        "Libellé": "Société coopérative de production de HLM anonyme à directoire "
+    },
+    {
+        "Code": "5648",
+        "Libellé": "SA de crédit immobilier à directoire "
+    },
+    {
+        "Code": "5651",
+        "Libellé": "SA coopérative de consommation à directoire "
+    },
+    {
+        "Code": "5652",
+        "Libellé": "SA coopérative de commerçants-détaillants à directoire"
+    },
+    {
+        "Code": "5653",
+        "Libellé": "SA coopérative artisanale à directoire "
+    },
+    {
+        "Code": "5654",
+        "Libellé": "SA coopérative d'intérêt maritime à directoire "
+    },
+    {
+        "Code": "5655",
+        "Libellé": "SA coopérative de transport à directoire "
+    },
+    {
+        "Code": "5658",
+        "Libellé": "SA coopérative de production (SCOP) à directoire"
+    },
+    {
+        "Code": "5659",
+        "Libellé": "SA union de sociétés coopératives à directoire "
+    },
+    {
+        "Code": "5660",
+        "Libellé": "Autre SA coopérative à directoire"
+    },
+    {
+        "Code": "5670",
+        "Libellé": "Société de Participations Financières de Profession Libérale Société anonyme à Directoire (SPFPL SA à directoire)"
+    },
+    {
+        "Code": "5685",
+        "Libellé": "Société d'exercice libéral à forme anonyme à directoire "
+    },
+    {
+        "Code": "5699",
+        "Libellé": "SA à directoire (s.a.i.)"
+    },
+    {
+        "Code": "5710",
+        "Libellé": "SAS, société par actions simplifiée"
+    },
+    {
+        "Code": "5770",
+        "Libellé": "Société de Participations Financières de Profession Libérale Société par actions simplifiée (SPFPL SAS)"
+    },
+    {
+        "Code": "5785",
+        "Libellé": "Société d'exercice libéral par action simplifiée "
+    },
+    {
+        "Code": "5800",
+        "Libellé": "Société européenne "
+    },
+    {
+        "Code": "6100",
+        "Libellé": "Caisse d'Épargne et de Prévoyance "
+    },
+    {
+        "Code": "6210",
+        "Libellé": "Groupement européen d'intérêt économique (GEIE) "
+    },
+    {
+        "Code": "6220",
+        "Libellé": "Groupement d'intérêt économique (GIE) "
+    },
+    {
+        "Code": "6316",
+        "Libellé": "Coopérative d'utilisation de matériel agricole en commun (CUMA) "
+    },
+    {
+        "Code": "6317",
+        "Libellé": "Société coopérative agricole "
+    },
+    {
+        "Code": "6318",
+        "Libellé": "Union de sociétés coopératives agricoles "
+    },
+    {
+        "Code": "6411",
+        "Libellé": "Société d'assurance à forme mutuelle"
+    },
+    {
+        "Code": "6511",
+        "Libellé": "Sociétés Interprofessionnelles de Soins Ambulatoires "
+    },
+    {
+        "Code": "6521",
+        "Libellé": "Société civile de placement collectif immobilier (SCPI) "
+    },
+    {
+        "Code": "6532",
+        "Libellé": "Société civile d'intérêt collectif agricole (SICA) "
+    },
+    {
+        "Code": "6533",
+        "Libellé": "Groupement agricole d'exploitation en commun (GAEC) "
+    },
+    {
+        "Code": "6534",
+        "Libellé": "Groupement foncier agricole "
+    },
+    {
+        "Code": "6535",
+        "Libellé": "Groupement agricole foncier "
+    },
+    {
+        "Code": "6536",
+        "Libellé": "Groupement forestier "
+    },
+    {
+        "Code": "6537",
+        "Libellé": "Groupement pastoral "
+    },
+    {
+        "Code": "6538",
+        "Libellé": "Groupement foncier et rural"
+    },
+    {
+        "Code": "6539",
+        "Libellé": "Société civile foncière "
+    },
+    {
+        "Code": "6540",
+        "Libellé": "Société civile immobilière "
+    },
+    {
+        "Code": "6541",
+        "Libellé": "Société civile immobilière de construction-vente"
+    },
+    {
+        "Code": "6542",
+        "Libellé": "Société civile d'attribution "
+    },
+    {
+        "Code": "6543",
+        "Libellé": "Société civile coopérative de construction "
+    },
+    {
+        "Code": "6544",
+        "Libellé": "Société civile immobilière d' accession progressive à la propriété"
+    },
+    {
+        "Code": "6551",
+        "Libellé": "Société civile coopérative de consommation "
+    },
+    {
+        "Code": "6554",
+        "Libellé": "Société civile coopérative d'intérêt maritime "
+    },
+    {
+        "Code": "6558",
+        "Libellé": "Société civile coopérative entre médecins "
+    },
+    {
+        "Code": "6560",
+        "Libellé": "Autre société civile coopérative "
+    },
+    {
+        "Code": "6561",
+        "Libellé": "SCP d'avocats "
+    },
+    {
+        "Code": "6562",
+        "Libellé": "SCP d'avocats aux conseils "
+    },
+    {
+        "Code": "6563",
+        "Libellé": "SCP d'avoués d'appel "
+    },
+    {
+        "Code": "6564",
+        "Libellé": "SCP d'huissiers "
+    },
+    {
+        "Code": "6565",
+        "Libellé": "SCP de notaires "
+    },
+    {
+        "Code": "6566",
+        "Libellé": "SCP de commissaires-priseurs "
+    },
+    {
+        "Code": "6567",
+        "Libellé": "SCP de greffiers de tribunal de commerce "
+    },
+    {
+        "Code": "6568",
+        "Libellé": "SCP de conseils juridiques "
+    },
+    {
+        "Code": "6569",
+        "Libellé": "SCP de commissaires aux comptes "
+    },
+    {
+        "Code": "6571",
+        "Libellé": "SCP de médecins "
+    },
+    {
+        "Code": "6572",
+        "Libellé": "SCP de dentistes "
+    },
+    {
+        "Code": "6573",
+        "Libellé": "SCP d'infirmiers "
+    },
+    {
+        "Code": "6574",
+        "Libellé": "SCP de masseurs-kinésithérapeutes"
+    },
+    {
+        "Code": "6575",
+        "Libellé": "SCP de directeurs de laboratoire d'analyse médicale "
+    },
+    {
+        "Code": "6576",
+        "Libellé": "SCP de vétérinaires "
+    },
+    {
+        "Code": "6577",
+        "Libellé": "SCP de géomètres experts"
+    },
+    {
+        "Code": "6578",
+        "Libellé": "SCP d'architectes "
+    },
+    {
+        "Code": "6585",
+        "Libellé": "Autre société civile professionnelle"
+    },
+    {
+        "Code": "6589",
+        "Libellé": "Société civile de moyens "
+    },
+    {
+        "Code": "6595",
+        "Libellé": "Caisse locale de crédit mutuel "
+    },
+    {
+        "Code": "6596",
+        "Libellé": "Caisse de crédit agricole mutuel "
+    },
+    {
+        "Code": "6597",
+        "Libellé": "Société civile d'exploitation agricole "
+    },
+    {
+        "Code": "6598",
+        "Libellé": "Exploitation agricole à responsabilité limitée "
+    },
+    {
+        "Code": "6599",
+        "Libellé": "Autre société civile "
+    },
+    {
+        "Code": "6901",
+        "Libellé": "Autre personne de droit privé inscrite au registre du commerce et des sociétés"
+    },
+    {
+        "Code": "7111",
+        "Libellé": "Autorité constitutionnelle "
+    },
+    {
+        "Code": "7112",
+        "Libellé": "Autorité administrative ou publique indépendante"
+    },
+    {
+        "Code": "7113",
+        "Libellé": "Ministère "
+    },
+    {
+        "Code": "7120",
+        "Libellé": "Service central d'un ministère "
+    },
+    {
+        "Code": "7150",
+        "Libellé": "Service du ministère de la Défense "
+    },
+    {
+        "Code": "7160",
+        "Libellé": "Service déconcentré à compétence nationale d'un ministère (hors Défense)"
+    },
+    {
+        "Code": "7171",
+        "Libellé": "Service déconcentré de l'État à compétence (inter) régionale "
+    },
+    {
+        "Code": "7172",
+        "Libellé": "Service déconcentré de l'État à compétence (inter) départementale "
+    },
+    {
+        "Code": "7179",
+        "Libellé": "(Autre) Service déconcentré de l'État à compétence territoriale "
+    },
+    {
+        "Code": "7190",
+        "Libellé": "Ecole nationale non dotée de la personnalité morale "
+    },
+    {
+        "Code": "7210",
+        "Libellé": "Commune et commune nouvelle "
+    },
+    {
+        "Code": "7220",
+        "Libellé": "Département "
+    },
+    {
+        "Code": "7225",
+        "Libellé": "Collectivité et territoire d'Outre Mer"
+    },
+    {
+        "Code": "7229",
+        "Libellé": "(Autre) Collectivité territoriale "
+    },
+    {
+        "Code": "7230",
+        "Libellé": "Région "
+    },
+    {
+        "Code": "7312",
+        "Libellé": "Commune associée et commune déléguée "
+    },
+    {
+        "Code": "7313",
+        "Libellé": "Section de commune "
+    },
+    {
+        "Code": "7314",
+        "Libellé": "Ensemble urbain "
+    },
+    {
+        "Code": "7321",
+        "Libellé": "Association syndicale autorisée "
+    },
+    {
+        "Code": "7322",
+        "Libellé": "Association foncière urbaine "
+    },
+    {
+        "Code": "7323",
+        "Libellé": "Association foncière de remembrement "
+    },
+    {
+        "Code": "7331",
+        "Libellé": "Établissement public local d'enseignement "
+    },
+    {
+        "Code": "7340",
+        "Libellé": "Pôle métropolitain"
+    },
+    {
+        "Code": "7341",
+        "Libellé": "Secteur de commune "
+    },
+    {
+        "Code": "7342",
+        "Libellé": "District urbain "
+    },
+    {
+        "Code": "7343",
+        "Libellé": "Communauté urbaine "
+    },
+    {
+        "Code": "7344",
+        "Libellé": "Métropole"
+    },
+    {
+        "Code": "7345",
+        "Libellé": "Syndicat intercommunal à vocation multiple (SIVOM) "
+    },
+    {
+        "Code": "7346",
+        "Libellé": "Communauté de communes "
+    },
+    {
+        "Code": "7347",
+        "Libellé": "Communauté de villes "
+    },
+    {
+        "Code": "7348",
+        "Libellé": "Communauté d'agglomération "
+    },
+    {
+        "Code": "7349",
+        "Libellé": "Autre établissement public local de coopération non spécialisé ou entente "
+    },
+    {
+        "Code": "7351",
+        "Libellé": "Institution interdépartementale ou entente"
+    },
+    {
+        "Code": "7352",
+        "Libellé": "Institution interrégionale ou entente "
+    },
+    {
+        "Code": "7353",
+        "Libellé": "Syndicat intercommunal à vocation unique (SIVU) "
+    },
+    {
+        "Code": "7354",
+        "Libellé": "Syndicat mixte fermé "
+    },
+    {
+        "Code": "7355",
+        "Libellé": "Syndicat mixte ouvert"
+    },
+    {
+        "Code": "7356",
+        "Libellé": "Commission syndicale pour la gestion des biens indivis des communes "
+    },
+    {
+        "Code": "7357",
+        "Libellé": "Pôle d'équilibre territorial et rural (PETR)"
+    },
+    {
+        "Code": "7361",
+        "Libellé": "Centre communal d'action sociale "
+    },
+    {
+        "Code": "7362",
+        "Libellé": "Caisse des écoles "
+    },
+    {
+        "Code": "7363",
+        "Libellé": "Caisse de crédit municipal "
+    },
+    {
+        "Code": "7364",
+        "Libellé": "Établissement d'hospitalisation "
+    },
+    {
+        "Code": "7365",
+        "Libellé": "Syndicat inter hospitalier "
+    },
+    {
+        "Code": "7366",
+        "Libellé": "Établissement public local social et médico-social "
+    },
+    {
+        "Code": "7367",
+        "Libellé": "Centre Intercommunal d'action sociale (CIAS)"
+    },
+    {
+        "Code": "7371",
+        "Libellé": "Office public d'habitation à loyer modéré (OPHLM) "
+    },
+    {
+        "Code": "7372",
+        "Libellé": "Service départemental d'incendie et de secours (SDIS)"
+    },
+    {
+        "Code": "7373",
+        "Libellé": "Établissement public local culturel "
+    },
+    {
+        "Code": "7378",
+        "Libellé": "Régie d'une collectivité locale à caractère administratif "
+    },
+    {
+        "Code": "7379",
+        "Libellé": "(Autre) Établissement public administratif local "
+    },
+    {
+        "Code": "7381",
+        "Libellé": "Organisme consulaire "
+    },
+    {
+        "Code": "7382",
+        "Libellé": "Établissement public national ayant fonction d'administration centrale "
+    },
+    {
+        "Code": "7383",
+        "Libellé": "Établissement public national à caractère scientifique culturel et professionnel "
+    },
+    {
+        "Code": "7384",
+        "Libellé": "Autre établissement public national d'enseignement "
+    },
+    {
+        "Code": "7385",
+        "Libellé": "Autre établissement public national administratif à compétence territoriale limitée "
+    },
+    {
+        "Code": "7389",
+        "Libellé": "Établissement public national à caractère administratif "
+    },
+    {
+        "Code": "7410",
+        "Libellé": "Groupement d'intérêt public (GIP) "
+    },
+    {
+        "Code": "7430",
+        "Libellé": "Établissement public des cultes d'Alsace-Lorraine "
+    },
+    {
+        "Code": "7450",
+        "Libellé": "Etablissement public administratif, cercle et foyer dans les armées "
+    },
+    {
+        "Code": "7470",
+        "Libellé": "Groupement de coopération sanitaire à gestion publique "
+    },
+    {
+        "Code": "7490",
+        "Libellé": "Autre personne morale de droit administratif "
+    },
+    {
+        "Code": "8110",
+        "Libellé": "Régime général de la Sécurité Sociale"
+    },
+    {
+        "Code": "8120",
+        "Libellé": "Régime spécial de Sécurité Sociale"
+    },
+    {
+        "Code": "8130",
+        "Libellé": "Institution de retraite complémentaire "
+    },
+    {
+        "Code": "8140",
+        "Libellé": "Mutualité sociale agricole "
+    },
+    {
+        "Code": "8150",
+        "Libellé": "Régime maladie des non-salariés non agricoles "
+    },
+    {
+        "Code": "8160",
+        "Libellé": "Régime vieillesse ne dépendant pas du régime général de la Sécurité Sociale"
+    },
+    {
+        "Code": "8170",
+        "Libellé": "Régime d'assurance chômage "
+    },
+    {
+        "Code": "8190",
+        "Libellé": "Autre régime de prévoyance sociale "
+    },
+    {
+        "Code": "8210",
+        "Libellé": "Mutuelle "
+    },
+    {
+        "Code": "8250",
+        "Libellé": "Assurance mutuelle agricole "
+    },
+    {
+        "Code": "8290",
+        "Libellé": "Autre organisme mutualiste "
+    },
+    {
+        "Code": "8310",
+        "Libellé": "Comité social économique d’entreprise"
+    },
+    {
+        "Code": "8311",
+        "Libellé": "Comité social économique d'établissement "
+    },
+    {
+        "Code": "8410",
+        "Libellé": "Syndicat de salariés "
+    },
+    {
+        "Code": "8420",
+        "Libellé": "Syndicat patronal "
+    },
+    {
+        "Code": "8450",
+        "Libellé": "Ordre professionnel ou assimilé "
+    },
+    {
+        "Code": "8470",
+        "Libellé": "Centre technique industriel ou comité professionnel du développement économique "
+    },
+    {
+        "Code": "8490",
+        "Libellé": "Autre organisme professionnel "
+    },
+    {
+        "Code": "8510",
+        "Libellé": "Institution de prévoyance "
+    },
+    {
+        "Code": "8520",
+        "Libellé": "Institution de retraite supplémentaire "
+    },
+    {
+        "Code": "9110",
+        "Libellé": "Syndicat de copropriété "
+    },
+    {
+        "Code": "9150",
+        "Libellé": "Association syndicale libre "
+    },
+    {
+        "Code": "9210",
+        "Libellé": "Association non déclarée "
+    },
+    {
+        "Code": "9220",
+        "Libellé": "Association déclarée "
+    },
+    {
+        "Code": "9221",
+        "Libellé": "Association déclarée d'insertion par l'économique"
+    },
+    {
+        "Code": "9222",
+        "Libellé": "Association intermédiaire "
+    },
+    {
+        "Code": "9223",
+        "Libellé": "Groupement d'employeurs "
+    },
+    {
+        "Code": "9224",
+        "Libellé": "Association d'avocats à responsabilité professionnelle individuelle"
+    },
+    {
+        "Code": "9230",
+        "Libellé": "Association déclarée, reconnue d'utilité publique"
+    },
+    {
+        "Code": "9240",
+        "Libellé": "Congrégation "
+    },
+    {
+        "Code": "9260",
+        "Libellé": "Association de droit local (Bas-Rhin, Haut-Rhin et Moselle)"
+    },
+    {
+        "Code": "9300",
+        "Libellé": "Fondation "
+    },
+    {
+        "Code": "9900",
+        "Libellé": "Autre personne morale de droit privé "
+    },
+    {
+        "Code": "9970",
+        "Libellé": "Groupement de coopération sanitaire à gestion privée "
+    }
+]
