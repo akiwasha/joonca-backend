@@ -1,14 +1,15 @@
-import {wardenQueue} from '@joonca/service-warden';
 import {Invitation, User, Worker} from '@joonca/typings';
 import {notifySlackAboutCreatedWorker} from '@joonca/utils-comms';
 import {FilterQuery, Model, Populated, Projection, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
+import to from 'await-to-ts';
+import {HTTPError} from 'got';
 import createError from 'http-errors';
-import {omit, omitBy, pick, pickBy} from 'lodash';
+import {get, omit, omitBy, pick, pickBy} from 'lodash';
 import {ObjectId} from 'mongodb';
 import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/config/api';
-import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
+import {getSiretDetails, matchLegalFormWithCode} from 'src/utils/sirene';
 
 const WORKER_UPDATEABLE_FIELDS = [
   'availableRegions',
@@ -18,6 +19,7 @@ const WORKER_UPDATEABLE_FIELDS = [
   'gender',
   'homePlace',
   'legalEntity.form',
+  'legalEntity.formCode',
   'legalEntity.number',
   'legalIdentity.document',
   'legalStatus',
@@ -177,12 +179,17 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         workerInput.hasAcceptedPrivacyAt = new Date();
       }
 
+      if (workerInput['legalEntity.formCode']) {
+        // match the formCode with the correct legalForm
+        workerInput['legalEntity.form'] = matchLegalFormWithCode(workerInput['legalEntity.formCode']);
+      }
+
       const {value: updatedWorker} = await workerModel.findOneAndUpdate(
         {_id: workerId},
         {$set: workerInput},
         {returnOriginal: false, projection}
       );
-      // updatedProfile.worker = omit(updatedWorker, '_id');
+
       Object.assign(updatedProfile, omit(updatedWorker, '_id'));
 
       // Then let's update the user if required
@@ -209,12 +216,6 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         );
         updatedProfile.user = updatedUser;
       }
-      // Check for related job triggers
-      // @TODO plugin
-      if (workerInput.legalStatus === 'done') {
-        await wardenQueue.add('checkWorkerLegalEntity', {workerSid: updatedWorker!._sid});
-      }
-
       return updatedProfile;
     },
     updateWorker: async (update: WriteableUpdateQuery<Worker>, userId: ObjectId, workerId: ObjectId) => {
@@ -363,6 +364,28 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         }
       );
       return {ok: 1, n: 1};
+    },
+    // Get every siret linked to a given siren
+    getLegalEntityDetails: async (siren: string) => {
+      const [siretErr, siretDetails] = await to(getSiretDetails(siren));
+      if (siretErr) {
+        if (!(siretErr instanceof HTTPError)) {
+          throw siretErr;
+        }
+        const {response} = siretErr;
+        if (![403, 404].includes(response.statusCode)) {
+          throw siretErr;
+        }
+        const errorType = 'INSEE_API_ERROR';
+        if ([404].includes(response.statusCode)) {
+          throw createError(404, errorType);
+        }
+        const {body} = response;
+        const message = get(body, 'header.message', 'n/a');
+        log.warn(`Failed to get siret number with error="${errorType}", message="${message}" with siren="${siren}"`);
+        return {ok: 0, n: 1};
+      }
+      return siretDetails;
     }
   });
 };

@@ -8,6 +8,7 @@ import {ObjectID} from 'mongodb';
 import {WORKER_USER_PROJECTION} from 'src/config/api';
 import {IS_PROD, IS_TEST} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
+import {UNKNOWN_LEGAL_FORM_ERROR} from 'src/utils/sirene';
 
 type UserInput = {
   firstName: string;
@@ -99,12 +100,22 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
   model.pre('update', async (_operation, _filter, update) => {
     const date = new Date();
     // Handle identity legalNumber verification update
-    if (update.$set && has(update.$set, 'legalEntity.number')) {
-      Object.assign(update.$set, {
-        'legalEntity.numberDate': date,
-        'legalEntity.verificationStatus': 'pending',
-        'legalEntity.verificationError': ''
-      });
+    if (update.$set && has(update.$set, 'legalEntity.form')) {
+      if (update.$set['legalEntity.form'] !== UNKNOWN_LEGAL_FORM_ERROR) {
+        Object.assign(update.$set, {
+          'legalEntity.numberDate': date,
+          'legalEntity.isVerified': true,
+          'legalEntity.verificationStatus': 'success',
+          'legalEntity.verificationError': ''
+        });
+      } else {
+        Object.assign(update.$set, {
+          'legalEntity.numberDate': date,
+          'legalEntity.isVerified': false,
+          'legalEntity.verificationStatus': 'failure',
+          'legalEntity.verificationError': UNKNOWN_LEGAL_FORM_ERROR
+        });
+      }
     }
     // Handle identity identityDocument verification update
     if (update.$set && has(update.$set, 'legalIdentity.document')) {

@@ -83,6 +83,18 @@ router.post(
   })
 );
 
+router.post(
+  '/workers/legalEntity',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const siretDetails = await Worker.getLegalEntityDetails(req.body.siren);
+    res.json(siretDetails);
+  })
+);
+
 // Client resource
 
 router.get(
