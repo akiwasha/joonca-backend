@@ -28,7 +28,8 @@ export type WorkerLicense = 'auto' | 'moto' | 'truck' | 'bus';
 export type WorkerLicenses = {[s in WorkerLicense]?: number};
 
 export type WorkerLegalEntity = {
-  form: 'AE';
+  form: string;
+  formCode: string;
   number: string;
   numberDate: DateLike;
   verificationError: string;
