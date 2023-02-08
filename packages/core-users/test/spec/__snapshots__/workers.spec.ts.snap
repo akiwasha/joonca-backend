@@ -294,9 +294,10 @@ exports[`registration Legal Entity: POST /workers/updateProfile should return 20
 Object {
   "legalEntity": Object {
     "form": "AE",
+    "isVerified": true,
     "number": "51255026000016",
     "verificationError": "",
-    "verificationStatus": "pending",
+    "verificationStatus": "success",
   },
   "legalStatus": "done",
 }
