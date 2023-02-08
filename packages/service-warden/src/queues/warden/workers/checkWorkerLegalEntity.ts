@@ -1,3 +1,7 @@
+/**
+ * DEPRECATED
+ */
+
 import assert from 'assert';
 import to from 'await-to-ts';
 import {Job} from 'bull';
