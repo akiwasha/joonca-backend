@@ -20,3 +20,4 @@ export const INSEE_API_CONSUMER_KEY = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
 export const INSEE_API_CONSUMER_SECRET = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
 export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e353f';
 // curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siren/538537051'
+// curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siret?q=siren:500005624&champs=siret,etatAdministratifUniteLegale,etatAdministratifEtablissement,activitePrincipaleEtablissement,categorieJuridiqueUniteLegale,denominationUniteLegale,etablissementSiege&nombre=50' | jq
