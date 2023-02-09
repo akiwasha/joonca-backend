@@ -57,6 +57,7 @@ export const fileUploadBehavior = (fileModel: Model<File>): void => {
         }
       );
       if (existingFile) {
+        log.info(`Deleting duplicate file ${chalkString(JSON.stringify(existingFile))}`);
         await fileModel.deleteById(existingFile._id!);
       }
 

@@ -118,7 +118,7 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
       }
     }
     // Handle identity identityDocument verification update
-    if (update.$set && has(update.$set, 'legalIdentity.document')) {
+    if (update.$set && has(update.$set, 'legalIdentity.document.recto')) {
       Object.assign(update.$set, {
         'legalIdentity.documentDate': date,
         'legalIdentity.verificationStatus': 'pending',
