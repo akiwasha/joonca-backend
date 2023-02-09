@@ -33,15 +33,15 @@ export type WorkerLegalEntity = {
   number: string;
   numberDate: DateLike;
   verificationError: string;
-  verificationStatus: 'success';
+  verificationStatus: 'pending' | 'success' | 'failure';
   isVerified: boolean;
 };
 
 export type WorkerLegalIdentity = {
-  document: FileRef;
+  document: {recto: FileRef; verso: FileRef};
   documentDate: DateLike;
   verificationError: string;
-  verificationStatus: 'success';
+  verificationStatus: 'pending' | 'success' | 'failure';
   isVerified: boolean;
   verificationDate: DateLike;
 };

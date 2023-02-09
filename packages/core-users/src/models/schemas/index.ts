@@ -236,7 +236,11 @@ export const legalIdentitySchema = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
-    document: {bsonType: 'string', file: true},
+    document: {
+      bsonType: 'object',
+      additionalProperties: false,
+      properties: {recto: {bsonType: 'string', file: true}, verso: {bsonType: 'string', file: true}}
+    },
     documentType: {bsonType: 'string', enum: ['CNI', 'PAS', 'DRV']},
     documentDate: {bsonType: 'date', required: false},
     isVerified: {bsonType: 'bool'},
