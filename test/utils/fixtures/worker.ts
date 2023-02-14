@@ -105,6 +105,7 @@ export const addLegalEntityPayload = {
   'legalEntity.form': 'AE'
 };
 export const addIdentityDocumentPayload = {
+  'legalIdentity.document.type': 'residencePermit',
   'legalIdentity.document.recto':
     'private/5d25f4880e0a080e3457f68f/.tmp/users/d156f07796099e3ffe871af724f4a53b/identity.jpg',
   'legalIdentity.document.verso':

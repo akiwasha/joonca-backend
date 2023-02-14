@@ -38,7 +38,7 @@ export type WorkerLegalEntity = {
 };
 
 export type WorkerLegalIdentity = {
-  document: {recto: FileRef; verso: FileRef};
+  document: {recto: FileRef; verso: FileRef; type: 'idCard' | 'passport' | 'residencePermit'};
   documentDate: DateLike;
   verificationError: string;
   verificationStatus: 'pending' | 'success' | 'failure';

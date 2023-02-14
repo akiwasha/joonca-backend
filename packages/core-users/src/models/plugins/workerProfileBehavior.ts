@@ -21,6 +21,7 @@ const WORKER_UPDATEABLE_FIELDS = [
   'legalEntity.form',
   'legalEntity.formCode',
   'legalEntity.number',
+  'legalIdentity.document.type',
   'legalIdentity.document.recto',
   'legalIdentity.document.verso',
   'legalStatus',
