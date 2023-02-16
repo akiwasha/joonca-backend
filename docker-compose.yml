@@ -5,20 +5,28 @@ services:
   mongo:
     container_name: joonca_mongo
     hostname: joonca-mongo
-    image: mongo:4
-    command: --replSet rs0
+    image: docker.io/bitnami/mongodb:4.4.1-debian-10-r39
     ports:
       - '27017:27017'
-      - '28017:28017'
+    environment:
+      POSTGRESQL_USERNAME: ${POSTGRES_USER:-postgres}
+      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
+      POSTGRESQL_DATABASE: ets
+      MONGODB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-changeme}
+      MONGODB_USERNAME: ${MONGO_USER:-mongo}
+      MONGODB_PASSWORD: ${MONGO_PASSWORD:-changeme}
+      MONGODB_DATABASE: joonca
+      MONGODB_REPLICA_SET_MODE: primary
+      MONGODB_ADVERTISED_HOSTNAME: mongo
+      MONGODB_REPLICA_SET_KEY: replicasetkey123
     volumes:
-      - ./data/mongo:/data/db
+      - './data/mongo:/bitnami/mongodb/data'
 
   redis:
     container_name: joonca_redis
     hostname: joonca-redis
-    image: redis:6
-    command: --appendonly yes
+    image: docker.io/bitnami/redis:6.0.8-debian-10-r35
     ports:
       - '6379:6379'
     volumes:
-      - ./data/redis:/data
+      - ./data/redis:/bitnami/redis/data
