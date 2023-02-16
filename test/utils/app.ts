@@ -43,7 +43,10 @@ export const createTestApp = ({config, routers = []}: TestAppOptions) => {
   // generic middlewares
   app.use(express.json());
   // database setup and injection
-  const mongo = createMongo(process.env.MONGODB_URI || 'mongodb://mongo:27017');
+  const mongoOptions = {
+    auth: {user: 'root', password: process.env.MONGODB_ROOT_PASSWORD || ''}
+  };
+  const mongo = createMongo(process.env.MONGODB_URI || 'mongodb://mongo:27017', mongoOptions);
   app.locals.mongo = mongo;
   const redis = createRedis(process.env.REDIS_URI || 'redis://redis:6379/11');
   const quit = redis.quit;
