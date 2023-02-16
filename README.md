@@ -26,6 +26,26 @@ $ cat bridge-ivalis_orders-completed-dump.json | jq -c '.[] | select(.returnvalu
 "a0K1p00000aoLdMEAU"
 ```
 
+### MongoDB
+
+#### Create production backup
+
+First forward the production database port locally
+
+```sh
+bash scripts/forwardProductionDatabase.sh
+```
+
+```sh
+bash scripts/createProductionBackup.sh
+```
+
+#### Restore production backup locally
+
+```sh
+bash scripts/restoreBackup.sh --production
+```
+
 ### Pics
 
 https://www.freepik.com/stories
