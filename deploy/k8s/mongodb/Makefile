@@ -17,7 +17,14 @@ repo:
 	helm repo add $(REPO) https://charts.bitnami.com/bitnami
 
 version:
-	helm search repo $(REPO)/$(CHART)
+	@helm search repo $(REPO)/$(CHART)
+
+versions:
+	helm search repo $(REPO)/$(CHART) --versions
+
+values:
+	@helm show values $(REPO)/$(CHART) --version $(CHART_VERSION) > $(CHART)-values.default.yaml
+	@cat $(CHART)-values.default.yaml
 
 build:
 	helm upgrade --install \

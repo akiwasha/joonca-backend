@@ -12,6 +12,7 @@ data/
 
 # production
 .env
+.kube/
 .build/
 build/
 lib/
