@@ -261,7 +261,7 @@ describe('/applications', () => {
   });
 
   describe('POST /missions/:mission/applications/:_sid/accept', () => {
-    it.only('should return 200 when payload is valid', async () => {
+    it('should return 200 when payload is valid', async () => {
       const {_id: userId} = await insertFixture('User.admin');
       const {_id: workerUserId} = await insertFixture('User.worker');
       const {_id: workerId} = await insertFixture('Worker.olouvignes', {user: workerUserId});

@@ -24,8 +24,8 @@ global.dd = (...args: unknown[]) => {
 require('dotenv').config();
 
 // mock queues
-jest.mock('@joonca/bridge-notifications/src/queues/notifications');
-jest.mock('@joonca/bridge-ivalis/src/queues/notifications');
-jest.mock('@joonca/bridge-ivalis/src/queues/orders');
-jest.mock('@joonca/bridge-ivalis/src/queues/workers');
-jest.mock('@joonca/service-warden/src/queues/warden');
+// jest.mock('@joonca/bridge-notifications/src/queues/notifications');
+// jest.mock('@joonca/bridge-ivalis/src/queues/notifications');
+// jest.mock('@joonca/bridge-ivalis/src/queues/orders');
+// jest.mock('@joonca/bridge-ivalis/src/queues/workers');
+// jest.mock('@joonca/service-warden/src/queues/warden');

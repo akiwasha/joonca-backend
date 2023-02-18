@@ -43,7 +43,7 @@ describe.skip('ivalis-erp', () => {
       ]);
     });
   });
-  describe.only('utils', () => {
+  describe('utils', () => {
     it('should properly cast a joonca invoice', async () => {
       const result = castJooncaInvoice(invoice);
       expect(result).toMatchSnapshot();

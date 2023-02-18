@@ -1,43 +1,43 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`notificationsQueue should handle a "notifyApplicationCreate" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyClientAboutTerminatedMission" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyUserAboutVerificationCode" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyWorkerAboutAcceptedApplication" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyWorkerAboutRejectedApplication" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyWorkerAboutRescheduledMission" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;
 
 exports[`notificationsQueue should handle a "notifyWorkerAboutScheduledMission" job 1`] = `
-Array [
+[
   "ok",
 ]
 `;

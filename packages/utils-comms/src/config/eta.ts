@@ -6,7 +6,7 @@ export const TMP_PATH = resolve(ROOT_PATH, '..', 'tmp');
 export const TEMPLATES_PATH = resolve(ROOT_PATH, 'templates');
 export const WORKER_TEMPLATE_PATH = resolve(TEMPLATES_PATH, 'worker');
 
-console.dir([resolve(TEMPLATES_PATH, 'worker')]);
+// console.dir([resolve(TEMPLATES_PATH, 'worker')]);
 eta.configure({
   tags: ['{{', '}}'],
   views: WORKER_TEMPLATE_PATH,

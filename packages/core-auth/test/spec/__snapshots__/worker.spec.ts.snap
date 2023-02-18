@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`Worker signUp POST /devices/checkin should return 200 when payload is valid 1`] = `
-Array [
+[
   "_id",
   "_sid",
   "udid",
@@ -10,21 +10,21 @@ Array [
 `;
 
 exports[`Worker signUp POST /devices/checkin should return 200 when payload is valid 2`] = `
-Object {
+{
   "isBlocked": false,
   "udid": "167B2AEC-F7CD-4FD1-AAD3-17401F1D5FCB",
 }
 `;
 
 exports[`Worker signUp POST /login/device (bis) should return 200 once user is verfied 1`] = `
-Array [
+[
   "user",
   "session",
 ]
 `;
 
 exports[`Worker signUp POST /login/device (bis) should return 200 once user is verfied 2`] = `
-Object {
+{
   "isBlocked": false,
   "isVerified": true,
   "role": "worker",
@@ -33,26 +33,26 @@ Object {
 `;
 
 exports[`Worker signUp POST /login/device should return 401 as user is pristine 1`] = `
-Array [
+[
   "error",
 ]
 `;
 
 exports[`Worker signUp POST /login/device should return 401 as user is pristine 2`] = `
-Object {
+{
   "error": "Requires verification",
 }
 `;
 
 exports[`Worker signUp POST /workers/confirmSignUp should return 200 when \`reqBody\` is valid 1`] = `
-Array [
+[
   "user",
   "session",
 ]
 `;
 
 exports[`Worker signUp POST /workers/confirmSignUp should return 200 when \`reqBody\` is valid 2`] = `
-Object {
+{
   "isBlocked": false,
   "isVerified": true,
   "role": "worker",

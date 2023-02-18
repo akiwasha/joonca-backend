@@ -1,26 +1,26 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`api-server GET / should return 200 with a valid json 1`] = `
-Array [
+[
   "name",
   "endpoints",
 ]
 `;
 
 exports[`api-server GET /404 should return 404 with a valid json 1`] = `
-Array [
+[
   "error",
 ]
 `;
 
 exports[`api-server GET /500 should return 200 with a valid json 1`] = `
-Array [
+[
   "error",
 ]
 `;
 
 exports[`api-server GET /healthz should return 200 with a valid json 1`] = `
-Array [
+[
   "ok",
 ]
 `;
@@ -33,7 +33,7 @@ Allow: /public
 `;
 
 exports[`api-server GET /version should return 200 with a valid json 1`] = `
-Array [
+[
   "name",
   "version",
   "commit",
