@@ -402,6 +402,19 @@ router.post(
 );
 
 router.post(
+  '/client/missions/:_sid/reschedule',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.reschedule(missionSid, req.user, req.body);
+    res.json(result);
+  })
+);
+
+router.post(
   '/client/missions/:_sid/invite',
   requireClientUser,
   populateUserClient({_id: 1, organization: 1}),
