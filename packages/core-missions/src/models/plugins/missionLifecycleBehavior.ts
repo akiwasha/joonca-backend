@@ -505,8 +505,8 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
     },
     reschedule: async (
       missionSid: string,
-      missionUpdate: Partial<Mission> = {},
-      user: Pick<User, '_id' | 'username'>
+      user: Pick<User, '_id' | 'username'>,
+      missionUpdate: Partial<Mission> = {}
     ) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
@@ -569,7 +569,8 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
               isClosed: false,
               updatedBy: JOONCA_USER_ID
             },
-            $push: {statusHistory: {status: 'scheduled', role: 'client', date, user: JOONCA_USER_ID}}
+            $push: {statusHistory: {status: 'scheduled', role: 'client', date, user: JOONCA_USER_ID}},
+            $unset: {enrollment: 1}
           }
         );
         log.info(
