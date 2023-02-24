@@ -481,7 +481,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       // Then update them
       const {result: updateResult} = await applicationModel.updateMany(
         {_id: {$in: applicationIds}},
-        {$set: {clientStatus: 'scheduled', updatedBy: user._id}}
+        {$set: {clientStatus: 'scheduled', status: 'scheduled', updatedBy: user._id}}
       );
       log.info(
         `${chalkNumber(updateResult.nModified)} applications have been scheduled along mission=${chalkString(
@@ -605,7 +605,18 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       // @TODO Use session?
       const mission = await missionModel.findOne(
         {_sid: missionSid, ...extraFilter},
-        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1, position: 1, organization: 1}}
+        {
+          projection: {
+            _id: 1,
+            status: 1,
+            isClosed: 1,
+            isScheduled: 1,
+            provider: 1,
+            startsAt: 1,
+            position: 1,
+            organization: 1
+          }
+        }
       );
       if (!mission) {
         throw createError(404);
@@ -629,6 +640,9 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
 
       const date = new Date();
       // Create accepted application from worker
+      const {isScheduled} = mission;
+      const applicationStatus = isScheduled ? 'scheduled' : 'accepted';
+
       const {ops} = await applicationModel.insertOne({
         mission: mission._id,
         position: mission.position,
@@ -638,8 +652,8 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         workerStatusDate: date,
         workerStatus: 'applying',
         clientStatusDate: date,
-        clientStatus: 'accepted',
-        status: 'accepted',
+        clientStatus: applicationStatus,
+        status: applicationStatus,
         statusRole: 'client',
         user: worker.user._id
       } as Application);
