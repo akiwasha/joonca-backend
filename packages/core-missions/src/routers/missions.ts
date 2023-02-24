@@ -280,7 +280,6 @@ router.get(
     const {mongo: db} = req.app.locals;
     const {_sid: missionSid} = req.params;
     const missionModel = db.model('Mission');
-    const {_id: userId} = req.user._id;
     // const applications = await Application.find(
     //   {worker: workerId},
     //   {projection: {mission: 1, workerStatus: 1, workerStatusDate: 1}, population: {mission: 1}}
@@ -409,7 +408,7 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    const result = await Mission.reschedule(missionSid, req.user, req.body);
+    const result = await Mission.reschedule(missionSid, req.body,req.user);
     res.json(result);
   })
 );

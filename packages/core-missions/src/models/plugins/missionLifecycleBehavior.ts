@@ -505,8 +505,8 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
     },
     reschedule: async (
       missionSid: string,
-      user: Pick<User, '_id' | 'username'>,
-      missionUpdate: Partial<Mission> = {}
+      missionUpdate: Partial<Mission> = {},
+      user: Pick<User, '_id' | 'username'>
     ) => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
