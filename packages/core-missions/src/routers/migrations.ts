@@ -1,4 +1,4 @@
-import type {Enrollment, Invoice, Mission, Timesheet} from '@joonca/typings';
+import type {Enrollment, Invoice, Mission, Timesheet, Worker} from '@joonca/typings';
 import {requireAdminUser} from '@joonca/utils-auth';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
@@ -214,6 +214,41 @@ router.post(
       return soFar.concat(await InvoiceModel.updateOne({_id: invoice._id}, cleanUpdate));
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
+  })
+);
+
+router.post(
+  '/admin/workers/migration/1',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const WorkerModel = db.model('Worker');
+    const workers = (await WorkerModel.find({}, {projection: {legalIdentity: 1}})) as Worker[];
+    const allWorkersWithIdentity = [];
+    const workersToMigrate = [];
+    for (const worker of workers) {
+      if (!isUndefined(worker.legalIdentity)) {
+        allWorkersWithIdentity.push(worker);
+        if (isUndefined(worker.legalIdentity.document.recto)) {
+          workersToMigrate.push(worker);
+
+          const update: UpdateQuery<Worker> = {$set: {}, $unset: {}};
+          const documentUri = worker.legalIdentity.document;
+          Object.assign(update.$set, {'legalIdentity.document': {recto: documentUri, type: 'passport'}});
+
+          const cleanUpdate = cleanUpdateQuery<Worker>(update);
+          if (!isEmpty(cleanUpdate)) {
+            await WorkerModel.updateOne({_id: worker._id}, cleanUpdate);
+          }
+        }
+      }
+    }
+    res.json({
+      ok: 1,
+      n: workers.length,
+      allWorkersWithIdentity,
+      workersToMigrate
+    });
   })
 );
 
