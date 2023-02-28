@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`/users DELETE /users/:_sid should return 200 1`] = `
-Array [
+[
   "ok",
   "n",
 ]
 `;
 
 exports[`/users POST /users should return 200 when payload is valid 1`] = `
-Array [
+[
   "_sid",
   "username",
   "password",
@@ -29,7 +29,7 @@ Array [
 `;
 
 exports[`/users POST /users should support avatar upload 1`] = `
-Array [
+[
   "_id",
   "_sid",
   "username",

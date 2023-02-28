@@ -1,6 +1,7 @@
 version: '2.3'
 
 services:
+  # https://github.com/bitnami/containers/blob/main/bitnami/mongodb/README.md
   mongo:
     container_name: joonca_mongo
     hostname: joonca-mongo
@@ -8,9 +9,6 @@ services:
     ports:
       - '27017:27017'
     environment:
-      POSTGRESQL_USERNAME: ${POSTGRES_USER:-postgres}
-      POSTGRESQL_PASSWORD: ${POSTGRES_PASSWORD:-changeme}
-      POSTGRESQL_DATABASE: ets
       MONGODB_ROOT_PASSWORD: ${MONGODB_ROOT_PASSWORD:-changeme}
       MONGODB_USERNAME: ${MONGODB_USER:-mongo}
       MONGODB_PASSWORD: ${MONGODB_PASSWORD:-changeme}

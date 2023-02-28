@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`wardenQueue should handle a "checkWorkerLegalEntity" job 1`] = `
-Array [
+[
   "ok",
   "n",
 ]
 `;
 
 exports[`wardenQueue should handle a "createInvoiceFromTimesheet" job 1`] = `
-Array [
+[
   "ok",
   "n",
   "value",
@@ -16,14 +16,14 @@ Array [
 `;
 
 exports[`wardenQueue should handle a "generateInvoicePdf" job 1`] = `
-Array [
+[
   "ok",
   "value",
 ]
 `;
 
 exports[`wardenQueue should handle a "guardMissionsDeadlines" job 1`] = `
-Array [
+[
   "ok",
   "n",
   "result",

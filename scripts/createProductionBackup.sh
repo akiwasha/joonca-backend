@@ -23,7 +23,6 @@ BACKUP_FILE=production_${MONGODB_DBNAME}_${DOCKER_IMAGE_TAG}_$(date +%Y%m%d-%H%M
 >&2 echo "Performing database backup from env=\"${ARG_ENV}\" to file=\"${BACKUP_FILE}\" ..."
 docker run -it --rm \
   --volume ${BACKUP_DIR}:/backups \
-  --env PGPASSWORD=${MONGODB_PASSWORD} \
   --entrypoint /opt/bitnami/mongodb/bin/mongodump ${DOCKER_IMAGE}:${DOCKER_IMAGE_TAG} \
   --host=${MONGODB_HOST} --port=${MONGODB_PORT} \
   --username=${MONGODB_USERNAME} --password=${MONGODB_PASSWORD} \

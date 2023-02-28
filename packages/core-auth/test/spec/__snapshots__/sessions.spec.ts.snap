@@ -1,7 +1,7 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`/sessions GET /sessions should return 200 when \`reqBody\` is valid 1`] = `
-Array [
+[
   "cookie",
   "devices",
   "lastPath",
@@ -15,14 +15,14 @@ Array [
 `;
 
 exports[`/sessions POST /login should return 200 when \`reqBody\` is valid 1`] = `
-Array [
+[
   "user",
   "session",
 ]
 `;
 
 exports[`/sessions POST /logout should return 200 when \`reqBody\` is valid 1`] = `
-Array [
+[
   "user",
   "session",
 ]

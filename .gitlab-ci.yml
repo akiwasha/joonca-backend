@@ -61,11 +61,20 @@ jest:
   stage: test
   image: $CI_REGISTRY_IMAGE:$CI_COMMIT_REF_NAME
   services:
-    - name: mgcrea/mongo-rs:4
+    - name: docker.io/bitnami/mongodb:4.4.1-debian-10-r39
       alias: mongo
-    - name: redis:3
+    - name: docker.io/bitnami/redis:6.0.8-debian-10-r35
+      alias: redis
+  variables:
+    MONGODB_URI: mongodb://root:changeme@mongo:27017/joonca?authSource=admin
+    MONGODB_ROOT_PASSWORD: changeme
+    MONGODB_DATABASE: joonca
+    MONGODB_REPLICA_SET_MODE: primary
+    MONGODB_ADVERTISED_HOSTNAME: mongo
+    MONGODB_REPLICA_SET_KEY: replicasetkey123
+    ALLOW_EMPTY_PASSWORD: "yes"
   script:
-    - yarn jest --coverage --runInBand --forceExit
+    - npx jest --coverage --runInBand --forceExit
   coverage: '/^All\sfiles\s+\|\s+([0-9.]+)\s+/'
   artifacts:
     paths:
@@ -105,7 +114,7 @@ build:
   #   - ls -l node_modules/
   #   - ls -l node_modules/.bin
   script:
-    - yarn build
+    - npm run build
   artifacts:
     paths:
       - build/

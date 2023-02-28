@@ -329,13 +329,13 @@ Object {
 `;
 
 exports[`ivalis-erp utils should properly cast a joonca invoice 1`] = `
-Object {
+{
   "DocumentDate": "2021-07-05",
   "JobNo": "940132",
   "JooncaID": "dH8x1MfpI",
-  "Lines": Object {
-    "Line": Array [
-      Object {
+  "Lines": {
+    "Line": [
+      {
         "Description": "Heures de Travail",
         "No": "1_0001",
         "Quantity": 4.57,
@@ -350,7 +350,7 @@ Object {
   "PostingDescription": "Mission réalisée le 2021-07-05",
   "ReferenceID": "id940132/0030800002GlRLuAAN",
   "Type": "0",
-  "Vendor": Object {
+  "Vendor": {
     "Address": "92 Allée Des Acacias",
     "Address2": "",
     "City": "Hamel",
@@ -361,7 +361,7 @@ Object {
     "SirenNo": "539230532",
     "VATRegistrationNo": "",
   },
-  "VendorBankAccount": Object {
+  "VendorBankAccount": {
     "IBAN": "FR7640618803260004093808311",
     "RIB": "40618803260004093808311",
     "SwiftCode": "BOUSFRPPXXX",
