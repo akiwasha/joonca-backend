@@ -46,12 +46,12 @@ export default class App {
     this.app = express();
     const {locals} = this.app;
     // Use locals to store database refs
-    const mongoOptions = MONGODB_ROOT_PASSWORD
-      ? {
-          auth: {user: 'root', password: MONGODB_ROOT_PASSWORD}
-        }
-      : {};
-    locals.mongo = createMongo(MONGODB_URI, mongoOptions);
+    const mongoUrl = new URL(MONGODB_URI);
+    if (MONGODB_ROOT_PASSWORD) {
+      mongoUrl.username = 'root';
+      mongoUrl.password = MONGODB_ROOT_PASSWORD;
+    }
+    locals.mongo = createMongo(mongoUrl.href);
     const redisOptions = REDIS_PASSWORD
       ? {
           password: REDIS_PASSWORD
@@ -59,6 +59,7 @@ export default class App {
       : {};
     const redis = createRedis(REDIS_URI, redisOptions);
     const quit = redis.quit;
+    // @ts-expect-error promisify
     redis.quit = promisify(quit).bind(redis);
     locals.redis = redis;
     locals.start = this.start.bind(this);

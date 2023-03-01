@@ -101,12 +101,12 @@ export const createQueue = (queueName: string, queueOptions: ExtendedQueueOption
 
   if (withMongo) {
     // Use locals to store database refs
-    const mongoOptions = MONGODB_ROOT_PASSWORD
-      ? {
-          auth: {user: 'root', password: MONGODB_ROOT_PASSWORD}
-        }
-      : {};
-    locals.mongo = createMongo(MONGODB_URI, mongoOptions);
+    const mongoUrl = new URL(MONGODB_URI);
+    if (MONGODB_ROOT_PASSWORD) {
+      mongoUrl.username = 'root';
+      mongoUrl.password = MONGODB_ROOT_PASSWORD;
+    }
+    locals.mongo = createMongo(mongoUrl.href);
     // @TODO open async
   }
 
