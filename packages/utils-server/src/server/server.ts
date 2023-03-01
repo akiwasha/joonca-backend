@@ -51,7 +51,6 @@ export default class App {
       mongoUrl.username = 'root';
       mongoUrl.password = MONGODB_ROOT_PASSWORD;
     }
-    d({mongoUrl});
     locals.mongo = createMongo(mongoUrl.href);
     const redisOptions = REDIS_PASSWORD
       ? {
