@@ -23,7 +23,7 @@ env:
   - name: FORCE_COLOR
     value: '1'
   - name: MONGODB_URI
-    value: 'mongodb://joonca-mongodb-production-0.joonca-mongodb-production-headless:27017/joonca'
+    value: 'mongodb://joonca-mongodb-production-headless:27017/joonca'
   - name: MONGODB_ROOT_PASSWORD
     valueFrom:
       secretKeyRef:
