@@ -166,6 +166,7 @@ export const WORKER_INVOICE_PROJECTION = {
   position: 1,
   organization: 1,
   number: 1,
+  customNumber:1,
   amount: 1,
   description: 1,
   periodStartsAt: 1,
