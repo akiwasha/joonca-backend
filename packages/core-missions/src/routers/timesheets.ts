@@ -161,7 +161,8 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Timesheet = db.model('Timesheet');
     const {_sid} = req.params;
-    const result = await Timesheet.workerValidate(_sid, req.user);
+    const {customNumber} = req.body
+    const result = await Timesheet.workerValidate(_sid, req.user, customNumber);
     res.json(result);
   })
 );

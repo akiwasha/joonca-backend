@@ -120,6 +120,12 @@ export const createInvoice = async (invoice: InvoiceInput): Promise<UnknownBody>
   return body;
 };
 
+export const fetchInvoices = async (queryParams: QueryParams = {}): Promise<Invoice[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Invoice[]>('invoices', {searchParams});
+  return body;
+};
+
 export const getInvoice = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Invoice>> => {
   assert(sid);
   const searchParams = parseQueryParams(queryParams);

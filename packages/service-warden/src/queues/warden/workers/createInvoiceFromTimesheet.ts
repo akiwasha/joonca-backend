@@ -5,12 +5,12 @@ import {Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
-import {createInvoice, getTimesheet} from 'src/api/joonca';
+import {createInvoice, getTimesheet, fetchInvoices} from 'src/api/joonca';
 import {getStartOfDay} from 'src/utils';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
-  const {id, name: jobName, data} = job;
-  const {timesheetSid} = data;
+  const {data} = job;
+  const {timesheetSid, customNumber} = data;
   assert(timesheetSid, `Missing timesheetSid in job data`);
   const timesheet = await getTimesheet(timesheetSid, {
     population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
@@ -41,7 +41,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     const totalAmountIncludingTaxes = totalAmount;
     items = [
       {
-        description: `${position.name}: heures de travail réalisées`,
+        description: `${position.name}: heure(s) de travail réalisée(s)`,
         quantity: quantity.toString(),
         amount,
         taxPercent,
@@ -56,7 +56,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     const totalAmountIncludingTaxes = totalAmount;
     items = [
       {
-        description: `${position.name}: jours de travail réalisées`,
+        description: `${position.name}: jour(s) de travail réalisé(s)`,
         quantity: quantity.toString(),
         amount,
         taxPercent,
@@ -71,7 +71,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     const totalAmountIncludingTaxes = totalAmount;
     items = [
       {
-        description: `${position.name}: mois de travail réalisées`,
+        description: `${position.name}: mois de travail réalisé(s)`,
         quantity: quantity.toString(),
         amount,
         taxPercent,
@@ -120,7 +120,26 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(enrollment.isClosed, 'Enrollment should be closed');
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
-  const number = `${dayjs().format('YYMMDD')}${id}`;
+
+  /**
+   * Generate the invoice's number with year's number + invoices number
+   * First invoice of the year 2023 would be 2023-00001
+   **/
+  // get previous invoice
+  const lastInvoice = await fetchInvoices({filter: {worker: worker._id}, sort: {createdAt: -1}, limit: 1});
+  //if there are no invoices, or if previous invoice number used old api format, start from 1
+  let newInvoiceNumberSuffix = 1;
+  if (lastInvoice.length > 0) {
+    const previousInvoiceNumber = lastInvoice[0].number;
+    const usesNewApi = previousInvoiceNumber.length === 10;
+    if (usesNewApi) {
+      //increment suffix
+      const previousInvoiceNumberSuffix = Number(previousInvoiceNumber.slice(5));
+      newInvoiceNumberSuffix = previousInvoiceNumberSuffix + 1;
+    }
+  }
+  const paddedSuffix = newInvoiceNumberSuffix.toString().padStart(5, '0');
+  const invoiceNumber = `${dayjs().format('YYYY')}-${paddedSuffix}`;
 
   const invoiceInput = {
     enrollment: enrollment._id,
@@ -132,7 +151,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     timesheet: timesheet._id,
 
     status: 'submitted',
-    number,
+    number: invoiceNumber,
+    ...(customNumber && {customNumber}),
     date,
     amount: totalAmount,
     amountExcludingTaxes: totalAmount,

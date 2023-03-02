@@ -88,7 +88,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    workerValidate: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'worker'>) => {
+    workerValidate: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'worker'>, customNumber: string) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -140,7 +140,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       }
 
       // Create invoice
-      await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid});
+      await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid, customNumber});
 
       // Notify providers
       const {provider} = timesheet;
