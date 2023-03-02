@@ -27,6 +27,7 @@ const schema: Schema<Invoice> = {
   timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: true},
 
   number: {bsonType: 'string', required: true},
+  customNumber: {bsonType: 'string', required: false},
   date: {bsonType: 'date', required: true},
   amount: {bsonType: 'decimal', required: true},
   amountExcludingTaxes: {bsonType: 'decimal', required: true},

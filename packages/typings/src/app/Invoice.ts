@@ -42,6 +42,7 @@ export type Invoice = Document &
     isPaid: boolean;
     items: InvoiceItem[];
     number: string;
+    customNumber: string; //custom invoice number given by the worker
     paidAt?: DateLike;
     periodEndsAt?: DateLike;
     periodStartsAt?: DateLike;
