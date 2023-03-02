@@ -30,6 +30,7 @@
     <mj-section padding="20px 0">
       <mj-column width="60%">
         <mj-text font-weight="bold" font-size="24px" line-height="0">Facture n°${invoice.number}</mj-text>
+        <mj-text font-weight="bold" font-size="18px" line-height="0">${invoice.customNumber ? "Numéro personnalisé:"+invoice.customNumber : ""}</mj-text>
         <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666"
           >du ${locals.formattedDate}</mj-text
         >
@@ -145,6 +146,9 @@
         >
         <mj-text align="left" line-height="0" color="#999" font-size="14px"
           >Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text
+        >
+        <mj-text align="left" line-height="0" color="#999" font-size="14px"
+          >Identifiant facture:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
         >
       </mj-column>
     </mj-section>
