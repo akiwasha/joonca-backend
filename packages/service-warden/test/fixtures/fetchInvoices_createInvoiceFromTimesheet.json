@@ -1,0 +1,71 @@
+[{
+    "_id": "6400f1896e8395d522614e75",
+    "_sid": "7RCZjQSyv",
+    "enrollment": "6400eeecf3614dd2b5033e9d",
+    "mission": "6400eec6f3614dd2b5033e9b",
+    "organization": "63f3472466b8d32a65e2fd13",
+    "position": "6400eec6f3614dd2b5033e9a",
+    "user": "63372169f6d14d8211e1974d",
+    "worker": "634067fb7d8d8e47007282a0",
+    "timesheet": "6400eefbf3614dd2b5033e9e",
+    "status":"submitted",
+    "isDraft": false,
+    "isPaid": false,
+    "number": "2023-00001",
+    "customNumber": "1337",
+    "date": "2019-07-13T00:00:00.000Z",
+    "amount": 79.58,
+    "amountExcludingTaxes": 79.58,
+    "taxPercent": 0,
+    "taxAmount": 0,
+    "periodStartAt": "2019-05-17T12:00:00.000Z",
+    "periodEndAt": "2019-05-17T19:00:00.000Z",
+    "description": "Mission réalisée du 17/05/2019 au 17/05/2019 comme Inventoriste",
+    "items": [
+      {
+        "description": "Inventoriste: heures de travail réalisées",
+        "quantity": 7.84,
+        "amount": 10.15,
+        "taxPercent": 0,
+        "totalAmount": 79.58,
+        "totalAmountIncludingTaxes": 79.58
+      }
+    ],
+    "data": {
+      "organization": {
+        "name": "Alain Deloin Père et fils",
+        "contactEmail": "alain.deloin@mail.com",
+        "legal": {
+            "name": "DELOIN CORPORATION",
+            "form": "SA",
+          "number": "38150353100190",
+          "sector": "6420Z"
+        },
+        "address": {
+          "firstLine": "10, rue de Penthièvre",
+          "postalCode": "75008",
+          "locality": "Paris",
+          "country": "France"
+        }
+      },
+      "user": {
+        "firstName": "Pierre-Laurent",
+        "lastName": "Vincent"
+      },
+      "worker": {
+        "legalEntity": {
+          "legalEntity": {
+            "number": "51255026000016"
+          }
+        }
+      }
+    },
+    "createdBy": "5c6ee2069e30849e2332c70e",
+    "updatedBy": "5c6ee2069e30849e2332c70e",
+    "createdAt": "2019-06-13T09:35:18.710Z",
+    "updatedAt": "2019-06-13T09:35:18.710Z",
+    "provider": "joonca",
+    "providerId": "eTzvsz9KX"
+  }
+  ]
+  
