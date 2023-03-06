@@ -8,6 +8,7 @@ import createError from 'http-errors';
 import {get, omit, omitBy, pick, pickBy} from 'lodash';
 import {ObjectId} from 'mongodb';
 import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/config/api';
+import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 import {getSiretDetails, matchLegalFormWithCode} from 'src/utils/sirene';
 
@@ -76,10 +77,10 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       if (worker.user) {
         delete worker.user._id;
       }
-      // Uncomment the if statement below once the mobile app has been published on the app stores
-      // if (!worker.hasAcceptedTermsAt || worker.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
-      //   throw createError(403, 'Worker must accept last terms of use to use the app.');
-      // }
+
+      if (!worker.hasAcceptedTermsAt || worker.hasAcceptedTermsAt < TERMS_OF_USE_LAST_VERSION_DATE) {
+        throw createError(403, 'Worker must accept last terms of use to use the app.');
+      }
 
       // d({query, projection, population, worker});
       return worker;
