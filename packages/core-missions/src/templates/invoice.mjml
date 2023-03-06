@@ -125,9 +125,6 @@
           >Informations de paiement</mj-text
         >
         <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
-          >BIC:&#9;&#9;${worker.bankAccount.bic}</mj-text
-        >
-        <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
           >IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text
         >
         <mj-text align="left" line-height="0" font-size="16px" font-weight="400" color="#333"
