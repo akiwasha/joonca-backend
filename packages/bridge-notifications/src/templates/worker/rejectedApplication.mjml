@@ -46,7 +46,7 @@
           <mj-text color="#212b35" font-weight="bold" font-size="20px">😭 Ta candidature sur Joonca n'a pas été retenue</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue.</mj-text>
-          <mj-text color="#637381" font-size="16px">Ne perds pas espoir, voici quelques conseils pour optimiser tes chances d'être retenu à l'avenir:</mj-text>
+          <mj-text color="#637381" font-size="16px">Ne perds pas espoir, voici quelques conseils pour optimiser tes chances d'être retenu(e) à l'avenir:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
               <li style="padding-bottom: 20px"><strong>Ajouter des expériences/diplômes:</strong> Un CV un peu fourni fait toujours bon effet auprès des recruteurs.</li>

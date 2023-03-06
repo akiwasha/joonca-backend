@@ -49,8 +49,8 @@
           <mj-text color="#637381" font-size="16px">Tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
-              <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>
-              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désiste sans pénalité, attention, cette décision est définitive pour cette mission.</li>
+              <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent(e) le jour de la mission.</li>
+              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désistes sans pénalité, attention, cette décision est définitive pour cette mission.</li>
             </ul>
           </mj-text>
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>

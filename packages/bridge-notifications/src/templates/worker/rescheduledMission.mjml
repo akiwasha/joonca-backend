@@ -46,12 +46,12 @@
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Une de tes missions a été reprogrammée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} pour laquelle ta candidature avait été acceptée a changé de programmation!</mj-text>
-          <mj-text color="#637381" font-size="16px">Il faut du coup que tu reconfirmes bien que ce changement de programmation te convient</mj-text>
-          <mj-text color="#637381" font-size="16px">Tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
+          <mj-text color="#637381" font-size="16px">Il faut à présent que tu reconfirmes bien que ce changement de programmation te convient.</mj-text>
+          <mj-text color="#637381" font-size="16px">Tu peux donc te rendre sur l'application mobile, puis, au choix:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
-              <li style="padding-bottom: 20px"><strong>Confirmer à nouveau ta présence:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>
-              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désiste sans pénalité, attention, cette décision est définitive pour cette mission.</li>
+              <li style="padding-bottom: 20px"><strong>Confirmer à nouveau ta présence:</strong> Tu garantis au client que tu seras bien présent(e) le jour de la mission.</li>
+              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désistes sans pénalité, attention, cette décision est définitive pour cette mission.</li>
             </ul>
           </mj-text>
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>

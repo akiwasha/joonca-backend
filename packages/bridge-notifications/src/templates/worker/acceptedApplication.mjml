@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Candidature acceptée!</mj-title>
-    <mj-preview>Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-preview>
+    <mj-preview>Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -45,16 +45,16 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Ta candidature a été acceptée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
-          <mj-text color="#637381" font-size="16px">Il faut à présent attendre que la client confirme que la mission aura bien lieu. Une fois la mission "programmée", tu pourras alors:</mj-text>
+          <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
+          <mj-text color="#637381" font-size="16px">Il faut à présent attendre que le client confirme que la mission aura bien lieu. Une fois la mission programmée, tu pourras alors:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>
-              <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>
-              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désiste sans pénalité, attention, cette décision est définitive pour cette mission.</li>
+              <li style="padding-bottom: 20px"><strong>Confirmer ta présence:</strong> Tu garantis au client que tu seras bien présent(e) le jour de la mission.</li>
+              <li style="padding-bottom: 20px"><strong>Retirer ta candidature:</strong> Tu te désistes sans pénalité, attention, cette décision est définitive pour cette mission.</li>
             </ul>
           </mj-text>
           <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>
-          <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Nous te tiendrons bien entendu informé une fois la mission programmé afin que tu puisses confirmer ta présence.</mj-text>
+          <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Nous te tiendrons bien entendu informé(e) une fois la mission programmé afin que tu puisses confirmer ta présence.</mj-text>
           <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide est toujours très appréciée par le client car cela lui permet de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>
