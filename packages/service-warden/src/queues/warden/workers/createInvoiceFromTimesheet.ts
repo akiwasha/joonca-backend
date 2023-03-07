@@ -29,68 +29,81 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     // monthCount = 1
   } = timesheet;
 
-  const taxPercent = 0;
-  const taxAmount = 0;
+  let taxPercent = 0;
+  let taxAmount = 0;
+
+  if (worker?.legalEntity?.vatCollector) {
+    taxPercent = 20.0;
+  }
 
   let totalAmount;
+  let totalAmountIncludingTaxes;
   let items;
   if (mission.salaryType === 'hourly') {
     const {salary: amount} = mission;
     const quantity = new Big(minuteCount).div(60).round(2);
-    totalAmount = quantity.times(new Big(amount)).round(2).toString();
-    const totalAmountIncludingTaxes = totalAmount;
+    totalAmount = quantity.times(new Big(amount)).round(2);
+    taxAmount = Number(totalAmount.times(taxPercent).div(100).round(2));
+    totalAmountIncludingTaxes = Number(totalAmount.add(taxAmount));
     items = [
       {
         description: `${position.name}: heure(s) de travail réalisée(s)`,
-        quantity: quantity.toString(),
+        quantity: Number(quantity),
         amount,
         taxPercent,
-        totalAmount,
+        taxAmount,
+        totalAmount: Number(totalAmount),
         totalAmountIncludingTaxes
       }
     ];
   } else if (mission.salaryType === 'daily') {
     const {salary: amount} = mission;
     const quantity = new Big(minuteCount).div(60 * 7).round(2);
-    totalAmount = quantity.times(new Big(amount)).round(2).toString();
-    const totalAmountIncludingTaxes = totalAmount;
+    totalAmount = quantity.times(new Big(amount)).round(2);
+    taxAmount = Number(totalAmount.times(taxPercent).div(100).round(2));
+    totalAmountIncludingTaxes = Number(totalAmount.add(taxAmount));
     items = [
       {
         description: `${position.name}: jour(s) de travail réalisé(s)`,
-        quantity: quantity.toString(),
+        quantity: Number(quantity),
         amount,
         taxPercent,
-        totalAmount,
+        taxAmount,
+        totalAmount: Number(totalAmount),
         totalAmountIncludingTaxes
       }
     ];
   } else if (mission.salaryType === 'monthly') {
     const {salary: amount} = mission;
     const quantity = new Big(minuteCount).div(60 * 7 * 35).round(2);
-    totalAmount = quantity.times(new Big(amount)).round(2).toString();
-    const totalAmountIncludingTaxes = totalAmount;
+    totalAmount = quantity.times(new Big(amount)).round(2);
+    taxAmount = Number(totalAmount.times(taxPercent).div(100).round(2));
+    totalAmountIncludingTaxes = Number(totalAmount.add(taxAmount));
     items = [
       {
         description: `${position.name}: mois de travail réalisé(s)`,
-        quantity: quantity.toString(),
+        quantity: Number(quantity),
         amount,
         taxPercent,
-        totalAmount,
+        taxAmount,
+        totalAmount: Number(totalAmount),
         totalAmountIncludingTaxes
       }
     ];
   } else if (mission.salaryType === 'flat') {
     const {salary: amount} = mission;
     const quantity = 1;
-    totalAmount = new Big(amount).round(2).toString();
-    const totalAmountIncludingTaxes = totalAmount;
+    totalAmount = new Big(amount).round(2);
+    taxAmount = Number(totalAmount.times(taxPercent).div(100).round(2));
+    totalAmountIncludingTaxes = Number(totalAmount.add(taxAmount));
     items = [
       {
         description: `${position.name}: forfait`,
-        quantity: quantity.toString(),
+        quantity: Number(quantity),
         amount,
         taxPercent,
-        totalAmount,
+        taxAmount,
+        totalAmount: Number(totalAmount),
         totalAmountIncludingTaxes
       }
     ];
@@ -122,6 +135,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
   /**
+   * @TODO: refactor into util
    * Generate the invoice's number with year's number + invoices number
    * First invoice of the year 2023 would be 2023-00001
    **/
@@ -158,12 +172,13 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     amountExcludingTaxes: totalAmount,
     taxPercent,
     taxAmount,
-
+    totalAmountIncludingTaxes,
     periodStartsAt: startsAt,
     periodEndsAt: endsAt,
     description,
     items,
-    data: invoiceData
+    data: invoiceData,
+    vatCollector: worker?.legalEntity?.vatCollector ?? false
   };
 
   const {_sid} = await createInvoice(invoiceInput);
