@@ -12,6 +12,7 @@ export const invoice = {
   amountExcludingTaxes: 79.58,
   taxPercent: 0,
   taxAmount: 0,
+  totalAmountIncludingTaxes: 79.58,
   periodStartsAt: '2019-05-17T12:00:00.000Z',
   periodEndsAt: '2019-05-17T19:00:00.000Z',
   description: 'Mission réalisée du 17/05/2019 au 17/05/2019 comme Inventoriste',
@@ -21,6 +22,7 @@ export const invoice = {
       quantity: 7.84,
       amount: 10.15,
       taxPercent: 0,
+      taxAmount: 0,
       totalAmount: 79.58,
       totalAmountIncludingTaxes: 79.58
     }
@@ -54,5 +56,6 @@ export const invoice = {
       bankAccount: {holder: 'Olivier Louvignes', iban: 'FR7640618802600004000683093', bic: 'BOUSFRPPXXX'},
       legalEntity: {number: '51255026000016'}
     }
-  }
+  },
+  vatCollector: false,
 };
