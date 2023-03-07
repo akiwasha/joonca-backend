@@ -21,6 +21,7 @@ import {parse} from 'url';
 import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
 import {storageClient} from 'src/api/storage';
 import {filter, groupBy, omit, pick} from 'lodash';
+import { wardenQueue } from '@joonca/service-warden';
 
 const router: Router = createRouter();
 export default router;
@@ -192,6 +193,22 @@ createResource('Invoice', {
 //     res.json(results);
 //   })
 // );
+
+router.get(
+  '/invoices/:_sid/debugPdfWorker',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const invoice = await Invoice.findOne({_sid: invoiceSid});
+    if (!invoice) {
+      throw createError(404);
+    }
+    await wardenQueue.add('generateInvoicePdf', {invoiceSid});
+    res.send({ok:1})
+  })
+);
 
 router.get(
   '/invoices/:_sid/download',
