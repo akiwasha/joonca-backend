@@ -71,38 +71,45 @@
     <mj-section>
       <mj-column>
         <!-- <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text> -->
-        <mj-table font-size="18px" font-weight="300">
-          <tr style="line-height: 50px; border-bottom: 1px solid #ecedee; text-align: left; padding: 30px 0">
-            <th style="padding: 0 15px 0 0"></th>
-            <th style="padding: 0 15px; font-weight: 400; color: #666; text-align: right">Quantité</th>
-            <th style="padding: 0 15px; font-weight: 400; color: #666">Taux</th>
+        <mj-table font-size="14px" font-weight="300">
+          <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; text-align: right; padding: 30px 0">
+            <th style="padding: 0 15px 0 0; font-weight: 400; color: #666; text-align: left">Description</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Quantité</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Prix unitaire</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Montant net</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Taux TVA</th>
+            <th style="padding: 0 15px; font-weight: 400; color: #666">Taxes</th>
             <th style="padding: 0 0 0 15px; font-weight: 400; color: #666">Total</th>
           </tr>
           <% _.forEach(invoice.items, function(item) { %>
-          <tr style="line-height: 50px; color: #444">
+          <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; color: #444">
             <td style="padding: 0 15px 0 0"><%- item.description %></td>
             <td style="padding: 0 15px; text-align: right"><%- item.quantity.toFixed(2) %></td>
-            <td style="padding: 0 15px">€ <%- item.amount.toFixed(2) %></td>
-            <td style="padding: 0 0 0 15px">€ <%- item.totalAmount.toFixed(2) %></td>
+            <td style="padding: 0 15px; text-align: right"><%- item.amount.toFixed(2) %></td>
+            <td style="padding: 0 0 0 15px; text-align: right"><%- item.totalAmount.toFixed(2) %></td>
+            <td style="padding: 0 15px; text-align: right"><%- item.taxPercent.toFixed(2) %>%</td>
+            <td style="padding: 0 15px; text-align: right"><%- item.taxAmount.toFixed(2) %></td>
+            <td style="padding: 0 0 0 15px; text-align: right"><%- item.totalAmountIncludingTaxes.toFixed(2) %></td>
           </tr>
           <% }); %>
-          <tr style="line-height: 50px; color: #999">
-            <td style="padding: 0 15px 0 0"></td>
-            <td style="padding: 0 15px; text-align: right"></td>
-            <td style="padding: 0 15px">Sous-total</td>
-            <td style="padding: 0 0 0 15px; color: #333">€ <%- invoice.amount.toFixed(2) %></td>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+    <mj-section text-align="left">
+      <mj-column width="50%">
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Total facturé</mj-text>
+        <mj-table font-size="14px" font-weight="300" >
+          <tr style="line-height: 50px; background-color: lightgrey; color: grey">
+            <td style="padding: 0 15px">Montant Net(EUR)</td>
+            <td style="padding: 0 0 0 15px; color: black"><%- invoice.amountExcludingTaxes.toFixed(2) %></td>
           </tr>
-          <tr style="line-height: 50px; color: #999">
-            <td style="padding: 0 15px 0 0"></td>
-            <td style="padding: 0 15px; text-align: right"></td>
-            <td style="padding: 0 15px">Taxe</td>
-            <td style="padding: 0 0 0 15px">€ 0.00</td>
+          <tr style="line-height: 50px; background-color: lightgrey; color: grey">
+            <td style="padding: 0 15px">Taxes</td>
+            <td style="padding: 0 0 0 15px; color: black"><%- invoice.taxAmount.toFixed(2) %></td>
           </tr>
-          <tr style="line-height: 50px; border-top: 1px solid #ecedee; color: #999">
-            <td style="padding: 0 15px 0 0"></td>
-            <td style="padding: 0 15px; text-align: right"></td>
-            <td style="padding: 0 15px; color: #333">Total</td>
-            <td style="padding: 0 0 0 15px; color: #333">€ <%- invoice.amount.toFixed(2) %></td>
+          <tr style="line-height: 50px; background-color: black; color: #fff">
+            <td style="padding: 0 15px">Total(EUR)</td>
+            <td style="padding: 0 0 0 15px"><%- invoice.totalAmountIncludingTaxes.toFixed(2) %></td>
           </tr>
         </mj-table>
       </mj-column>
@@ -113,9 +120,10 @@
         <mj-text align="left" line-height="0"
           >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
         >
-        <mj-text align="left" line-height="0"
+        <mj-text align="left" line-height="0">${invoice.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
+        <!-- <mj-text align="left" line-height="0"
           >Notre société est exonérée de TVA sur les encaissements, article 293B du CGI.</mj-text
-        >
+        > -->
       </mj-column>
     </mj-section>
     <mj-section padding="20px 0">
@@ -149,36 +157,10 @@
         >
       </mj-column>
     </mj-section>
-    <mj-section background-color="#2f54eb">
+    <mj-section>
       <mj-column width="100%" padding="10px 0">
-        <mj-text align="left" font-weight="bold" line-height="0" color="#fff"
-          >${user.firstName} ${user.lastName}</mj-text
-        >
-        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
-          ><span id="end">SIREN ${worker.legalEntity.number.slice(0, 9)}</span></mj-text
-        >
+        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"><span id="end">Merci de votre confiance!</span></mj-text>
       </mj-column>
-      <!-- <mj-column width="20%">
-        <mj-table>
-          <tr style="list-style: none;line-height:1">
-            <td> <a href="https://twitter.com/joonca">
-                <img width="25" src="https://cdn.recast.ai/newsletter/twitter.png" />
-              </a> </td>
-            <td> <a href="https://www.facebook.com/joonca">
-                <img width="25" src="https://cdn.recast.ai/newsletter/facebook.png" />
-              </a> </td>
-            <td> <a href="https://medium.com/@RecastAI">
-                <img width="25" src="https://cdn.recast.ai/newsletter/medium.png" />
-              </a> </td>
-            <td> <a href="https://www.youtube.com/channel/UCA0UZlR8crpgwFiVaSTbVWw">
-                <img width="25" src="https://cdn.recast.ai/newsletter/youtube.png" />
-              </a> </td>
-            <td> <a href="https://plus.google.com/u/0/+RecastAi">
-                <img width="25" src="https://cdn.recast.ai/newsletter/google%2B.png" />
-              </a> </td>
-          </tr>
-        </mj-table>
-      </mj-column> -->
     </mj-section>
   </mj-body>
 </mjml>
