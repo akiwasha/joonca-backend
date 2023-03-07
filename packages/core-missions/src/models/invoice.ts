@@ -12,6 +12,7 @@ export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
     isDraft: {bsonType: 'bool', required: false},
     quantity: {bsonType: 'decimal', required: true, default: 1},
     taxPercent: {bsonType: 'decimal', required: true},
+    taxAmount: {bsonType: 'decimal', required: true},
     totalAmount: {bsonType: 'decimal', required: true},
     totalAmountIncludingTaxes: {bsonType: 'decimal', required: true}
   }
@@ -33,6 +34,8 @@ const schema: Schema<Invoice> = {
   amountExcludingTaxes: {bsonType: 'decimal', required: true},
   taxPercent: {bsonType: 'decimal', required: true},
   taxAmount: {bsonType: 'decimal', required: true},
+  totalAmountIncludingTaxes: {bsonType: 'decimal', required: true},
+  vatCollector: {bsonType: 'bool', required: true},
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},
   description: {bsonType: 'string', required: false},

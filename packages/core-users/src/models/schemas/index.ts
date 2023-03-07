@@ -227,7 +227,8 @@ export const legalEntitySchema = {
         'INVALID_LEGAL_NAME',
         'MANUAL_INVALIDATION'
       ]
-    }
+    },
+    vatCollector: {bsonType: 'bool'},
     // shareCapital: {bsonType: 'double'}, // @TODO virtual
   }
 };

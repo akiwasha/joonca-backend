@@ -8,6 +8,7 @@ export type InvoiceItem = {
   isDraft: boolean;
   quantity: number;
   taxPercent: number;
+  taxAmount: number;
   totalAmount: number;
   totalAmountIncludingTaxes: number;
 };
@@ -48,6 +49,8 @@ export type Invoice = Document &
     periodStartsAt?: DateLike;
     provider: 'joonca' | 'ivalis';
     providerId: string;
-    taxAmount: number;
     taxPercent: number;
+    taxAmount: number;
+    totalAmountIncludingTaxes: number;
+    vatCollector: boolean;
   };

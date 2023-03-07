@@ -35,6 +35,7 @@ export type WorkerLegalEntity = {
   verificationError: string;
   verificationStatus: 'pending' | 'success' | 'failure';
   isVerified: boolean;
+  vatCollector: boolean;
 };
 
 export type WorkerLegalIdentity = {
