@@ -20,6 +20,7 @@ export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
 
 const schema: Schema<Invoice> = {
   enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
+  orderForm: {bsonType: 'objectId', ref: 'OrderForm', required: true},
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   position: {bsonType: 'objectId', ref: 'Position', required: true},
