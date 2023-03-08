@@ -1,0 +1,138 @@
+<mjml>
+  <mj-head>
+    <mj-title>Bon de commande n°${orderForm.number}</mj-title>
+    <mj-font name="Roboto" href="https://fonts.googleapis.com/css?family=Roboto:300,500"></mj-font>
+    <mj-attributes>
+      <mj-all font-family="Roboto, Helvetica, sans-serif"></mj-all>
+      <mj-text font-weight="300" font-size="16px" color="#333" line-height="24px"></mj-text>
+      <mj-section padding="0px"></mj-section>
+    </mj-attributes>
+    <mj-style> @media print { body { -webkit-print-color-adjust: exact; } } </mj-style>
+  </mj-head>
+  <mj-body background-color="white" width="1024px">
+    <mj-section background-color="#2f54eb">
+      <mj-column width="80%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0" color="#fff"
+          >${user.firstName} ${user.lastName}</mj-text
+        >
+        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd"
+          >SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text
+        >
+        <mj-text align="left" font-weight="regular" line-height="0" color="#ddd">${worker.homePlace.name}</mj-text>
+      </mj-column>
+      <mj-column width="20%">
+        <mj-text align="right" font-weight="regular" line-height="0px" padding="20px 40px 0 0" color="#ddd"
+          >Bon de commande émise par
+        </mj-text>
+        <mj-image  padding="20px 40px 0 0" src="https://joonca.com/logo-joonca.svg"></mj-image>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="20px 0">
+      <mj-column width="60%">
+        <mj-text font-weight="bold" font-size="24px" line-height="0">Bon de commande n°${orderForm.number}</mj-text>
+        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666"
+          >du ${locals.formattedDate}</mj-text
+        >
+      </mj-column>
+      <mj-column width="40%">
+        <mj-text font-weight="bold" align="right" line-height="100%">${organization.legal.name.toUpperCase()}</mj-text>
+        <mj-text align="right" line-height="0">${organization.address.firstLine}</mj-text>
+        <mj-text align="right" line-height="0"
+          >${organization.address.postalCode}, ${organization.address.locality}</mj-text
+        >
+        <mj-divider border-width="0px" />
+        <mj-text align="right" line-height="0" color="#666"> SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
+        <mj-divider border-width="1px" border-style="dashed" border-color="lightgrey" />
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column width="100%">
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
+          >Description</mj-text
+        >
+        <mj-text align="left" line-height="100%" font-size="14px" font-weight="400" color="#333">
+          ${orderForm.description}
+        </mj-text>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Référence: ${mission.internalReference}
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column>
+        <mj-table font-size="11px" font-weight="300">
+          <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; text-align: right; padding: 30px 0">
+            <th style="padding: 0 5px 0 0; color: #666; text-align: left">DESCRIPTION</th>
+            <th style="padding: 0 5px; color: #666">QUANTITÉ</th>
+            <th style="padding: 0 5px; color: #666">PRIX UNITAIRE</th>
+            <th style="padding: 0 5px; color: #666">MONTANT NET</th>
+            <th style="padding: 0 5px; color: #666">TAUX TVA</th>
+            <th style="padding: 0 5px; color: #666">TAXES</th>
+            <th style="padding: 0 0 0 5px; color: #666">TOTAL</th>
+          </tr>
+          <% _.forEach(orderForm.items, function(item) { %>
+          <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; color: #444">
+            <td style="padding: 0 5px 0 0; font-weight: 400"><%- item.description %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.quantity.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.amount.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.totalAmount.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.taxPercent.toFixed(2) %>%</td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.taxAmount.toFixed(2) %></td>
+            <td style="padding: 0 0 0 5px; text-align: right; font-weight: 400"><%- item.totalAmountIncludingTaxes.toFixed(2) %></td>
+          </tr>
+          <% }); %>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+    <mj-section text-align="left">
+      <mj-column>
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Total facturé</mj-text>
+        <mj-table font-size="14px" font-weight="300" >
+          <tr style="line-height: 50px; background-color: lightgrey; color: grey">
+            <td style="padding: 0 15px; text-align: right">MONTANT NET(EUR)</td>
+            <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- orderForm.amountExcludingTaxes.toFixed(2) %></td>
+          </tr>
+          <tr style="line-height: 50px; background-color: lightgrey; color: grey">
+            <td style="padding: 0 15px; text-align: right">TAXES</td>
+            <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- orderForm.taxAmount.toFixed(2) %></td>
+          </tr>
+          <tr style="line-height: 50px; background-color: black; color: #fff">
+            <td style="padding: 0 15px; text-align: right">TOTAL(EUR)</td>
+            <td style="padding: 0 0 0 15px; text-align: right; padding: 0 5px 0 0"><%- orderForm.totalAmountIncludingTaxes.toFixed(2) %></td>
+          </tr>
+        </mj-table>
+      </mj-column>
+    </mj-section>
+    <mj-section padding="20px 0">
+      <mj-column width="100%">
+        <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
+        <mj-text align="left" line-height="0"
+          >Bon de commande payable à l'échéance sans escompte pour paiement anticipé.</mj-text
+        >
+        <mj-text align="left" line-height="0">${orderForm.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
+        <!-- <mj-text align="left" line-height="0"
+          >Notre société est exonérée de TVA sur les encaissements, article 293B du CGI.</mj-text
+        > -->
+      </mj-column>
+    </mj-section>
+    <mj-section padding="10px 0">
+      <mj-column width="100%">
+        <!-- <mj-text align="left" line-height="0">Pénalités de retard 12% Loi LME du 04-08-2008 + forfait 40 € décret 2012-115.</mj-text> -->
+        <mj-text align="left" line-height="0" color="#999" font-size="14px">
+          Bon de commande établi au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text
+        >
+        <mj-text align="left" line-height="0" color="#999" font-size="14px"
+          >Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text
+        >
+        <mj-text align="left" line-height="0" color="#999" font-size="14px"
+          >Identifiant bon de commande:&#9;&#9;${_.deburr(orderForm._sid)}</mj-text
+        >
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column width="100%" padding="10px 0">
+        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"><span id="end">Merci de votre confiance!</span></mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
