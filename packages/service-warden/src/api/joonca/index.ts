@@ -1,4 +1,4 @@
-import type {Application, Enrollment, Invoice, Mission, Populated, Timesheet, Worker} from '@joonca/typings';
+import type {Application, Enrollment, Invoice, Mission, OrderForm, Populated, Timesheet, Worker} from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
@@ -21,6 +21,7 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
 
 type InvoiceInput = UnknownObject;
 type WorkerInput = UnknownObject;
+type OrderFormInput = UnknownObject;
 
 export const fetchMissions = async (queryParams: QueryParams = {}): Promise<Mission[]> => {
   const searchParams = parseQueryParams(queryParams);
@@ -140,6 +141,47 @@ export const updateInvoice = async (sid: string, invoice: InvoiceInput): Promise
 };
 
 export const uploadInvoice = async (
+  buffer: Buffer,
+  filename: string,
+  queryParams: QueryParams = {}
+): Promise<UnknownBody> => {
+  assert(buffer);
+  const searchParams = parseQueryParams(queryParams);
+  const formData = new FormData();
+  formData.append('file', buffer, {contentType: 'application/pdf', filename});
+  const {body} = await client.post<UnknownBody>(`files/upload`, {
+    prefixUrl: JOONCA_STORAGE_ENDPOINT,
+    searchParams,
+    body: formData
+  });
+  return body;
+};
+export const createOrderForm = async (orderForm: OrderFormInput): Promise<UnknownBody> => {
+  assert(orderForm);
+  const {body} = await client.post<UnknownBody>('orderForms', {json: orderForm});
+  return body;
+};
+
+export const fetchOrderForms = async (queryParams: QueryParams = {}): Promise<OrderForm[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<OrderForm[]>('orderForms', {searchParams});
+  return body;
+};
+
+export const getOrderForm = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<OrderForm>> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Populated<OrderForm>>(`orderForms/${sid}`, {searchParams});
+  return body;
+};
+
+export const updateOrderForm = async (sid: string, orderForm: OrderFormInput): Promise<UnknownBody> => {
+  assert(sid && orderForm);
+  const {body} = await client.patch<UnknownBody>(`orderForms/${sid}`, {json: orderForm});
+  return body;
+};
+
+export const uploadOrderForm = async (
   buffer: Buffer,
   filename: string,
   queryParams: QueryParams = {}
