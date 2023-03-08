@@ -4,8 +4,7 @@ import {
   populateUserWorker,
   requireAdminUser,
   requireClientUser,
-  requireWorkerUser,
-  scopeToClientOrganization
+  requireWorkerUser
 } from '@joonca/utils-auth';
 import {mjml} from '@joonca/utils-comms';
 import createResource from '@mongozest/resource';
@@ -21,7 +20,7 @@ import {parse} from 'url';
 import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
 import {storageClient} from 'src/api/storage';
 import {filter, groupBy, omit, pick} from 'lodash';
-import { wardenQueue } from '@joonca/service-warden';
+import {wardenQueue} from '@joonca/service-warden';
 
 const router: Router = createRouter();
 export default router;
@@ -67,9 +66,9 @@ router.get(
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const Timesheet = db.model('Invoice');
+    const Invoice = db.model('Invoice');
     const {_sid} = req.params;
-    const result = await Timesheet.findOne(
+    const result = await Invoice.findOne(
       {_sid, user: req.user._id},
       {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
     );
@@ -206,7 +205,7 @@ router.get(
       throw createError(404);
     }
     await wardenQueue.add('generateInvoicePdf', {invoiceSid});
-    res.send({ok:1})
+    res.send({ok: 1});
   })
 );
 
