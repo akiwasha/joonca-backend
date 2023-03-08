@@ -10,6 +10,8 @@ export * from './missionApplicationBehavior';
 export * from './missionDatesPlugin';
 export * from './missionLifecycleBehavior';
 export * from './missionStatusPlugin';
+export * from './orderFormLifecycleBehavior';
+export * from './orderFormStatusPlugin';
 export * from './timesheetHoursPlugin';
 export * from './timesheetLifecycleBehavior';
 export * from './timesheetStatusPlugin';
