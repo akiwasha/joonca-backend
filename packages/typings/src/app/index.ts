@@ -7,6 +7,7 @@ export * from './Group';
 export * from './Invitation';
 export * from './Invoice';
 export * from './Mission';
+export * from './OrderForm';
 export * from './Organization';
 export * from './Position';
 export * from './Timesheet';

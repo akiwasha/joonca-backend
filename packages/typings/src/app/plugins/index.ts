@@ -4,5 +4,6 @@ export * from './InvitationStatusPlugin';
 export * from './InvoiceStatusPlugin';
 export * from './MissionDatesPlugin';
 export * from './MissionStatusPlugin';
+export * from './OrderFormStatusPlugin';
 export * from './TimesheetHoursPlugin';
 export * from './TimesheetStatusPlugin';
