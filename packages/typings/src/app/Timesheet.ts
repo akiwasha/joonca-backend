@@ -1,4 +1,4 @@
-import {Enrollment, Mission, Organization, Position, User, Worker} from './';
+import {Enrollment, Mission, OrderForm, Organization, Position, User, Worker} from './';
 import type {TimesheetHoursPluginProps, TimesheetStatusPluginProps} from './plugins';
 import type {DateLike, Document, ForeignRef, ISODate} from '../utils';
 
@@ -21,6 +21,7 @@ export type Timesheet = Document &
   TimesheetHoursPluginProps &
   TimesheetStatusPluginProps & {
     enrollment: ForeignRef<Enrollment>;
+    orderForm: ForeignRef<OrderForm>;
     mission: ForeignRef<Mission>;
     organization: ForeignRef<Organization>;
     position: ForeignRef<Position>;

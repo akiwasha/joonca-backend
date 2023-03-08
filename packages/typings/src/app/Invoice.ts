@@ -1,4 +1,14 @@
-import type {Enrollment, InvoiceStatusPluginProps, Mission, Organization, Position, Timesheet, User, Worker} from './';
+import type {
+  Enrollment,
+  InvoiceStatusPluginProps,
+  Mission,
+  OrderForm,
+  Organization,
+  Position,
+  Timesheet,
+  User,
+  Worker
+} from './';
 import type {DateLike, Document, ForeignRef} from '../utils';
 
 export type InvoiceItem = {
@@ -25,6 +35,7 @@ export type InvoiceData = {
 export type Invoice = Document &
   InvoiceStatusPluginProps & {
     enrollment: ForeignRef<Enrollment>;
+    orderForm: ForeignRef<OrderForm>;
     mission: ForeignRef<Mission>;
     organization: ForeignRef<Organization>;
     position: ForeignRef<Position>;
