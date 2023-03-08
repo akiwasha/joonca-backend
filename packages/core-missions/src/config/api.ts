@@ -166,7 +166,7 @@ export const WORKER_INVOICE_PROJECTION = {
   position: 1,
   organization: 1,
   number: 1,
-  customNumber:1,
+  customNumber: 1,
   amount: 1,
   description: 1,
   periodStartsAt: 1,
@@ -177,6 +177,25 @@ export const WORKER_INVOICE_PROJECTION = {
 };
 
 export const WORKER_INVOICE_POPULATION = {
+  position: WORKER_POSITIONS_PROJECTION,
+  organization: WORKER_ORGANIZATIONS_PROJECTION
+};
+export const WORKER_ORDERFORM_PROJECTION = {
+  _sid: 1,
+  position: 1,
+  organization: 1,
+  number: 1,
+  customNumber: 1,
+  amount: 1,
+  description: 1,
+  periodStartsAt: 1,
+  periodEndsAt: 1,
+  isPaid: 1,
+  file: 1,
+  createdAt: 1
+};
+
+export const WORKER_ORDERFORM_POPULATION = {
   position: WORKER_POSITIONS_PROJECTION,
   organization: WORKER_ORGANIZATIONS_PROJECTION
 };
