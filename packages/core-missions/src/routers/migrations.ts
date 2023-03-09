@@ -108,7 +108,7 @@ router.post(
         Object.assign(update.$unset, {workHours: 1});
       }
       if (timesheet.workBlames && isPlainObject(timesheet.workBlames)) {
-        const prevBlames = (timesheet.workBlames as unknown) as Record<string, boolean>;
+        const prevBlames = timesheet.workBlames as unknown as Record<string, boolean>;
         const nextBlames = Object.keys(prevBlames).reduce<string[]>((soFar, key) => {
           if (prevBlames[key]) {
             return soFar.concat(key);
@@ -166,7 +166,7 @@ router.post(
         Object.assign(update.$unset, {providerBadgeNumber: 1});
       }
       if (enrollment.blames && isPlainObject(enrollment.blames)) {
-        const prevBlames = (enrollment.blames as unknown) as Record<string, boolean>;
+        const prevBlames = enrollment.blames as unknown as Record<string, boolean>;
         const nextBlames = Object.keys(prevBlames).reduce<string[]>((soFar, key) => {
           if (prevBlames[key]) {
             return soFar.concat(key);
@@ -214,6 +214,50 @@ router.post(
       return soFar.concat(await InvoiceModel.updateOne({_id: invoice._id}, cleanUpdate));
     }, Promise.resolve([]));
     res.json({ok: 1, n: updates.length});
+  })
+);
+
+/**
+ * NOTICE : as old invoice api did not support orderForm and new api requires it,
+ * a fake orderForm ObjectId has been added on old invoices, in order
+ * for the users to be able to view their old invoices. This fake id is
+ * equal to the invoice_id (see code below)
+ */
+router.post(
+  '/admin/invoices/migration/2',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const InvoiceModel = db.model('Invoice');
+    const invoices = (await InvoiceModel.find({})) as Invoice[];
+    const migratedInvoices = [] as Invoice[];
+    for (const invoice of invoices) {
+      const update: UpdateQuery<Worker> = {$set: {}, $unset: {}};
+      if (isUndefined(invoice.vatCollector)) {
+        Object.assign(update.$set, {vatCollector: false});
+      }
+      if (isUndefined(invoice.items[0].taxAmount)) {
+        // previous api was for auto entrepeneurs not collecting VAT
+        Object.assign(update.$set, {items: [{...invoice.items[0], taxAmount: 0}]});
+      }
+      if (isUndefined(invoice.totalAmountIncludingTaxes)) {
+        // previous api was for auto entrepeneurs not collecting VAT so amounts are the same
+        Object.assign(update.$set, {totalAmountIncludingTaxes: invoice.amount});
+      }
+      if (isUndefined(invoice.orderForm)) {
+        Object.assign(update.$set, {orderForm: invoice._id, 'data.orderForm.number': ''});
+      }
+      const cleanUpdate = cleanUpdateQuery<Invoice>(update);
+      if (!isEmpty(cleanUpdate)) {
+        migratedInvoices.push(invoice);
+        await InvoiceModel.updateOne({_id: invoice._id}, cleanUpdate);
+      }
+    }
+    res.json({
+      ok: 1,
+      invoicesTotal: invoices.length,
+      migratedInvoices: migratedInvoices.length
+    });
   })
 );
 
