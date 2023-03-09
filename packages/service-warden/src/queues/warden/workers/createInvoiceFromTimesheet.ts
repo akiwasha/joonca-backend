@@ -13,7 +13,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const {timesheetSid, customNumber} = data;
   assert(timesheetSid, `Missing timesheetSid in job data`);
   const timesheet = await getTimesheet(timesheetSid, {
-    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1}
+    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1, orderForm: 1}
   });
   assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
@@ -125,6 +125,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
     worker: pick(worker, '_sid', 'bankAccount', 'legalEntity.number', 'homePlace'),
+    orderForm: pick(orderForm, 'number'),
     locals: {
       formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
     }
@@ -164,8 +165,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     user: user._id,
     worker: worker._id,
     timesheet: timesheet._id,
-    orderForm: orderForm,
-
+    orderForm: orderForm._id,
     status: 'submitted',
     number: invoiceNumber,
     ...(customNumber && {customNumber}),

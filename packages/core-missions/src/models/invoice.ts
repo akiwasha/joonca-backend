@@ -56,6 +56,7 @@ const schema: Schema<Invoice> = {
       organization: {bsonType: 'object', additionalProperties: true},
       user: {bsonType: 'object', additionalProperties: true},
       worker: {bsonType: 'object', additionalProperties: true},
+      orderForm: {bsonType: 'object', additionalProperties: true},
       locals: {bsonType: 'object', additionalProperties: true}
     }
   },
