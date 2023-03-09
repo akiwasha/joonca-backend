@@ -34,6 +34,9 @@
         <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666"
           >du ${locals.formattedDate}</mj-text
         >
+        <mj-text font-weight="regular" font-size="18px" line-height="0" color="#666"
+          >Bon de commande n° ${orderForm.number}</mj-text
+        >
       </mj-column>
       <mj-column width="40%">
         <mj-text font-weight="bold" align="right" line-height="100%">${organization.legal.name.toUpperCase()}</mj-text>
