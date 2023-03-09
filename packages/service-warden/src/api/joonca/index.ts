@@ -77,6 +77,19 @@ export const fetchEnrollments = async (queryParams: QueryParams = {}): Promise<E
   return body;
 };
 
+export const getEnrollment = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Enrollment>> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Populated<Enrollment>>(`enrollments/${sid}`, {searchParams});
+  return body;
+};
+
+export const updateEnrollment = async (sid: string, enrollment: Partial<Enrollment>): Promise<UnknownBody> => {
+  assert(sid);
+  const {body} = await client.patch<UnknownBody>(`enrollments/${sid}`, {json: enrollment});
+  return body;
+};
+
 export const terminateApplication = async (sid: string): Promise<UnknownBody> => {
   assert(sid);
   const {body} = await client.post<UnknownBody>(`applications/${sid}/terminate`, {json: {}});
