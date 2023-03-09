@@ -5,5 +5,6 @@ import missions from './missions';
 import positions from './positions';
 import timesheets from './timesheets';
 import migrations from './migrations';
+import orderForms from './orderForms'
 
-export default {applications, enrollments, missions, positions, timesheets, invoices, migrations};
+export default {applications, enrollments, missions, positions, timesheets, invoices, migrations, orderForms};
