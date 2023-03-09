@@ -1,5 +1,5 @@
 import {DateLike, Document, ForeignRef} from '../utils';
-import {Enrollment, Mission, Organization, Position, User, Worker} from './';
+import {Enrollment, Mission, Organization, Position, Timesheet, User, Worker} from './';
 
 export type OrderFormItem = {
   amount: number;
@@ -27,6 +27,7 @@ export type OrderForm = Document & {
   mission: ForeignRef<Mission>;
   organization: ForeignRef<Organization>;
   position: ForeignRef<Position>;
+  timesheet?: ForeignRef<Timesheet>;
   user: ForeignRef<User>;
   worker: ForeignRef<Worker>;
   amount: number;
