@@ -25,6 +25,7 @@ const schema: Schema<OrderForm> = {
   position: {bsonType: 'objectId', ref: 'Position', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
+  timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: false},
   amount: {bsonType: 'decimal', required: true},
   amountExcludingTaxes: {bsonType: 'decimal', required: true},
   data: {
