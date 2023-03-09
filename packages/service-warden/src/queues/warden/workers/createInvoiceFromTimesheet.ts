@@ -24,7 +24,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     position,
     user,
     worker,
-    minuteCount
+    minuteCount,
+    orderForm,
     // dayCount = 1,
     // monthCount = 1
   } = timesheet;
@@ -163,6 +164,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     user: user._id,
     worker: worker._id,
     timesheet: timesheet._id,
+    orderForm: orderForm,
 
     status: 'submitted',
     number: invoiceNumber,
