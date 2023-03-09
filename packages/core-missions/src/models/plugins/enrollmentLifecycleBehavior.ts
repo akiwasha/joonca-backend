@@ -255,6 +255,12 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
     }
   });
 
+  // Create an order form every time an enrollment is created
+  model.post('insert', async (_operation, document) => {
+    const {_sid: enrollmentSid} = document;
+    await wardenQueue.add('createOrderFormFromEnrollment', {enrollmentSid});
+  });
+
   // Cascade deletion to applications & providers
   model.pre('delete', async (_operation, filter) => {
     const docs = await model.find(filter, {projection: {_id: 1, _sid: 1, status: 1, provider: 1, providerId: 1}});

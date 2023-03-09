@@ -150,7 +150,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
 
       return {ok: 1, n: 1};
     },
-    // @NOTE A worker is validating an existing timesheet
+    // @NOTE A client is sending a filled timesheet
     clientSend: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'client'>) => {
       const {_id: userId, username} = user;
       assert(user.client, 'Missing required `user.client`');
@@ -232,13 +232,17 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       const enrollment = await timesheetModel.otherModel('Enrollment').findOne<Vacated<Enrollment>>(
         {_sid: enrollmentSid},
         {
-          projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1},
+          projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1, orderForm: 1},
           population: {mission: {_sid: 1, status: 1}}
         }
       );
       if (!enrollment) {
         throw createError(404, 'Enrollment not found');
       }
+      if (!enrollment.orderForm) {
+        throw createError(404, 'Order form not found');
+      }
+
       // First end mission
       const {_sid: missionSid, status: missionStatus} = enrollment.mission;
       if (missionStatus !== 'ended') {
@@ -266,7 +270,8 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
               mission: enrollment.mission._id!,
               enrollment: enrollment._id!,
               worker: enrollment.worker,
-              user: enrollment.user
+              user: enrollment.user,
+              orderForm: enrollment.orderForm,
             },
             {session}
           );
@@ -283,6 +288,17 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
               status: wasFullfilled ? 'performed' : 'deserted',
               wasFullfilled,
               wasBlacklisted,
+              updatedBy: userId
+            }
+          },
+          {session}
+        );
+        // Update orderForm
+        await timesheetModel.otherModel('OrderForm').updateOne(
+          {_id: enrollment.orderForm},
+          {
+            $set: {
+              ...(timesheetId ? {timesheet: timesheetId} : {}),
               updatedBy: userId
             }
           },
