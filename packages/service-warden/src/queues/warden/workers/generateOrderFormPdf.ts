@@ -42,8 +42,9 @@ export const generateOrderFormPdf = async (job: Job) => {
     log.info(`Opening url=${chalkString(url)} to generate pdf`);
     await page.goto(`${JOONCA_API_ENDPOINT}/orderForms/${orderFormSid}/view`, {waitUntil: 'networkidle2'});
     await page.waitForSelector('#end');
+    await page.emulateMediaType('screen');
     await waitFor(500);
-    const buffer = await page.pdf({format: 'a4'});
+    const buffer = await page.pdf({format: 'a4', printBackground: true});
     // Then upload the pdf file to storage
     const fileName = `orderForm_${orderFormSid}`;
     const uploadResult = await uploadOrderForm(buffer, fileName, {
