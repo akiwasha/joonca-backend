@@ -28,7 +28,8 @@ describe('/timesheets', () => {
       mongo.model('Organization').deleteMany({}),
       mongo.model('Application').deleteMany({}),
       mongo.model('Enrollment').deleteMany({}),
-      mongo.model('Timesheet').deleteMany({})
+      mongo.model('Timesheet').deleteMany({}),
+      mongo.model('OrderForm').deleteMany({})
     ]);
   });
 
@@ -58,13 +59,22 @@ describe('/timesheets', () => {
         user: userId,
         worker: workerId
       });
-      const body = await getFixture('Timesheet.ivalis', {
+      const {_id: orderFormId} = await insertFixture('OrderForm', {
         enrollment: enrollmentId,
         mission: missionId,
         organization: organizationId,
         position: positionId,
         user: userId,
         worker: workerId
+      });
+      const body = await getFixture('Timesheet.ivalis', {
+        enrollment: enrollmentId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId,
+        orderForm: orderFormId
       });
       const res = await fetch(`/timesheets?$user=${userId}`, {
         method: 'post',
@@ -105,7 +115,8 @@ describe('/timesheets', () => {
           organization: organizationId,
           position: positionId,
           user: userId,
-          worker: workerId
+          worker: workerId,
+          orderForm: workerId
         });
         const body = await getFixture('Timesheet.clientForm', {
           enrollment: enrollmentSid
@@ -149,13 +160,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_id: timesheetId} = await insertFixture('Timesheet.submitted', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_id: timesheetId} = await insertFixture('Timesheet.submitted', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         const res = await fetch(`/worker/timesheets?$user=${userId}`, {
           method: 'get',
@@ -195,13 +215,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         const res = await fetch(`/worker/timesheets/${timesheetSid}/validate?$user=${userId}`, {
           method: 'post',
@@ -242,13 +271,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.validated', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.validated', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         await fetch(`/worker/timesheets/${timesheetSid}/validate?$user=${userId}`, {
           method: 'post',
@@ -284,13 +322,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         const body = JSON.stringify({
           workPeriods: [
@@ -345,13 +392,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.submitted', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         const body = JSON.stringify({
           workPeriods: [
@@ -398,13 +454,22 @@ describe('/timesheets', () => {
           user: userId,
           worker: workerId
         });
-        const {_sid: timesheetSid} = await insertFixture('Timesheet.corrected', {
+        const {_id: orderFormId} = await insertFixture('OrderForm', {
           enrollment: enrollmentId,
           mission: missionId,
           organization: organizationId,
           position: positionId,
           user: userId,
           worker: workerId
+        });
+        const {_sid: timesheetSid} = await insertFixture('Timesheet.corrected', {
+          enrollment: enrollmentId,
+          mission: missionId,
+          organization: organizationId,
+          position: positionId,
+          user: userId,
+          worker: workerId,
+          orderForm: orderFormId
         });
         const body = JSON.stringify({
           workPeriods: [

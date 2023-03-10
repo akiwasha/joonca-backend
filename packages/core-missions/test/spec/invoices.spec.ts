@@ -28,7 +28,8 @@ describe('/enrollments', () => {
       mongo.model('Application').deleteMany({}),
       mongo.model('Enrollment').deleteMany({}),
       mongo.model('Timesheet').deleteMany({}),
-      mongo.model('Invoice').deleteMany({})
+      mongo.model('Invoice').deleteMany({}),
+      mongo.model('OrderForm').deleteMany({})
     ]);
   });
 
@@ -57,13 +58,22 @@ describe('/enrollments', () => {
         user: userId,
         worker: workerId
       });
-      const {_id: timesheetId} = await insertFixture('Timesheet.ivalis', {
+      const {_id: orderFormId} = await insertFixture('OrderForm', {
         enrollment: enrollmentId,
         mission: missionId,
         organization: organizationId,
         position: positionId,
         user: userId,
         worker: workerId
+      });
+      const {_id: timesheetId} = await insertFixture('Timesheet.ivalis', {
+        enrollment: enrollmentId,
+        mission: missionId,
+        organization: organizationId,
+        position: positionId,
+        user: userId,
+        worker: workerId,
+        orderForm: orderFormId
       });
       const body = await getFixture('Invoice', {
         enrollment: enrollmentId,
@@ -72,7 +82,8 @@ describe('/enrollments', () => {
         position: positionId,
         user: userId,
         worker: workerId,
-        timesheet: timesheetId
+        timesheet: timesheetId,
+        orderForm: orderFormId
       });
       const res = await fetch(`/invoices?$user=${userId}`, {
         method: 'post',

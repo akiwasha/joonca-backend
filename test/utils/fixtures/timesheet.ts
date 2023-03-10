@@ -1,5 +1,6 @@
 export const timesheet_ivalis = {
   enrollment: null,
+  orderForm: null,
   mission: null,
   position: null,
   organization: null,
@@ -25,6 +26,7 @@ export const timesheet_ivalis = {
 
 export const timesheet_submitted = {
   enrollment: null,
+  orderForm: null,
   mission: null,
   position: null,
   organization: null,
@@ -51,6 +53,7 @@ export const timesheet_submitted = {
 
 export const timesheet_validated = {
   enrollment: null,
+  orderForm: null,
   mission: null,
   position: null,
   organization: null,
@@ -77,6 +80,7 @@ export const timesheet_validated = {
 
 export const timesheet_corrected = {
   enrollment: null,
+  orderForm: null,
   mission: null,
   position: null,
   organization: null,
@@ -118,6 +122,7 @@ export const timesheet_corrected = {
 
 export const timesheet_clientForm = {
   enrollment: 'n_9EoNq2',
+  orderForm: 'foobar',
   wasFullfilled: true,
   wasBlacklisted: false,
   blames: ['wasLateArrival'],
