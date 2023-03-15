@@ -7,7 +7,7 @@ import log from 'src/utils/logger';
 
 const DEVICE_PROJECTION = {_sid: 1, application: 1};
 const USER_PROJECTION = {username: 1, password: 1, isBlocked: 1, isVerified: 1, passwordExpiresAt: 1, devices: 1};
-const VALID_SEMVER = '>=1.2.18'; // '1.x || >=2.5.0 || 5.0.0 - 7.2.3'
+const VALID_SEMVER = '>=2.0.18'; // '1.x || >=2.5.0 || 5.0.0 - 7.2.3'
 
 export default class DeviceStrategy extends Strategy {
   name = 'device';
@@ -31,7 +31,7 @@ export default class DeviceStrategy extends Strategy {
     if (!satisfies(version, VALID_SEMVER)) {
       throw createError(
         406,
-        `Your mobile application version (${version}) is too old, please upgrade to ${VALID_SEMVER} and retry`
+        `Your mobile application version is too old (${version}), please upgrade to ${VALID_SEMVER} and retry`
       );
     }
     const filter = {username};
