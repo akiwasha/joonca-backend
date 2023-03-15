@@ -103,14 +103,18 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
     if (update.$set && has(update.$set, 'legalEntity.form')) {
       if (update.$set['legalEntity.form'] !== UNKNOWN_LEGAL_FORM_ERROR) {
         Object.assign(update.$set, {
-          'legalEntity.numberDate': date,
+          'legalEntity.numberDate': has(update.$set, 'legalEntity.numberDate')
+            ? update.$set['legalEntity.numberDate']
+            : date,
           'legalEntity.isVerified': true,
           'legalEntity.verificationStatus': 'success',
           'legalEntity.verificationError': ''
         });
       } else {
         Object.assign(update.$set, {
-          'legalEntity.numberDate': date,
+          'legalEntity.numberDate': has(update.$set, 'legalEntity.numberDate')
+            ? update.$set['legalEntity.numberDate']
+            : date,
           'legalEntity.isVerified': false,
           'legalEntity.verificationStatus': 'failure',
           'legalEntity.verificationError': UNKNOWN_LEGAL_FORM_ERROR

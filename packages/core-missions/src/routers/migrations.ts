@@ -296,27 +296,47 @@ router.post(
   })
 );
 
-// router.post(
-//   '/admin/positions/migration/1',
-//   requireAdminUser,
-//   asyncHandler(async (req, res) => {
-//     const {mongo: db} = req.app.locals;
-//     const PositionModel = db.model('Position');
-//     const results = (await PositionModel.find({})) as Position[];
-//     const updates = await results.reduce(async (asyncSoFar, position) => {
-//       const soFar = await asyncSoFar;
-//       const update: UpdateQuery<Position> = {$set: {}, $unset: {}, $rename: {}};
-//       // Check migrations
-//       if (isUndefined(position.designation)) {
-//         Object.assign(update.$set, {designation: 'foo'});
-//       }
-//       // Apply update
-//       const cleanUpdate = cleanUpdateQuery<Position>(update);
-//       if (isEmpty(cleanUpdate)) {
-//         return soFar;
-//       }
-//       return soFar.concat(await PositionModel.updateOne({_id: position._id}, cleanUpdate));
-//     }, Promise.resolve([]));
-//     res.json({ok: 1, n: updates.length});
-//   })
-// );
+router.post(
+  '/admin/workers/migration/2',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const WorkerModel = db.model('Worker');
+    const workers = (await WorkerModel.find({}, {projection: {legalEntity: 1}})) as Worker[];
+    const allWorkersWithEntity = [];
+    const workersToMigrate = [];
+    const workerWithOtherStatusToMigrate = [];
+    for (const worker of workers) {
+      if (!isUndefined(worker.legalEntity)) {
+        allWorkersWithEntity.push(worker);
+        if (isUndefined(worker.legalEntity.formCode)) {
+          workersToMigrate.push(worker);
+
+          if (worker.legalEntity.form === 'AE') {
+            const update: UpdateQuery<Worker> = {$set: {}, $unset: {}};
+            const initialNumberDate = worker.legalEntity.numberDate;
+            Object.assign(update.$set, {
+              'legalEntity.formCode': '1000',
+              'legalEntity.form': 'Entrepreneur individuel',
+              'legalEntity.numberDate': initialNumberDate
+            });
+
+            const cleanUpdate = cleanUpdateQuery<Worker>(update);
+            if (!isEmpty(cleanUpdate)) {
+              await WorkerModel.updateOne({_id: worker._id}, cleanUpdate);
+            }
+          } else {
+            workerWithOtherStatusToMigrate.push(worker);
+          }
+        }
+      }
+    }
+    res.json({
+      ok: 1,
+      n: workers.length,
+      allWorkersWithEntity,
+      workersToMigrate,
+      workerWithOtherStatusToMigrate
+    });
+  })
+);
