@@ -7,7 +7,7 @@ export const device_olouvignes = {
   userAgent:
     'Mozilla/5.0 (iPhone; CPU iPhone OS 12_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/16B91',
   system: {name: 'iOS', version: '12.1', locale: 'en', timezone: 'Europe/Paris'},
-  application: {name: 'Joonca', bundleId: 'io.mgcrea.JooncaMobile', version: '1.2.18', buildNumber: '1.2.18.224'}
+  application: {name: 'Joonca', bundleId: 'io.mgcrea.JooncaMobile', version: '2.0.18', buildNumber: '2.0.18.134'}
 };
 
 export const device_android_oneplus = {
@@ -28,7 +28,7 @@ export const device_android_oneplus = {
   application: {
     name: 'JooncaMobile',
     bundleId: 'com.jooncamobile',
-    version: '1.2.18',
-    buildNumber: '224'
+    version: '2.0.18',
+    buildNumber: '553'
   }
 };
