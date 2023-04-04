@@ -171,12 +171,12 @@
     </mj-section>
     <mj-section>
       <mj-column >
-        <mj-text align="right" font-weight="regular"
+        <mj-text padding-right="10px" align="right" font-weight="regular"
           >Facture émise par
         </mj-text>
       </mj-column>
       <mj-column >
-        <mj-image padding-left="0" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
+        <mj-image padding-left="20px" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
       </mj-column>
     </mj-section>
   </mj-body>

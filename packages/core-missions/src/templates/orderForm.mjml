@@ -138,14 +138,14 @@
         <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold" ><span id="end">Merci de votre confiance!</span></mj-text>
       </mj-column>
     </mj-section>
-    <mj-section>
+    <mj-section text-align="center">
       <mj-column >
-        <mj-text  align="right" font-weight="regular"
+        <mj-text padding-right="0" align="right" font-weight="regular"
           >Bon de commande émis par
         </mj-text>
       </mj-column>
       <mj-column >
-        <mj-image padding-left="0" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
+        <mj-image padding-left="30px" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
       </mj-column>
     </mj-section>
   </mj-body>
