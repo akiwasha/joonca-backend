@@ -13,6 +13,7 @@ import {
   getUser,
   getUserDevices
 } from 'src/api/joonca';
+import {APP_URL_PREFIX} from 'src/config/env';
 import templates from 'src/templates';
 
 export * from './actions';
@@ -65,7 +66,8 @@ export const debugSendNotificationToUser = async (job: Job) => {
     headings: {en: subject},
     contents: {en: text},
     collapse_id: route,
-    data: {route}
+    data: {route},
+    app_url: `${APP_URL_PREFIX}${route}`
   });
   log.debug(`sendNotification returned=${chalkString(JSON.stringify(res))}`);
   return res;
@@ -404,14 +406,15 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
     return {ok: 1};
   }
   const to = devices.map((device) => device.notifications.userId);
-  const route = `/applications/${applicationSid}`;
+  const route = `applications/${applicationSid}`;
   log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
   const notifRes = await sendNotification({
     to,
     headings: {en: subject},
     contents: {en: text},
     collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
-    data: {route}
+    data: {route},
+    app_url: `${APP_URL_PREFIX}${route}`
   });
 
   return {ok: 1};
@@ -473,14 +476,15 @@ export const notifyWorkerAboutQueuedApplication = async (job: Job) => {
     return {ok: 1};
   }
   const to = devices.map((device) => device.notifications.userId);
-  const route = `/applications/${applicationSid}`;
+  const route = `applications/${applicationSid}`;
   log.info(`Sending an acceptedApplication notification to userIds=${chalkStringArray(to)}`);
   const notifRes = await sendNotification({
     to,
     headings: {en: subject},
     contents: {en: text},
     collapse_id: route,
-    data: {route}
+    data: {route},
+    app_url: `${APP_URL_PREFIX}${route}`
   });
 
   return {ok: 1};
@@ -532,14 +536,15 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     log.info(`Sending an rejectedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -592,14 +597,15 @@ export const notifyWorkerAboutRevertedApplication = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     log.info(`Sending an revertedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -652,14 +658,15 @@ export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
   });
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     log.info(`Sending an terminatedApplication notification to userIds=${chalkStringArray(to)}`);
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -722,13 +729,14 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an scheduledMission notification to userIds=${chalkStringArray(to)}`);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -792,13 +800,14 @@ export const notifyEnrolledWorkerAboutCancelledMission = async (job: Job) => {
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an cancelledMission notification to userIds=${chalkStringArray(to)}`);
-    const route = `/enrollments/${enrollmentSid}`;
+    const route = `enrollments/${enrollmentSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -861,13 +870,14 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an cancelledMission notification to userIds=${chalkStringArray(to)}`);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -930,13 +940,14 @@ export const notifyWorkerAboutCancelledEnrollment = async (job: Job) => {
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an cancelledEnrollment notification to userIds=${chalkStringArray(to)}`);
-    const route = `/enrollments/${enrollmentSid}`;
+    const route = `enrollments/${enrollmentSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -1000,13 +1011,14 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
   if (devices.length) {
     const to = devices.map((device) => device.notifications.userId);
     log.info(`Sending an rescheduledMission notification to userIds=${chalkStringArray(to)}`);
-    const route = `/applications/${applicationSid}`;
+    const route = `applications/${applicationSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
@@ -1072,13 +1084,14 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
       return {ok: 1};
     }
     log.info(`Sending an submittedTimesheet notification to userIds=${chalkStringArray(to)}`);
-    const route = `/timesheets/${timesheetSid}`;
+    const route = `timesheets/${timesheetSid}`;
     const notifRes = await sendNotification({
       to,
       headings: {en: subject},
       contents: {en: text},
       collapse_id: route,
-      data: {route}
+      data: {route},
+      app_url: `${APP_URL_PREFIX}${route}`
     });
   }
 
