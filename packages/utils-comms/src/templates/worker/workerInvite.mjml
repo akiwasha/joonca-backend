@@ -17,11 +17,9 @@
       padding="0px"
     >
       <mj-image
-        border-radius="22%"
-        padding="24px"
-        width="64px"
+        width="150px"
         alt="Joonca"
-        src="{{= STATIC_HOST }}/icon.jpg"
+        src="https://joonca.com/logo-joonca-blue.svg"
         href="https://joonca.com"
         target="_blank"
       ></mj-image>

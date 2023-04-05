@@ -25,19 +25,13 @@
     </mj-style>
   </mj-head>
   <mj-body background-color="#E7E7E7" width="600px">
-    <mj-section full-width="full-width" background-color="#040B4F" padding-bottom="0px">
+    <mj-section background-color='#2f54eb' padding-bottom="0px">
       <mj-column width="100%">
-        <mj-image src="https://joonca.com/images/logo.png" alt="" align="center" width="150px"></mj-image>
-        <mj-text color="#17CBC4" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
+        <mj-image src="https://joonca.com/logo-joonca.svg" alt="" align="center" width="150px"></mj-image>
+        <mj-text color="#ffffff" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
           <br />
           POUR ${firstName} ${lastName}
         </mj-text>
-        <mj-image src="https://joonca.com/images/emails/header_top.jpg" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image>
-      </mj-column>
-    </mj-section>
-    <mj-section background-color="#1f2e78">
-      <mj-column width="100%">
-        <!-- <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-bottom.png" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image> -->
       </mj-column>
     </mj-section>
     <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
@@ -49,7 +43,7 @@
           <mj-text color="#637381" font-size="16px">🤝 Une réponse rapide (sous 48h) est nécessaire pour le client afin de lui permettre de s'organiser.</mj-text>
           <mj-text color="#637381" font-size="16px">Ta candidature est donc désormais à nouveau en attente d'acceptation par le client, en fonction des besoins, il est possible que ce dernier l'accepte à nouveau.</mj-text>
           <mj-text color="#637381" font-size="16px">A l'avenir, pense à répondre plus vite!</mj-text>
-          <mj-button background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://missions" width="300px">Postuler à d'autres missions</mj-button>
+          <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://missions" width="300px">Postuler à d'autres missions</mj-button>
         </mj-column>
       </mj-section>
     </mj-wrapper>

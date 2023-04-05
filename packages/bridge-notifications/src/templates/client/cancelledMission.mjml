@@ -25,19 +25,13 @@
     </mj-style>
   </mj-head>
   <mj-body background-color="#E7E7E7" width="600px">
-    <mj-section full-width="full-width" background-color="#040B4F" padding-bottom="0px">
+    <mj-section background-color='#2f54eb' padding-bottom="0px">
       <mj-column width="100%">
-        <mj-image src="https://joonca.com/images/logo.png" alt="" align="center" width="150px"></mj-image>
-        <mj-text color="#17CBC4" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
+        <mj-image src="https://joonca.com/logo-joonca.svg" alt="" align="center" width="150px"></mj-image>
+        <mj-text color="#ffffff" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
           <br />
           POUR ${organizationName}
         </mj-text>
-        <mj-image src="https://joonca.com/images/emails/header_top.jpg" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image>
-      </mj-column>
-    </mj-section>
-    <mj-section background-color="#1f2e78">
-      <mj-column width="100%">
-        <!-- <mj-image src="https://res.cloudinary.com/dheck1ubc/image/upload/v1544156968/Email/Images/AnnouncementOffset/header-bottom.png" width="600px" alt="" padding="0px" href="https://joonca.com"></mj-image> -->
       </mj-column>
     </mj-section>
     <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
@@ -47,7 +41,7 @@
           <mj-text color="#637381" font-size="16px">Bonjour ${organizationName},</mj-text>
           <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a bien été annulée.</mj-text>
           <mj-text color="#637381" font-size="16px">Les candidatures et inscriptions rattachées à cette dernière ont été automatiquement clôturées.</mj-text>
-          <mj-button padding="32px" background-color="#5e6ebf" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://app.joonca.com/missions" width="300px">Mes missions</mj-button>
+          <mj-button padding="32px" background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://app.joonca.com/missions" width="300px">Mes missions</mj-button>
           <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Essayez toujours d'annuler vos missions au minimum 48h avant leur démarrage, cela permet au jober de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>
