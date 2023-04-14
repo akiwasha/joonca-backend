@@ -19,6 +19,7 @@ type NotificationParams = {
   contents: i18nField;
   data?: {[s: string]: string};
   collapse_id?: string;
+  app_url?: string;
 };
 
 interface NotificationRequestBody {
@@ -31,6 +32,7 @@ interface NotificationRequestBody {
   ttl: number;
   delayed_option: 'immediate' | 'timezone' | 'last-active';
   collapse_id?: string;
+  app_url?: string;
 }
 
 interface NotificationResponseBody {
@@ -45,6 +47,7 @@ export const sendNotification = async ({
   subtitle,
   contents,
   data,
+  app_url,
   ...otherOptions
 }: NotificationParams) => {
   const toAsArray = Array.isArray(to) ? to : [to];
@@ -62,6 +65,7 @@ export const sendNotification = async ({
     delayed_option: 'immediate',
     // delivery_time_of_day: '9:00AM',
     ttl: 5 * SECONDS_PER_DAY, // 5 days
+    ...(app_url && {app_url}),
     ...otherOptions
   };
   if (subtitle) {
@@ -70,6 +74,7 @@ export const sendNotification = async ({
   if (data) {
     reqBody.data = data;
   }
+
   try {
     await got.post<NotificationResponseBody>('https://onesignal.com/api/v1/notifications', {
       responseType: 'json',
