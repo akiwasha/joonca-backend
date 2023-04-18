@@ -1,3 +1,4 @@
+export * from './apiKeyLifecycleBehavior';
 export * from './clientSignUpBehavior';
 export * from './deviceCheckInBehavior';
 export * from './userLifecycleBehavior';
