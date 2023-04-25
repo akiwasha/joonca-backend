@@ -98,6 +98,16 @@ router.post(
   })
 );
 
+router.post(
+  '/clients/legalEntity',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const siretDetails = await User.getLegalEntityDetails(req.body.siren);
+    res.json(siretDetails);
+  })
+);
+
 // Admin API
 
 createResource('Client', {

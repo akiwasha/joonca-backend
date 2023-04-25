@@ -4,8 +4,10 @@ import {Model, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
 import to from 'await-to-js';
 import createError from 'http-errors';
-import {pick} from 'lodash';
+import {get, pick} from 'lodash';
 import {FindOneAndReplaceOption, ObjectId} from 'mongodb';
+import {HTTPError} from 'got';
+import {getSiretDetails} from '@joonca/core-users/src/utils/sirene';
 
 const castAsMongoUpdate = <T>(payload: Record<string, unknown>): WriteableUpdateQuery<T> => {
   const isOperatorUpdate = Object.keys(payload).some((key) => key.startsWith('$'));
@@ -78,6 +80,28 @@ export const userOrganizationBehavior = (model: Model<Organization>): void => {
 
       delete result!.value!._id;
       return result!.value!;
+    },
+    // Get every siret linked to a given siren
+    getLegalEntityDetails: async (siren: string) => {
+      const [siretErr, siretDetails] = await to(getSiretDetails(siren));
+      if (siretErr) {
+        if (!(siretErr instanceof HTTPError)) {
+          throw siretErr;
+        }
+        const {response} = siretErr;
+        if (![403, 404].includes(response.statusCode)) {
+          throw siretErr;
+        }
+        const errorType = 'INSEE_API_ERROR';
+        if ([404].includes(response.statusCode)) {
+          throw createError(404, errorType);
+        }
+        const {body} = response;
+        const message = get(body, 'header.message', 'n/a');
+        log.warn(`Failed to get siret number with error="${errorType}", message="${message}" with siren="${siren}"`);
+        return {ok: 0, n: 1};
+      }
+      return siretDetails;
     }
   });
 };
