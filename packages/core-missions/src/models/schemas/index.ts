@@ -48,14 +48,15 @@ export const placeSchema: JsonSchema<Place> = {
   properties: {
     id: {bsonType: 'string', required: false},
     name: {bsonType: 'string', required: false},
-    address: {bsonType: 'string', required: true},
+    address: {bsonType: 'string', required: false},
     streetNumber: {bsonType: 'string', required: false},
     route: {bsonType: 'string', required: false},
-    postalCode: {bsonType: 'string', required: true},
-    locality: {bsonType: 'string', required: true},
-    country: {bsonType: 'string', required: true},
-    location: {...geoPointSchema, required: true},
-    provider: {bsonType: 'string', required: false, default: 'mapbox'},
+    postalCode: {bsonType: 'string', required: false},
+    locality: {bsonType: 'string', required: false},
+    country: {bsonType: 'string', required: false},
+    location: {...geoPointSchema, required: false},
+    provider: {bsonType: 'string', required: false},
+    // provider: {bsonType: 'string', required: false, default: 'mapbox'},
     query: {bsonType: 'string', required: false}
   }
 };

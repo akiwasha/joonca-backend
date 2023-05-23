@@ -19,6 +19,7 @@ const MISSION_CREATE_VALID_KEYS = [
   'internalTitle',
   'languageLevels',
   'meetingTimeMinutes',
+  'isRemote',
   'place',
   'placeDetails',
   'placePrivacy',

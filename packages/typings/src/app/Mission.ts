@@ -37,7 +37,8 @@ export type Mission = Document &
     meetingTimeMinutes: number;
     hasMultipleDates: boolean;
     hasFlexibleHours: boolean;
-    place: Place;
+    isRemote: boolean;
+    place?: Place;
     placeDetails?: string;
     placePrivacy: 'public' | 'private';
     placePublicName: string;

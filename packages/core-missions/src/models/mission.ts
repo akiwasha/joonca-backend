@@ -55,10 +55,11 @@ const schema: Schema<Mission> = {
   scheduleDetails: {bsonType: 'string'},
 
   // Place
-  place: {...placeSchema, required: true},
-  placeDetails: {bsonType: 'string'},
-  placePublicName: {bsonType: 'string'},
-  placePrivacy: {bsonType: 'string', enum: ['public', 'private'], required: true, default: 'private'},
+  isRemote: {bsonType: 'bool', required: false, default: false},
+  place: {...placeSchema, required: false},
+  placeDetails: {bsonType: 'string', required: false},
+  placePublicName: {bsonType: 'string', required: false},
+  placePrivacy: {bsonType: 'string', enum: ['public', 'private'], required: false},
 
   // Infos
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
