@@ -23,7 +23,7 @@ import {
   WORKER_MISSIONS_POPULATION,
   WORKER_MISSIONS_PROJECTION
 } from 'src/config/api';
-import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins} from './plugins';
+import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins, missionLocationPlugin} from './plugins';
 import {parseQueryParams} from '@joonca/utils-server';
 import {pickBy} from 'lodash';
 
@@ -408,7 +408,7 @@ router.post(
     const {mongo: db} = req.app.locals;
     const Mission = db.model('Mission');
     const {_sid: missionSid} = req.params;
-    const result = await Mission.reschedule(missionSid, req.body,req.user);
+    const result = await Mission.reschedule(missionSid, req.body, req.user);
     res.json(result);
   })
 );
@@ -430,7 +430,7 @@ router.post(
 createResource('Mission', {
   router,
   middleware: compose([requireClientUser, populateUserClient({})]),
-  plugins: [...defaultPlugins, clientOrganizationPlugin, clientMissionPlugin],
+  plugins: [...defaultPlugins, missionLocationPlugin, clientOrganizationPlugin, clientMissionPlugin],
   paths: ['/client/missions']
 }).build();
 
@@ -439,7 +439,7 @@ createResource('Mission', {
 createResource('Mission', {
   router,
   middleware: requireAdminUser,
-  plugins: defaultPlugins,
+  plugins: [...defaultPlugins, missionLocationPlugin],
   paths: ['/missions', '/organizations/:organization/missions'],
   params: {
     organization: async (idOrSid: string, model: Model) => {
