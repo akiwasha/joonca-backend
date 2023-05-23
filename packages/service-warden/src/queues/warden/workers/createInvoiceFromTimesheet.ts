@@ -25,7 +25,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     user,
     worker,
     minuteCount,
-    orderForm,
+    orderForm
     // dayCount = 1,
     // monthCount = 1
   } = timesheet;
@@ -113,12 +113,13 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   }
 
   const date = getStartOfDay();
-  const {startsAt, endsAt, place} = mission;
+  const {startsAt, endsAt, isRemote} = mission;
   const startsAtDate = dayjs.utc(startsAt).format('DD/MM/YYYY');
   const endsAtDate = dayjs.utc(endsAt).format('DD/MM/YYYY');
+  const location = isRemote ? '' : `à ${mission.place.locality} (${mission.place.postalCode})`;
 
   const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
-  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} à ${place.locality} (${place.postalCode})`;
+  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} ${location}`;
 
   const invoiceData = {
     mission: pick(mission, 'internalReference'),

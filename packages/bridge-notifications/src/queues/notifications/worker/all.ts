@@ -131,8 +131,8 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
   }
 
   const {mission, organization} = application;
-  const {_sid: missionSid, startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {_sid: missionSid, startsAt, isRemote, place} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
   // const {firstName, lastName} = user; applicant
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
@@ -141,13 +141,12 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
     return;
   }
 
-  const text = `Une nouvelle candidature a été postée sur votre mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate}!`;
+  const text = `Une nouvelle candidature a été postée sur votre mission se déroulant${location} à partir du ${startDate}!`;
 
   const templateOutput = templates.client.newApplication({
     missionSid,
-    locality,
+    location,
     organizationName,
-    postalCode,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -225,9 +224,9 @@ export const notifyClientAboutTerminatedMission = async (job: Job) => {
   }
 
   const {organization} = mission;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
-  // const {firstName, lastName} = user; applicant
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
   if (!email) {
@@ -235,9 +234,9 @@ export const notifyClientAboutTerminatedMission = async (job: Job) => {
     return;
   }
 
-  const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été cloturée`;
+  const text = `Votre mission prévue${location} à partir du ${startDate} a été cloturée`;
 
-  const templateOutput = templates.client.terminatedMission({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.terminatedMission({location, organizationName, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
   const res = await sendEmail({
@@ -270,9 +269,9 @@ export const notifyClientAboutCancelledMission = async (job: Job) => {
   }
 
   const {organization} = mission;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
-  // const {firstName, lastName} = user; applicant
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
   if (!email) {
@@ -280,9 +279,9 @@ export const notifyClientAboutCancelledMission = async (job: Job) => {
     return;
   }
 
-  const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été annulée`;
+  const text = `Votre mission prévue${location} à partir du ${startDate} a été annulée`;
 
-  const templateOutput = templates.client.terminatedMission({locality, organizationName, postalCode, startDate});
+  const templateOutput = templates.client.terminatedMission({location, organizationName, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending a terminatedMission notification to email=${chalkString(email)}`);
   const res = await sendEmail({
@@ -315,9 +314,9 @@ export const notifyClientAboutPublishedMission = async (job: Job) => {
   }
 
   const {organization} = mission;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
-  // const {firstName, lastName} = user; applicant
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
   if (!email) {
@@ -326,13 +325,12 @@ export const notifyClientAboutPublishedMission = async (job: Job) => {
   }
 
   const subject = '🎉 Mission publiée!';
-  const text = `Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée!`;
+  const text = `Votre mission prévue${location} à partir du ${startDate} a été publiée!`;
 
   const templateOutput = templates.client.publishedMission({
     missionSid,
-    locality,
+    location,
     organizationName,
-    postalCode,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -371,20 +369,20 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '🎉 Candidature acceptée!';
-  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!`;
+  const text = `Votre candidature pour la mission se déroulant${location} à partir du ${startDate} a été acceptée!`;
   const template = clientStatus === 'accepted' ? 'acceptedApplication' : 'scheduledApplication';
   const templateOutput = templates.worker[template]({
     applicationSid,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -441,20 +439,20 @@ export const notifyWorkerAboutQueuedApplication = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = `🎉 Candidature validée sur liste d'attente!`;
-  const text = `Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été validée sur liste d'attente!`;
+  const text = `Votre candidature pour la mission se déroulant${location} à partir du ${startDate} a été validée sur liste d'attente!`;
   const template = 'queuedApplication';
   const templateOutput = templates.worker[template]({
     applicationSid,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -511,15 +509,16 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature non retenue.';
-  const text = `Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} n'a pas été retenue...`;
+  const text = `Ta candidature pour la mission se déroulant${location} à partir du ${startDate} n'a pas été retenue...`;
 
-  const templateOutput = templates.worker.rejectedApplication({firstName, lastName, locality, postalCode, startDate});
+  const templateOutput = templates.worker.rejectedApplication({firstName, lastName, location, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending an rejectedApplication notification to email=${chalkString(email)}`);
   const emailRes = await sendEmail({
@@ -572,15 +571,16 @@ export const notifyWorkerAboutRevertedApplication = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature déprogrammée.';
-  const text = `Sans réponse de ta part dans les temps, ta candidature pour la mission se déroulant à <strong>${locality} (${postalCode}) à partir du ${startDate}</strong> a été déprogrammée.`;
+  const text = `Sans réponse de ta part dans les temps, ta candidature pour la mission se déroulant${location} à partir du ${startDate} a été déprogrammée.`;
 
-  const templateOutput = templates.worker.revertedApplication({firstName, lastName, locality, postalCode, startDate});
+  const templateOutput = templates.worker.revertedApplication({firstName, lastName, location, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending an revertedApplication notification to email=${chalkString(email)}`);
   const emailRes = await sendEmail({
@@ -633,15 +633,16 @@ export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '😭 Candidature annulée.';
-  const text = `Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée automatiquement...`;
+  const text = `Ta candidature pour la mission se déroulant${location} à partir du ${startDate} a été annulée automatiquement...`;
 
-  const templateOutput = templates.worker.terminatedApplication({firstName, lastName, locality, postalCode, startDate});
+  const templateOutput = templates.worker.terminatedApplication({firstName, lastName, location, startDate});
   const html = await mjml(templateOutput).html;
   log.info(`Sending an terminatedApplication notification to email=${chalkString(email)}`);
   const emailRes = await sendEmail({
@@ -694,13 +695,14 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Mission programmée!';
-  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} est programmée!`;
+  const text = `La mission se déroulant${location} à partir du ${startDate} est programmée!`;
 
   const templateOutput = templates.worker.scheduledMission({
     applicationSid,
@@ -708,8 +710,7 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -765,13 +766,14 @@ export const notifyEnrolledWorkerAboutCancelledMission = async (job: Job) => {
   }
   const {mission, user} = enrollment;
 
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Mission annulée!';
-  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée!`;
+  const text = `La mission se déroulant${location} à partir du ${startDate} a été annulée!`;
 
   const templateOutput = templates.worker.cancelledMission({
     enrollmentSid,
@@ -779,8 +781,7 @@ export const notifyEnrolledWorkerAboutCancelledMission = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -835,13 +836,14 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   }
   const {mission, user} = application;
 
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Mission annulée!';
-  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée!`;
+  const text = `La mission se déroulant${location} à partir du ${startDate} a été annulée!`;
 
   const templateOutput = templates.worker.cancelledMission({
     applicationSid,
@@ -849,8 +851,7 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -905,13 +906,14 @@ export const notifyWorkerAboutCancelledEnrollment = async (job: Job) => {
   }
   const {mission, user} = enrollment;
 
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Inscription annulée!';
-  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée!`;
+  const text = `La mission se déroulant${location} à partir du ${startDate} a été annulée!`;
 
   const templateOutput = templates.worker.cancelledEnrollment({
     enrollmentSid,
@@ -919,8 +921,7 @@ export const notifyWorkerAboutCancelledEnrollment = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -976,13 +977,14 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
   }
 
   const {mission, user} = application;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = '⏰ Mission reprogrammée!';
-  const text = `La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été reprogrammée!`;
+  const text = `La mission se déroulant${location} à partir du ${startDate} a été reprogrammée!`;
 
   const templateOutput = templates.worker.rescheduledMission({
     applicationSid,
@@ -990,8 +992,7 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;
@@ -1046,13 +1047,14 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
   }
 
   const {mission, user} = timesheet;
-  const {startsAt, place} = mission;
-  const {locality, postalCode} = place;
+  const {startsAt, place, isRemote} = mission;
+  const location = isRemote ? '' : ` à ${place?.locality} (${place?.postalCode})`;
+
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
 
   const subject = "⏰ Relevé d'heures disponible!";
-  const text = `Ton relevé d'heures concernant la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a a été envoyé!`;
+  const text = `Ton relevé d'heures concernant la mission se déroulant${location} à partir du ${startDate} a a été envoyé!`;
 
   const templateOutput = templates.worker.submittedTimesheet({
     timesheetSid,
@@ -1060,8 +1062,7 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
     text,
     firstName,
     lastName,
-    locality,
-    postalCode,
+    location,
     startDate
   });
   const html = await mjml(templateOutput).html;

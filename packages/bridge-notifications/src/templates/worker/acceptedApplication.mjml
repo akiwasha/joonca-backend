@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Candidature acceptée!</mj-title>
-    <mj-preview>Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-preview>
+    <mj-preview>Ta candidature pour la mission se déroulant${location} à partir du ${startDate} a été acceptée!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Ta candidature a été acceptée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été acceptée!</mj-text>
+          <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant${location} à partir du ${startDate} a été acceptée!</mj-text>
           <mj-text color="#637381" font-size="16px">Il faut à présent attendre que le client confirme que la mission aura bien lieu. Une fois la mission programmée, tu pourras alors:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>

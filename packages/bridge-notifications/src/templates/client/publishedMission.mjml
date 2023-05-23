@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Mission publiée</mj-title>
-    <mj-preview>Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a été publiée</mj-preview>
+    <mj-preview>Votre mission prévue${location} à partir du ${startDate} a été publiée</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">Mission publiée</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${organizationName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Votre mission prévue à ${locality} (${postalCode}) à partir du ${startDate} a bien été publiée</mj-text>
+          <mj-text color="#637381" font-size="16px">Votre mission prévue${location} à partir du ${startDate} a bien été publiée</mj-text>
           <mj-text color="#637381" font-size="16px">Nos jobers peuvent dès à présent retrouver votre mission sur notre application mobile.</mj-text>
 
           <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="https://app.joonca.com/missions/${missionSid}/view" width="300px">Voir la mission</mj-button>

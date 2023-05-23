@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Mission programmée!</mj-title>
-    <mj-preview>Ta mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été programmée!</mj-preview>
+    <mj-preview>Ta mission se déroulant${location} à partir du ${startDate} a été programmée!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Une de tes missions a été programmée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} pour laquelle ta candidature avait été acceptée vient d'être programmée!</mj-text>
+          <mj-text color="#637381" font-size="16px">La mission se déroulant${location} à partir du ${startDate} pour laquelle ta candidature avait été acceptée vient d'être programmée!</mj-text>
           <mj-text color="#637381" font-size="16px">Tu dois dès à présent te rendre sur l'application mobile, puis, au choix:</mj-text>
           <mj-text color="#637381" font-size="16px">
             <ul>

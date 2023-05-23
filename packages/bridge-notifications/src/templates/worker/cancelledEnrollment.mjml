@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Inscription annulée</mj-title>
-    <mj-preview>La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée.</mj-preview>
+    <mj-preview>La mission se déroulant${location} à partir du ${startDate} a été annulée.</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">😭 Une mission a laquelle tu es inscrit a été annulée</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">La mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été annulée.</mj-text>
+          <mj-text color="#637381" font-size="16px">La mission se déroulant${location} à partir du ${startDate} a été annulée.</mj-text>
           <mj-text color="#637381" font-size="16px">Ton inscription a donc été automatiquement clôturée.</mj-text>
           <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://missions" width="300px">Postuler à d'autres missions</mj-button>
         </mj-column>

@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Relevé d'heures disponible!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Ton relevé d'heures concernant la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} est disponible!</mj-text>
+          <mj-text color="#637381" font-size="16px">Ton relevé d'heures concernant la mission se déroulant${location} à partir du ${startDate} est disponible!</mj-text>
           <mj-text color="#637381" font-size="16px">Tu peux dès à présent te rendre sur l'application mobile, pour les valider et ainsi déclencher la facturation.</mj-text>
           <!-- <mj-text color="#637381" font-size="16px">
             <ul>

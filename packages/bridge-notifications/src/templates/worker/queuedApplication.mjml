@@ -1,7 +1,7 @@
 <mjml>
   <mj-head>
     <mj-title>Candidature validée sur liste d'attente</mj-title>
-    <mj-preview>Votre candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été validée sur liste d'attente!</mj-preview>
+    <mj-preview>Votre candidature pour la mission se déroulant${location} à partir du ${startDate} a été validée sur liste d'attente!</mj-preview>
     <mj-attributes>
       <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
       <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
@@ -39,7 +39,7 @@
         <mj-column width="100%">
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Ta candidature a été acceptée sur Joonca!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
-          <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant à ${locality} (${postalCode}) à partir du ${startDate} a été validée sur liste d'attente!</mj-text>
+          <mj-text color="#637381" font-size="16px">Ta candidature pour la mission se déroulant${location} à partir du ${startDate} a été validée sur liste d'attente!</mj-text>
           <mj-text color="#637381" font-size="16px">Il faut à présent attendre qu'une place se libère ou que le client augmente le nombre de poste de sa mission.</mj-text>
           <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://applications/${applicationSid}" width="300px">Voir la candidature</mj-button>
           <mj-text color="#637381" font-size="14px" padding-top="30px">✍️Nous te tiendrons bien entendu informé(e) si une place se libère afin que tu puisses confirmer ta présence.</mj-text>

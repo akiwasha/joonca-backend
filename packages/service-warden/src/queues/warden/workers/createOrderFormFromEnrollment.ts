@@ -22,11 +22,11 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
     organization,
     position,
     user,
-    worker,
+    worker
     // dayCount = 1,
     // monthCount = 1
   } = enrollment;
-  const {minuteCount} = mission
+  const {minuteCount} = mission;
 
   let taxPercent = 0;
   let taxAmount = 0;
@@ -111,12 +111,13 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
   }
 
   const date = getStartOfDay();
-  const {startsAt, endsAt, place} = mission;
+  const {startsAt, endsAt, place, isRemote} = mission;
   const startsAtDate = dayjs.utc(startsAt).format('DD/MM/YYYY');
   const endsAtDate = dayjs.utc(endsAt).format('DD/MM/YYYY');
 
+  const location = isRemote ? '' : `à ${place.locality} (${place.postalCode})`;
   const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
-  const description = `Mission réalisée ${formattedPeriod} comme ${position.name} à ${place.locality} (${place.postalCode})`;
+  const description = `Mission réalisée ${formattedPeriod} comme ${position.name}${location}`;
 
   const orderFormData = {
     mission: pick(mission, 'internalReference'),
@@ -180,7 +181,7 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
   const {_sid, _id: orderFormId} = await createOrderForm(orderFormInput);
 
   //update the enrollment with orderForm ref
-  await updateEnrollment(enrollmentSid, {orderForm: orderFormId})
+  await updateEnrollment(enrollmentSid, {orderForm: orderFormId});
 
   return {ok: 1, n: 1, value: {_sid}};
 };
