@@ -9,6 +9,7 @@ export * from './invoiceStatusPlugin';
 export * from './missionApplicationBehavior';
 export * from './missionDatesPlugin';
 export * from './missionLifecycleBehavior';
+export * from './missionLocationPlugin';
 export * from './missionStatusPlugin';
 export * from './orderFormLifecycleBehavior';
 export * from './orderFormStatusPlugin';

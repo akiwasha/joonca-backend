@@ -9,6 +9,7 @@ import {
   missionApplicationBehavior,
   missionDatesPlugin,
   missionLifecycleBehavior,
+  missionLocationPlugin,
   missionStatusPlugin
 } from './plugins';
 import {missionPositionPlugin} from './plugins/missionPositionPlugin';
@@ -97,6 +98,7 @@ const plugins = [
   missionPositionPlugin,
   missionApplicationBehavior,
   missionLifecycleBehavior,
+  missionLocationPlugin,
   ...defaultPlugins
 ];
 

@@ -6,11 +6,15 @@ import createError from 'http-errors';
 export const missionLocationPlugin = (resource: Resource<Mission>): void => {
   resource.pre('postCollection', (operation) => {
     const req: Request = operation.get('request');
-    checkIfRequestIsValid(req);
+    checkIfPostRequestIsValid(req);
+  });
+  resource.pre('patchDocument', (operation) => {
+    const req: Request = operation.get('request');
+    checkIfPatchRequestIsValid(req);
   });
 };
 
-const checkIfRequestIsValid = (req: Request): void => {
+const checkIfPostRequestIsValid = (req: Request): void => {
   const {place, isRemote, placeDetails, placePrivacy} = req.body;
 
   if (!place && isRemote === undefined) {
@@ -36,7 +40,31 @@ const checkIfRequestIsValid = (req: Request): void => {
     if (!placePrivacy) {
       throw createError(
         400,
-        "When a place is set, there should alse be a placePrivacy field (set to 'public' or 'private') included in the request"
+        "When a place is set, there should also be a placePrivacy field (set to 'public' or 'private') included in the request"
+      );
+    }
+  }
+};
+
+const checkIfPatchRequestIsValid = (req: Request): void => {
+  const {place, isRemote, placeDetails, placePrivacy} = req.body;
+
+  if (isRemote) {
+    const rejectedFields = ['place', 'placeDetails', 'placePrivacy'];
+    if ([place, placeDetails, placePrivacy].some((item) => item !== undefined)) {
+      throw createError(
+        400,
+        `When isRemote is set to true, the following fields are not accepted: ${rejectedFields.join(', ')}.`
+      );
+    }
+  }
+
+  if (place) {
+    checkMissingPlaceKeys(place);
+    if (!placePrivacy) {
+      throw createError(
+        400,
+        "When a place is set, there should also be a placePrivacy field (set to 'public' or 'private') included in the request"
       );
     }
   }
