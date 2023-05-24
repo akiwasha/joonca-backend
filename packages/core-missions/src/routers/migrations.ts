@@ -4,7 +4,7 @@ import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import {isArray, isEmpty, isPlainObject, isUndefined, startCase} from 'lodash';
 import {UpdateQuery} from 'mongodb';
-import {reduceWorkPeriodsDetails} from 'src/models/plugins';
+import {getFlexibleCounts, reduceDateSlotsDetails, reduceWorkPeriodsDetails} from 'src/models/plugins';
 import {wardenQueue} from '@joonca/service-warden';
 
 const isDefined = (maybeDefined: unknown) => typeof maybeDefined !== 'undefined';
@@ -85,6 +85,49 @@ router.post(
       return soFar;
     }, Promise.resolve({}));
     res.json({ok: 1, n: results.length});
+  })
+);
+
+// minuteCount (should have been done earlier...) and isRemote migration
+router.post(
+  '/admin/missions/migration/3',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const missionModel = db.model('Mission');
+    const missions = (await missionModel.find()) as Mission[];
+    const updatedMissions = [];
+    const missionsWithoutMinuteCount = [];
+    const updatedMinuteCounts = [];
+    for (const mission of missions) {
+      const update: UpdateQuery<Worker> = {$set: {}};
+
+      if (isUndefined(mission.minuteCount)) {
+        missionsWithoutMinuteCount.push(mission);
+        const {_startsAt, _endsAt, ...dateSlotCounts} = reduceDateSlotsDetails(mission.dateSlots);
+        const {minuteCount} = mission.hasFlexibleHours
+          ? getFlexibleCounts(mission.estimatedFlexibleHours)
+          : dateSlotCounts;
+        updatedMinuteCounts.push(minuteCount);
+        Object.assign(update.$set, {minuteCount});
+      }
+      if (isUndefined(mission.isRemote)) {
+        Object.assign(update.$set, {isRemote: false});
+      }
+      const cleanUpdate = cleanUpdateQuery<Mission>(update);
+      if (!isEmpty(cleanUpdate)) {
+        updatedMissions.push(mission);
+        await missionModel.updateOne({_id: mission._id}, cleanUpdate);
+      }
+    }
+    res.json({
+      ok: 1,
+      n: missions.length,
+      nUpdated: updatedMissions.length,
+      updatedMissions,
+      missionsWithoutMinuteCount,
+      updatedMinuteCounts
+    });
   })
 );
 
