@@ -40,7 +40,7 @@ export type Mission = Document &
     isRemote: boolean;
     place?: Place;
     placeDetails?: string;
-    placePrivacy: 'public' | 'private';
+    placePrivacy?: 'public' | 'private';
     placePublicName: string;
     positionDetails?: string;
     privateDetails?: string;
