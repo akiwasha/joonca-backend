@@ -15,8 +15,11 @@
         <mj-text align="left" font-weight="bold" line-height="0" 
           >${user.firstName} ${user.lastName}</mj-text
         >
+        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.form}</mj-text>
         <mj-text align="left" font-weight="regular" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
         <mj-text align="left" font-weight="regular" line-height="0" >${worker.homePlace.name}</mj-text>
+        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.vatNumber ? worker.legalEntity.vatNumber : ""}</mj-text>
+        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.shareCapital ? worker.legalEntity.shareCapital : ""}</mj-text>
       </mj-column>
       <mj-column width="25%"  padding="10px 0" >
         <mj-text align="left" font-weight="bold" line-height="0"
@@ -24,10 +27,10 @@
         >
         <mj-divider border-width="1px" width="150%" align="left" />
         <mj-text align="left" line-height="0"
-          >Numéro de facture</mj-text
+          >N° de facture</mj-text
         >
         <mj-text align="left" line-height="0"
-          >Numéro personnalisé</mj-text
+          >N° de facture Joonca</mj-text
         >
         <mj-text align="left" line-height="0"
           >Date de facturation</mj-text
@@ -42,10 +45,10 @@
         >
         <mj-divider border-width="1px" width="100%" align="left" />
         <mj-text align="left" line-height="0"
-          >${invoice.number}</mj-text
+          >${invoice.customNumber ? invoice.customNumber : invoice.number}</mj-text
         >
         <mj-text align="left" line-height="0"
-          >${invoice.customNumber ? invoice.customNumber : "N/A"}</mj-text
+          >${invoice.number}</mj-text
         >
         <mj-text align="left" line-height="0"
           >${locals.formattedDate}</mj-text
@@ -127,28 +130,41 @@
         </mj-table>
       </mj-column>
     </mj-section>
+
     <mj-section>
       <mj-column width="100%">
+        <mj-text align="left" font-weight="bold" line-height="0"
+          >Conditions de paiement</mj-text          
+        >
         <mj-text align="left" line-height="0"
           >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
         >
-        <mj-text align="left" line-height="0">${invoice.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
-      </mj-column>
-    </mj-section>
-    <mj-section >
-      <mj-column width="100%">
-        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
-          >Informations de paiement</mj-text
+        <mj-text align="left" line-height="1"
+          >La facture doit être payée dans un délai de 30 jours après sa date d'émission. En cas de retard de paiement, des pénalités de retard seront appliquées conformément à la législation en vigueur. Le taux d'intérêt de retard sera de 4,05% par an. En outre, une indemnité forfaitaire pour frais de recouvrement de 40 euros sera exigible, conformément à l'article L441-6 du Code de commerce.</mj-text
         >
-        <mj-text align="left" line-height="0" font-weight="400" color="#333"
+        <mj-text align="left" line-height="0"  color="#333"
           >IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text
         >
-        <mj-text align="left" line-height="0" font-weight="400" color="#333"
+        <mj-text align="left" line-height="0"  color="#333"
           >Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
         >
         <mj-text align="left" line-height="0" color="#999" font-size="14px"
           >&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text
         >
+      </mj-column>
+    </mj-section>
+    <mj-section>
+      <mj-column width="100%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0"
+          >Mentions particulières</mj-text          
+        >
+        <mj-text align="left" line-height="0"
+          >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
+        >
+        <mj-text align="left" line-height="1"
+          >La facture doit être payée dans un délai de 30 jours après sa date d'émission. En cas de retard de paiement, des pénalités de retard seront appliquées conformément à la législation en vigueur. Le taux d'intérêt de retard sera de 4,05% par an. En outre, une indemnité forfaitaire pour frais de recouvrement de 40 euros sera exigible, conformément à l'article L441-6 du Code de commerce.</mj-text
+        >
+        <mj-text align="left" line-height="0">${invoice.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
       </mj-column>
     </mj-section>
     <mj-section padding="10px 0">
