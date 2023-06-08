@@ -21,3 +21,7 @@ export const INSEE_API_CONSUMER_SECRET = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
 export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e353f';
 // curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siren/538537051'
 // curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siret?q=siren:500005624&champs=siret,etatAdministratifUniteLegale,etatAdministratifEtablissement,activitePrincipaleEtablissement,categorieJuridiqueUniteLegale,denominationUniteLegale,etablissementSiege&nombre=50' | jq
+
+export const PAPPERS_API_KEY = 'c6b825c71c9027cbd1b812f64b870c804cab5947923e72e8';
+export const PAPPERS_API_ENDPOINT = `https://api.pappers.fr/v2`;
+// curl -X GET --header 'Accept: application/json' 'https://api.pappers.fr/v2/entreprise?api_token=c6b825c71c9027cbd1b812f64b870c804cab5947923e72e8&siret=82107541300038'
