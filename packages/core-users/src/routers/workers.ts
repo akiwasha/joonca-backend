@@ -14,6 +14,7 @@ import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/confi
 import {defaultPlugins, getClientWorkerStatsFacet, getClientWorkerStatsFacetForOrganization} from './plugins';
 import {ObjectId} from '@mongozest/core';
 import {parseQueryParams} from '@joonca/utils-server';
+import {wardenQueue} from '@joonca/service-warden';
 
 const router = createRouter();
 export default router;
@@ -752,6 +753,16 @@ router.get(
       ...omit(stats.invoiceStats, 'worker')
     };
     res.json(sanitizedStats);
+  })
+);
+
+router.post(
+  '/workers/additionalCompanyInfo',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {workerSid} = req.body;
+    await wardenQueue.add('fetchAdditionalCompanyInfo', {workerSid});
+    res.json({ok: 1});
   })
 );
 

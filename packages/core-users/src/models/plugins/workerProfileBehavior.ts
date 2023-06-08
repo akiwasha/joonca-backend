@@ -11,6 +11,7 @@ import {WORKER_POPULATION, WORKER_PROJECTION, WORKER_USER_PROJECTION} from 'src/
 import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 import {getSiretDetails, matchLegalFormWithCode} from 'src/utils/sirene';
+import {wardenQueue} from '@joonca/service-warden';
 
 const WORKER_UPDATEABLE_FIELDS = [
   'availableRegions',
@@ -193,6 +194,12 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         {$set: workerInput},
         {returnOriginal: false, projection}
       );
+
+      //Start a service worker to fetch shareCapital and vatNumber if applicable
+      if (workerInput['legalEntity.number'] && workerInput['legalEntity.form'] !== 'Entrepreneur individuel') {
+        const workerSid = updatedWorker?._sid;
+        await wardenQueue.add('fetchAdditionalCompanyInfo', {workerSid});
+      }
 
       Object.assign(updatedProfile, omit(updatedWorker, '_id'));
 
