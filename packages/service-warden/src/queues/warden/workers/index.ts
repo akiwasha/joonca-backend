@@ -2,6 +2,7 @@ export * from './checkWorkerLegalEntity';
 export * from './createInvoiceFromTimesheet';
 export * from './createOrderFormFromEnrollment';
 export * from './dequeueApplications';
+export * from './fetchAdditionalCompanyInfo';
 export * from './generateInvoicePdf';
 export * from './generateOrderFormPdf';
 export * from './geocodeIvalisMissionPlace';
