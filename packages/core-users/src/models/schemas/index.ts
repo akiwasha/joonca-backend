@@ -221,6 +221,7 @@ export const legalEntitySchema = {
       enum: [
         '',
         'INSEE_API_ERROR',
+        'PAPPERS_API_ERROR',
         'INACTIVE_COMPANY',
         'INVALID_COMPANY_CATEGORY',
         'LEGAL_NAME_MISMATCH',
@@ -229,7 +230,8 @@ export const legalEntitySchema = {
       ]
     },
     vatCollector: {bsonType: 'bool'},
-    // shareCapital: {bsonType: 'double'}, // @TODO virtual
+    vatNumber: {bsonType: 'string', required: false},
+    shareCapital: {bsonType: 'string', required: false} // @TODO virtual
   }
 };
 
