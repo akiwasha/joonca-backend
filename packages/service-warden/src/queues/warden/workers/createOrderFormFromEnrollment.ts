@@ -1,4 +1,3 @@
-import {ordersQueue as ivalisOrdersQueues} from '@joonca/bridge-ivalis';
 import assert from 'assert';
 import Big from 'big.js';
 import {Job} from 'bull';
@@ -111,18 +110,34 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
   }
 
   const date = getStartOfDay();
-  const {startsAt, endsAt, place, isRemote} = mission;
+  const {startsAt, endsAt} = mission;
   const startsAtDate = dayjs.utc(startsAt).format('DD/MM/YYYY');
+  const startHour = dayjs.utc(startsAt).format('HH:mm');
   const endsAtDate = dayjs.utc(endsAt).format('DD/MM/YYYY');
+  const endHour = dayjs.utc(endsAt).format('HH:mm');
 
-  const location = isRemote ? '' : `à ${place.locality} (${place.postalCode})`;
-  const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
-  const description = `Mission réalisée ${formattedPeriod} comme ${position.name}${location}`;
+  const formattedPeriod =
+    startsAtDate === endsAtDate
+      ? `le ${startsAtDate} de ${startHour} à ${endHour} (durée: ${mission.hourCount} h)`
+      : `du ${startsAtDate} à ${startHour} au ${endsAtDate} à ${endHour} (durée: ${mission.hourCount} h)`;
+  const description = `Mission se déroulant ${formattedPeriod} comme ${position.name}`;
 
   const orderFormData = {
-    mission: pick(mission, 'internalReference'),
+    mission: pick(
+      mission,
+      'internalReference',
+      '_sid',
+      'internalTitle',
+      'hourCount',
+      'startsAt',
+      'endsAt',
+      'isRemote',
+      'place',
+      'supportPhoneNumber',
+      'supportEmail'
+    ),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
-    user: pick(user, 'firstName', 'lastName'),
+    user: pick(user, 'firstName', 'lastName', 'email', 'phoneNumber'),
     worker: pick(worker, '_sid', 'bankAccount', 'legalEntity.number', 'homePlace'),
     locals: {
       formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
