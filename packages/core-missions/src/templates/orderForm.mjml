@@ -7,92 +7,83 @@
       <mj-text font-weight="300" font-size="13px" color="#333" line-height="24px"></mj-text>
       <mj-section padding="0px"></mj-section>
     </mj-attributes>
-    <mj-style> @media print { body { -webkit-print-color-adjust: exact; } } </mj-style>
+    <mj-style>
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact;
+        }
+      }
+    </mj-style>
   </mj-head>
   <mj-body background-color="white" width="1024px">
-    <mj-section text-align="right" >
-      <mj-column width="50%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0" 
-          >${user.firstName} ${user.lastName}</mj-text
-        >
-        <mj-text align="left" font-weight="regular" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" >${worker.homePlace.name}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" >${user.email}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" >${user.phoneNumber}</mj-text>
+    <mj-section text-align="right">
+      <mj-column width="50%" padding="10px 0">
+        <mj-text font-weight="bold" line-height="0">${organization.legal.name.toUpperCase()}</mj-text>
+        <mj-text line-height="0">SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
+        <mj-text line-height="0">${organization.address.firstLine}</mj-text>
+        <mj-text line-height="0">${organization.address.postalCode}, ${organization.address.locality}</mj-text>
       </mj-column>
-      <mj-column width="25%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0"
-          >Données</mj-text
-        >
+      <mj-column width="25%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0">Données</mj-text>
         <mj-divider border-width="1px" width="150%" align="left" />
-        <mj-text align="left" line-height="0"
-          >Bon de commande n°</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >Date d'émission</mj-text
-        >
+        <mj-text align="left" line-height="0">N° bon de commande</mj-text>
+        <mj-text align="left" line-height="0">Date d'émission</mj-text>
+        <mj-text align="left" line-height="0">Id mission</mj-text>
+        <mj-text align="left" line-height="0">Id bon de commande</mj-text>
       </mj-column>
-      <mj-column width="25%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0"
-          ></mj-text
-        >
+      <mj-column width="25%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0"></mj-text>
         <mj-divider border-width="1px" width="100%" align="left" />
-        <mj-text align="left" line-height="0"
-          >${orderForm.number}</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >${locals.formattedDate}</mj-text
-        >
+        <mj-text align="left" line-height="0">${orderForm.number}</mj-text>
+        <mj-text align="left" line-height="0">${locals.formattedDate}</mj-text>
+        <mj-text align="left" line-height="0">${mission._sid}</mj-text>
+        <mj-text align="left" line-height="0">${_.deburr(orderForm._sid)}</mj-text>
       </mj-column>
     </mj-section>
     <mj-section padding="20px 0">
       <mj-column width="50%">
-        <mj-text font-weight="bold"  line-height="0">Adresse de facturation</mj-text>
+        <mj-text font-weight="bold" line-height="0">Destinataire</mj-text>
         <mj-divider border-width="1px" align="left" />
-        <mj-text font-weight="bold"  line-height="0">${organization.legal.name.toUpperCase()}</mj-text>
-        <mj-text  line-height="0">${organization.address.firstLine}</mj-text>
-        <mj-text  line-height="0"
-          >${organization.address.postalCode}, ${organization.address.locality}</mj-text
-        >
-
-        <mj-text  line-height="0" color="#666"> SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
+        <mj-text font-weight="bold" line-height="0">${user.firstName} ${user.lastName}</mj-text>
+        <mj-text line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
+        <mj-text line-height="0">${worker.homePlace.name}</mj-text>
+        <mj-text line-height="0">${user.email}</mj-text>
+        <mj-text line-height="0">${user.phoneNumber}</mj-text>
       </mj-column>
       <mj-column width="50%"></mj-column>
     </mj-section>
     <mj-section>
       <mj-column width="100%">
-        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
-          >Description</mj-text
-        >
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text>
         <mj-text align="left" line-height="100%" font-size="14px" font-weight="300" color="#333">
           ${orderForm.description}
         </mj-text>
         <mj-raw>
-        <% if (mission.internalTitle) { %>  
+          <% if (mission.internalTitle) { %>
         </mj-raw>
         <mj-text align="left" line-height="100%" font-size="14px" font-weight="300" color="#333">
           ${mission.internalTitle}
         </mj-text>
         <mj-raw>
-        <% }; %>  
+          <% }; %>
         </mj-raw>
         <mj-raw>
-        <% if (mission.internalReference) { %>  
+          <% if (mission.internalReference) { %>
         </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Référence: ${mission.internalReference}
         </mj-text>
         <mj-raw>
-        <% }; %>  
+          <% }; %>
         </mj-raw>
         <mj-raw>
-        <% if (mission.isRemote) { %>  
+          <% if (mission.isRemote) { %>
         </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Mission en télétravail / sans lieu prédéfini
         </mj-text>
         <mj-raw>
-        <% } else { %>  
+          <% } else { %>
         </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Contact mission: ${mission.supportEmail} ${mission.supportPhoneNumber}
@@ -101,7 +92,7 @@
           Lieu: ${mission.place.address}
         </mj-text>
         <mj-raw>
-        <% }; %>  
+          <% }; %>
         </mj-raw>
       </mj-column>
     </mj-section>
@@ -112,10 +103,10 @@
             <th style="padding: 0 5px 0 0; color: #666; text-align: left">DESCRIPTION</th>
             <th style="padding: 0 5px; color: #666">QUANTITÉ</th>
             <th style="padding: 0 5px; color: #666">PRIX UNITAIRE</th>
-            <th style="padding: 0 5px; color: #666">MONTANT NET</th>
+            <th style="padding: 0 5px; color: #666">TOTAL HT</th>
             <th style="padding: 0 5px; color: #666">TAUX TVA</th>
-            <th style="padding: 0 5px; color: #666">TAXES</th>
-            <th style="padding: 0 0 0 5px; color: #666">TOTAL</th>
+            <th style="padding: 0 5px; color: #666">TVA</th>
+            <th style="padding: 0 0 0 5px; color: #666">TOTAL TTC</th>
           </tr>
           <% _.forEach(orderForm.items, function(item) { %>
           <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; color: #444">
@@ -134,52 +125,53 @@
     <mj-section text-align="left">
       <mj-column>
         <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Total facturé</mj-text>
-        <mj-table font-size="14px" font-weight="300" >
+        <mj-table font-size="14px" font-weight="300">
           <tr style="line-height: 30px; background-color: lightgrey; color: grey">
-            <td style="padding: 0 15px; text-align: right">MONTANT NET(EUR)</td>
+            <td style="padding: 0 15px; text-align: right">MONTANT HT(EUR)</td>
             <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- orderForm.amountExcludingTaxes.toFixed(2) %></td>
           </tr>
           <tr style="line-height: 30px; background-color: lightgrey; color: grey">
-            <td style="padding: 0 15px; text-align: right">TAXES</td>
+            <td style="padding: 0 15px; text-align: right">TVA</td>
             <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- orderForm.taxAmount.toFixed(2) %></td>
           </tr>
           <tr style="line-height: 30px; background-color: black; color: #fff">
-            <td style="padding: 0 15px; text-align: right">TOTAL(EUR)</td>
+            <td style="padding: 0 15px; text-align: right">MONTANT TTC(EUR)</td>
             <td style="padding: 0 0 0 15px; text-align: right; padding: 0 5px 0 0"><%- orderForm.totalAmountIncludingTaxes.toFixed(2) %></td>
           </tr>
         </mj-table>
       </mj-column>
     </mj-section>
+
     <mj-section>
+      <mj-raw>
+        <% if (!orderForm.vatCollector) { %>
+      </mj-raw>
       <mj-column width="100%">
-        <mj-text align="left" line-height="0">${orderForm.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
+        <mj-text align="left" line-height="0">TVA non applicable, article 293 B du CGI</mj-text>
       </mj-column>
+      <mj-raw>
+        <% }; %>
+      </mj-raw>
     </mj-section>
+
     <mj-section padding="10px 0">
       <mj-column width="100%">
         <mj-text align="left" line-height="0" color="#999" font-size="14px">
-          Bon de commande établi au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text
-        >
-        <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text
-        >
-        <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >Identifiant bon de commande:&#9;&#9;${_.deburr(orderForm._sid)}</mj-text
-        >
+          Bon de commande établi au nom et pour le compte de ${organization.legal.name.toUpperCase()} par Joonca</mj-text>
+        <mj-text align="left" line-height="0" color="#999" font-size="14px">Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text>
       </mj-column>
     </mj-section>
     <mj-section>
-      <mj-column >
-        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold" ><span id="end">Merci de votre confiance!</span></mj-text>
+      <mj-column>
+        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold"><span id="end">Merci de votre confiance!</span></mj-text>
       </mj-column>
     </mj-section>
     <mj-section text-align="center">
-      <mj-column >
-        <mj-text padding-right="0" align="right" font-weight="regular"
-          >Bon de commande émis par
+      <mj-column>
+        <mj-text padding-right="0" align="right" font-weight="regular">Bon de commande émis par
         </mj-text>
       </mj-column>
-      <mj-column >
+      <mj-column>
         <mj-image padding-left="30px" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
       </mj-column>
     </mj-section>

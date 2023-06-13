@@ -7,84 +7,89 @@
       <mj-text font-weight="300" font-size="13px" color="#333" line-height="24px"></mj-text>
       <mj-section padding="0px"></mj-section>
     </mj-attributes>
-    <mj-style> @media print { body { -webkit-print-color-adjust: exact; } } </mj-style>
+    <mj-style>
+      @media print {
+        body {
+          -webkit-print-color-adjust: exact;
+        }
+      }
+    </mj-style>
   </mj-head>
   <mj-body background-color="white" width="1024px">
-    <mj-section text-align="right" >
-      <mj-column width="50%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0" 
-          >${user.firstName} ${user.lastName}</mj-text
-        >
-        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.form}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0" >${worker.homePlace.name}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.vatNumber ? worker.legalEntity.vatNumber : ""}</mj-text>
-        <mj-text align="left" font-weight="regular" line-height="0">${worker.legalEntity.shareCapital ? worker.legalEntity.shareCapital : ""}</mj-text>
+    <mj-section text-align="right">
+      <mj-column width="50%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0">${user.firstName} ${user.lastName}</mj-text>
+        <mj-text align="left" line-height="0">${worker.legalEntity.form}</mj-text>
+        <mj-text align="left" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
+        <mj-text align="left" line-height="0">${worker.homePlace.name}</mj-text>
+        <mj-raw>
+          <% if (worker.legalEntity.vatNumber) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0">Numéro TVA: ${worker.legalEntity.vatNumber}</mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
+        <mj-raw>
+          <% if (worker.legalEntity.shareCapital) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0">Capital social: ${worker.legalEntity.shareCapital}</mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
       </mj-column>
-      <mj-column width="25%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0"
-          >Données de facturation</mj-text
-        >
+
+      <mj-column width="25%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0">Données de facturation</mj-text>
         <mj-divider border-width="1px" width="150%" align="left" />
-        <mj-text align="left" line-height="0"
-          >N° de facture</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >N° de facture Joonca</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >Date de facturation</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >Bon de commande</mj-text
-        >
+        <mj-text align="left" line-height="0">N° de facture</mj-text>
+        <mj-text align="left" line-height="0">N° de facture Joonca</mj-text>
+        <mj-text align="left" line-height="0">Date de facturation</mj-text>
+        <mj-text align="left" line-height="0">Bon de commande</mj-text>
+        <mj-text align="left" line-height="0">Id facture</mj-text>
       </mj-column>
-      <mj-column width="25%"  padding="10px 0" >
-        <mj-text align="left" font-weight="bold" line-height="0"
-          ></mj-text
-        >
+
+      <mj-column width="25%" padding="10px 0">
+        <mj-text align="left" font-weight="bold" line-height="0"></mj-text>
         <mj-divider border-width="1px" width="100%" align="left" />
-        <mj-text align="left" line-height="0"
-          >${invoice.customNumber ? invoice.customNumber : invoice.number}</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >${invoice.number}</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >${locals.formattedDate}</mj-text
-        >
-        <mj-text align="left" line-height="0"
-          >${orderForm.number}</mj-text
-        >
+        <mj-text align="left" line-height="0">${invoice.customNumber ? invoice.customNumber : invoice.number}</mj-text>
+        <mj-text align="left" line-height="0">${invoice.number}</mj-text>
+        <mj-text align="left" line-height="0">${locals.formattedDate}</mj-text>
+        <mj-text align="left" line-height="0">${orderForm.number}</mj-text>
+        <mj-text align="left" line-height="0">${_.deburr(invoice._sid)}</mj-text>
       </mj-column>
     </mj-section>
+
     <mj-section padding="20px 0">
       <mj-column width="50%">
-        <mj-text font-weight="bold"  line-height="0">Adresse de facturation</mj-text>
+        <mj-text font-weight="bold" line-height="0">Destinataire</mj-text>
         <mj-divider border-width="1px" align="left" />
-        <mj-text font-weight="bold"  line-height="0">${organization.legal.name.toUpperCase()}</mj-text>
-        <mj-text  line-height="0">${organization.address.firstLine}</mj-text>
-        <mj-text  line-height="0"
-          >${organization.address.postalCode}, ${organization.address.locality}</mj-text
-        >
+        <mj-text font-weight="bold" line-height="0">${organization.legal.name.toUpperCase()}</mj-text>
+        <mj-text line-height="0">${organization.address.firstLine}</mj-text>
+        <mj-text line-height="0">${organization.address.postalCode}, ${organization.address.locality}</mj-text>
 
-        <mj-text  line-height="0" color="#666"> SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
+        <mj-text line-height="0" color="#666">SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
       </mj-column>
       <mj-column width="50%"></mj-column>
     </mj-section>
+
     <mj-section>
       <mj-column width="100%">
-        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb"
-          >Description</mj-text
-        >
+        <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text>
         <mj-text align="left" line-height="100%" font-size="14px" font-weight="400" color="#333">
           ${invoice.description}
         </mj-text>
+        <mj-raw>
+          <% if (mission.internalReference) { %>
+        </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Référence: ${mission.internalReference}
         </mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
       </mj-column>
     </mj-section>
+
     <mj-section>
       <mj-column>
         <mj-table font-size="11px" font-weight="300">
@@ -92,10 +97,10 @@
             <th style="padding: 0 5px 0 0; color: #666; text-align: left">DESCRIPTION</th>
             <th style="padding: 0 5px; color: #666">QUANTITÉ</th>
             <th style="padding: 0 5px; color: #666">PRIX UNITAIRE</th>
-            <th style="padding: 0 5px; color: #666">MONTANT NET</th>
+            <th style="padding: 0 5px; color: #666">TOTAL HT</th>
             <th style="padding: 0 5px; color: #666">TAUX TVA</th>
-            <th style="padding: 0 5px; color: #666">TAXES</th>
-            <th style="padding: 0 0 0 5px; color: #666">TOTAL</th>
+            <th style="padding: 0 5px; color: #666">TVA</th>
+            <th style="padding: 0 0 0 5px; color: #666">TOTAL TTC</th>
           </tr>
           <% _.forEach(invoice.items, function(item) { %>
           <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; color: #444">
@@ -114,17 +119,17 @@
     <mj-section text-align="left">
       <mj-column>
         <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Total facturé</mj-text>
-        <mj-table font-size="14px" font-weight="300" >
+        <mj-table font-size="14px" font-weight="300">
           <tr style="line-height: 30px; background-color: lightgrey; color: grey">
-            <td style="padding: 0 15px; text-align: right">MONTANT NET(EUR)</td>
+            <td style="padding: 0 15px; text-align: right">MONTANT HT(EUR)</td>
             <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- invoice.amountExcludingTaxes.toFixed(2) %></td>
           </tr>
           <tr style="line-height: 30px; background-color: lightgrey; color: grey">
-            <td style="padding: 0 15px; text-align: right">TAXES</td>
+            <td style="padding: 0 15px; text-align: right">TVA</td>
             <td style="padding: 0 0 0 15px; color: black; text-align: right; padding: 0 5px 0 0"><%- invoice.taxAmount.toFixed(2) %></td>
           </tr>
           <tr style="line-height: 30px; background-color: black; color: #fff">
-            <td style="padding: 0 15px; text-align: right">TOTAL(EUR)</td>
+            <td style="padding: 0 15px; text-align: right">MONTANT TTC(EUR)</td>
             <td style="padding: 0 0 0 15px; text-align: right; padding: 0 5px 0 0"><%- invoice.totalAmountIncludingTaxes.toFixed(2) %></td>
           </tr>
         </mj-table>
@@ -133,65 +138,44 @@
 
     <mj-section>
       <mj-column width="100%">
-        <mj-text align="left" font-weight="bold" line-height="0"
-          >Conditions de paiement</mj-text          
-        >
-        <mj-text align="left" line-height="0"
-          >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
-        >
-        <mj-text align="left" line-height="1"
-          >La facture doit être payée dans un délai de 30 jours après sa date d'émission. En cas de retard de paiement, des pénalités de retard seront appliquées conformément à la législation en vigueur. Le taux d'intérêt de retard sera de 4,05% par an. En outre, une indemnité forfaitaire pour frais de recouvrement de 40 euros sera exigible, conformément à l'article L441-6 du Code de commerce.</mj-text
-        >
-        <mj-text align="left" line-height="0"  color="#333"
-          >IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text
-        >
-        <mj-text align="left" line-height="0"  color="#333"
-          >Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
-        >
-        <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text
-        >
+        <mj-text align="left" font-weight="bold" line-height="0">Conditions de paiement</mj-text>
+        <mj-text align="left" line-height="0">Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text>
+        <mj-text align="left" line-height="1">La facture doit être payée dans un délai de 30 jours après sa date d'émission. En cas de retard de paiement, des pénalités de retard seront appliquées conformément à la législation en vigueur. Le taux d'intérêt de retard sera de 4,05% par an. En outre, une indemnité forfaitaire pour frais de recouvrement de 40 euros sera exigible, conformément à l'article L441-6 du Code de commerce.</mj-text>
+        <mj-text align="left" line-height="0" color="#333">IBAN:&#9;&#9;${worker.bankAccount.iban}</mj-text>
+        <mj-text align="left" line-height="0" color="#333">Libellé:&#9;&#9;${_.deburr(invoice._sid)}</mj-text>
+        <mj-text align="left" line-height="0" color="#999" font-size="14px">&#9;&#9;à utiliser comme libellé lors de votre virement pour identifier la transaction</mj-text>
       </mj-column>
     </mj-section>
+    <mj-raw>
+      <% if (!invoice.vatCollector) { %>
+    </mj-raw>
     <mj-section>
       <mj-column width="100%" padding="10px 0">
-        <mj-text align="left" font-weight="bold" line-height="0"
-          >Mentions particulières</mj-text          
-        >
-        <mj-text align="left" line-height="0"
-          >Facture payable à l'échéance sans escompte pour paiement anticipé.</mj-text
-        >
-        <mj-text align="left" line-height="1"
-          >La facture doit être payée dans un délai de 30 jours après sa date d'émission. En cas de retard de paiement, des pénalités de retard seront appliquées conformément à la législation en vigueur. Le taux d'intérêt de retard sera de 4,05% par an. En outre, une indemnité forfaitaire pour frais de recouvrement de 40 euros sera exigible, conformément à l'article L441-6 du Code de commerce.</mj-text
-        >
-        <mj-text align="left" line-height="0">${invoice.vatCollector ? "" : "TVA non applicable, article 293 B du CGI"}</mj-text>
+        <mj-text align="left" font-weight="bold" line-height="0">Mentions particulières</mj-text>
+        <mj-text align="left" line-height="0">TVA non applicable, article 293 B du CGI</mj-text>
       </mj-column>
     </mj-section>
+    <mj-raw>
+      <% }; %>
+    </mj-raw>
     <mj-section padding="10px 0">
       <mj-column width="100%">
         <mj-text align="left" line-height="0" color="#999" font-size="14px">
-          Facture établie au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text
-        >
-        <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text
-        >
-        <mj-text align="left" line-height="0" color="#999" font-size="14px"
-          >Identifiant facture:&#9;&#9;${_.deburr(invoice._sid)}</mj-text
-        >
+          Facture établie au nom et pour le compte de ${user.firstName} ${user.lastName} par Joonca</mj-text>
+        <mj-text align="left" line-height="0" color="#999" font-size="14px">Marque commerciale de Joonca, 10 Rue Descartes 78320 Le Mesnil-Saint-Denis - SIREN 912093267</mj-text>
       </mj-column>
     </mj-section>
     <mj-section>
-      <mj-column >
-        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold" ><span id="end">Merci de votre confiance!</span></mj-text>
+      <mj-column>
+        <mj-text align="center" line-height="100%" font-size="18px" font-weight="bold"><span id="end">Merci de votre confiance!</span></mj-text>
       </mj-column>
     </mj-section>
     <mj-section>
-      <mj-column >
-        <mj-text padding-right="10px" align="right" font-weight="regular"
-          >Facture émise par
+      <mj-column>
+        <mj-text padding-right="10px" align="right" font-weight="regular">Facture émise par
         </mj-text>
       </mj-column>
-      <mj-column >
+      <mj-column>
         <mj-image padding-left="20px" align="left" width="100px" src="https://joonca.com/logo-joonca-blue.svg"></mj-image>
       </mj-column>
     </mj-section>
