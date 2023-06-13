@@ -154,7 +154,7 @@ release:
 
 deploy_production:
   stage: deploy
-  image: dtzar/helm-kubectl:latest
+  image: dtzar/helm-kubectl:3.11
   environment:
     name: production
     url: https://api.joonca.com
@@ -175,7 +175,7 @@ deploy_production:
 
 # deploy_deps_production:
 #   stage: deploy
-#   image: dtzar/helm-kubectl:latest
+#   image: dtzar/helm-kubectl:3.11
 #   environment:
 #     name: production
 #   variables:
