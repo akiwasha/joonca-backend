@@ -40,14 +40,14 @@
           <mj-text color="#212b35" font-weight="bold" font-size="20px">🎉 Relevé d'heures disponible!</mj-text>
           <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
           <mj-text color="#637381" font-size="16px">Ton relevé d'heures concernant la mission se déroulant${location} à partir du ${startDate} est disponible!</mj-text>
-          <mj-text color="#637381" font-size="16px">Tu peux dès à présent te rendre sur l'application mobile, pour les valider et ainsi déclencher la facturation.</mj-text>
+          <mj-text color="#637381" font-size="16px">Tu peux dès à présent te rendre sur l'application mobile pour le valider et ainsi déclencher la facturation.</mj-text>
           <!-- <mj-text color="#637381" font-size="16px">
             <ul>
               <li style="padding-bottom: 20px"><strong>Accepter les horaires:</strong> Tu garantis au client que tu seras bien présent le jour de la mission.</li>
               <li style="padding-bottom: 20px"><strong>Proposer une correction:</strong> Tu te désiste sans pénalité, attention, cette décision est définitive pour cette mission.</li>
             </ul>
           </mj-text> -->
-          <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://timesheets/${timesheetSid}" width="300px">Voir la candidature</mj-button>
+          <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="joonca://timesheets/${timesheetSid}" width="300px">Voir le relevé</mj-button>
           <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Une réponse rapide est toujours très appréciée par le client car cela lui permet de mieux s'organiser.</mj-text>
         </mj-column>
       </mj-section>
