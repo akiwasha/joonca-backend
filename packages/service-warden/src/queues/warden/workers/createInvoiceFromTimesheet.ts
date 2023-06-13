@@ -125,15 +125,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     mission: pick(mission, 'internalReference'),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName'),
-    worker: {
-      ...pick(worker, '_sid', 'bankAccount', 'homePlace'),
-      legalEntity: {
-        form: worker?.legalEntity?.form,
-        number: worker?.legalEntity?.number,
-        vatNumber: worker?.legalEntity?.vatNumber && `Numéro TVA ${worker?.legalEntity?.vatNumber}`,
-        shareCapital: worker?.legalEntity?.shareCapital && `Capital social de ${worker?.legalEntity?.shareCapital}`
-      }
-    },
+    worker: pick(worker, '_sid', 'bankAccount', 'homePlace', 'legalEntity'),
     orderForm: pick(orderForm, 'number'),
     locals: {
       formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
