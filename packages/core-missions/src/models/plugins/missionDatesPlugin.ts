@@ -1,7 +1,7 @@
 import type {Mission, MissionDateSlot, MissionDateSlotsVirtuals, MissionOtherVirtuals} from '@joonca/typings';
 import type {Model} from '@mongozest/core';
 import assert from 'assert';
-import dayjs from 'dayjs';
+import dayjs, {Dayjs} from 'dayjs';
 import {isUndefined} from 'lodash';
 import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
 import {MISSION_DEFAULTS} from '../defaults';
@@ -14,15 +14,82 @@ export const getFlexibleCounts = (flexibleHourCount: number) => {
   };
 };
 
+function areDatesContiguous(date1: Dayjs, date2: Dayjs): boolean {
+  const isDate1BeforeDate2 = date1.isBefore(date2, 'day');
+  const isDate2BeforeDate1 = date2.isBefore(date1, 'day');
+
+  return isDate1BeforeDate2 || isDate2BeforeDate1;
+}
+
+function countContiguousDates(dateRanges: MissionDateSlot[]): number {
+  let count = 0;
+  for (let i = 0; i < dateRanges.length - 1; i++) {
+    const currentRange = dateRanges[i];
+    const nextRange = dateRanges[i + 1];
+
+    const startDate = dayjs(currentRange.endDate);
+    const endDate = dayjs(nextRange.startDate);
+
+    const endsNextDay = dayjs(currentRange.endTime).isAfter(dayjs(currentRange.startTime), 'day');
+
+    if (areDatesContiguous(startDate, endDate) && endsNextDay) {
+      if (i > 0) {
+        count++;
+      }
+    }
+  }
+
+  return count;
+}
+
+const countContiguousWeekDays = (weekDays: number[]): number => {
+  let count = 0;
+  for (let i = 0; i < weekDays.length - 1; i++) {
+    const currentWeekDay = weekDays[i];
+    const nextWeekDay = weekDays[i + 1];
+
+    if (nextWeekDay - currentWeekDay === 1) {
+      count++;
+    }
+  }
+
+  return count;
+};
+
+const countDuplicateDays = (dateSlots: MissionDateSlot[]): number => {
+  const startDateSet = new Set();
+  let duplicateDays = 0;
+  for (const {startDate} of dateSlots) {
+    if (startDateSet.has(startDate)) {
+      duplicateDays++;
+    } else {
+      startDateSet.add(startDate);
+    }
+  }
+  return duplicateDays;
+};
+
+const getDayCountInitialValue = (dateSlots: MissionDateSlot[]): number => {
+  const contigousDaysCount = countContiguousDates(dateSlots);
+  const duplicateDays = countDuplicateDays(dateSlots);
+  const dayCountInitialValue = 0 - contigousDaysCount;
+  if (duplicateDays > 0) {
+    return dayCountInitialValue - duplicateDays;
+  }
+  return dayCountInitialValue;
+};
+
 export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Required<MissionDateSlotsVirtuals> => {
-  // @TODO use http://momentjs.com/timezone/docs/ for TZ !== server
   assert(dateSlots.length > 0, 'Invalid dateSlots.length === 0');
+
+  const dayCountInitialValue = getDayCountInitialValue(dateSlots);
+
   const dateSlotsDetails = dateSlots.reduce<Required<MissionDateSlotsVirtuals>>(
     (soFar, dateSlot) => {
       const {startDate, startTime, endDate, endTime, weekDays} = dateSlot;
       assert(startDate && startTime && endDate && endTime, 'Invalid schedule');
+      const endsNextDay = dayjs(endTime).isAfter(dayjs(startTime), 'day');
 
-      const endsNextDay = new Date(endTime) <= new Date(startTime);
       // startsAt, endsAt extremums
       const startsAt = combineDateTime(startDate, startTime);
       const endsAt = combineDateTime(!endsNextDay ? endDate : moveDate(endDate, 1), endTime);
@@ -33,41 +100,53 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
       if (!soFar.endsAt || getTime(endsAt) > getTime(soFar.endsAt)) {
         soFar.endsAt = asDate(endsAt);
       }
-      // counts
-      // @TODO test Z
+
       let slotDayCount = 0;
       for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
         const date = new Date(t);
         if (!weekDays || weekDays.includes(date.getDay())) {
           slotDayCount += 1;
         }
+        if (endsNextDay) {
+          if (weekDays && weekDays.length < 7) {
+            for (let i = 0; i < weekDays.length; i++) {
+              if (weekDays[i] === date.getDay()) {
+                slotDayCount += 1;
+              }
+            }
+          } else {
+            slotDayCount += 1;
+          }
+        }
       }
 
-      const slotMinuteCount = Math.ceil(
-        endsNextDay
-          ? 24 * 60 - getMinutes(startTime) + getMinutes(endTime)
-          : getMinutes(endTime) - getMinutes(startTime)
-      );
+      const slotMinuteCount = !endsNextDay
+        ? Math.ceil(getMinutes(endTime) - getMinutes(startTime)) * slotDayCount
+        : endsNextDay && weekDays && weekDays.length < 7
+        ? Math.ceil(getMinutes(endTime) - getMinutes(startTime)) * weekDays.length
+        : Math.ceil(getMinutes(endTime) - getMinutes(startTime));
+
       const slotHourCount = Math.ceil(slotMinuteCount / 60);
 
       soFar.dayCount += slotDayCount;
       soFar.minuteCount += slotMinuteCount;
-      soFar.hourCount += slotDayCount * slotHourCount;
+      soFar.hourCount += slotHourCount;
 
       return soFar;
     },
-    ({
+    {
       startsAt: undefined,
       endsAt: undefined,
-      dayCount: 0,
+      dayCount: dayCountInitialValue,
       hourCount: 0,
       minuteCount: 0
-    } as unknown) as Required<MissionDateSlotsVirtuals>
+    } as unknown as Required<MissionDateSlotsVirtuals>
   );
+
   // Checks
   assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt), 'Invalid dateSlotsDetails.startsAt');
   assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt), 'Invalid dateSlotsDetails.endsAt');
-  return dateSlotsDetails;
+  return {...dateSlotsDetails};
 };
 
 const reduceOtherVirtuals = ({
