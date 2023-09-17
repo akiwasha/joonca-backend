@@ -53,7 +53,7 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
         }
         // Rate-limiting max attempts
         if (user.verificationAttempts! > 100) {
-          throw createError(429);
+          throw createError(429, 'Too many verification attempts');
         }
       }
       if (user.verificationCode !== verificationCode) {
@@ -108,6 +108,34 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
         );
       }
       return result;
+    },
+    resendVerificationCode: async (username: string) => {
+      const [err, foundUser] = await to(userModel.findOne({username}, {projection: {_id: 1, phoneNumber: 1}}));
+      if (err) {
+        throw err;
+      }
+      const {phoneNumber: userPhoneNumber} = foundUser!;
+      const isTestPhoneNumber = !IS_PROD || isTestMobilePhone(userPhoneNumber!);
+      const verificationCode = isTestPhoneNumber ? userPhoneNumber!.slice(-4) : getRandomInt(4);
+      const verificationPayload = {isVerified: false, verificationCode, verificationCodeDate: new Date()};
+      const {value: user} = await userModel.findOneAndUpdate(
+        {username},
+        {$inc: {verificationAttempts: 1}, $set: {...verificationPayload}},
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
+      );
+      // Mailjet send SMS if it is not a test phoneNumber (093462XXXX)
+      if (!isTestPhoneNumber) {
+        // Rate-limiting max attempts
+        if (user?.verificationAttempts && user.verificationAttempts > 100) {
+          throw createError(429, 'Too many verification attempts');
+        }
+        await notificationsQueue.add(
+          'notifyUserAboutVerificationCode',
+          {phoneNumber: userPhoneNumber, verificationCode},
+          {lifo: true} // or {priority: 1}
+        );
+      }
+      return user;
     }
   });
 };

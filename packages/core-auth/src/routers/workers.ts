@@ -41,3 +41,15 @@ router.post(
     res.json({user, session});
   })
 );
+
+router.post(
+  '/workers/requestVerificationCode',
+  asyncHandler(async (req, res) => {
+    console.log({body: req.body});
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const {username} = req.body;
+    await User.resendVerificationCode(username);
+    res.json({success: true});
+  })
+);
