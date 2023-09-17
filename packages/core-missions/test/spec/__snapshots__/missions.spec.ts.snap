@@ -247,7 +247,7 @@ exports[`/missions /client/missions should support a mission with multiple dates
   },
   "meetingTime": "2020-10-31T07:45:00.000Z",
   "meetingTimeMinutes": 15,
-  "minuteCount": 480,
+  "minuteCount": 960,
   "ofVariableDuration": false,
   "place": {
     "address": "125 Rue De Turenne, 75003 Paris, France",
@@ -287,8 +287,6 @@ exports[`/missions /client/missions should support a mission with multiple dates
     1,
     2,
     3,
-    4,
-    5,
     6,
   ],
 }
@@ -357,7 +355,7 @@ exports[`/missions PATCH /missions/:_sid should return 200 when payload is valid
 
 exports[`/missions POST /missions should properly handle a J+1 mission 1`] = `
 {
-  "dayCount": 1,
+  "dayCount": 2,
   "hourCount": 4,
 }
 `;
