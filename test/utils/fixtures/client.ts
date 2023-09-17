@@ -114,7 +114,7 @@ export const createMissionWithMultipleDatesPayload = {
   salary: 10.15,
   positionDetails: 'Le travail d’inventoriste est principalement constitué du comptage des marchandises.',
   hasMultipleDates: false,
-  weekDays: [1, 2, 3, 4, 5, 6],
+  weekDays: [1, 2, 3, 6],
   hasFlexibleHours: false,
   meetingTimeMinutes: 15,
   scheduleDetails: "Merci de vous présenter 15 minutes avant l'heure de début de la mission.",
