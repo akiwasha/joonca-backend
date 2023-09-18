@@ -3,7 +3,7 @@ import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs, {Dayjs} from 'dayjs';
 import {isUndefined} from 'lodash';
-import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
+import {asDate, combineDateTime, createUTCDate, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
 import {MISSION_DEFAULTS} from '../defaults';
 
 export const getFlexibleCounts = (flexibleHourCount: number) => {
@@ -93,6 +93,7 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
       // startsAt, endsAt extremums
       const startsAt = combineDateTime(startDate, startTime);
       const endsAt = combineDateTime(!endsNextDay ? endDate : moveDate(endDate, 1), endTime);
+      console.log({startsAt, endsAt, endsNextDay});
 
       if (!soFar.startsAt || getTime(startsAt) < getTime(soFar.startsAt)) {
         soFar.startsAt = asDate(startsAt);
@@ -103,7 +104,9 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
 
       let slotDayCount = 0;
       for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
-        const date = new Date(t);
+        const date = createUTCDate(t);
+        console.log({date});
+        // const date = new Date(t);
         if (!weekDays || weekDays.includes(date.getDay())) {
           slotDayCount += 1;
         }
