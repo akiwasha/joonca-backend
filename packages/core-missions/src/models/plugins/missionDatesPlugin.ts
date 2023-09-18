@@ -83,7 +83,6 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
   assert(dateSlots.length > 0, 'Invalid dateSlots.length === 0');
 
   const dayCountInitialValue = getDayCountInitialValue(dateSlots);
-  console.log({dayCountInitialValue});
 
   const dateSlotsDetails = dateSlots.reduce<Required<MissionDateSlotsVirtuals>>(
     (soFar, dateSlot) => {
@@ -105,9 +104,8 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
 
       let slotDayCount = 0;
       for (let t = getTime(startsAt); t <= getTime(endsAt); t += 864e5) {
-        const date = createUTCDate(t);
+        const date = asDate(new Date(t));
         console.log({date});
-        // const date = new Date(t);
         if (!weekDays || weekDays.includes(date.getDay())) {
           slotDayCount += 1;
         }
