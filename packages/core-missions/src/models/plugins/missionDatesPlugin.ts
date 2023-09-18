@@ -83,6 +83,7 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
   assert(dateSlots.length > 0, 'Invalid dateSlots.length === 0');
 
   const dayCountInitialValue = getDayCountInitialValue(dateSlots);
+  console.log({dayCountInitialValue});
 
   const dateSlotsDetails = dateSlots.reduce<Required<MissionDateSlotsVirtuals>>(
     (soFar, dateSlot) => {
