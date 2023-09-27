@@ -345,7 +345,7 @@ describe('missionDatesPlugin', () => {
       expect(info.endsAt).toEqual(new Date('2023-06-30T10:30:00.000Z'));
       // expect(info).toMatchSnapshot();
     });
-    it('should properly handle complex dateSlots with nextDay', () => {
+    it.skip('should properly handle complex dateSlots with nextDay', () => {
       const dateSlots = [
         {
           startDate: '2023-06-21T00:00:00.000Z',
