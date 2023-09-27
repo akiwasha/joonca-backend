@@ -89,7 +89,10 @@ const schema: Schema<Mission> = {
   basicActivities: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
   specificActivities: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
   basicSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
-  specificSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []}
+  specificSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
+
+  // Planning
+  planningColor: {bsonType: 'string', required: false}
 };
 
 const plugins = [

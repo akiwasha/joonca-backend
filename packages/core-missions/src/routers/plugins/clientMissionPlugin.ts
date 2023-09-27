@@ -23,6 +23,7 @@ const MISSION_CREATE_VALID_KEYS = [
   'place',
   'placeDetails',
   'placePrivacy',
+  'planningColor',
   'positionDetails',
   'privateDetails',
   'publicDetails',

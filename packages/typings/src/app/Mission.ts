@@ -42,6 +42,7 @@ export type Mission = Document &
     placeDetails?: string;
     placePrivacy?: 'public' | 'private';
     placePublicName: string;
+    planningColor?: string;
     positionDetails?: string;
     privateDetails?: string;
     provider: 'joonca' | 'ivalis';
