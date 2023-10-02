@@ -1,7 +1,7 @@
 {
   "name": "@joonca/utils-queues",
   "private": true,
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "",
   "main": "lib/index.js",
   "module": "src/index.ts",
@@ -14,7 +14,7 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-logger": "1.5.0",
+    "@joonca/utils-logger": "1.6.0",
     "@mongozest/core": "^0.9.7",
     "async-exit-hook": "^2.0.1",
     "bluebird": "^3.7.2",
@@ -24,7 +24,7 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/typings": "1.5.0",
+    "@joonca/typings": "1.6.0",
     "@types/bluebird": "^3.5.33",
     "@types/bull": "^3.15.0",
     "@types/node": "^14.14.37",
