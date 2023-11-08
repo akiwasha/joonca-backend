@@ -135,6 +135,33 @@ export const getClientWorkerStatsFacet = () => {
   };
 };
 
+export const getAdminWorkerStatsFacet = () => {
+  return {
+    devicesStats: [
+      {
+        $lookup: {
+          from: 'devices',
+          localField: 'user',
+          foreignField: 'ownedBy',
+          as: 'devices'
+        }
+      },
+      {$unwind: '$devices'},
+      {$sort: {createdAt: -1}},
+      {
+        $group: {
+          _id: {user: '$user'},
+          worker: {$first: '$_id'},
+          lastSeenAt: {$max: '$devices.lastSeenAt'}
+        }
+      },
+      {
+        $unset: ['_id']
+      }
+    ]
+  };
+};
+
 export const getClientWorkerStatsFacetForOrganization = (organizationId: ObjectId) => {
   return {
     workerStats: [

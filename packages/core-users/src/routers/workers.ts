@@ -11,7 +11,12 @@ import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {has, mapValues, keyBy, omit, pick} from 'lodash';
 import {CLIENT_WORKER_PROJECTION, CLIENT_WORKER_USER_PROJECTION} from 'src/config/api';
-import {defaultPlugins, getClientWorkerStatsFacet, getClientWorkerStatsFacetForOrganization} from './plugins';
+import {
+  defaultPlugins,
+  getAdminWorkerStatsFacet,
+  getClientWorkerStatsFacet,
+  getClientWorkerStatsFacetForOrganization
+} from './plugins';
 import {ObjectId} from '@mongozest/core';
 import {parseQueryParams} from '@joonca/utils-server';
 import {wardenQueue} from '@joonca/service-warden';
@@ -626,6 +631,7 @@ router.get(
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Application = db.model('Application');
+    const Worker = db.model('Worker');
     const {filter, limit = 2000} = req.query;
     // const applications = await Application.find(
     //   {worker: workerId},
@@ -640,9 +646,9 @@ router.get(
     //         }
     //       ]
     //     : [];
-    const results = await Application.aggregate([
-      {$limit: parseInt(limit as string, 10)},
+    const applicationAggregationResults = await Application.aggregate([
       {$sort: {createdAt: -1}},
+      {$limit: parseInt(limit as string, 10)},
       {
         $group: {
           _id: '$worker',
@@ -673,20 +679,36 @@ router.get(
         $facet: getClientWorkerStatsFacet()
       }
     ]);
-    if (!results.length) {
+
+    const workerDevicesAggregationResults = await Worker.aggregate([
+      {$sort: {createdAt: -1}},
+      {$limit: parseInt(limit as string, 10)},
+      {
+        $facet: getAdminWorkerStatsFacet()
+      }
+    ]);
+
+    if (!applicationAggregationResults.length || !workerDevicesAggregationResults.length) {
       throw createError(400);
     }
-    const stats = mapValues(results[0], (value) => keyBy(value, 'worker'));
-    const sanitizedStats = Object.keys(stats.workerStats).reduce<Record<string, unknown>>((soFar, id) => {
-      soFar[id] = {
-        ...omit(stats.workerStats[id], 'worker'),
-        ...omit(stats.applicationStats[id], 'worker'),
-        ...omit(stats.enrollmentStats[id], 'worker'),
-        ...omit(stats.timesheetStats[id], 'worker'),
-        ...omit(stats.invoiceStats[id], 'worker')
-      };
-      return soFar;
-    }, {});
+
+    const workerWorkActivityStats = mapValues(applicationAggregationResults[0], (value) => keyBy(value, 'worker'));
+    const workerLastSeenStats = mapValues(workerDevicesAggregationResults[0], (value) => keyBy(value, 'worker'));
+
+    const sanitizedStats = Object.keys(workerLastSeenStats.devicesStats).reduce<Record<string, unknown>>(
+      (soFar, id) => {
+        soFar[id] = {
+          ...omit(workerWorkActivityStats.workerStats[id], 'worker'),
+          ...omit(workerWorkActivityStats.applicationStats[id], 'worker'),
+          ...omit(workerWorkActivityStats.enrollmentStats[id], 'worker'),
+          ...omit(workerWorkActivityStats.timesheetStats[id], 'worker'),
+          ...omit(workerWorkActivityStats.invoiceStats[id], 'worker'),
+          ...omit(workerLastSeenStats.devicesStats[id], 'worker')
+        };
+        return soFar;
+      },
+      {}
+    );
     res.json(sanitizedStats);
     // .res
     //   .json());
