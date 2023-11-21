@@ -1,6 +1,7 @@
 export * from './ApiKey';
 export * from './Application';
 export * from './Client';
+export * from './Customer';
 export * from './Device';
 export * from './Enrollment';
 export * from './File';
