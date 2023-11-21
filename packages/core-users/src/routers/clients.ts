@@ -108,6 +108,70 @@ router.post(
   })
 );
 
+router.get(
+  '/clients/customers',
+  requireClientUser,
+  populateUserClient({organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Customer = db.model('Customer');
+    const customers = await Customer.find({organization: req.user.client.organization}, {});
+    res.json(customers);
+    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
+    // req.bypassAuth = true; // @TODO $or auth rules
+    // next('route');
+  })
+);
+
+router.post(
+  '/clients/customers',
+  requireClientUser,
+  populateUserClient({organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {name, address} = req.body;
+    if (!name || !address) {
+      throw createError(400);
+    }
+    const Customer = db.model('Customer');
+    const newCustomer = await Customer.insertOne({name, address, organization: req.user.client.organization});
+    res.json(newCustomer);
+  })
+);
+
+router.patch(
+  '/clients/customers/:_sid',
+  requireClientUser,
+  populateUserClient({organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {_sid} = req.params;
+    const {name, address} = req.body;
+    if (!_sid || !name || !address) {
+      throw createError(400);
+    }
+    const Customer = db.model('Customer');
+    const updatedCustomer = await Customer.updateOne({_sid}, {$set: {name, address}});
+    res.json(updatedCustomer);
+  })
+);
+
+router.delete(
+  '/clients/customers/:_sid',
+  requireClientUser,
+  populateUserClient({organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {_sid} = req.params;
+    if (!_sid) {
+      throw createError(400);
+    }
+    const Customer = db.model('Customer');
+    const updatedCustomer = await Customer.deleteOne({_sid});
+    res.json(updatedCustomer);
+  })
+);
+
 // Admin API
 
 createResource('Client', {
