@@ -117,9 +117,18 @@ router.get(
     const Customer = db.model('Customer');
     const customers = await Customer.find({organization: req.user.client.organization}, {});
     res.json(customers);
-    // req.url = req.url.replace('/workers/me', `/workers/${req.user!.worker}`);
-    // req.bypassAuth = true; // @TODO $or auth rules
-    // next('route');
+  })
+);
+
+router.get(
+  '/clients/customers/:_sid',
+  requireClientUser,
+  populateUserClient({organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Customer = db.model('Customer');
+    const customer = await Customer.findOne({_sid: req.params._sid, organization: req.user.client.organization}, {});
+    res.json(customer);
   })
 );
 
