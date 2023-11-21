@@ -9,10 +9,12 @@ export type OrganizationLegal = {
 
 export type OrganizationAddress = {
   firstLine: string;
-  secondLine: string;
+  secondLine?: string;
+  thirdLine?: string;
   postalCode: string;
   locality: string;
   country: string;
+  contactName?: string;
 };
 
 export type Organization = Document & {
