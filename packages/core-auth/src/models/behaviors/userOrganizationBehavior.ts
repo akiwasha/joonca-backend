@@ -68,7 +68,7 @@ export const userOrganizationBehavior = (model: Model<Organization>): void => {
       );
 
       const [err, result] = await to(
-        Organization.findOneAndUpdate({_id: organizationId, ownedBy: userId}, sanitizedUpdate, {
+        Organization.findOneAndUpdate({_id: organizationId}, sanitizedUpdate, {
           returnOriginal: false,
           projection
         })
