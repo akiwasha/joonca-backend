@@ -20,6 +20,7 @@ import {
 import {ObjectId} from '@mongozest/core';
 import {parseQueryParams} from '@joonca/utils-server';
 import {wardenQueue} from '@joonca/service-warden';
+import log from 'src/utils/logger';
 
 const router = createRouter();
 export default router;
@@ -248,7 +249,7 @@ router.get(
       }
       return invitation;
     });
-    console.log({invitations, filteredInvitations, applicationWorkerIds});
+    log.info(JSON.stringify({invitations, filteredInvitations, applicationWorkerIds}));
     const formattedInvitations = filteredInvitations.map((item) => {
       if (item.worker) {
         return {
