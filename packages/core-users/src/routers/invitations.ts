@@ -62,12 +62,13 @@ router.post(
 router.get(
   '/client/invitations',
   requireClientUser,
-  populateUserClient({_id: 1}),
+  populateUserClient({organization: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const Invitation = db.model('Invitation');
-    const {_id: userId} = req.user!;
-    const invitations = await Invitation.find({createdBy: userId});
+    //@ts-expect-error
+    const organizationId = req?.user?.client?.organization;
+    const invitations = await Invitation.find({organization: organizationId});
     res.json(invitations);
   })
 );
