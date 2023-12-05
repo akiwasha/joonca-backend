@@ -1,4 +1,10 @@
-import {populateUserClient, populateUserWorker, requireClientUser, requireWorkerUser} from '@joonca/utils-auth';
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireWorkerUser
+} from '@joonca/utils-auth';
 import {Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 
@@ -70,5 +76,18 @@ router.get(
     const organizationId = req?.user?.client?.organization;
     const invitations = await Invitation.find({organization: organizationId});
     res.json(invitations);
+  })
+);
+
+// Admin API
+router.delete(
+  '/invitations/:_sid',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invitation = db.model('Invitation');
+    const {_sid} = req.params;
+    const result = await Invitation.deleteOne({_sid});
+    res.json(result);
   })
 );
