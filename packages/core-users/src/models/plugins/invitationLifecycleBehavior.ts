@@ -3,6 +3,8 @@ import {FilterQuery, Model, Populated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import log, {chalkString} from 'src/utils/logger';
+import {WorkerInvite} from './clientProfileBehavior';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 
 const INVITATION_QUERY_PROJECTION = {
   _id: 1,
@@ -83,7 +85,8 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
       workerModel.clientFavor(workerSid, client);
     },
     //@NOTE A client is sending a new invitation to a prospective user (ie with no Joonca account)
-    clientInvitesProspectUser: async (client: Populated<User>, prospectUserEmail: string) => {
+    clientInvitesProspectUser: async (client: Populated<User>, invite: WorkerInvite) => {
+      const prospectUserEmail = invite.email;
       assert(prospectUserEmail, 'Missing required `prospectUserEmail`');
       assert(client, 'Missing required `client`');
       const {_id: clientId} = client;
@@ -93,10 +96,22 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
           organizationId
         )} is inviting prospect user with email=${chalkString(prospectUserEmail)} to join his Favorite Jobers list`
       );
+      const userIsAlreadyInvited = await invitationModel.findOne({
+        organization: organizationId,
+        email: prospectUserEmail
+      });
+      if (userIsAlreadyInvited) {
+        throw createError(409, 'User is already invited');
+      }
       const {ops} = await invitationModel.insertOne({
         organization: organizationId,
         email: prospectUserEmail,
         createdBy: clientId
+      });
+      await notificationsQueue.add('sendNewWorkerInvite', {
+        invite,
+        clientId: client.client?._id,
+        organizationId: client.client?.organization
       });
       console.log({ops});
     },

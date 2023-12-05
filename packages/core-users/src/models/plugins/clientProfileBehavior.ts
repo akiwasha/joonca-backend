@@ -2,6 +2,7 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 import {Client, Invitation, Optional, User} from '@joonca/typings';
 import {FilterQuery, Model, OptionalId, Populated, Projection, Vacated} from '@mongozest/core';
 import assert from 'assert';
+import e, {response} from 'express';
 import createError from 'http-errors';
 import {omit, pick} from 'lodash';
 import {ObjectId} from 'mongodb';
@@ -21,7 +22,7 @@ const CLIENT_UPDATEABLE_FIELDS: (keyof Client)[] = [
 const CLIENT_USER_UPDATEABLE_FIELDS: (keyof User)[] = ['avatar', 'firstName', 'lastName', 'email', 'phoneNumber'];
 
 type UserInput = Required<Pick<User, 'firstName' | 'lastName' | 'email'>>;
-type WorkerInvite = {email: string; name?: string};
+export type WorkerInvite = {email: string; name?: string};
 
 export const clientProfileBehavior = (model: Model<Client>): void => {
   const Client = model;
@@ -143,15 +144,11 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
       log.info(`User with id=${chalkString(user._sid)} is inviting workers to join Joonca`);
       for (const invite of invites) {
         const existingUser = await userModel.findOne({email: invite.email, role: 'worker'});
+
         if (existingUser) {
           invitationModel.clientInvitesExistingUser(user, existingUser);
         } else {
-          invitationModel.clientInvitesProspectUser(user, invite.email);
-          await notificationsQueue.add('sendNewWorkerInvite', {
-            invite,
-            clientId: user.client?._id,
-            organizationId: user.client?.organization
-          });
+          invitationModel.clientInvitesProspectUser(user, invite);
         }
       }
       return {ok: 1};
