@@ -249,7 +249,6 @@ router.get(
       }
       return invitation;
     });
-    log.info(JSON.stringify({invitations, filteredInvitations, applicationWorkerIds}));
     const formattedInvitations = filteredInvitations.map((item) => {
       if (item.worker) {
         return {
