@@ -44,6 +44,7 @@ const schema: Schema<Mission> = {
     required: true,
     default: 'hourly'
   },
+  invoiceExtraLines: {bsonType: 'array', items: {bsonType: 'object'}, required: false, default: []},
 
   // Dates
   dateSlots: {
