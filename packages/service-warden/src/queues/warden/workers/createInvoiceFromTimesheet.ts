@@ -1,4 +1,5 @@
 import {ordersQueue as ivalisOrdersQueues} from '@joonca/bridge-ivalis';
+import {InvoiceExtraLine} from '@joonca/typings';
 import assert from 'assert';
 import Big from 'big.js';
 import {Job} from 'bull';
@@ -7,6 +8,7 @@ import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, fetchInvoices} from 'src/api/joonca';
 import {getStartOfDay} from 'src/utils';
+import {calculateInvoiceExtraLineTotals} from '@joonca/core-missions/src/utils/mission';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
   const {data} = job;
@@ -36,6 +38,13 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   if (worker?.legalEntity?.vatCollector) {
     taxPercent = 20.0;
   }
+
+  const extraLinesTotalAmount = calculateInvoiceExtraLineTotals(mission.invoiceExtraLines, 'totalAmount');
+  const extraLinesTaxAmount = calculateInvoiceExtraLineTotals(mission.invoiceExtraLines, 'taxAmount');
+  const extraLinesTotalAmountIncludingTaxes = calculateInvoiceExtraLineTotals(
+    mission.invoiceExtraLines,
+    'totalAmountIncludingTaxes'
+  );
 
   let totalAmount;
   let totalAmountIncludingTaxes;
@@ -171,17 +180,18 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     number: invoiceNumber,
     ...(customNumber && {customNumber}),
     date,
-    amount: totalAmount,
-    amountExcludingTaxes: totalAmount,
+    amount: totalAmount.plus(extraLinesTotalAmount),
+    amountExcludingTaxes: totalAmount.plus(extraLinesTotalAmount),
     taxPercent,
-    taxAmount,
-    totalAmountIncludingTaxes,
+    taxAmount: taxAmount + extraLinesTaxAmount,
+    totalAmountIncludingTaxes: totalAmountIncludingTaxes + extraLinesTotalAmountIncludingTaxes,
     periodStartsAt: startsAt,
     periodEndsAt: endsAt,
     description,
     items,
     data: invoiceData,
-    vatCollector: worker?.legalEntity?.vatCollector ?? false
+    vatCollector: worker?.legalEntity?.vatCollector ?? false,
+    ...(mission.invoiceExtraLines && {invoiceExtraLines: mission.invoiceExtraLines})
   };
 
   const {_sid} = await createInvoice(invoiceInput);
