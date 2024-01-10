@@ -1,4 +1,4 @@
-import type {Invoice, InvoiceItem} from '@joonca/typings';
+import type {Invoice, InvoiceExtraLine, InvoiceItem} from '@joonca/typings';
 import {JsonSchema, Schema, Model} from '@mongozest/core';
 import {defaultPlugins, invoiceLifecycleBehavior, invoiceStatusPlugin} from './plugins';
 
@@ -11,6 +11,20 @@ export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
     fullDescription: {bsonType: 'string', required: false},
     isDraft: {bsonType: 'bool', required: false},
     quantity: {bsonType: 'decimal', required: true, default: 1},
+    taxPercent: {bsonType: 'decimal', required: true},
+    taxAmount: {bsonType: 'decimal', required: true},
+    totalAmount: {bsonType: 'decimal', required: true},
+    totalAmountIncludingTaxes: {bsonType: 'decimal', required: true}
+  }
+};
+export const invoiceExtraLineSchema: JsonSchema<InvoiceExtraLine> = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    label: {bsonType: 'string', required: true},
+    quantity: {bsonType: 'decimal', required: true, default: 1},
+    price: {bsonType: 'decimal', required: true},
+    vatApplicable: {bsonType: 'bool', required: true},
     taxPercent: {bsonType: 'decimal', required: true},
     taxAmount: {bsonType: 'decimal', required: true},
     totalAmount: {bsonType: 'decimal', required: true},
@@ -46,6 +60,11 @@ const schema: Schema<Invoice> = {
     required: true,
     minItems: 1,
     items: invoiceItemSchema
+  },
+  invoiceExtraLines: {
+    bsonType: 'array',
+    required: false,
+    items: invoiceExtraLineSchema
   },
   data: {
     bsonType: 'object',

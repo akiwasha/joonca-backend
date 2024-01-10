@@ -8,6 +8,7 @@ import {
   defaultPlugins,
   missionApplicationBehavior,
   missionDatesPlugin,
+  missionInvoiceExtraLinesPlugin,
   missionLifecycleBehavior,
   missionLocationPlugin,
   missionStatusPlugin
@@ -103,6 +104,7 @@ const plugins = [
   missionApplicationBehavior,
   missionLifecycleBehavior,
   missionLocationPlugin,
+  missionInvoiceExtraLinesPlugin,
   ...defaultPlugins
 ];
 
