@@ -28,6 +28,7 @@ exports[`/enrollments POST /invoices should return 200 when payload is valid 1`]
   "updatedBy",
   "createdAt",
   "updatedAt",
+  "invoiceExtraLines",
   "provider",
   "providerId",
   "status",
