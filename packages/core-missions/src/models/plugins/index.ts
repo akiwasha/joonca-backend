@@ -8,6 +8,7 @@ export * from './invoiceLifecycleBehavior';
 export * from './invoiceStatusPlugin';
 export * from './missionApplicationBehavior';
 export * from './missionDatesPlugin';
+export * from './missionInvoiceExtraLinesPlugin';
 export * from './missionLifecycleBehavior';
 export * from './missionLocationPlugin';
 export * from './missionStatusPlugin';

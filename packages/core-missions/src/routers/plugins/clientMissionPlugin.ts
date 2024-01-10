@@ -17,6 +17,7 @@ const MISSION_CREATE_VALID_KEYS = [
   'internalDetails',
   'internalReference',
   'internalTitle',
+  'invoiceExtraLines',
   'languageLevels',
   'meetingTimeMinutes',
   'isRemote',
