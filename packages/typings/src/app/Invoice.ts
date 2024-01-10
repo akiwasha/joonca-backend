@@ -23,6 +23,18 @@ export type InvoiceItem = {
   totalAmountIncludingTaxes: number;
 };
 
+export type InvoiceExtraLine = {
+  id: string;
+  label: string;
+  quantity: number;
+  price: number;
+  vatApplicable: boolean;
+  taxPercent?: number;
+  taxAmount?: number;
+  totalAmount?: number;
+  totalAmountIncludingTaxes?: number;
+};
+
 export type InvoiceData = {
   enrollment: Partial<Enrollment>;
   mission: Partial<Mission>;
@@ -53,6 +65,7 @@ export type Invoice = Document &
     isDraft: boolean;
     isPaid: boolean;
     items: InvoiceItem[];
+    invoiceExtraLines: InvoiceExtraLine[];
     number: string;
     customNumber: string; //custom invoice number given by the worker
     paidAt?: DateLike;
