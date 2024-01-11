@@ -2,10 +2,10 @@ import type {Mission} from '@joonca/typings';
 import {Resource} from '@mongozest/resource';
 import {Request} from 'express';
 import createError from 'http-errors';
-import {difference, omit, pick} from 'lodash';
+import {difference} from 'lodash';
 import log, {chalkString, chalkStringArray} from 'src/utils/logger';
 
-const MISSION_CREATE_VALID_KEYS = [
+export const MISSION_CREATE_VALID_KEYS = [
   'dateSlots',
   'designation',
   'educationLevel',

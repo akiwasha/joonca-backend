@@ -16,6 +16,8 @@ import {FilterQuery, Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
 import {CLIENT_DEFAULT_DEADLINE_WINDOW, reduceDateSlotsDetails} from '.';
+import {MISSION_CREATE_VALID_KEYS} from 'src/routers/plugins/clientMissionPlugin';
+import {omit} from 'lodash';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -662,6 +664,43 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       await notificationsQueue.add('notifyWorkerAboutAcceptedApplication', {applicationSid: application._sid});
 
       return {ok: 1, application: application._sid};
+    },
+    duplicate: async (
+      missionSid: string,
+      user: Pick<User, '_id' | 'username'>,
+      extraFilter: FilterQuery<Mission> = {}
+    ) => {
+      assert(missionSid, 'Missing required `missionSid`');
+      assert(user && user._id, 'Missing required `user._id`');
+      const {_id: userId, username} = user;
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          username
+        )}) is duplicating mission=${chalkString(missionSid)}`
+      );
+
+      const baseProjection = MISSION_CREATE_VALID_KEYS.reduce((obj, key) => {
+        obj[key] = 1;
+        return obj;
+      }, {} as Record<string, number>);
+      const projection = {...baseProjection, position: 1, organization: 1};
+      const mission = await missionModel.findOne(
+        {_sid: missionSid, ...extraFilter},
+        {
+          projection
+        }
+      );
+      if (!mission) {
+        throw createError(404);
+      }
+
+      const duplicatedMission = {
+        ...omit(mission, '_id'),
+        createdBy: userId
+      } as Mission;
+      const {ops} = await missionModel.insertOne(duplicatedMission);
+
+      return {ok: 1, mission: ops[0]._sid};
     }
   });
 

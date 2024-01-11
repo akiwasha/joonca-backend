@@ -427,6 +427,19 @@ router.post(
   })
 );
 
+router.post(
+  '/client/missions/:_sid/duplicate',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Mission = db.model('Mission');
+    const {_sid: missionSid} = req.params;
+    const result = await Mission.duplicate(missionSid, req.user, {organization: req.user!.client.organization});
+    res.json(result);
+  })
+);
+
 createResource('Mission', {
   router,
   middleware: compose([requireClientUser, populateUserClient({})]),
