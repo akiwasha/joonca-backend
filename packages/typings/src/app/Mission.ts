@@ -23,6 +23,9 @@ export type Mission = Document &
     //
     basicActivities?: string[];
     basicSkills?: string[];
+    isPerformedForCustomer?: boolean;
+    customerName?: string;
+    displayCustomerName?: {onMission?: boolean; onInvoice?: boolean};
     dateSlots: MissionDateSlot[];
     educationLevel: EducationLevel;
     enrollmentDeadlineHours: number;
