@@ -1,4 +1,4 @@
-import {GeoPoint, MissionDateSlot, Place} from '@joonca/typings';
+import {GeoPoint, Mission, MissionDateSlot, Place} from '@joonca/typings';
 import {JsonSchema} from '@mongozest/core';
 import {isMobilePhone, isEmail} from 'validator';
 const isValidMobilePhone = (value: any) => isMobilePhone(value, ['fr-FR']);
@@ -75,6 +75,16 @@ export const dateSlotSchema: JsonSchema<MissionDateSlot> = {
     ofVariableDuration: {bsonType: 'bool', required: false, default: false}, // @deprecated
     estimatedDriftHours: {bsonType: 'double', required: false, default: 0}
   }
+};
+
+export const displayCustomerNameSchema: JsonSchema<Mission['displayCustomerName']> = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    onMission: {bsonType: 'bool', required: false, default: false},
+    onInvoice: {bsonType: 'bool', required: false, default: false}
+  },
+  required: false
 };
 
 // export const addressOrganizationSchema = {
