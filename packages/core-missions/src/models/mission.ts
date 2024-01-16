@@ -14,7 +14,7 @@ import {
   missionStatusPlugin
 } from './plugins';
 import {missionPositionPlugin} from './plugins/missionPositionPlugin';
-import {dateSlotSchema, displayCustomerNameSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
+import {dateSlotSchema, displayCustomerSchema, emailSchema, phoneNumberSchema, placeSchema} from './schemas';
 
 const schema: Schema<Mission> = {
   // Position
@@ -24,8 +24,8 @@ const schema: Schema<Mission> = {
   positionDetails: {bsonType: 'string'},
   // Customer
   isPerformedForCustomer: {bsonType: 'bool', required: false, default: false},
-  customerName: {bsonType: 'string', required: false},
-  displayCustomerName: displayCustomerNameSchema,
+  customerId: {bsonType: 'string', required: false},
+  displayCustomer: displayCustomerSchema,
   // - Experience
   experienceLevel: {
     bsonType: 'string',

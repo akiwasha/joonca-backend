@@ -77,7 +77,7 @@ export const dateSlotSchema: JsonSchema<MissionDateSlot> = {
   }
 };
 
-export const displayCustomerNameSchema: JsonSchema<Mission['displayCustomerName']> = {
+export const displayCustomerSchema: JsonSchema<Mission['displayCustomer']> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
