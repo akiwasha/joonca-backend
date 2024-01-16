@@ -1,9 +1,9 @@
 import {InvoiceExtraLine, Mission} from '@joonca/typings';
 
 export const calculateInvoiceExtraLine = (invoiceExtraLine: InvoiceExtraLine) => {
-  const taxPercent = invoiceExtraLine.vatApplicable ? 0.2 : 0;
+  const taxPercent = invoiceExtraLine.vatApplicable ? 20 : 0;
   const totalAmount = invoiceExtraLine.quantity * invoiceExtraLine.price;
-  const taxAmount = totalAmount * taxPercent;
+  const taxAmount = (totalAmount * taxPercent) / 100;
   const totalAmountIncludingTaxes = totalAmount + taxAmount;
 
   return {
