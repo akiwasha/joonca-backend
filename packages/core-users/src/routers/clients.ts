@@ -189,6 +189,12 @@ createResource('Client', {
   plugins: defaultPlugins
 }).build();
 
+createResource('Customer', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins
+}).build();
+
 /*
 router.patch(
   '/workers/me',
