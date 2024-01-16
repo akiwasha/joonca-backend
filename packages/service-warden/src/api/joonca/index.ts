@@ -1,4 +1,4 @@
-import type {Application, Enrollment, Invoice, Mission, OrderForm, Populated, Timesheet, Worker} from '@joonca/typings';
+import type {Application, Customer, Enrollment, Invoice, Mission, OrderForm, Populated, Timesheet, Worker} from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
 import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env';
@@ -125,6 +125,13 @@ export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): 
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Populated<Timesheet>>(`timesheets/${sid}`, {searchParams});
+  return body;
+};
+
+export const getCustomer = async (sid: string, queryParams: QueryParams = {}): Promise<Populated<Customer>> => {
+  assert(sid);
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Populated<Timesheet>>(`customers/${sid}`, {searchParams});
   return body;
 };
 

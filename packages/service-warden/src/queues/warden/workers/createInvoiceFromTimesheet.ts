@@ -1,12 +1,11 @@
 import {ordersQueue as ivalisOrdersQueues} from '@joonca/bridge-ivalis';
-import {InvoiceExtraLine} from '@joonca/typings';
 import assert from 'assert';
 import Big from 'big.js';
 import {Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
-import {createInvoice, getTimesheet, fetchInvoices} from 'src/api/joonca';
+import {createInvoice, getTimesheet, fetchInvoices, getCustomer} from 'src/api/joonca';
 import {getStartOfDay} from 'src/utils';
 import {calculateInvoiceExtraLineTotals} from '@joonca/core-missions/src/utils/mission';
 
@@ -129,6 +128,12 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
 
   const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
   const description = `Mission réalisée ${formattedPeriod} comme ${position.name} ${location}`;
+  let customer;
+  if (mission.isPerformedForCustomer && mission.customerId && mission.displayCustomer.onInvoice) {
+    const customerData = await getCustomer(mission.customerId);
+    customer = {name: customerData.name}
+
+  }
 
   const invoiceData = {
     mission: pick(mission, 'internalReference'),
@@ -191,7 +196,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     items,
     data: invoiceData,
     vatCollector: worker?.legalEntity?.vatCollector ?? false,
-    ...(mission.invoiceExtraLines && {invoiceExtraLines: mission.invoiceExtraLines})
+    ...(mission.invoiceExtraLines && {invoiceExtraLines: mission.invoiceExtraLines}),
+    ...(customer && {customer})
   };
 
   const {_sid} = await createInvoice(invoiceInput);
