@@ -78,6 +78,14 @@
         <mj-text align="left" line-height="100%" font-size="14px" font-weight="400" color="#333">
           ${invoice.description}
         </mj-text>
+         <mj-raw>
+          <% if (invoice.customer) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Client: ${invoice.customer.name}
+        </mj-text>
+        <mj-raw>
+          <% }; %>
         <mj-raw>
           <% if (mission.internalReference) { %>
         </mj-raw>
