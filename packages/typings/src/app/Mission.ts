@@ -20,11 +20,10 @@ export type Mission = Document &
   MissionStatusPluginProps & {
     position: ForeignRef<Position>;
     organization: ForeignRef<Organization>;
-    //
     basicActivities?: string[];
     basicSkills?: string[];
     isPerformedForCustomer?: boolean;
-    customerId?: string;
+    customer?: {_sid: string; name: string};
     displayCustomer?: {onMission?: boolean; onInvoice?: boolean};
     dateSlots: MissionDateSlot[];
     educationLevel: EducationLevel;
