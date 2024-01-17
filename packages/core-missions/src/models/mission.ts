@@ -7,6 +7,7 @@ import {MISSION_DEFAULTS} from './defaults';
 import {
   defaultPlugins,
   missionApplicationBehavior,
+  missionCustomerPlugin,
   missionDatesPlugin,
   missionInvoiceExtraLinesPlugin,
   missionLifecycleBehavior,
@@ -24,7 +25,12 @@ const schema: Schema<Mission> = {
   positionDetails: {bsonType: 'string'},
   // Customer
   isPerformedForCustomer: {bsonType: 'bool', required: false, default: false},
-  customerId: {bsonType: 'string', required: false},
+  customer: {
+    bsonType: 'object',
+    additionalProperties: false,
+    required: false,
+    properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
+  },
   displayCustomer: displayCustomerSchema,
   // - Experience
   experienceLevel: {
@@ -109,6 +115,7 @@ const plugins = [
   missionLifecycleBehavior,
   missionLocationPlugin,
   missionInvoiceExtraLinesPlugin,
+  missionCustomerPlugin,
   ...defaultPlugins
 ];
 

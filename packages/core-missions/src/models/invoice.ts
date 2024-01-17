@@ -54,7 +54,12 @@ const schema: Schema<Invoice> = {
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},
   description: {bsonType: 'string', required: false},
-  customer: {bsonType: 'object', additionalProperties: false, required: false, properties: {name: {bsonType: 'string'}}},
+  customer: {
+    bsonType: 'object',
+    additionalProperties: false,
+    required: false,
+    properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
+  },
 
   items: {
     bsonType: 'array',
