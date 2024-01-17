@@ -37,7 +37,10 @@ export const PUBLIC_MISSIONS_PROJECTION = {
   'place.location': 1,
   publishedAt: 1,
   scheduledAt: 1,
-  createdAt: 1
+  createdAt: 1,
+  isPerformedForCustomer: 1,
+  customer: 1,
+  displayCustomer: 1
 };
 export const PUBLIC_POSITIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, skills: 1, picture: 1};
 export const PUBLIC_ORGANIZATIONS_PROJECTION = {_id: 0, _sid: 1, name: 1, picture: 1};
@@ -126,7 +129,10 @@ export const WORKER_MISSIONS_PROJECTION = {
   scheduleDetails: 1,
   startsAt: 1,
   supportEmail: 1,
-  visibility: 1
+  visibility: 1,
+  isPerformedForCustomer: 1,
+  customer: 1,
+  displayCustomer: 1
 };
 
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};
