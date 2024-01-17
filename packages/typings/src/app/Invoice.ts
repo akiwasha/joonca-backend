@@ -54,9 +54,9 @@ export type Invoice = Document &
     timesheet: ForeignRef<Timesheet>;
     user: ForeignRef<User>;
     worker: ForeignRef<Worker>;
-    //
     amount: number;
     amountExcludingTaxes: number;
+    customer?: {_sid: string; name: string};
     data: InvoiceData;
     date: DateLike;
     description: string;
