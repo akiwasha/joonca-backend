@@ -129,10 +129,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   const formattedPeriod = startsAtDate === endsAtDate ? `le ${startsAtDate}` : `du ${startsAtDate} au ${endsAtDate}`;
   const description = `Mission réalisée ${formattedPeriod} comme ${position.name} ${location}`;
   let customer;
-  if (mission.isPerformedForCustomer && mission.customerId && mission.displayCustomer.onInvoice) {
-    const customerData = await getCustomer(mission.customerId);
-    customer = {name: customerData.name}
-
+  if (mission.isPerformedForCustomer && mission.customer.name && mission.displayCustomer.onInvoice) {
+    customer = {name: mission.customer.name};
   }
 
   const invoiceData = {
