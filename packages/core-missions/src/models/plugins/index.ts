@@ -7,6 +7,7 @@ export * from './enrollmentStatusPlugin';
 export * from './invoiceLifecycleBehavior';
 export * from './invoiceStatusPlugin';
 export * from './missionApplicationBehavior';
+export * from './missionCustomerPlugin';
 export * from './missionDatesPlugin';
 export * from './missionInvoiceExtraLinesPlugin';
 export * from './missionLifecycleBehavior';
