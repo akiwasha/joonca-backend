@@ -7,6 +7,7 @@ export type Position = Document & {
   designation: string;
   description?: string;
   skills?: string[];
+  isCustomPosition?: boolean;
   isDraft?: boolean;
   picture?: FileRef;
 };
