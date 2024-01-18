@@ -7,6 +7,7 @@ import log, {chalkString, chalkStringArray} from 'src/utils/logger';
 
 export const MISSION_CREATE_VALID_KEYS = [
   'customerId',
+  'customPosition',
   'dateSlots',
   'designation',
   'displayCustomer',
@@ -20,6 +21,7 @@ export const MISSION_CREATE_VALID_KEYS = [
   'internalReference',
   'internalTitle',
   'invoiceExtraLines',
+  'isCustomPosition',
   'isPerformedForCustomer',
   'languageLevels',
   'meetingTimeMinutes',
