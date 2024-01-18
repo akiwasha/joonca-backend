@@ -22,8 +22,8 @@ export const missionCustomerPlugin = (model: Model<Mission>): void => {
 
   model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set) {
-      const {customerId, ...otherProps} = update.$set;
-
+      const {customerId, customPosition, ...otherProps} = update.$set;
+      const previousUnset = update.$unset;
       if (update.$set.isPerformedForCustomer) {
         assert(customerId, 'customerId is required');
         const customerData = await customerModel.findBySid(customerId);
@@ -36,7 +36,7 @@ export const missionCustomerPlugin = (model: Model<Mission>): void => {
         delete update.$set.customer;
         delete update.$set.customerId;
         delete update.$set.displayCustomer;
-        update.$unset = {customer: '', displayCustomer: ''};
+        update.$unset = {...previousUnset, customer: '', displayCustomer: ''};
       }
     }
   });
