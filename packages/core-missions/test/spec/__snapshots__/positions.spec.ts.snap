@@ -13,6 +13,7 @@ exports[`/positions POST /positions should return 200 when payload is valid 1`] 
   "updatedBy",
   "createdAt",
   "updatedAt",
+  "isCustomPosition",
   "isDraft",
   "_id",
 ]
@@ -31,6 +32,7 @@ exports[`/positions POST /positions should return 200 when payload is valid with
   "updatedBy",
   "createdAt",
   "updatedAt",
+  "isCustomPosition",
   "isDraft",
   "_id",
 ]
