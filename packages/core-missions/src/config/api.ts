@@ -83,6 +83,11 @@ export const WORKER_APPLICATIONS_PROJECTION = {
   isClosed: 1,
   createdAt: 1
 };
+export const WORKER_CUSTOMERS_PROJECTION = {
+  _id: 1,
+  _sid: 1,
+  name: 1
+};
 export const WORKER_ENROLLMENTS_PROJECTION = {
   _id: 1,
   _sid: 1,
@@ -160,7 +165,8 @@ export const WORKER_TIMESHEETS_PROJECTION = {
 // ## Populations
 export const WORKER_MISSIONS_POPULATION = {
   position: WORKER_POSITIONS_PROJECTION,
-  organization: WORKER_ORGANIZATIONS_PROJECTION
+  organization: WORKER_ORGANIZATIONS_PROJECTION,
+  customer: WORKER_CUSTOMERS_PROJECTION
 };
 
 export const WORKER_APPLICATIONS_POPULATION = {
