@@ -1,4 +1,4 @@
-import type {EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from './';
+import type {Customer, EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from './';
 import type {DateLike, Document, Place, ForeignRef} from '../utils';
 import type {MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
 
@@ -23,7 +23,7 @@ export type Mission = Document &
     basicActivities?: string[];
     basicSkills?: string[];
     isPerformedForCustomer?: boolean;
-    customer?: {_sid: string; name: string};
+    customer?: ForeignRef<Customer>;
     displayCustomer?: {onMission?: boolean; onInvoice?: boolean};
     dateSlots: MissionDateSlot[];
     educationLevel: EducationLevel;
