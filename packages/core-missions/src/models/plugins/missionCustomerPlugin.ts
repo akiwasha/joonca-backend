@@ -11,9 +11,9 @@ export const missionCustomerPlugin = (model: Model<Mission>): void => {
       const {customerId} = document;
       const customerData = await customerModel.findBySid(customerId);
       if (!customerData) {
-        throw createError(400);
+        throw createError(400, 'Customer was not found');
       }
-      const customer = {_sid: customerId, name: customerData.name};
+      const customer = customerData._id;
       delete document.customerId;
 
       document.customer = customer;
@@ -22,17 +22,19 @@ export const missionCustomerPlugin = (model: Model<Mission>): void => {
 
   model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set) {
-      const {customerId, customPosition, ...otherProps} = update.$set;
-      const previousUnset = update.$unset;
+      const {customerId, customPosition, designation, ...otherProps} = update.$set;
+      delete update.$set.customerId;
       if (update.$set.isPerformedForCustomer) {
         assert(customerId, 'customerId is required');
         const customerData = await customerModel.findBySid(customerId);
         if (!customerData) {
-          throw createError(400);
+          throw createError(400, 'Customer was not found');
         }
-        const customer = {_sid: customerId, name: customerData.name};
+        const customer = customerData._id;
         update.$set = {...otherProps, customer};
-      } else {
+      }
+      if (update.$set.isPerformedForCustomer === false) {
+        const previousUnset = update.$unset;
         delete update.$set.customer;
         delete update.$set.customerId;
         delete update.$set.displayCustomer;

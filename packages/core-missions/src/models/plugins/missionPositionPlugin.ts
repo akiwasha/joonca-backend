@@ -68,18 +68,18 @@ export const missionPositionPlugin = (model: Model<Mission>): void => {
       if (update.$set.isCustomPosition && update.$set.customPosition) {
         const {customPosition, isCustomPosition, designation, ...otherProps} = update.$set;
         const positionId = await getPositionIdForDesignation(customPosition, {isCustomPosition: true});
+        update.$set = {...otherProps, position: positionId};
         delete update.$set.customPosition;
         delete update.$set.isCustomPosition;
         delete update.$set.designation;
-        update.$set = {...otherProps, position: positionId};
       }
       if (!update.$set.isCustomPosition && update.$set.designation) {
         const {designation, customPosition, isCustomPosition, ...otherProps} = update.$set;
         const positionId = await getPositionIdForDesignation(designation, {isCustomPosition: false});
+        update.$set = {...otherProps, position: positionId};
         delete update.$set.customPosition;
         delete update.$set.isCustomPosition;
         delete update.$set.designation;
-        update.$set = {...otherProps, position: positionId};
       }
     }
   });
