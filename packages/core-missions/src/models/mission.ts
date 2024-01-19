@@ -25,12 +25,7 @@ const schema: Schema<Mission> = {
   positionDetails: {bsonType: 'string'},
   // Customer
   isPerformedForCustomer: {bsonType: 'bool', required: false, default: false},
-  customer: {
-    bsonType: 'object',
-    additionalProperties: false,
-    required: false,
-    properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
-  },
+  customer: {bsonType: 'objectId', ref: 'Customer', required: false},
   displayCustomer: displayCustomerSchema,
   // - Experience
   experienceLevel: {
