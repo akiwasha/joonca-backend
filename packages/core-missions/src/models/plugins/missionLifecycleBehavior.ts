@@ -119,16 +119,16 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       // @TODO Use session?
       const mission = await missionModel.findOne(
         {_sid: missionSid, ...extraFilter},
-        {projection: {_id: 1, status: 1, isDraft: 1, isClosed: 1, provider: 1, startsAt: 1}}
+        {projection: {_id: 1, status: 1, isDraft: 1, isIncompleteDraft: 1, isClosed: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
         throw createError(404);
       }
-      const {_id: missionId, isClosed, isDraft, startsAt, provider} = mission;
+      const {_id: missionId, isClosed, isDraft, isIncompleteDraft, startsAt, provider} = mission;
       if (isClosed) {
         throw createError(400, 'Mission is already closed');
       }
-      if (isDraft && provider === 'joonca') {
+      if ((isDraft || isIncompleteDraft) && provider === 'joonca') {
         throw createError(400, 'Mission is still a draft');
       }
 
