@@ -51,7 +51,7 @@ export const clientOrganizationPlugin = (resource: Resource<Mission>): void => {
     if (!mission) {
       throw createError(404);
     }
-    if (mission.status === 'draft') {
+    if (['incompletedraft', 'draft'].includes(mission.status)) {
       return;
     }
     if (['published', 'scheduled', 'started', 'elapsed', 'terminated', 'cancelled'].includes(mission.status)) {
