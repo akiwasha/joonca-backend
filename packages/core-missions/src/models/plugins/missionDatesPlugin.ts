@@ -170,20 +170,20 @@ const reduceOtherVirtuals = ({
 
 export const missionDatesPlugin = (model: Model<Mission>): void => {
   model.addSchemaProperties({
-    startsAt: {bsonType: 'date', required: true},
-    endsAt: {bsonType: 'date', required: true},
-    dayCount: {bsonType: 'int', required: true},
-    hourCount: {bsonType: 'double', required: true},
-    minuteCount: {bsonType: 'double', required: true},
+    startsAt: {bsonType: 'date', required: false},
+    endsAt: {bsonType: 'date', required: false},
+    dayCount: {bsonType: 'int', required: false},
+    hourCount: {bsonType: 'double', required: false},
+    minuteCount: {bsonType: 'double', required: false},
     hasMultipleDates: {bsonType: 'bool', required: true, default: false},
     hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
     estimatedFlexibleHours: {bsonType: 'double', required: true, default: 0},
     ofVariableDuration: {bsonType: 'bool', required: true, default: false},
     estimatedDriftHours: {bsonType: 'double', required: true, default: 0},
-    enrollmentDeadline: {bsonType: 'date', required: true},
-    enrollmentDeadlineHours: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
-    meetingTime: {bsonType: 'date', required: true},
-    meetingTimeMinutes: {bsonType: 'int', required: true, default: MISSION_DEFAULTS.meetingTimeMinutes},
+    enrollmentDeadline: {bsonType: 'date', required: false},
+    enrollmentDeadlineHours: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
+    meetingTime: {bsonType: 'date', required: false},
+    meetingTimeMinutes: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.meetingTimeMinutes},
     weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}}
   });
 
@@ -197,27 +197,30 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
       hasFlexibleHours,
       estimatedFlexibleHours
     } = insert;
-    const {startsAt, endsAt, ...dateSlotCounts} = reduceDateSlotsDetails(dateSlots);
-    const {dayCount, hourCount, minuteCount} = hasFlexibleHours
-      ? getFlexibleCounts(estimatedFlexibleHours)
-      : dateSlotCounts;
-    const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
-      startsAt,
-      dateSlots,
-      enrollmentDeadlineHours,
-      meetingTimeMinutes
-    });
-    Object.assign(insert, {
-      startsAt,
-      endsAt,
-      dayCount,
-      hourCount,
-      minuteCount,
-      enrollmentDeadline,
-      meetingTime,
-      estimatedDriftHours,
-      ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration
-    });
+    if (dateSlots && dateSlots.length > 0) {
+      const {startsAt, endsAt, ...dateSlotCounts} = reduceDateSlotsDetails(dateSlots);
+      const {dayCount, hourCount, minuteCount} = hasFlexibleHours
+        ? getFlexibleCounts(estimatedFlexibleHours)
+        : dateSlotCounts;
+      const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
+        startsAt,
+        dateSlots,
+        enrollmentDeadlineHours,
+        meetingTimeMinutes
+      });
+      Object.assign(insert, {
+        startsAt,
+        endsAt,
+        dayCount,
+        hourCount,
+        minuteCount,
+        enrollmentDeadline,
+        meetingTime,
+        estimatedDriftHours,
+        ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration,
+        status: 'draft'
+      });
+    }
   });
 
   model.pre('update', async (operation, filter, update) => {

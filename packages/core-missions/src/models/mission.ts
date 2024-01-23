@@ -55,8 +55,8 @@ const schema: Schema<Mission> = {
   // Dates
   dateSlots: {
     bsonType: 'array',
-    required: true,
-    minItems: 1,
+    required: false,
+    // minItems: 1,
     maxItems: 99,
     items: dateSlotSchema
   },
