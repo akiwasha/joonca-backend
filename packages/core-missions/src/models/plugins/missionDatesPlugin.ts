@@ -217,8 +217,7 @@ export const missionDatesPlugin = (model: Model<Mission>): void => {
         enrollmentDeadline,
         meetingTime,
         estimatedDriftHours,
-        ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration,
-        status: 'draft'
+        ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration
       });
     }
   });
