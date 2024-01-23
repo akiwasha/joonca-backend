@@ -391,12 +391,15 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       // @TODO Use session?
       const mission = await missionModel.findOne(
         {_sid: missionSid, ...extraFilter},
-        {projection: {_id: 1, status: 1, isClosed: 1, provider: 1, startsAt: 1}}
+        {projection: {_id: 1, status: 1, isClosed: 1, isIncompleteDraft: 1, isPublished: 1, provider: 1, startsAt: 1}}
       );
       if (!mission) {
         throw createError(404);
       }
-      const {isClosed, isPublished} = mission;
+      const {isClosed, isPublished, isIncompleteDraft} = mission;
+      if (isIncompleteDraft) {
+        throw createError(400, "Required fields are missing in mission's draft");
+      }
       if (isClosed) {
         throw createError(400, 'Mission is closed');
       }
@@ -695,7 +698,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       }
 
       const duplicatedMission = {
-        ...omit(mission, '_id'),
+        ...omit(mission, ['_id', 'dateSlots']),
         createdBy: userId
       } as Mission;
       const {ops} = await missionModel.insertOne(duplicatedMission);
