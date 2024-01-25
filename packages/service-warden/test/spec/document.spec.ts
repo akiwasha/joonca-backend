@@ -1,18 +1,18 @@
 import {fetchInvoices} from '../../src/api/joonca';
 import dayjs from 'dayjs';
-import {generateInvoiceNumber} from '../../src/utils/invoice';
+import {generateDocumentNumber} from '../../src/utils/document';
 
 jest.mock('../../src/api/joonca', () => ({
   fetchInvoices: jest.fn()
 }));
 jest.mock('dayjs');
 
-describe('generateInvoiceNumber', () => {
+describe('generateDocumentNumber', () => {
   it('should return the correct invoice number for the first invoice of the year', async () => {
     (fetchInvoices as jest.Mock).mockResolvedValue([]);
     (dayjs as unknown as jest.Mock).mockReturnValue({format: () => '2023'});
 
-    const invoiceNumber = await generateInvoiceNumber('worker1');
+    const invoiceNumber = await generateDocumentNumber('worker1', 'invoice');
 
     expect(invoiceNumber).toBe('2023-00001');
   });
@@ -21,7 +21,7 @@ describe('generateInvoiceNumber', () => {
     (fetchInvoices as jest.Mock).mockResolvedValue([{number: '2023-00001'}]);
     (dayjs as unknown as jest.Mock).mockReturnValue({format: () => '2023'});
 
-    const invoiceNumber = await generateInvoiceNumber('worker1');
+    const invoiceNumber = await generateDocumentNumber('worker1', 'invoice');
 
     expect(invoiceNumber).toBe('2023-00002');
   });
@@ -30,7 +30,7 @@ describe('generateInvoiceNumber', () => {
     (fetchInvoices as jest.Mock).mockResolvedValue([{number: '2023-00050'}]);
     (dayjs as unknown as jest.Mock).mockReturnValue({format: () => '2024'});
 
-    const invoiceNumber = await generateInvoiceNumber('worker1');
+    const invoiceNumber = await generateDocumentNumber('worker1', 'invoice');
 
     expect(invoiceNumber).toBe('2024-00001');
   });
@@ -39,7 +39,7 @@ describe('generateInvoiceNumber', () => {
     (fetchInvoices as jest.Mock).mockResolvedValue([{number: '210715231395'}]);
     (dayjs as unknown as jest.Mock).mockReturnValue({format: () => '2024'});
 
-    const invoiceNumber = await generateInvoiceNumber('worker1');
+    const invoiceNumber = await generateDocumentNumber('worker1', 'invoice');
 
     expect(invoiceNumber).toBe('2024-00001');
   });
