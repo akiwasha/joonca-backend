@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createOrderForm, getEnrollment, fetchOrderForms, updateEnrollment} from 'src/api/joonca';
-import {getStartOfDay} from 'src/utils';
+import {generateDocumentNumber, getStartOfDay} from 'src/utils';
 
 export const createOrderFormFromEnrollment = async (job: Job) => {
   const {data} = job;
@@ -149,26 +149,7 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
-  /**
-   * @TODO: refactor into util
-   * Generate the orderForm's number with year's number + orderForms number
-   * First orderForm of the year 2023 would be 2023-00001
-   **/
-  // get previous orderForm
-  const lastOrderForm = await fetchOrderForms({filter: {worker: worker._id}, sort: {createdAt: -1}, limit: 1});
-  //if there are no orderForms, or if previous orderForm number used old api format, start from 1
-  let newOrderFormNumberSuffix = 1;
-  if (lastOrderForm.length > 0) {
-    const previousOrderFormNumber = lastOrderForm[0].number;
-    const usesNewApi = previousOrderFormNumber.length === 10;
-    if (usesNewApi) {
-      //increment suffix
-      const previousOrderFormNumberSuffix = Number(previousOrderFormNumber.slice(5));
-      newOrderFormNumberSuffix = previousOrderFormNumberSuffix + 1;
-    }
-  }
-  const paddedSuffix = newOrderFormNumberSuffix.toString().padStart(5, '0');
-  const orderFormNumber = `${dayjs().format('YYYY')}-${paddedSuffix}`;
+  const orderFormNumber = await generateDocumentNumber(worker._id, 'orderForm');
 
   const orderFormInput = {
     enrollment: enrollment._id,

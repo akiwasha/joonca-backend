@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, fetchInvoices, getCustomer} from 'src/api/joonca';
-import {generateInvoiceNumber, getStartOfDay} from 'src/utils';
+import {generateDocumentNumber, getStartOfDay} from 'src/utils';
 import {calculateInvoiceExtraLineTotals} from '@joonca/core-missions/src/utils/mission';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
@@ -150,7 +150,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
-  const invoiceNumber = await generateInvoiceNumber(worker._id);
+  const invoiceNumber = await generateDocumentNumber(worker._id, 'invoice');
 
   const invoiceInput = {
     enrollment: enrollment._id,
