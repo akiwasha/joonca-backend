@@ -150,7 +150,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
-  const invoiceNumber = generateInvoiceNumber(worker._id);
+  const invoiceNumber = await generateInvoiceNumber(worker._id);
 
   const invoiceInput = {
     enrollment: enrollment._id,
