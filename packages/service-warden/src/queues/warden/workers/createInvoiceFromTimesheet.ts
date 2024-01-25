@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, fetchInvoices, getCustomer} from 'src/api/joonca';
-import {getStartOfDay} from 'src/utils';
+import {generateInvoiceNumber, getStartOfDay} from 'src/utils';
 import {calculateInvoiceExtraLineTotals} from '@joonca/core-missions/src/utils/mission';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
@@ -150,26 +150,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
   assert(get(worker, 'legalEntity.isVerified', false), 'Worker legal entity should be verified');
   assert(get(worker, 'bankAccount.iban', false), 'Worker bank account should be set');
 
-  /**
-   * @TODO: refactor into util
-   * Generate the invoice's number with year's number + invoices number
-   * First invoice of the year 2023 would be 2023-00001
-   **/
-  // get previous invoice
-  const lastInvoice = await fetchInvoices({filter: {worker: worker._id}, sort: {createdAt: -1}, limit: 1});
-  //if there are no invoices, or if previous invoice number used old api format, start from 1
-  let newInvoiceNumberSuffix = 1;
-  if (lastInvoice.length > 0) {
-    const previousInvoiceNumber = lastInvoice[0].number;
-    const usesNewApi = previousInvoiceNumber.length === 10;
-    if (usesNewApi) {
-      //increment suffix
-      const previousInvoiceNumberSuffix = Number(previousInvoiceNumber.slice(5));
-      newInvoiceNumberSuffix = previousInvoiceNumberSuffix + 1;
-    }
-  }
-  const paddedSuffix = newInvoiceNumberSuffix.toString().padStart(5, '0');
-  const invoiceNumber = `${dayjs().format('YYYY')}-${paddedSuffix}`;
+  const invoiceNumber = generateInvoiceNumber(worker._id);
 
   const invoiceInput = {
     enrollment: enrollment._id,
