@@ -686,7 +686,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
         obj[key] = 1;
         return obj;
       }, {} as Record<string, number>);
-      const projection = {...baseProjection, position: 1, organization: 1};
+      const projection = {...baseProjection, position: 1, organization: 1, customer: 1};
       const mission = await missionModel.findOne(
         {_sid: missionSid, ...extraFilter},
         {
