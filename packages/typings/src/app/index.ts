@@ -4,6 +4,7 @@ export * from './Client';
 export * from './Customer';
 export * from './Device';
 export * from './Enrollment';
+export * from './ExpenseReport';
 export * from './File';
 export * from './Group';
 export * from './Invitation';
