@@ -1,0 +1,113 @@
+import {
+  populateUserClient,
+  populateUserWorker,
+  requireAdminUser,
+  requireClientUser,
+  requireWorkerUser
+} from '@joonca/utils-auth';
+import createResource from '@mongozest/resource';
+import {compose} from 'compose-middleware';
+import {Router, Router as createRouter} from 'express';
+import asyncHandler from 'express-async-handler';
+import createError from 'http-errors';
+import {clientOrganizationPlugin, defaultPlugins} from './plugins';
+import {log} from '@mongozest/core';
+
+const router: Router = createRouter();
+export default router;
+
+router.get(
+  '/worker/expensereports',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const ExpenseReport = db.model('ExpenseReport');
+    const {_id: workerId} = req?.user?.worker;
+    const expenseReports = await ExpenseReport.find(
+      {worker: workerId}
+      //   {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
+    );
+    res.json(expenseReports);
+  })
+);
+
+router.get(
+  '/worker/expensereports/:_sid',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const ExpenseReport = db.model('ExpenseReport');
+    const {_sid} = req.params;
+    const result = await ExpenseReport.findOne(
+      {_sid, user: req?.user?._id}
+      //   {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
+    );
+    if (!result) {
+      throw createError(404);
+    }
+    res.json(result);
+  })
+);
+
+// worker adds an expense item (report is created if it doesn't exist yet)
+router.post(
+  '/worker/expensereports/:enrollment/item',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {enrollment: enrollmentSid} = req.params;
+    const Enrollment = db.model('Enrollment');
+    const ExpenseReport = db.model('ExpenseReport');
+
+    //check if enrollment exists
+    const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {organization: 1, mission: 1}});
+    if (!enrollment) {
+      throw createError(404, 'Enrollment does not exist');
+    }
+    const expenseReport = await ExpenseReport.addExpenseItem(
+      enrollment,
+      req?.user?._id,
+      req?.user?.worker._id,
+      req.body
+    );
+
+    res.json(expenseReport);
+  })
+);
+
+// Client resource
+
+createResource('ExpenseReport', {
+  router,
+  middleware: compose([requireClientUser, populateUserClient({})]),
+  plugins: [...defaultPlugins, clientOrganizationPlugin],
+  paths: ['/client/expensereports', '/client/missions/:mission/expensereports']
+}).build();
+
+// Admin resource
+
+createResource('ExpenseReport', {
+  router,
+  middleware: requireAdminUser,
+  plugins: defaultPlugins,
+  paths: ['/expensereports', '/missions/:mission/expensereports', '/workers/:worker/expensereports'],
+  params: {
+    mission: async (_sid: string, model: any) => {
+      const missionId = await model.otherModel('Mission').lazyIdFromSid(_sid);
+      if (!missionId) {
+        throw createError(404);
+      }
+      return {mission: missionId};
+    },
+    worker: async (_sid: string, model: any) => {
+      const workerId = await model.otherModel('Worker').lazyIdFromSid(_sid);
+      if (!workerId) {
+        throw createError(404);
+      }
+      return {worker: workerId};
+    }
+  }
+}).build();
