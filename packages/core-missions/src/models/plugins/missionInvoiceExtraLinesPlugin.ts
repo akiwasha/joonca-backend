@@ -1,12 +1,12 @@
-import {InvoiceExtraLine, Mission} from '@joonca/typings';
-import {Model, log} from '@mongozest/core';
-import {calculateInvoiceExtraLine} from 'src/utils/mission';
+import {Expense, Mission} from '@joonca/typings';
+import {Model} from '@mongozest/core';
+import {calculateExpense} from 'src/utils/mission';
 
 export const missionInvoiceExtraLinesPlugin = (model: Model<Mission>): void => {
   model.pre('insert', async (_operation, document) => {
     if (document && document.invoiceExtraLines) {
       const {invoiceExtraLines: baseInvoiceExtraLines} = document;
-      const invoiceExtraLines: InvoiceExtraLine[] = baseInvoiceExtraLines.map(calculateInvoiceExtraLine);
+      const invoiceExtraLines: Expense[] = baseInvoiceExtraLines.map(calculateExpense);
       document.invoiceExtraLines = invoiceExtraLines;
     }
   });
@@ -15,7 +15,7 @@ export const missionInvoiceExtraLinesPlugin = (model: Model<Mission>): void => {
     if (update.$set) {
       const {invoiceExtraLines: baseInvoiceExtraLines, ...otherProps} = update.$set;
       if (baseInvoiceExtraLines) {
-        const invoiceExtraLines: InvoiceExtraLine[] = baseInvoiceExtraLines.map(calculateInvoiceExtraLine);
+        const invoiceExtraLines: Expense[] = baseInvoiceExtraLines.map(calculateExpense);
         update.$set = {...otherProps, invoiceExtraLines};
       }
     }

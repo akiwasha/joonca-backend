@@ -1,5 +1,6 @@
 import type {
   Enrollment,
+  Expense,
   InvoiceStatusPluginProps,
   Mission,
   OrderForm,
@@ -21,18 +22,6 @@ export type InvoiceItem = {
   taxAmount: number;
   totalAmount: number;
   totalAmountIncludingTaxes: number;
-};
-
-export type InvoiceExtraLine = {
-  id: string;
-  label: string;
-  quantity: number;
-  price: number;
-  vatApplicable: boolean;
-  taxPercent?: number;
-  taxAmount?: number;
-  totalAmount?: number;
-  totalAmountIncludingTaxes?: number;
 };
 
 export type InvoiceData = {
@@ -65,7 +54,7 @@ export type Invoice = Document &
     isDraft: boolean;
     isPaid: boolean;
     items: InvoiceItem[];
-    invoiceExtraLines: InvoiceExtraLine[];
+    invoiceExtraLines: Expense[];
     number: string;
     customNumber: string; //custom invoice number given by the worker
     paidAt?: DateLike;

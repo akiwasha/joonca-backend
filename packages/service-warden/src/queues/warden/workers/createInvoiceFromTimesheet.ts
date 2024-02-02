@@ -7,7 +7,7 @@ import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, fetchInvoices, getCustomer} from 'src/api/joonca';
 import {generateDocumentNumber, getStartOfDay} from 'src/utils';
-import {calculateInvoiceExtraLineTotals} from '@joonca/core-missions/src/utils/mission';
+import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
   const {data} = job;
@@ -38,9 +38,9 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     taxPercent = 20.0;
   }
 
-  const extraLinesTotalAmount = calculateInvoiceExtraLineTotals(mission.invoiceExtraLines, 'totalAmount');
-  const extraLinesTaxAmount = calculateInvoiceExtraLineTotals(mission.invoiceExtraLines, 'taxAmount');
-  const extraLinesTotalAmountIncludingTaxes = calculateInvoiceExtraLineTotals(
+  const extraLinesTotalAmount = calculateExpenseTotals(mission.invoiceExtraLines, 'totalAmount');
+  const extraLinesTaxAmount = calculateExpenseTotals(mission.invoiceExtraLines, 'taxAmount');
+  const extraLinesTotalAmountIncludingTaxes = calculateExpenseTotals(
     mission.invoiceExtraLines,
     'totalAmountIncludingTaxes'
   );

@@ -1,6 +1,6 @@
-import {InvoiceExtraLine, Mission} from '@joonca/typings';
+import {Expense, Mission} from '@joonca/typings';
 
-export const calculateInvoiceExtraLine = (invoiceExtraLine: InvoiceExtraLine) => {
+export const calculateExpense = (invoiceExtraLine: Expense) => {
   const taxPercent = invoiceExtraLine.vatApplicable ? 20 : 0;
   const totalAmount = invoiceExtraLine.quantity * invoiceExtraLine.price;
   const taxAmount = (totalAmount * taxPercent) / 100;
@@ -18,7 +18,5 @@ export const calculateInvoiceExtraLine = (invoiceExtraLine: InvoiceExtraLine) =>
   };
 };
 
-export const calculateInvoiceExtraLineTotals = (
-  invoiceExtraLines: InvoiceExtraLine[] | undefined,
-  property: keyof InvoiceExtraLine
-) => invoiceExtraLines?.reduce((acc, curr) => acc + Number(curr[property] || 0), 0) ?? 0;
+export const calculateExpenseTotals = (invoiceExtraLines: Expense[] | undefined, property: keyof Expense) =>
+  invoiceExtraLines?.reduce((acc, curr) => acc + Number(curr[property] || 0), 0) ?? 0;

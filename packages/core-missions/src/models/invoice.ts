@@ -1,4 +1,4 @@
-import type {Invoice, InvoiceExtraLine, InvoiceItem} from '@joonca/typings';
+import type {Expense, Invoice, InvoiceItem} from '@joonca/typings';
 import {JsonSchema, Schema, Model} from '@mongozest/core';
 import {defaultPlugins, invoiceLifecycleBehavior, invoiceStatusPlugin} from './plugins';
 
@@ -17,7 +17,7 @@ export const invoiceItemSchema: JsonSchema<InvoiceItem> = {
     totalAmountIncludingTaxes: {bsonType: 'decimal', required: true}
   }
 };
-export const invoiceExtraLineSchema: JsonSchema<InvoiceExtraLine> = {
+export const invoiceExtraLineSchema: JsonSchema<Expense> = {
   bsonType: 'object',
   additionalProperties: false,
   properties: {
