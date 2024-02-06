@@ -8,6 +8,7 @@ import type {
 import {JsonSchema, JsonSchemaProperties, Model, log} from '@mongozest/core';
 import assert from 'assert';
 import createHttpError from 'http-errors';
+import {getDefaultReportStatus} from 'src/utils/mission';
 
 export const EXPENSE_OPENED_STATUS_ENUM: Array<ExpenseStatus> = [
   'rejected',
@@ -57,7 +58,7 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
   const getVirtualsForStatus = (status: ExpenseStatus, statusDate: Date) => {
     assert(EXPENSE_STATUS_ENUM.includes(status), `Unexpected expense report status="${status}"`);
     const virtuals = {
-      isClosed: EXPENSE_CLOSED_STATUS_ENUM.includes(status)
+      // isClosed: EXPENSE_CLOSED_STATUS_ENUM.includes(status)
     };
     switch (status) {
       case 'approved':
@@ -81,13 +82,13 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
     const {status = EXPENSE_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = document;
     Object.assign(document, getVirtualsForStatus(status, statusDate));
     document.statusHistory = [{status, role: statusRole, date: statusDate, user}];
+    document.expenseItems[0].status = getDefaultReportStatus(statusRole);
+    document.expenseItems[0].statusHistory = [{status, role: statusRole, date: statusDate, user}];
   });
 
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
-    log(`updateOne expenseReportStatusPlugin ${JSON.stringify(update)}`);
     if (update.$set && update.$set.status) {
-      log(`updateOne expenseReportStatusPlugin $set.status=${update.$set.status}`);
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {
         return;
@@ -103,16 +104,25 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
           throw createHttpError(400);
         }
         Object.assign(update.$push, {
-          statusHistory: {status, date: updateDate, role: foundUser.role, user}
+          statusHistory: {status, date: updateDate, role: foundUser.role, user},
+          expenseItems: {
+            ...update.$push.expenseItems,
+            status,
+            statusHistory: [{status, date: updateDate, role: foundUser.role, user}]
+          }
         });
-        log(`foundUser.role=${foundUser.role}`);
       } else {
-        log(`else statusRole=${statusRole}`);
         Object.assign(update.$push, {
-          statusHistory: {status, date: updateDate, role: statusRole, user}
+          statusHistory: {status, date: updateDate, role: statusRole, user},
+          expenseItems: {
+            ...update.$push.expenseItems,
+            status,
+            statusHistory: [{status, date: updateDate, role: statusRole, user}]
+          }
         });
       }
       Object.assign(update.$set, {statusDate: updateDate, user});
+      // @TODO: chexk if all expenseItems are approved by both parties (= status'approved') and then set isApproved=true
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
     }
   });

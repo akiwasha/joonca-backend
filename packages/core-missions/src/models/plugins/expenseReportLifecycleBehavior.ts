@@ -1,7 +1,7 @@
 import {Enrollment, Expense, ExpenseReport} from '@joonca/typings';
 import {Model, ObjectId, log} from '@mongozest/core';
 import createError from 'http-errors';
-import {calculateExpense, calculateExpenseTotals} from 'src/utils/mission';
+import {calculateExpense, getDefaultReportStatus} from 'src/utils/mission';
 
 export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): void => {
   const expenseReportModel = model;
@@ -37,7 +37,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           totalAmount,
           taxAmount,
           totalAmountIncludingTaxes,
-          status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient',
+          status: getDefaultReportStatus(statusRole),
           statusRole
         } as ExpenseReport;
         await expenseReportModel.insertOne(newExpenseReport);
@@ -49,7 +49,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           },
           {
             $push: {expenseItems: {...expense}},
-            $set: {status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient', statusRole, user: userId}
+            $set: {status: getDefaultReportStatus(statusRole), statusRole, user: userId}
           }
         );
       }
