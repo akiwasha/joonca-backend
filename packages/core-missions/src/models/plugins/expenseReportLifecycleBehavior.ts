@@ -7,9 +7,15 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
   const expenseReportModel = model;
 
   model.addStatics({
-    addExpenseItem: async (enrollment: Enrollment, userId: ObjectId, workerId: ObjectId, expense: Expense) => {
+    addExpenseItem: async (
+      enrollment: Enrollment,
+      userId: ObjectId,
+      workerId: ObjectId,
+      expense: Expense,
+      statusRole: 'worker' | 'client'
+    ) => {
       const expenseReport = await expenseReportModel.findOne(
-        {enrollment: enrollment._id, user: userId},
+        {enrollment: enrollment._id},
         {projection: {isClosed: 1, isApproved: 1}}
       );
 
@@ -30,9 +36,10 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           expenseItems: [{...expense}],
           totalAmount,
           taxAmount,
-          totalAmountIncludingTaxes
-        };
-        log(`inserting new expense report: ${JSON.stringify(newExpenseReport)}`);
+          totalAmountIncludingTaxes,
+          status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient',
+          statusRole
+        } as ExpenseReport;
         await expenseReportModel.insertOne(newExpenseReport);
       } else {
         //update existing report
@@ -41,7 +48,8 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
             _id: expenseReport._id
           },
           {
-            $push: {expenseItems: {...expense}}
+            $push: {expenseItems: {...expense}},
+            $set: {status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient', statusRole, user: userId}
           }
         );
       }

@@ -9,7 +9,14 @@ import {JsonSchema, JsonSchemaProperties, Model, log} from '@mongozest/core';
 import assert from 'assert';
 import createHttpError from 'http-errors';
 
-export const EXPENSE_OPENED_STATUS_ENUM: Array<ExpenseStatus> = ['rejected', 'submitted'];
+export const EXPENSE_OPENED_STATUS_ENUM: Array<ExpenseStatus> = [
+  'rejected',
+  'submitted',
+  'approvedByWorker',
+  'approvedByClient',
+  'rejectedByWorker',
+  'rejectedByClient'
+];
 export const EXPENSE_CLOSED_STATUS_ENUM: Array<ExpenseStatus> = ['approved'];
 export const EXPENSE_STATUS_ENUM: Array<ExpenseStatus> = [...EXPENSE_OPENED_STATUS_ENUM, ...EXPENSE_CLOSED_STATUS_ENUM];
 
@@ -35,6 +42,8 @@ const schemaProps: JsonSchemaProperties<ExpenseReportStatusPluginProps> = {
     enum: EXPENSE_STATUS_ENUM,
     default: EXPENSE_DEFAULT_STATUS
   },
+  statusDate: {bsonType: 'date', required: true, default: () => new Date()},
+  statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'worker'},
   statusHistory: {bsonType: 'array', required: true, items: expenseStatusHistoryItemSchema, default: []},
   // Pseudo-Virtuals
   isApproved: {bsonType: 'bool', default: false},
@@ -55,8 +64,8 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
         Object.assign(virtuals, {isApproved: true, approvedAt: statusDate});
         break;
       case 'submitted':
-        Object.assign(virtuals, {isApproved: false});
-        break;
+      case 'approvedByWorker':
+      case 'approvedByClient':
       case 'rejected':
         Object.assign(virtuals, {isApproved: false});
         break;
@@ -69,33 +78,41 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
   // Insertion virtuals
   model.pre('insert', async (_operation, document) => {
     log(`insert ${JSON.stringify(document)}`);
-    const {status = EXPENSE_DEFAULT_STATUS, statusRole = 'worker', statusDate = new Date(), user} = document;
+    const {status = EXPENSE_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = document;
     Object.assign(document, getVirtualsForStatus(status, statusDate));
     document.statusHistory = [{status, role: statusRole, date: statusDate, user}];
   });
 
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
+    log(`updateOne expenseReportStatusPlugin ${JSON.stringify(update)}`);
     if (update.$set && update.$set.status) {
+      log(`updateOne expenseReportStatusPlugin $set.status=${update.$set.status}`);
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {
         return;
       }
-      const {status, statusRole, updatedBy} = update.$set;
+      const {status, statusRole, user} = update.$set;
       if (!update.$push) {
         update.$push = {};
       }
       const updateDate = new Date();
-      if (updatedBy && !statusRole) {
-        const foundUser = await model.otherModel<User>('User').findOne({_id: updatedBy}, {projection: {role: 1}});
+      if (user && !statusRole) {
+        const foundUser = await model.otherModel<User>('User').findOne({_id: user}, {projection: {role: 1}});
         if (!foundUser) {
           throw createHttpError(400);
         }
-        Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: foundUser.role, user: updatedBy}});
+        Object.assign(update.$push, {
+          statusHistory: {status, date: updateDate, role: foundUser.role, user}
+        });
+        log(`foundUser.role=${foundUser.role}`);
       } else {
-        Object.assign(update.$push, {statusHistory: {status, date: updateDate, role: statusRole, user: updatedBy}});
+        log(`else statusRole=${statusRole}`);
+        Object.assign(update.$push, {
+          statusHistory: {status, date: updateDate, role: statusRole, user}
+        });
       }
-      Object.assign(update.$set, {statusDate: updateDate, statusBy: updatedBy});
+      Object.assign(update.$set, {statusDate: updateDate, user});
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
     }
   });

@@ -16,6 +16,7 @@ import {log} from '@mongozest/core';
 const router: Router = createRouter();
 export default router;
 
+/** Worker Api */
 router.get(
   '/worker/expensereports',
   requireWorkerUser,
@@ -63,7 +64,10 @@ router.post(
     const ExpenseReport = db.model('ExpenseReport');
 
     //check if enrollment exists
-    const enrollment = await Enrollment.findOne({_sid: enrollmentSid}, {projection: {organization: 1, mission: 1}});
+    const enrollment = await Enrollment.findOne(
+      {_sid: enrollmentSid},
+      {projection: {organization: 1, mission: 1, worker: 1}}
+    );
     if (!enrollment) {
       throw createError(404, 'Enrollment does not exist');
     }
@@ -71,7 +75,40 @@ router.post(
       enrollment,
       req?.user?._id,
       req?.user?.worker._id,
-      req.body
+      req.body,
+      'worker'
+    );
+
+    res.json(expenseReport);
+  })
+);
+
+/** Client API */
+// client adds an expense item (report is created if it doesn't exist yet)
+router.post(
+  '/client/expensereports/:enrollment/item',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {enrollment: enrollmentSid} = req.params;
+    const Enrollment = db.model('Enrollment');
+    const ExpenseReport = db.model('ExpenseReport');
+
+    //check if enrollment exists
+    const enrollment = await Enrollment.findOne(
+      {_sid: enrollmentSid},
+      {projection: {organization: 1, mission: 1, worker: 1}}
+    );
+    if (!enrollment) {
+      throw createError(404, 'Enrollment does not exist');
+    }
+    const expenseReport = await ExpenseReport.addExpenseItem(
+      enrollment,
+      req?.user?._id,
+      enrollment.worker,
+      req.body,
+      'client'
     );
 
     res.json(expenseReport);
