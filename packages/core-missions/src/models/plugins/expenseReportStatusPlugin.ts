@@ -112,7 +112,8 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
             statusRole,
             statusDate: updateDate,
             statusHistory: [{status, date: updateDate, role: foundUser.role, user}],
-            isApproved: false
+            isApproved: false,
+            isClosed: false
           }
         });
       } else {
@@ -124,7 +125,8 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
             statusRole,
             statusDate: updateDate,
             statusHistory: [{status, date: updateDate, role: statusRole, user}],
-            isApproved: false
+            isApproved: false,
+            isClosed: false
           }
         });
       }

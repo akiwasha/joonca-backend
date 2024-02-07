@@ -152,6 +152,43 @@ router.post(
   })
 );
 
+// client edits an expense item
+router.patch(
+  '/client/expensereports/:expenseReport/:expenseItem',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.editExpenseItem(expenseReportSid, expenseItemSid, req.body, 'client');
+
+    res.json(expenseReport);
+  })
+);
+
+// client validates an expense item
+router.post(
+  '/client/expensereports/:expenseReport/:expenseItem/validate',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.validateExpenseItem(
+      expenseReportSid,
+      expenseItemSid,
+      req?.user?._id,
+      'client'
+    );
+
+    res.json(expenseReport);
+  })
+);
+
 // Client resource
 
 createResource('ExpenseReport', {

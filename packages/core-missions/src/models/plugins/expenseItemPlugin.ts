@@ -31,6 +31,7 @@ export const expenseItemSchema: JsonSchema<ExpenseItem> = {
     statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'worker'},
     statusHistory: {bsonType: 'array', required: false, items: expenseStatusHistoryItemSchema, default: []},
     isApproved: {bsonType: 'bool', default: false},
+    isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
     approvedAt: {bsonType: 'date', required: false}
   }
 };

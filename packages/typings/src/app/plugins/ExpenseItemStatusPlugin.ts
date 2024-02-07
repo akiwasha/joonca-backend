@@ -8,5 +8,6 @@ export type ExpenseItemStatusPluginProps = {
   statusRole: UserRole;
   statusHistory: ExpenseStatusHistoryItem[];
   isApproved: boolean;
+  isClosed: boolean;
   approvedAt?: DateLike;
 };

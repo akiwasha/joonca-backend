@@ -80,6 +80,10 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         throw createError(400, 'You are not allowed to edit this expense item');
       }
 
+      if (expenseItem.isClosed) {
+        throw createError(400, 'Expense item is closed');
+      }
+
       //update existing report
       const update = await expenseReportModel.updateOne(
         {
@@ -117,8 +121,13 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         throw createError(404, 'Expense item not found');
       }
 
+      if (expenseItem.isClosed) {
+        throw createError(400, 'Expense item is closed');
+      }
+
       checkStatus(expenseItem.status, statusRole);
 
+      const updateDate = new Date();
       //update existing report
       const update = await expenseReportModel.updateOne(
         {
@@ -129,20 +138,22 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           $set: {
             'expenseItems.$.status': 'approved',
             'expenseItems.$.statusRole': statusRole,
-            'expenseItems.$.statusDate': new Date(),
-            'expenseItems.$.isApproved': true
+            'expenseItems.$.statusDate': updateDate,
+            'expenseItems.$.isApproved': true,
+            'expenseItems.$.isClosed': true,
+            'expenseItems.$.approvedAt': updateDate
           },
           $push: {
             statusHistory: {
               status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient',
               role: statusRole,
-              date: new Date(),
+              date: updateDate,
               user: userId
             },
             'expenseItems.$.statusHistory': {
               status: statusRole === 'worker' ? 'approvedByWorker' : 'approvedByClient',
               role: statusRole,
-              date: new Date(),
+              date: updateDate,
               user: userId
             }
           }
