@@ -27,7 +27,11 @@ export const expenseItemSchema: JsonSchema<ExpenseItem> = {
       enum: EXPENSE_STATUS_ENUM,
       default: EXPENSE_DEFAULT_STATUS
     },
-    statusHistory: {bsonType: 'array', required: false, items: expenseStatusHistoryItemSchema, default: []}
+    statusDate: {bsonType: 'date', required: true, default: () => new Date()},
+    statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'worker'},
+    statusHistory: {bsonType: 'array', required: false, items: expenseStatusHistoryItemSchema, default: []},
+    isApproved: {bsonType: 'bool', default: false},
+    approvedAt: {bsonType: 'date', required: false}
   }
 };
 
@@ -85,6 +89,57 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
             ...update.$push.expenseItems,
             _id: new ObjectId(),
             _sid: nanoid(),
+            totalAmount: decimalTotalAmount,
+            taxPercent: decimalTaxPercent,
+            taxAmount: decimalTaxAmount,
+            totalAmountIncludingTaxes: decimalTotalAmountIncludingTaxes
+          }
+        },
+        //update the report's totals
+        $inc: {
+          totalAmount: decimalTotalAmount,
+          taxAmount: decimalTaxAmount,
+          totalAmountIncludingTaxes: decimalTotalAmountIncludingTaxes
+        }
+      });
+    }
+    // if (update.$set && update.$set['expenseItems.$.status']) {
+    //   const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
+    //   if (!doc) {
+    //     return;
+    //   }
+    //   const expenseItemSid = _filter['expenseItems._sid'];
+    //   const expenseItem = doc.expenseItems.find((item) => item._sid === expenseItemSid);
+    //   log(`expenseitem: ${JSON.stringify(expenseItem)}`);
+    // }
+    if (update.$set && update.$set['expenseItems.$']) {
+      const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
+      if (!doc) {
+        return;
+      }
+      const expenseItemSid = _filter['expenseItems._sid'];
+      const expenseItem = doc.expenseItems.find((item) => item._sid === expenseItemSid);
+      const {label, quantity, price, vatApplicable} = update.$set['expenseItems.$'];
+      const {totalAmount, taxPercent, taxAmount, totalAmountIncludingTaxes} = calculateExpense({
+        label,
+        quantity,
+        price,
+        vatApplicable
+      });
+      const decimalQuantity = Decimal128.fromString(quantity.toString());
+      const decimalPrice = Decimal128.fromString(price.toString());
+      const decimalTotalAmount = Decimal128.fromString(totalAmount.toString());
+      const decimalTaxPercent = Decimal128.fromString(taxPercent.toString());
+      const decimalTaxAmount = Decimal128.fromString(taxAmount.toString());
+      const decimalTotalAmountIncludingTaxes = Decimal128.fromString(totalAmountIncludingTaxes.toString());
+      Object.assign(update, {
+        $set: {
+          ...update.$set,
+          ['expenseItems.$']: {
+            ...expenseItem,
+            ...update.$set['expenseItems.$'],
+            quantity: decimalQuantity,
+            price: decimalPrice,
             totalAmount: decimalTotalAmount,
             taxPercent: decimalTaxPercent,
             taxAmount: decimalTaxAmount,

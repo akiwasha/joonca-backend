@@ -83,6 +83,43 @@ router.post(
   })
 );
 
+// worker edits an expense item
+router.patch(
+  '/worker/expensereports/:expenseReport/:expenseItem',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.editExpenseItem(expenseReportSid, expenseItemSid, req.body, 'worker');
+
+    res.json(expenseReport);
+  })
+);
+
+// worker validates an expense item
+router.post(
+  '/worker/expensereports/:expenseReport/:expenseItem/validate',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.validateExpenseItem(
+      expenseReportSid,
+      expenseItemSid,
+      req?.user?._id,
+      'worker'
+    );
+
+    res.json(expenseReport);
+  })
+);
+
 /** Client API */
 // client adds an expense item (report is created if it doesn't exist yet)
 router.post(

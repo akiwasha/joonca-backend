@@ -28,6 +28,7 @@ export type ExpenseReport = Document &
 
 export type ExpenseItem = Required<Expense> &
   ExpenseItemStatusPluginProps & {
+    _sid: string;
     attachedFile?: ForeignRef<File>;
   };
 

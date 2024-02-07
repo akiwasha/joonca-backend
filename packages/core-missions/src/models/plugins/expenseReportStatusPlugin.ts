@@ -83,6 +83,7 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
     Object.assign(document, getVirtualsForStatus(status, statusDate));
     document.statusHistory = [{status, role: statusRole, date: statusDate, user}];
     document.expenseItems[0].status = getDefaultReportStatus(statusRole);
+    document.expenseItems[0].statusRole = statusRole;
     document.expenseItems[0].statusHistory = [{status, role: statusRole, date: statusDate, user}];
   });
 
@@ -108,7 +109,10 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
           expenseItems: {
             ...update.$push.expenseItems,
             status,
-            statusHistory: [{status, date: updateDate, role: foundUser.role, user}]
+            statusRole,
+            statusDate: updateDate,
+            statusHistory: [{status, date: updateDate, role: foundUser.role, user}],
+            isApproved: false
           }
         });
       } else {
@@ -117,12 +121,14 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
           expenseItems: {
             ...update.$push.expenseItems,
             status,
-            statusHistory: [{status, date: updateDate, role: statusRole, user}]
+            statusRole,
+            statusDate: updateDate,
+            statusHistory: [{status, date: updateDate, role: statusRole, user}],
+            isApproved: false
           }
         });
       }
       Object.assign(update.$set, {statusDate: updateDate, user});
-      // @TODO: chexk if all expenseItems are approved by both parties (= status'approved') and then set isApproved=true
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
     }
   });
