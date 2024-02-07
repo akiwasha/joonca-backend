@@ -1,4 +1,4 @@
-import {Enrollment, Expense, ExpenseReport, ExpenseStatus, UserRole} from '@joonca/typings';
+import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, UserRole} from '@joonca/typings';
 import {Model, ObjectId, log} from '@mongozest/core';
 import createError from 'http-errors';
 import {calculateExpense, getDefaultReportStatus} from 'src/utils/mission';
@@ -63,26 +63,11 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         {projection: {isClosed: 1, expenseItems: 1}}
       );
 
-      if (!expenseReport) {
-        throw createError(404, 'Expense report not found');
-      }
-
-      if (expenseReport?.isClosed) {
-        throw createError(400, 'Expense report is closed');
-      }
-
-      const expenseItem = expenseReport.expenseItems.find((item) => item._sid === expenseItemSid);
-      if (!expenseItem) {
-        throw createError(404, 'Expense item not found');
-      }
-
-      if (!expenseItem.statusRole || expenseItem.statusRole !== statusRole) {
-        throw createError(400, 'You are not allowed to edit this expense item');
-      }
-
-      if (expenseItem.isClosed) {
-        throw createError(400, 'Expense item is closed');
-      }
+      assertExpenseReportExists(expenseReport);
+      assertExpenseReportOpen(expenseReport);
+      const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
+      assertExpenseItemStatusRole(expenseItem, statusRole);
+      assertExpenseItemOpen(expenseItem);
 
       //update existing report
       const update = await expenseReportModel.updateOne(
@@ -108,24 +93,11 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         {projection: {isClosed: 1, expenseItems: 1}}
       );
 
-      if (!expenseReport) {
-        throw createError(404, 'Expense report not found');
-      }
-
-      if (expenseReport?.isClosed) {
-        throw createError(400, 'Expense report is closed');
-      }
-
-      const expenseItem = expenseReport.expenseItems.find((item) => item._sid === expenseItemSid);
-      if (!expenseItem) {
-        throw createError(404, 'Expense item not found');
-      }
-
-      if (expenseItem.isClosed) {
-        throw createError(400, 'Expense item is closed');
-      }
-
-      checkStatus(expenseItem.status, statusRole);
+      assertExpenseReportExists(expenseReport);
+      assertExpenseReportOpen(expenseReport);
+      const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
+      assertExpenseItemOpen(expenseItem);
+      checkIfApprovable(expenseItem.status, statusRole);
 
       const updateDate = new Date();
       //update existing report
@@ -162,14 +134,95 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
     },
-    rejectExpenseItem: async (expenseReportId?: string, expense: Expense) => {},
+    rejectExpenseItem: async (
+      expenseReportSid: string,
+      expenseItemSid: string,
+      userId: string,
+      statusRole: UserRole
+    ) => {
+      const expenseReport = await expenseReportModel.findOne(
+        {_sid: expenseReportSid},
+        {projection: {isClosed: 1, expenseItems: 1}}
+      );
+
+      assertExpenseReportExists(expenseReport);
+      assertExpenseReportOpen(expenseReport);
+      const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
+      assertExpenseItemOpen(expenseItem);
+      checkIfRejectable(expenseItem.status, statusRole);
+
+      const updateDate = new Date();
+      //update existing report
+      const update = await expenseReportModel.updateOne(
+        {
+          _sid: expenseReportSid,
+          'expenseItems._sid': expenseItemSid
+        },
+        {
+          $set: {
+            'expenseItems.$.status': statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+            'expenseItems.$.statusRole': statusRole,
+            'expenseItems.$.statusDate': updateDate,
+            'expenseItems.$.approvedAt': updateDate
+          },
+          $push: {
+            statusHistory: {
+              status: statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+              role: statusRole,
+              date: updateDate,
+              user: userId
+            },
+            'expenseItems.$.statusHistory': {
+              status: statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+              role: statusRole,
+              date: updateDate,
+              user: userId
+            }
+          }
+        }
+      );
+      const {ok, n, nModified} = update.result;
+      return {ok, n, nModified};
+    },
     deleteExpenseItem: async (expenseReportId?: string, expense: Expense) => {
       //if all expense items are deleted, then delete the expense report
     }
   });
 };
 
-const checkStatus = (currentStatus: ExpenseStatus, validatorRole: UserRole) => {
+const assertExpenseReportExists = (expenseReport: ExpenseReport | null) => {
+  if (!expenseReport) {
+    throw createError(404, 'Expense report not found');
+  }
+};
+
+const assertExpenseReportOpen = (expenseReport: ExpenseReport | null) => {
+  if (expenseReport?.isClosed) {
+    throw createError(400, 'Expense report is closed');
+  }
+};
+
+const assertExpenseItemStatusRole = (expenseItem: ExpenseItem, statusRole: UserRole) => {
+  if (!expenseItem.statusRole || expenseItem.statusRole !== statusRole) {
+    throw createError(400, 'You are not allowed to edit this expense item');
+  }
+};
+
+const assertExpenseItemOpen = (expenseItem: ExpenseItem) => {
+  if (expenseItem.isClosed) {
+    throw createError(400, 'Expense item is closed');
+  }
+};
+
+const findExpenseItem = (expenseReport: ExpenseReport | null, expenseItemSid: string): ExpenseItem => {
+  const expenseItem = expenseReport?.expenseItems.find((item) => item._sid === expenseItemSid);
+  if (!expenseItem) {
+    throw createError(404, 'Expense item not found');
+  }
+  return expenseItem;
+};
+
+const checkIfApprovable = (currentStatus: ExpenseStatus, validatorRole: UserRole) => {
   if (currentStatus === 'approved') {
     throw createError(400, 'Expense item already approved by both client and worker');
   }
@@ -178,5 +231,17 @@ const checkStatus = (currentStatus: ExpenseStatus, validatorRole: UserRole) => {
     (currentStatus === 'approvedByWorker' && validatorRole === 'worker')
   ) {
     throw createError(400, `Expense item is already approved by ${validatorRole}`);
+  }
+};
+
+const checkIfRejectable = (currentStatus: ExpenseStatus, validatorRole: UserRole) => {
+  if (currentStatus === 'rejected') {
+    throw createError(400, 'Expense item already rejected');
+  }
+  if (
+    (currentStatus === 'rejectedByClient' && validatorRole === 'client') ||
+    (currentStatus === 'rejectedByWorker' && validatorRole === 'worker')
+  ) {
+    throw createError(400, `Expense item is already rejected by ${validatorRole}`);
   }
 };
