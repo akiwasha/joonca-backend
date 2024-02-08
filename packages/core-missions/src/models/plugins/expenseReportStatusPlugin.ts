@@ -8,7 +8,7 @@ import type {
 import {JsonSchema, JsonSchemaProperties, Model, log} from '@mongozest/core';
 import assert from 'assert';
 import createHttpError from 'http-errors';
-import {getDefaultReportStatus} from 'src/utils/mission';
+import {canApproveExpenseReport, getDefaultReportStatus} from 'src/utils/mission';
 
 export const EXPENSE_OPENED_STATUS_ENUM: Array<ExpenseStatus> = [
   'rejected',
@@ -159,11 +159,4 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
       }
     }
   });
-};
-
-export const canApproveExpenseReport = (expenseReport: ExpenseReport): boolean => {
-  if (expenseReport.isClosed) {
-    return false;
-  }
-  return expenseReport.expenseItems.every((item) => item.isApproved);
 };

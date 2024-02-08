@@ -1,9 +1,8 @@
 import {ExpenseItem, ExpenseReport} from '@joonca/typings';
-import {Decimal128} from 'mongodb';
 import {JsonSchema, Model, ObjectId, log} from '@mongozest/core';
 import nanoid from 'nanoid';
 import {EXPENSE_DEFAULT_STATUS, EXPENSE_STATUS_ENUM, expenseStatusHistoryItemSchema} from './expenseReportStatusPlugin';
-import {calculateExpense} from 'src/utils/mission';
+import {calculateExpense, sumProperty, toDecimal128} from 'src/utils/mission';
 // import shortid from 'shortid';
 
 export const expenseItemSchema: JsonSchema<ExpenseItem> = {
@@ -60,10 +59,10 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
         expenseItems: [
           {
             ...insert.expenseItems[0],
-            totalAmount: Decimal128.fromString(totalAmount.toString()),
-            taxPercent: Decimal128.fromString(taxPercent.toString()),
-            taxAmount: Decimal128.fromString(taxAmount.toString()),
-            totalAmountIncludingTaxes: Decimal128.fromString(totalAmountIncludingTaxes.toString())
+            totalAmount: toDecimal128(totalAmount),
+            taxPercent: toDecimal128(taxPercent),
+            taxAmount: toDecimal128(taxAmount),
+            totalAmountIncludingTaxes: toDecimal128(totalAmountIncludingTaxes)
           }
         ]
       });
@@ -83,10 +82,10 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
         price,
         vatApplicable
       });
-      const decimalTotalAmount = Decimal128.fromString(totalAmount.toString());
-      const decimalTaxPercent = Decimal128.fromString(taxPercent.toString());
-      const decimalTaxAmount = Decimal128.fromString(taxAmount.toString());
-      const decimalTotalAmountIncludingTaxes = Decimal128.fromString(totalAmountIncludingTaxes.toString());
+      const decimalTotalAmount = toDecimal128(totalAmount);
+      const decimalTaxPercent = toDecimal128(taxPercent);
+      const decimalTaxAmount = toDecimal128(taxAmount);
+      const decimalTotalAmountIncludingTaxes = toDecimal128(totalAmountIncludingTaxes);
       Object.assign(update, {
         $push: {
           ...update.$push,
@@ -125,25 +124,20 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
         price,
         vatApplicable
       });
-      const decimalQuantity = Decimal128.fromString(quantity.toString());
-      const decimalPrice = Decimal128.fromString(price.toString());
-      const decimalTotalAmount = Decimal128.fromString(totalAmount.toString());
-      const decimalTaxPercent = Decimal128.fromString(taxPercent.toString());
-      const decimalTaxAmount = Decimal128.fromString(taxAmount.toString());
-      const decimalTotalAmountIncludingTaxes = Decimal128.fromString(totalAmountIncludingTaxes.toString());
-      //calculate the sum of the other expenseItems
+      const decimalQuantity = toDecimal128(quantity);
+      const decimalPrice = toDecimal128(price);
+      const decimalTotalAmount = toDecimal128(totalAmount);
+      const decimalTaxPercent = toDecimal128(taxPercent);
+      const decimalTaxAmount = toDecimal128(taxAmount);
+      const decimalTotalAmountIncludingTaxes = toDecimal128(totalAmountIncludingTaxes);
+
       const otherExpenseItems = doc.expenseItems.filter((item) => item._sid !== expenseItemSid);
-      const decimalReportTotalAmount = Decimal128.fromString(
-        (otherExpenseItems.reduce((acc, item) => acc + item.totalAmount, 0) + totalAmount).toString()
+      const decimalReportTotalAmount = toDecimal128(sumProperty(otherExpenseItems, 'totalAmount') + totalAmount);
+      const decimalReportTaxAmount = toDecimal128(sumProperty(otherExpenseItems, 'taxAmount') + taxAmount);
+      const decimalReportTotalAmountIncludingTaxes = toDecimal128(
+        sumProperty(otherExpenseItems, 'totalAmountIncludingTaxes') + totalAmountIncludingTaxes
       );
-      const decimalReportTaxAmount = Decimal128.fromString(
-        (otherExpenseItems.reduce((acc, item) => acc + item.taxAmount, 0) + taxAmount).toString()
-      );
-      const decimalReportTotalAmountIncludingTaxes = Decimal128.fromString(
-        (
-          otherExpenseItems.reduce((acc, item) => acc + item.totalAmountIncludingTaxes, 0) + totalAmountIncludingTaxes
-        ).toString()
-      );
+
       Object.assign(update, {
         $set: {
           ...update.$set,

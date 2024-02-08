@@ -72,7 +72,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       assertExpenseReportExists(expenseReport);
       assertExpenseReportOpen(expenseReport);
       const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
-      assertExpenseItemStatusRole(expenseItem, statusRole);
+      assertIsAllowedToEditExpenseItem(expenseItem, statusRole);
       assertExpenseItemOpen(expenseItem);
 
       //update existing report
@@ -168,8 +168,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           $set: {
             'expenseItems.$.status': statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
             'expenseItems.$.statusRole': statusRole,
-            'expenseItems.$.statusDate': updateDate,
-            'expenseItems.$.approvedAt': updateDate
+            'expenseItems.$.statusDate': updateDate
           },
           $push: {
             statusHistory: {
@@ -199,7 +198,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       assertExpenseReportExists(expenseReport);
       assertExpenseReportOpen(expenseReport);
       const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
-      assertExpenseItemStatusRole(expenseItem, statusRole);
+      assertIsAllowedToEditExpenseItem(expenseItem, statusRole);
       //if all expense items are deleted, then delete the expense report
       if (expenseReport!.expenseItems.length === 1) {
         await expenseReportModel.deleteOne({_sid: expenseReportSid});
@@ -230,9 +229,10 @@ const assertExpenseReportOpen = (expenseReport: ExpenseReport | null) => {
   }
 };
 
-const assertExpenseItemStatusRole = (expenseItem: ExpenseItem, statusRole: UserRole) => {
-  if (!expenseItem.statusRole || expenseItem.statusRole !== statusRole) {
-    throw createError(400, 'You are not allowed to edit this expense item');
+const assertIsAllowedToEditExpenseItem = (expenseItem: ExpenseItem, statusRole: UserRole) => {
+  //check the first statusRole of the expenseItem in the statusHistory to determine which role created it
+  if (expenseItem.statusHistory[0].role !== statusRole) {
+    throw createError(400, 'You are not allowed to edit this expense item because you are not its creator');
   }
 };
 
