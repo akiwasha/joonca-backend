@@ -141,6 +141,22 @@ router.post(
   })
 );
 
+// worker deletes an expense item
+router.delete(
+  '/worker/expensereports/:expenseReport/:expenseItem',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.deleteExpenseItem(expenseReportSid, expenseItemSid, 'worker');
+
+    res.json(expenseReport);
+  })
+);
+
 /** Client API */
 // client adds an expense item (report is created if it doesn't exist yet)
 router.post(
@@ -226,6 +242,22 @@ router.post(
       req?.user?._id,
       'client'
     );
+
+    res.json(expenseReport);
+  })
+);
+
+// client deletes an expense item
+router.delete(
+  '/client/expensereports/:expenseReport/:expenseItem',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid, expenseItem: expenseItemSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.deleteExpenseItem(expenseReportSid, expenseItemSid, 'client');
 
     res.json(expenseReport);
   })

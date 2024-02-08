@@ -39,13 +39,19 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         } as ExpenseReport;
         await expenseReportModel.insertOne(newExpenseReport);
       } else {
+        const newExpenseItem = {
+          ...expense,
+          status: getDefaultReportStatus(statusRole),
+          statusRole,
+          statusDate: new Date()
+        };
         //update existing report
         await expenseReportModel.updateOne(
           {
             _id: expenseReport._id
           },
           {
-            $push: {expenseItems: {...expense}},
+            $push: {expenseItems: newExpenseItem},
             $set: {status: getDefaultReportStatus(statusRole), statusRole, user: userId}
           }
         );
@@ -184,8 +190,30 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       const {ok, n, nModified} = update.result;
       return {ok, n, nModified};
     },
-    deleteExpenseItem: async (expenseReportId?: string, expense: Expense) => {
+    deleteExpenseItem: async (expenseReportSid: string, expenseItemSid: string, statusRole: UserRole) => {
+      const expenseReport = await expenseReportModel.findOne(
+        {_sid: expenseReportSid},
+        {projection: {isClosed: 1, expenseItems: 1}}
+      );
+
+      assertExpenseReportExists(expenseReport);
+      assertExpenseReportOpen(expenseReport);
+      const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
+      assertExpenseItemStatusRole(expenseItem, statusRole);
       //if all expense items are deleted, then delete the expense report
+      if (expenseReport!.expenseItems.length === 1) {
+        await expenseReportModel.deleteOne({_sid: expenseReportSid});
+      } else {
+        //update existing report
+        await expenseReportModel.updateOne(
+          {
+            _sid: expenseReportSid
+          },
+          {
+            $pull: {expenseItems: {_sid: expenseItemSid}}
+          }
+        );
+      }
     }
   });
 };

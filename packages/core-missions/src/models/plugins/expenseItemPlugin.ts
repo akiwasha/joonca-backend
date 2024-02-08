@@ -71,7 +71,11 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
   });
 
   model.pre('updateOne', async (_operation, _filter, update) => {
+    log(`model.pre updateOne firing`);
+
+    // fires whenever a new expenseItem is added
     if (update.$push && update.$push.expenseItems) {
+      log(`expenseItemPlugin 1 firing`);
       const {label, quantity, price, vatApplicable} = update.$push.expenseItems;
       const {totalAmount, taxPercent, taxAmount, totalAmountIncludingTaxes} = calculateExpense({
         label,
@@ -104,16 +108,10 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
         }
       });
     }
-    // if (update.$set && update.$set['expenseItems.$.status']) {
-    //   const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
-    //   if (!doc) {
-    //     return;
-    //   }
-    //   const expenseItemSid = _filter['expenseItems._sid'];
-    //   const expenseItem = doc.expenseItems.find((item) => item._sid === expenseItemSid);
-    //   log(`expenseitem: ${JSON.stringify(expenseItem)}`);
-    // }
+
+    //fires whenever an expenseItem is updated
     if (update.$set && update.$set['expenseItems.$']) {
+      log(`expenseItemPlugin 2 firing`);
       const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
       if (!doc) {
         return;
@@ -133,9 +131,25 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
       const decimalTaxPercent = Decimal128.fromString(taxPercent.toString());
       const decimalTaxAmount = Decimal128.fromString(taxAmount.toString());
       const decimalTotalAmountIncludingTaxes = Decimal128.fromString(totalAmountIncludingTaxes.toString());
+      //calculate the sum of the other expenseItems
+      const otherExpenseItems = doc.expenseItems.filter((item) => item._sid !== expenseItemSid);
+      const decimalReportTotalAmount = Decimal128.fromString(
+        (otherExpenseItems.reduce((acc, item) => acc + item.totalAmount, 0) + totalAmount).toString()
+      );
+      const decimalReportTaxAmount = Decimal128.fromString(
+        (otherExpenseItems.reduce((acc, item) => acc + item.taxAmount, 0) + taxAmount).toString()
+      );
+      const decimalReportTotalAmountIncludingTaxes = Decimal128.fromString(
+        (
+          otherExpenseItems.reduce((acc, item) => acc + item.totalAmountIncludingTaxes, 0) + totalAmountIncludingTaxes
+        ).toString()
+      );
       Object.assign(update, {
         $set: {
           ...update.$set,
+          totalAmount: decimalReportTotalAmount,
+          taxAmount: decimalReportTaxAmount,
+          totalAmountIncludingTaxes: decimalReportTotalAmountIncludingTaxes,
           ['expenseItems.$']: {
             ...expenseItem,
             ...update.$set['expenseItems.$'],
@@ -146,14 +160,23 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
             taxAmount: decimalTaxAmount,
             totalAmountIncludingTaxes: decimalTotalAmountIncludingTaxes
           }
-        },
-        //update the report's totals
-        $inc: {
-          totalAmount: decimalTotalAmount,
-          taxAmount: decimalTaxAmount,
-          totalAmountIncludingTaxes: decimalTotalAmountIncludingTaxes
         }
       });
+    }
+
+    // fires whenever a report is approved (therefore it will be closed too)
+    if (update.$set?.isClosed) {
+      delete update.$set;
+      delete update.$push;
+      delete update.$inc;
+      const updateDate = new Date();
+      update.$set = {
+        status: 'approved',
+        statusDate: updateDate,
+        isApproved: true,
+        isClosed: true,
+        approvedAt: updateDate
+      };
     }
   });
 };

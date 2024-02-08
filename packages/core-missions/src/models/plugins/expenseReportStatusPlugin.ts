@@ -134,4 +134,36 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
     }
   });
+  model.post('updateOne', async (_operation, _filter, update) => {
+    if (update.$set && update.$set['expenseItems.$.status']) {
+      const expenseReport = await model.findOne(_filter);
+      if (!expenseReport) {
+        return;
+      }
+
+      if (canApproveExpenseReport(expenseReport)) {
+        const updateDate = new Date();
+        const update = await model.updateOne(
+          {_sid: expenseReport._sid},
+          {
+            $set: {
+              status: 'approved',
+              statusDate: updateDate,
+              isApproved: true,
+              isClosed: true,
+              approvedAt: updateDate
+            }
+          }
+        );
+        log(`update result: ${JSON.stringify(update)}`);
+      }
+    }
+  });
+};
+
+export const canApproveExpenseReport = (expenseReport: ExpenseReport): boolean => {
+  if (expenseReport.isClosed) {
+    return false;
+  }
+  return expenseReport.expenseItems.every((item) => item.isApproved);
 };
