@@ -99,7 +99,8 @@ export const WORKER_ENROLLMENTS_PROJECTION = {
   position: 1,
   status: 1,
   statusDate: 1,
-  timesheet: 1
+  timesheet: 1,
+  expenseReport: 1
 };
 
 export const WORKER_MISSIONS_PROJECTION = {

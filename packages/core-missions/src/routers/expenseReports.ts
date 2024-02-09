@@ -34,15 +34,15 @@ router.get(
 );
 
 router.get(
-  '/worker/expensereports/:_sid',
+  '/worker/expensereports/:enrollmentId',
   requireWorkerUser,
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
     const ExpenseReport = db.model('ExpenseReport');
-    const {_sid} = req.params;
+    const {enrollmentId} = req.params;
     const result = await ExpenseReport.findOne(
-      {_sid}
+      {enrollment: enrollmentId}
       //   {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
     );
     if (!result) {
