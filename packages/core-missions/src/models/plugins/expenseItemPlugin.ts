@@ -1,5 +1,5 @@
 import {ExpenseItem, ExpenseReport} from '@joonca/typings';
-import {JsonSchema, Model, ObjectId, log} from '@mongozest/core';
+import {JsonSchema, Model, ObjectId} from '@mongozest/core';
 import nanoid from 'nanoid';
 import {EXPENSE_DEFAULT_STATUS, EXPENSE_STATUS_ENUM, expenseStatusHistoryItemSchema} from './expenseReportStatusPlugin';
 import {calculateExpense, sumProperty, toDecimal128} from 'src/utils/mission';
@@ -70,12 +70,8 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
   });
 
   model.pre('updateOne', async (_operation, _filter, update) => {
-    log(`model.pre updateOne firing`);
-    log(`update.: ${JSON.stringify(update)}`);
-
     // fires whenever a new expenseItem is added
     if (update.$push && update.$push.expenseItems) {
-      log(`expenseItemPlugin 1 firing`);
       const {user} = update.$set;
       const {
         label,
@@ -121,7 +117,6 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
 
     //fires whenever an expenseItem is updated
     if (update.$set && update.$set['expenseItems.$']) {
-      log(`expenseItemPlugin 2 firing`);
       const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
       if (!doc) {
         return;
@@ -170,7 +165,6 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
     }
 
     if (update.$pull && update.$pull.expenseItems) {
-      log(`expenseItemPlugin 3 firing`);
       const expenseItemSid = update.$pull.expenseItems._sid;
       const doc = await model.findOne(_filter, {projection: {expenseItems: 1}});
       if (!doc) {

@@ -1,5 +1,5 @@
 import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, UserRole} from '@joonca/typings';
-import {Model, ObjectId, log} from '@mongozest/core';
+import {Model, ObjectId} from '@mongozest/core';
 import createError from 'http-errors';
 import {calculateExpense, getDefaultReportStatus} from 'src/utils/mission';
 
@@ -37,7 +37,10 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           status: getDefaultReportStatus(statusRole),
           statusRole
         } as ExpenseReport;
-        await expenseReportModel.insertOne(newExpenseReport);
+        const result = await expenseReportModel.insertOne(newExpenseReport);
+        await expenseReportModel
+          .otherModel<Enrollment>('Enrollment')
+          .updateOne({_id: enrollment._id}, {$set: {expenseReport: result.insertedId}});
       } else {
         const newExpenseItem = {
           ...expense,
@@ -193,7 +196,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
     deleteExpenseItem: async (expenseReportSid: string, expenseItemSid: string, statusRole: UserRole) => {
       const expenseReport = await expenseReportModel.findOne(
         {_sid: expenseReportSid},
-        {projection: {isClosed: 1, expenseItems: 1}}
+        {projection: {isClosed: 1, expenseItems: 1, enrollment: 1}}
       );
 
       assertExpenseReportExists(expenseReport);
@@ -201,8 +204,12 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
       assertIsAllowedToEditExpenseItem(expenseItem, statusRole);
       //if all expense items are deleted, then delete the expense report
-      if (expenseReport!.expenseItems.length === 1) {
+      if (expenseReport && expenseReport!.expenseItems.length === 1) {
         await expenseReportModel.deleteOne({_sid: expenseReportSid});
+        //remove the expenseReport from the enrollment
+        await expenseReportModel
+          .otherModel<Enrollment>('Enrollment')
+          .updateOne({_id: expenseReport.enrollment}, {$unset: {expenseReport: ''}});
       } else {
         //update existing report
         await expenseReportModel.updateOne(

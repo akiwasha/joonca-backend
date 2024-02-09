@@ -78,7 +78,6 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
 
   // Insertion virtuals
   model.pre('insert', async (_operation, document) => {
-    log(`insert ${JSON.stringify(document)}`);
     const {status = EXPENSE_DEFAULT_STATUS, statusRole, statusDate = new Date(), user} = document;
     Object.assign(document, getVirtualsForStatus(status, statusDate));
     document.statusHistory = [{status, role: statusRole, date: statusDate, user}];
@@ -155,7 +154,6 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
             }
           }
         );
-        log(`update result: ${JSON.stringify(update)}`);
       }
     }
   });
