@@ -42,7 +42,7 @@ router.get(
     const ExpenseReport = db.model('ExpenseReport');
     const {_sid} = req.params;
     const result = await ExpenseReport.findOne(
-      {_sid, user: req?.user?._id}
+      {_sid}
       //   {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
     );
     if (!result) {
