@@ -1,4 +1,4 @@
-import type {Application, Mission, OrderForm, Organization, Position, Timesheet, User, Worker} from './';
+import type {Application, ExpenseReport, Mission, OrderForm, Organization, Position, Timesheet, User, Worker} from './';
 import type {Document, ForeignRef} from '../utils';
 import type {EnrollmentStatusPluginProps} from './plugins';
 
@@ -14,7 +14,7 @@ export type Enrollment = Document &
     user: ForeignRef<User>;
     timesheet?: ForeignRef<Timesheet>;
     orderForm?: ForeignRef<OrderForm>;
-
+    expenseReport?: ForeignRef<ExpenseReport>;
     badgeNumber?: string;
     blames?: EnrollmentBlame[];
     isArchivedByClient?: boolean;
