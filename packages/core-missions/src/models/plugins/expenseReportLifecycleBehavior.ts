@@ -70,10 +70,10 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       );
 
       assertExpenseReportExists(expenseReport);
-      assertExpenseReportOpen(expenseReport);
+      assertExpenseReportIsEditable(expenseReport);
       const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
       assertIsAllowedToEditExpenseItem(expenseItem, statusRole);
-      assertExpenseItemOpen(expenseItem);
+      assertExpenseItemIsEditable(expenseItem);
 
       //update existing report
       const update = await expenseReportModel.updateOne(
@@ -158,6 +158,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       checkIfRejectable(expenseItem.status, statusRole);
 
       const updateDate = new Date();
+      const newStatus = statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient';
       //update existing report
       const update = await expenseReportModel.updateOne(
         {
@@ -166,19 +167,19 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         },
         {
           $set: {
-            'expenseItems.$.status': statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+            'expenseItems.$.status': newStatus,
             'expenseItems.$.statusRole': statusRole,
             'expenseItems.$.statusDate': updateDate
           },
           $push: {
             statusHistory: {
-              status: statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+              status: newStatus,
               role: statusRole,
               date: updateDate,
               user: userId
             },
             'expenseItems.$.statusHistory': {
-              status: statusRole === 'worker' ? 'rejectedByWorker' : 'rejectedByClient',
+              status: newStatus,
               role: statusRole,
               date: updateDate,
               user: userId
@@ -213,6 +214,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           }
         );
       }
+      return {ok: 1, n: 1};
     }
   });
 };
@@ -229,6 +231,13 @@ const assertExpenseReportOpen = (expenseReport: ExpenseReport | null) => {
   }
 };
 
+const assertExpenseReportIsEditable = (expenseReport: ExpenseReport | null) => {
+  if (expenseReport?.isClosed || expenseReport?.isApproved) {
+    const status = expenseReport.isClosed ? 'closed' : 'approved';
+    throw createError(400, `Expense report cannot be edited because it is already ${status} `);
+  }
+};
+
 const assertIsAllowedToEditExpenseItem = (expenseItem: ExpenseItem, statusRole: UserRole) => {
   //check the first statusRole of the expenseItem in the statusHistory to determine which role created it
   if (expenseItem.statusHistory[0].role !== statusRole) {
@@ -239,6 +248,13 @@ const assertIsAllowedToEditExpenseItem = (expenseItem: ExpenseItem, statusRole: 
 const assertExpenseItemOpen = (expenseItem: ExpenseItem) => {
   if (expenseItem.isClosed) {
     throw createError(400, 'Expense item is closed');
+  }
+};
+
+const assertExpenseItemIsEditable = (expenseItem: ExpenseItem) => {
+  if (expenseItem.isClosed || expenseItem.isApproved) {
+    const status = expenseItem.isClosed ? 'closed' : 'approved';
+    throw createError(400, `Expense item cannot be edited because it is already ${status}`);
   }
 };
 
