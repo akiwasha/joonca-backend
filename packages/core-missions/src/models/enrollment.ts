@@ -16,6 +16,7 @@ const schema: Schema<Enrollment> = {
   user: {bsonType: 'objectId', ref: 'User', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   orderForm: {bsonType: 'objectId', ref: 'OrderForm', required: false},
+  expenseReport: {bsonType: 'objectId', ref: 'ExpenseReport', required: false},
 
   blames: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
   wasFullfilled: {bsonType: 'bool', default: false},
