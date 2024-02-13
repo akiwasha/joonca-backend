@@ -26,6 +26,7 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
         //insert new report because it doesn't exist yet
         const newExpenseReport = {
           mission: enrollment.mission,
+          position: enrollment.position,
           enrollment: enrollment._id,
           worker: workerId,
           user: userId,

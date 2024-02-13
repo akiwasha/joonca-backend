@@ -66,7 +66,7 @@ router.post(
     //check if enrollment exists
     const enrollment = await Enrollment.findOne(
       {_id: enrollmentId},
-      {projection: {organization: 1, mission: 1, worker: 1}}
+      {projection: {organization: 1, mission: 1, worker: 1, position: 1}}
     );
     if (!enrollment) {
       throw createError(404, 'Enrollment does not exist');
@@ -172,7 +172,7 @@ router.post(
     //check if enrollment exists
     const enrollment = await Enrollment.findOne(
       {_id: enrollmentId},
-      {projection: {organization: 1, mission: 1, worker: 1}}
+      {projection: {organization: 1, mission: 1, worker: 1, position: 1}}
     );
     if (!enrollment) {
       throw createError(404, 'Enrollment does not exist');

@@ -8,6 +8,7 @@ import {
   Invoice,
   Mission,
   Organization,
+  Position,
   User,
   Worker
 } from '..';
@@ -15,6 +16,7 @@ import {
 export type ExpenseReport = Document &
   ExpenseReportStatusPluginProps & {
     mission: ForeignRef<Mission>;
+    position: ForeignRef<Position>;
     enrollment: ForeignRef<Enrollment>;
     worker: ForeignRef<Worker>;
     user: ForeignRef<User>;

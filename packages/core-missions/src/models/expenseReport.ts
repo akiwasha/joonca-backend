@@ -4,6 +4,7 @@ import {defaultPlugins, expenseItemPlugin, expenseReportLifecycleBehavior, expen
 
 const schema: Schema<ExpenseReport> = {
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: true},
   enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
   worker: {bsonType: 'objectId', ref: 'Worker', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: true},
