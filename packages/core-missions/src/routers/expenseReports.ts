@@ -59,13 +59,13 @@ router.post(
   populateUserWorker({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const {enrollment: enrollmentSid} = req.params;
+    const {enrollment: enrollmentId} = req.params;
     const Enrollment = db.model('Enrollment');
     const ExpenseReport = db.model('ExpenseReport');
 
     //check if enrollment exists
     const enrollment = await Enrollment.findOne(
-      {_sid: enrollmentSid},
+      {_id: enrollmentId},
       {projection: {organization: 1, mission: 1, worker: 1}}
     );
     if (!enrollment) {
@@ -165,13 +165,13 @@ router.post(
   populateUserClient({_id: 1}),
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
-    const {enrollment: enrollmentSid} = req.params;
+    const {enrollment: enrollmentId} = req.params;
     const Enrollment = db.model('Enrollment');
     const ExpenseReport = db.model('ExpenseReport');
 
     //check if enrollment exists
     const enrollment = await Enrollment.findOne(
-      {_sid: enrollmentSid},
+      {_id: enrollmentId},
       {projection: {organization: 1, mission: 1, worker: 1}}
     );
     if (!enrollment) {
