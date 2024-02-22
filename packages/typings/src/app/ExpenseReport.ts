@@ -38,7 +38,7 @@ export type Expense = {
   label: string;
   quantity: number;
   price: number;
-  vatApplicable: boolean;
+  vatApplicable?: boolean;
   taxPercent?: number;
   taxAmount?: number;
   totalAmount?: number;

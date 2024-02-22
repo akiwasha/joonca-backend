@@ -1,5 +1,5 @@
 import type {File} from '@joonca/typings';
-import {DefaultSchema, Model} from '@mongozest/core';
+import {DefaultSchema, Model, log} from '@mongozest/core';
 import createError from 'http-errors';
 import {get, has, isString, isUndefined, set} from 'lodash';
 import {UpdateQuery} from 'mongodb';
@@ -52,8 +52,11 @@ export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSc
     await propsWithFileArray.reduce(async (promiseSoFar, entry) => {
       const soFar = await promiseSoFar;
       const [path, _options] = entry;
-      if (has(update.$set, path)) {
-        const uri = (get(update.$set, path as keyof TSchema) as string).split('?')[0];
+      const isUpdatingExpenseItemDocument = has(update.$set?.['expenseItems.$'], 'attachedFile');
+      if (has(update.$set, path) || isUpdatingExpenseItemDocument) {
+        const uri = isUpdatingExpenseItemDocument
+          ? (get(update.$set?.['expenseItems.$'], 'attachedFile' as keyof TSchema) as string).split('?')[0]
+          : (get(update.$set, path as keyof TSchema) as string).split('?')[0];
         // Activate pending file
         const foundFile = await model.findOne(filter, {
           projection: {_sid: 1, [path]: 1}
@@ -72,7 +75,10 @@ export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSc
           return;
         }
         // Update local uri ref accordingly (@TODO use populated _ids?)
-        await model.updateOne(filter, {$set: {[path]: nextDocUri}} as UpdateQuery<TSchema>);
+        const newUpdate = isUpdatingExpenseItemDocument
+          ? {$set: {['expenseItems.$.attachedFile']: nextDocUri}}
+          : {$set: {[path]: nextDocUri}};
+        await model.updateOne(filter, newUpdate as UpdateQuery<TSchema>);
         if (method === 'findOneAndUpdate') {
           // @ts-expect-error requires fixed FindAndModifyWriteOpResultObject
           set(result.value, path, nextDocUri);

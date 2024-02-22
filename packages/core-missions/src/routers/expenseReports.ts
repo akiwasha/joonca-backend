@@ -158,6 +158,25 @@ router.delete(
 );
 
 /** Client API */
+// router.get(
+//   '/client/expensereports/:_sid',
+//   requireClientUser,
+//   populateUserClient({_id: 1}),
+//   asyncHandler(async (req, res) => {
+//     const {mongo: db} = req.app.locals;
+//     const ExpenseReport = db.model('ExpenseReport');
+//     const {_sid: expenseReportSid} = req.params;
+//     const result = await ExpenseReport.findOne(
+//       {_sid: expenseReportSid}
+//       //   {projection: WORKER_INVOICE_PROJECTION, population: WORKER_INVOICE_POPULATION}
+//     );
+//     if (!result) {
+//       throw createError(404);
+//     }
+//     res.json(result);
+//   })
+// );
+
 // client adds an expense item (report is created if it doesn't exist yet)
 router.post(
   '/client/expensereports/:enrollment/item',

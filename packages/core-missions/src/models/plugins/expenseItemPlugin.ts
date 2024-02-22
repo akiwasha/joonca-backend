@@ -14,12 +14,12 @@ export const expenseItemSchema: JsonSchema<ExpenseItem> = {
     label: {bsonType: 'string', required: true},
     quantity: {bsonType: 'decimal', required: true, default: 1},
     price: {bsonType: 'decimal', required: true},
-    vatApplicable: {bsonType: 'bool', required: true},
+    vatApplicable: {bsonType: 'bool', required: false},
     totalAmount: {bsonType: 'decimal', required: true},
     taxPercent: {bsonType: 'decimal', required: true},
     taxAmount: {bsonType: 'decimal', required: true},
     totalAmountIncludingTaxes: {bsonType: 'decimal', required: true},
-    attachedFile: {bsonType: 'objectId', ref: 'File', required: false},
+    attachedFile: {bsonType: 'string', file: true, required: false},
     status: {
       bsonType: 'string',
       required: false,
@@ -40,7 +40,7 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
     expenseItems: {
       bsonType: 'array',
       required: true,
-      minItems: 1,
+      minItems: 0,
       items: expenseItemSchema
     }
   });

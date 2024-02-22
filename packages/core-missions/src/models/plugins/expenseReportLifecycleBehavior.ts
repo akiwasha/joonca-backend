@@ -204,24 +204,17 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
       assertExpenseReportOpen(expenseReport);
       const expenseItem = findExpenseItem(expenseReport, expenseItemSid);
       assertIsAllowedToEditExpenseItem(expenseItem, statusRole);
-      //if all expense items are deleted, then delete the expense report
-      if (expenseReport && expenseReport!.expenseItems.length === 1) {
-        await expenseReportModel.deleteOne({_sid: expenseReportSid});
-        //remove the expenseReport from the enrollment
-        await expenseReportModel
-          .otherModel<Enrollment>('Enrollment')
-          .updateOne({_id: expenseReport.enrollment}, {$unset: {expenseReport: ''}});
-      } else {
-        //update existing report
-        await expenseReportModel.updateOne(
-          {
-            _sid: expenseReportSid
-          },
-          {
-            $pull: {expenseItems: {_sid: expenseItemSid}}
-          }
-        );
-      }
+
+      //update existing report
+      await expenseReportModel.updateOne(
+        {
+          _sid: expenseReportSid
+        },
+        {
+          $pull: {expenseItems: {_sid: expenseItemSid}}
+        }
+      );
+
       return {ok: 1, n: 1};
     }
   });
