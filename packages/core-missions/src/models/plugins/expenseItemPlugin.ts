@@ -196,7 +196,7 @@ export const expenseItemPlugin = (model: Model<ExpenseReport>): void => {
         status: 'approved',
         statusDate: updateDate,
         isApproved: true,
-        isClosed: false,
+        isClosed: true,
         approvedAt: updateDate
       };
     }

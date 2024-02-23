@@ -1,7 +1,7 @@
 import {workersQueue as ivalisWorkersQueue} from '@joonca/bridge-ivalis';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
-import {Enrollment, ShortId, Timesheet, TimesheetCorrection, User} from '@joonca/typings';
+import {Enrollment, ExpenseReport, ShortId, Timesheet, TimesheetCorrection, User} from '@joonca/typings';
 import {Input, Model, Populated, Vacated} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -88,7 +88,11 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       return {ok: 1, n: 1};
     },
     // @NOTE A worker is validating an existing timesheet
-    workerValidate: async (timesheetSid: ShortId, user: Pick<Populated<User>, '_id' | 'username' | 'worker'>, customNumber: string) => {
+    workerValidate: async (
+      timesheetSid: ShortId,
+      user: Pick<Populated<User>, '_id' | 'username' | 'worker'>,
+      customNumber: string
+    ) => {
       assert(timesheetSid, 'Missing required `timesheetSid`');
       const {_id: userId, username} = user;
       assert(user.worker, 'Missing required `user.worker`');
@@ -102,7 +106,10 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
         throw createError(400, 'Missing worker IBAN');
       }
       // Fetch and check timesheet
-      const timesheet = await timesheetModel.findOne<Vacated<Timesheet>>({_sid: timesheetSid});
+      const timesheet = await timesheetModel.findOne<Vacated<Timesheet>>(
+        {_sid: timesheetSid},
+        {population: {expenseReport: 1}}
+      );
       if (!timesheet) {
         throw createError(404);
       }
@@ -116,7 +123,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       const {result} = await timesheetModel.updateOne(
         {_sid: timesheetSid},
         {
-          $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId}
+          $set: {status: 'validated', validatedAt: new Date(), statusRole: 'worker', updatedBy: userId, customNumber}
         }
       );
       if (!result.n) {
@@ -139,14 +146,27 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
         throw createError(412);
       }
 
-      // Create invoice
-      await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid, customNumber});
-
       // Notify providers
       const {provider} = timesheet;
       if (provider === 'ivalis') {
         await ivalisWorkersQueue.add('validateIvalisTimesheet', {timesheetSid});
       }
+
+      const expenseReport = timesheet.expenseReport as unknown as ExpenseReport | undefined;
+      if (expenseReport && !expenseReport.isClosed) {
+        log.info(
+          `Aborting invoice creation because expense report with sid=${chalkString(
+            expenseReport._sid
+          )} is not closed yet`
+        );
+        return {ok: 1, n: 1};
+      }
+
+      log.info(
+        `Timesheet lifecycle: Creating invoice for timesheet _sid=${timesheetSid} with customNumber=${customNumber}`
+      );
+      // Create invoice
+      await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid, customNumber});
 
       return {ok: 1, n: 1};
     },
@@ -232,7 +252,17 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       const enrollment = await timesheetModel.otherModel('Enrollment').findOne<Vacated<Enrollment>>(
         {_sid: enrollmentSid},
         {
-          projection: {_id: 1, status: 1, organization: 1, mission: 1, position: 1, worker: 1, user: 1, orderForm: 1},
+          projection: {
+            _id: 1,
+            status: 1,
+            organization: 1,
+            mission: 1,
+            position: 1,
+            worker: 1,
+            user: 1,
+            orderForm: 1,
+            expenseReport: 1
+          },
           population: {mission: {_sid: 1, status: 1}}
         }
       );
@@ -272,6 +302,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
               worker: enrollment.worker,
               user: enrollment.user,
               orderForm: enrollment.orderForm,
+              ...(enrollment.expenseReport && {expenseReport: enrollment.expenseReport})
             },
             {session}
           );

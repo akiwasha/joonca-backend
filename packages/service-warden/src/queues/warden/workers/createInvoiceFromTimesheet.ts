@@ -5,16 +5,26 @@ import {Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
-import {createInvoice, getTimesheet, fetchInvoices, getCustomer} from 'src/api/joonca';
+import {createInvoice, getTimesheet, getCustomer} from 'src/api/joonca';
 import {generateDocumentNumber, getStartOfDay} from 'src/utils';
 import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
+import {ExpenseItem} from '@joonca/typings';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
   const {data} = job;
   const {timesheetSid, customNumber} = data;
   assert(timesheetSid, `Missing timesheetSid in job data`);
   const timesheet = await getTimesheet(timesheetSid, {
-    population: {enrollment: 1, mission: 1, organization: 1, position: 1, user: 1, worker: 1, orderForm: 1}
+    population: {
+      enrollment: 1,
+      mission: 1,
+      organization: 1,
+      position: 1,
+      user: 1,
+      worker: 1,
+      orderForm: 1,
+      expenseReport: 1
+    }
   });
   assert(timesheet, `Timesheet with _sid=${timesheetSid} not found`);
 
@@ -26,7 +36,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     user,
     worker,
     minuteCount,
-    orderForm
+    orderForm,
+    expenseReport
     // dayCount = 1,
     // monthCount = 1
   } = timesheet;
@@ -38,12 +49,24 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     taxPercent = 20.0;
   }
 
-  const extraLinesTotalAmount = calculateExpenseTotals(mission.invoiceExtraLines, 'totalAmount');
-  const extraLinesTaxAmount = calculateExpenseTotals(mission.invoiceExtraLines, 'taxAmount');
-  const extraLinesTotalAmountIncludingTaxes = calculateExpenseTotals(
-    mission.invoiceExtraLines,
-    'totalAmountIncludingTaxes'
-  );
+  const expenses = expenseReport?.expenseItems?.map((expense: ExpenseItem) => {
+    return pick(
+      expense,
+      'label',
+      'quantity',
+      'price',
+      'vatApplicable',
+      'taxPercent',
+      'taxAmount',
+      'totalAmount',
+      'totalAmountIncludingTaxes'
+    );
+  });
+  const invoiceExtraLines = [...(mission.invoiceExtraLines ?? []), ...(expenses ?? [])];
+
+  const extraLinesTotalAmount = calculateExpenseTotals(invoiceExtraLines, 'totalAmount');
+  const extraLinesTaxAmount = calculateExpenseTotals(invoiceExtraLines, 'taxAmount');
+  const extraLinesTotalAmountIncludingTaxes = calculateExpenseTotals(invoiceExtraLines, 'totalAmountIncludingTaxes');
 
   let totalAmount;
   let totalAmountIncludingTaxes;
@@ -176,7 +199,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     items,
     data: invoiceData,
     vatCollector: worker?.legalEntity?.vatCollector ?? false,
-    ...(mission.invoiceExtraLines && {invoiceExtraLines: mission.invoiceExtraLines}),
+    ...(invoiceExtraLines.length > 0 && {invoiceExtraLines}),
     ...(customer && {customer})
   };
 

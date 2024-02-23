@@ -3,12 +3,14 @@ import type {
   ExpenseReportStatusPluginProps,
   ExpenseStatus,
   ExpenseStatusHistoryItem,
+  Timesheet,
   User
 } from '@joonca/typings';
 import {JsonSchema, JsonSchemaProperties, Model, log} from '@mongozest/core';
 import assert from 'assert';
 import createHttpError from 'http-errors';
 import {canApproveExpenseReport, getDefaultReportStatus} from 'src/utils/mission';
+import {wardenQueue} from '@joonca/service-warden';
 
 export const EXPENSE_OPENED_STATUS_ENUM: Array<ExpenseStatus> = [
   'rejected',
@@ -154,6 +156,19 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
             }
           }
         );
+        const foundTimesheet = await model
+          .otherModel<Timesheet>('Timesheet')
+          .findOne({expenseReport: expenseReport._id}, {projection: {_sid: 1, customNumber: 1, status: 1}});
+
+        if (foundTimesheet && foundTimesheet.status === 'validated') {
+          log(
+            `ExpenseReportStatusplugin: Creating invoice for timesheet _sid=${foundTimesheet._sid} with customNumber=${foundTimesheet.customNumber}`
+          );
+          await wardenQueue.add('createInvoiceFromTimesheet', {
+            timesheetSid: foundTimesheet?._sid,
+            customNumber: foundTimesheet?.customNumber
+          });
+        }
       }
     }
   });
