@@ -24,7 +24,7 @@ export const invoiceExtraLineSchema: JsonSchema<Expense> = {
     label: {bsonType: 'string', required: true},
     quantity: {bsonType: 'decimal', required: true, default: 1},
     price: {bsonType: 'decimal', required: true},
-    vatApplicable: {bsonType: 'bool', required: true},
+    vatApplicable: {bsonType: 'bool', required: false},
     taxPercent: {bsonType: 'decimal', required: true},
     taxAmount: {bsonType: 'decimal', required: true},
     totalAmount: {bsonType: 'decimal', required: true},
