@@ -1,5 +1,5 @@
-import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, UserRole} from '@joonca/typings';
-import {Model, ObjectId} from '@mongozest/core';
+import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, Timesheet, UserRole} from '@joonca/typings';
+import {Model, ObjectId, log} from '@mongozest/core';
 import createError from 'http-errors';
 import {calculateExpense, getDefaultReportStatus} from 'src/utils/mission';
 
@@ -39,9 +39,17 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           statusRole
         } as ExpenseReport;
         const result = await expenseReportModel.insertOne(newExpenseReport);
+        log(`Created expense report ${result.insertedId} for enrollment ${enrollment._id}`);
         await expenseReportModel
           .otherModel<Enrollment>('Enrollment')
           .updateOne({_id: enrollment._id}, {$set: {expenseReport: result.insertedId}});
+        // add expenseReport ref to timesheet if it exists
+        const timesheetUpdateResult = await expenseReportModel
+          .otherModel<Timesheet>('Timesheet')
+          .updateOne({enrollment: enrollment._id}, {$set: {expenseReport: result.insertedId}});
+        if (timesheetUpdateResult.matchedCount !== 0) {
+          log(`Attached expense report ${result.insertedId} to timesheet of enrollment ${enrollment._id}`);
+        }
       } else {
         const newExpenseItem = {
           ...expense,
