@@ -13,3 +13,5 @@ export const BYPASS_AUTH_CHECKS: boolean = IS_TEST && PACKAGE_NAME !== '@joonca/
 
 export const EXPRESS_SESSION_SECRET: string = process.env.EXPRESS_SESSION_SECRET || (IS_TEST ? 'test' : '');
 export const EXPRESS_COOKIE_DOMAIN: string | void = process.env.EXPRESS_COOKIE_DOMAIN;
+
+export const JOONCA_JWT_SECRET: string = process.env.JOONCA_JWT_SECRET || (IS_TEST ? 'test' : '');

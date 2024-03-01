@@ -96,6 +96,8 @@ env:
     value: '/app/packages/storage-server/data'
   - name: JOONCA_API_ENDPOINT
     value: 'http://joonca-backend-production-api'
+  - name: JOONCA_AUTH_ENDPOINT
+    value: 'http://joonca-backend-production-auth'
   - name: JOONCA_STORAGE_ENDPOINT
     value: 'http://joonca-backend-production-storage'
   - name: LOKI_URI
@@ -121,3 +123,8 @@ env:
     value: '1'
   - name: PUPPETEER_SKIP_CHROMIUM_DOWNLOAD
     value: 'true'
+  - name: JOONCA_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-production
+        key: joonca-jwt-secret

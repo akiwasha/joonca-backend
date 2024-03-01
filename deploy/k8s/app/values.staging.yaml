@@ -97,6 +97,8 @@ env:
     value: '/app/packages/storage-server/data'
   - name: JOONCA_API_ENDPOINT
     value: 'http://joonca-backend-staging-api'
+  - name: JOONCA_AUTH_ENDPOINT
+    value: 'http://joonca-backend-staging-auth'
   - name: JOONCA_STORAGE_ENDPOINT
     value: 'http://joonca-backend-staging-storage'
   - name: JOONCA_ADMIN_API_KEY
@@ -118,3 +120,8 @@ env:
     value: '*/10 * * * *'
   - name: IVALIS_BRIDGE_DISABLED
     value: '1'
+  - name: JOONCA_JWT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-staging
+        key: joonca-jwt-secret

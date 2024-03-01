@@ -15,6 +15,7 @@ export const REDIS_PASSWORD = process.env.REDIS_PASSWORD || '';
 export const USER_AGENT: string = `${name}@${version}`;
 
 export const JOONCA_API_ENDPOINT: string = process.env.JOONCA_API_ENDPOINT || 'http://joonca-release-api.joonca';
+export const JOONCA_AUTH_ENDPOINT: string = process.env.JOONCA_AUTH_ENDPOINT || 'http://joonca-release-auth.joonca';
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
 
 export const APP_URL_PREFIX = 'joonca://';
