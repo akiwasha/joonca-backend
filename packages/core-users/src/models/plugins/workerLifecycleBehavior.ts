@@ -94,6 +94,9 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
         {returnOriginal: false, projection: WORKER_USER_PROJECTION}
       );
       if (userInput.email) {
+        if (updatedUser?.isEmailVerified) {
+          await User.updateOne({_id: userId}, {$set: {isEmailVerified: false}, $unset: {emailVerifiedAt: ''}});
+        }
         await User.sendEmailVerificationWorkerUser(userId);
       }
       return updatedUser;

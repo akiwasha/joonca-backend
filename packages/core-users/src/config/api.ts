@@ -8,7 +8,8 @@ export const WORKER_USER_PROJECTION: Projection<User> = {
   firstName: 1,
   lastName: 1,
   phoneNumber: 1,
-  email: 1
+  email: 1,
+  isEmailVerified: 1
 };
 
 export const CLIENT_USER_PROJECTION: Projection<User> = {
