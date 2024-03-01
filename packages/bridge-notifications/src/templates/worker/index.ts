@@ -20,6 +20,8 @@ import rescheduledMission from './rescheduledMission.mjml';
 import revertedApplication from './revertedApplication.mjml';
 // @ts-ignore
 import submittedTimesheet from './submittedTimesheet.mjml';
+// @ts-ignore
+import emailVerification from './emailVerification.mjml';
 
 export default {
   acceptedApplication: template(acceptedApplication),
@@ -31,5 +33,6 @@ export default {
   revertedApplication: template(revertedApplication),
   scheduledApplication: template(scheduledApplication),
   scheduledMission: template(scheduledMission),
-  submittedTimesheet: template(submittedTimesheet)
+  submittedTimesheet: template(submittedTimesheet),
+  emailVerification: template(emailVerification)
 };

@@ -1,0 +1,68 @@
+<mjml>
+  <mj-head>
+    <mj-title>Vérification de votre adreese email</mj-title>
+    <mj-preview>Veuillez cliquer sur ce lien pour procéder à la vérification de votre adresse email: ${verificationLink}</mj-preview>
+    <mj-attributes>
+      <mj-all font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-all>
+      <mj-text font-weight="400" font-size="16px" color="#000000" line-height="24px" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif"></mj-text>
+    </mj-attributes>
+    <mj-style inline="inline">
+      .body-section {
+        -webkit-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+        -moz-box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+        box-shadow: 1px 4px 11px 0px rgba(0, 0, 0, 0.15);
+      }
+    </mj-style>
+    <mj-style inline="inline">
+      .text-link {
+        color: #5e6ebf
+      }
+    </mj-style>
+    <mj-style inline="inline">
+      .footer-link {
+        color: #888888
+      }
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#E7E7E7" width="600px">
+    <mj-section background-color='#2f54eb' padding-bottom="0px">
+      <mj-column width="100%">
+        <mj-image src="https://joonca.com/logo-joonca.svg" alt="" align="center" width="150px"></mj-image>
+        <mj-text color="#ffffff" align="center" font-size="13px" padding-top="0" font-weight="bold" text-transform="uppercase" letter-spacing="1px" line-height="20px">
+          <br />
+          POUR ${firstName} ${lastName}
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-wrapper padding-top="0" padding-bottom="0px" css-class="body-section">
+      <mj-section background-color="#ffffff" padding-left="15px" padding-right="15px">
+        <mj-column width="100%">
+          <mj-text color="#212b35" font-weight="bold" font-size="20px">🔑 Vérification de votre adresse email</mj-text>
+          <mj-text color="#637381" font-size="16px">Bonjour ${firstName},</mj-text>
+          <mj-text color="#637381" font-size="16px">Afin de vérifier votre adresse email et sécuriser votre compte Joonca, merci de cliquer sur le lien ci-dessous:</mj-text>
+
+          <mj-button background-color="#2f54eb" align="center" color="#ffffff" font-size="17px" font-weight="bold" href="${verificationLink}" width="300px">Vérifier mon email</mj-button>
+          <mj-text color="#637381" font-size="14px" padding-bottom="0px">🤝Si vous rencontrez des soucis de connexion, n'hésitez-pas à nous <a href="mailto:help@joonca.com">contacter</a>!</mj-text>
+        </mj-column>
+      </mj-section>
+    </mj-wrapper>
+    <mj-wrapper full-width="full-width">
+      <mj-section>
+        <mj-column width="100%" padding="0px">
+          <mj-text color="#445566" font-size="11px" align="center" line-height="16px">Vous recevez cet email suite à votre inscription sur Joonca.</mj-text>
+        </mj-column>
+      </mj-section>
+      <mj-section padding-top="0">
+        <mj-group>
+          <mj-column width="100%" padding-right="0px">
+            <mj-text color="#445566" font-size="11px" align="center" line-height="16px" font-weight="bold">
+              <a class="footer-link" href="https://joonca.com/privacy">Vie privée</a>
+              &#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;<a class="footer-link" href="https://joonca.com/terms">Conditions d'utilisation</a>
+              &#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;&#xA0;<a class="footer-link" href="mailto:help@joonca.com?subject=Unsubscribe from Joonca updates">Désinscription</a>
+            </mj-text>
+          </mj-column>
+        </mj-group>
+      </mj-section>
+    </mj-wrapper>
+  </mj-body>
+</mjml>
