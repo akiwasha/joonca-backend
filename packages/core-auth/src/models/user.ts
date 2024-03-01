@@ -40,6 +40,8 @@ const schema: Schema<User> = {
     pattern: '^.+@.+$',
     validate: [isEmail, 'invalid email']
   },
+  isEmailVerified: {bsonType: 'bool', default: false, required: false}, // for users with role === 'worker' only
+  emailVerifiedAt: {bsonType: 'date', required: false}, // for users with role === 'worker' only
   phoneNumber: {
     bsonType: 'string',
     required: false,
