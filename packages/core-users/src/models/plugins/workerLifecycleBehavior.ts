@@ -93,6 +93,9 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
         {$set: userInput},
         {returnOriginal: false, projection: WORKER_USER_PROJECTION}
       );
+      if (userInput.email) {
+        await User.sendEmailVerificationWorkerUser(userId);
+      }
       return updatedUser;
     }
   });
