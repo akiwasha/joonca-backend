@@ -8,12 +8,11 @@ import {
   getApplication,
   getEnrollment,
   getMission,
-  getOrganization,
   getTimesheet,
   getUser,
   getUserDevices
 } from 'src/api/joonca';
-import {APP_URL_PREFIX} from 'src/config/env';
+import {APP_URL_PREFIX, JOONCA_AUTH_ENDPOINT} from 'src/config/env';
 import templates from 'src/templates';
 
 export * from './actions';
@@ -1097,4 +1096,32 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
   }
 
   return {ok: 1};
+};
+
+export const notifyWorkerUserAboutEmailVerificationLink = async (job: Job) => {
+  const {data} = job;
+  const {userSid, email, token} = data;
+
+  assert(userSid, 'Missing `userSid` in job data');
+  assert(email, 'Missing `email` in job data');
+  assert(token, 'Missing `token` in job data');
+
+  const user = await getUser(userSid, {
+    projection: {_sid: 1, firstName: 1, lastName: 1}
+  });
+  const {firstName, lastName} = user;
+  const verificationLink = `${JOONCA_AUTH_ENDPOINT}/workers/verify-email?token=${token}`;
+  const templateOutput = templates.worker.emailVerification({...user, verificationLink});
+  const html = await mjml(templateOutput).html;
+  const subject = '📧 Vérification de ton adresse email';
+  const text = `Clique sur le lien suivant pour vérifier ton adresse email: ${verificationLink}`;
+  log.info(`Sending an email verification link to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+  return res;
 };

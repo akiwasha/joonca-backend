@@ -1,9 +1,10 @@
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import type {Device, Group, User, UserRole, Worker} from '@joonca/typings';
+import jwt from 'jsonwebtoken';
 import {Model, ObjectId} from '@mongozest/core';
 import to from 'await-to-js';
 import createError from 'http-errors';
-import {IS_DEV, IS_PROD} from 'src/config/env';
+import {IS_PROD, JOONCA_JWT_SECRET} from 'src/config/env';
 import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
 import {isTestMobilePhone} from '../user';
@@ -136,6 +137,48 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
         );
       }
       return user;
+    },
+    sendEmailVerificationWorkerUser: async (userId: ObjectId) => {
+      const user = await userModel.findById(userId, {
+        projection: {email: 1, isEmailVerified: 1, username: 1, _sid: 1}
+      });
+      log.info(`${JSON.stringify(user)}`);
+      if (!user) {
+        throw createError(404);
+      }
+      if (user.isEmailVerified) {
+        throw createError(400, 'Email already verified');
+      }
+      log.info(`User with username="${user.username}" is trying to send email verification`);
+      const token = jwt.sign({userId: user._id}, JOONCA_JWT_SECRET, {expiresIn: '1d'});
+      await notificationsQueue.add(
+        'notifyWorkerUserAboutEmailVerificationLink',
+        {email: user.email, token, userSid: user._sid},
+        {lifo: true} // or {priority: 1}
+      );
+      return token;
+    },
+    verifyEmailWorkerUser: async (token: string) => {
+      const decoded = jwt.verify(token, JOONCA_JWT_SECRET);
+      const user = await userModel.findById((decoded as jwt.JwtPayload).userId, {
+        projection: {isEmailVerified: 1, username: 1}
+      });
+      if (!user) {
+        throw createError(400, 'Invalid token');
+      }
+      if (user.isEmailVerified) {
+        throw createError(400, 'Email already verified');
+      }
+      log.info(`User with username="${user.username}" is trying to verify email with token="${token}"`);
+      const update = await userModel.updateById((decoded as jwt.JwtPayload).userId, {
+        $inc: {verificationAttempts: 1},
+        $set: {isEmailVerified: true, emailVerifiedAt: new Date()}
+      });
+      const {ok, n, nModified} = update.result;
+      if (ok && nModified) {
+        log.info(`User with username="${user.username}" successfully verified email`);
+      }
+      return {ok, n, nModified};
     }
   });
 };

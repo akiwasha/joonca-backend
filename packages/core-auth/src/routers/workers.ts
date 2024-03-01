@@ -53,3 +53,37 @@ router.post(
     res.json({success: true});
   })
 );
+
+router.get(
+  '/workers/verify-email',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const token = req.query.token;
+    const User = db.model('User');
+    try {
+      await User.verifyEmailWorkerUser(token);
+      res.redirect('https://joonca.com/emailverificationresult?success=true');
+    } catch (error) {
+      if (
+        error instanceof createError.HttpError &&
+        error.status === 400 &&
+        error.message === 'Email already verified'
+      ) {
+        res.redirect('https://joonca.com/emailverificationresult?error=emailalreadyverified');
+        return;
+      }
+      res.redirect('https://joonca.com/emailverificationresult?success=false');
+    }
+  })
+);
+
+router.post(
+  '/workers/send-email-verification',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const User = db.model('User');
+    const userId = req.user!._id;
+    const token = await User.sendEmailVerificationWorkerUser(userId);
+    res.json({token});
+  })
+);
