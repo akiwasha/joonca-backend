@@ -51,7 +51,8 @@ export const WORKER_PROJECTION: Projection<Worker> = {
   hasAcceptedTerms: 1,
   hasAcceptedTermsAt: 1,
   hasAcceptedPrivacy: 1,
-  hasAcceptedPrivacyAt: 1
+  hasAcceptedPrivacyAt: 1,
+  isEmailVerified: 1
 };
 
 export const CLIENT_PROJECTION: Projection<Client> = {

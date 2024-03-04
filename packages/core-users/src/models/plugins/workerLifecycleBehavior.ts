@@ -88,14 +88,19 @@ export const workerLifecycleBehavior = (model: Model<Worker>): void => {
       if (!Object.keys(userInput).length) {
         throw createError(400);
       }
-      const {value: updatedUser} = await User.findOneAndUpdate(
+      const result = await User.findOneAndUpdate(
         {_id: userId},
         {$set: userInput},
         {returnOriginal: false, projection: WORKER_USER_PROJECTION}
       );
+      let updatedUser = result.value;
       if (userInput.email) {
         if (updatedUser?.isEmailVerified) {
-          await User.updateOne({_id: userId}, {$set: {isEmailVerified: false}, $unset: {emailVerifiedAt: ''}});
+          updatedUser = await User.findOneAndUpdate(
+            {_id: userId},
+            {$set: {isEmailVerified: false}, $unset: {emailVerifiedAt: ''}},
+            {returnOriginal: false, projection: WORKER_USER_PROJECTION}
+          );
         }
         await User.sendEmailVerificationWorkerUser(userId);
       }
