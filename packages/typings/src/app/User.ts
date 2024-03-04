@@ -20,4 +20,6 @@ export type User = Document & {
   verificationAttemptDate?: Date;
   verificationAttempts?: number;
   worker?: ForeignRef<Worker>;
+  isEmailVerified?: boolean;
+  emailVerifiedAt?: Date;
 };
