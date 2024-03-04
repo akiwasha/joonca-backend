@@ -24,6 +24,7 @@ exports[`/users POST /users should return 200 when payload is valid 1`] = `
   "updatedAt",
   "isBlocked",
   "verificationAttempts",
+  "isEmailVerified",
   "_id",
 ]
 `;
@@ -43,6 +44,7 @@ exports[`/users POST /users should support avatar upload 1`] = `
   "isBlocked",
   "isVerified",
   "verificationAttempts",
+  "isEmailVerified",
   "avatar",
   "updatedBy",
 ]
