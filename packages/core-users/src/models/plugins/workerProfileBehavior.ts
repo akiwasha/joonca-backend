@@ -69,7 +69,9 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         : WORKER_PROJECTION;
       // Always return _sid
       projection._sid = 1;
-      const population = query.population ? pick(WORKER_POPULATION, Object.keys(JSON.parse(query.population))) : {};
+      const population = query.population
+        ? pick(WORKER_POPULATION, Object.keys(JSON.parse(query.population)))
+        : {user: {isEmailVerified: 1}};
       const worker = await workerModel.findOne({_id: workerId}, {projection, population});
       if (!worker) {
         throw createError(404);
