@@ -97,7 +97,7 @@ env:
   - name: JOONCA_API_ENDPOINT
     value: 'http://joonca-backend-production-api'
   - name: JOONCA_AUTH_ENDPOINT
-    value: 'http://joonca-backend-production-auth'
+    value: 'https://auth.joonca.com'
   - name: JOONCA_STORAGE_ENDPOINT
     value: 'http://joonca-backend-production-storage'
   - name: LOKI_URI
