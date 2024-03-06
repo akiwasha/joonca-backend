@@ -9,10 +9,17 @@ import getRandomInt from 'src/utils/getRandomInt';
 import log from 'src/utils/logger';
 import {isTestMobilePhone} from '../user';
 
+type UserSignUpInput = {
+  user: Pick<User, 'firstName' | 'lastName' | 'email' | 'username' | 'phoneNumber'>;
+  worker: Pick<Worker, 'gender' | 'nationality' | 'birthDate'>;
+  hasAcceptedTerms: boolean;
+};
+
 export const workerSignUpBehavior = (model: Model<User>): void => {
   const userModel = model;
   const groupModel = model.otherModel<Group>('Group');
   const deviceModel = model.otherModel<Device>('Device');
+  const workerModel = model.otherModel<Worker>('Worker');
   model.addStatics({
     signUpWorker: async (userInput: User, roleName: UserRole) => {
       // const {User, Group} = model.allModels();
@@ -29,6 +36,56 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       });
       return ops[0];
     },
+    signUpWorkerFromWebsite: async (userInput: UserSignUpInput, roleName: UserRole) => {
+      const group = await groupModel.findOne({name: `${roleName}s`}, {projection: {_id: 1}});
+      if (!group) {
+        throw createError(404);
+      }
+      // Transaction
+      let result;
+      const session = model.startSession();
+      session.startTransaction();
+      try {
+        const {_id: groupId} = group;
+        const {result: userResult, insertedId: insertedUserId} = await userModel.insertOne(
+          {
+            ...userInput.user,
+            role: roleName,
+            groups: [groupId!],
+            isVerified: false
+          },
+          {session}
+        );
+        const {result: workerResult, insertedId: insertedWorkerId} = await workerModel.insertOne(
+          {
+            ...userInput.worker,
+            user: insertedUserId,
+            hasAcceptedTerms: true,
+            hasAcceptedPrivacy: true,
+            hasAcceptedTermsAt: new Date(),
+            hasAcceptedPrivacyAt: new Date()
+          },
+          {session}
+        );
+        const {result: userUpdateResult} = await userModel.updateById(
+          insertedUserId,
+          {
+            $set: {worker: insertedWorkerId}
+          },
+          {session}
+        );
+
+        await session.commitTransaction();
+        session.endSession();
+        result = userUpdateResult;
+      } catch (err) {
+        await session.abortTransaction();
+        session.endSession();
+        throw err;
+      }
+
+      return result;
+    },
     confirmSignUpWorker: async (username: string, verificationCode: string) => {
       log.info(
         `User with username="${username}" is trying to confirm signUp with verificationCode="${verificationCode}"`
@@ -41,7 +98,7 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       const {value: user} = await userModel.findOneAndUpdate(
         {username},
         {$inc: {verificationAttempts: 1}, $set: {verificationAttemptDate: new Date()}},
-        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
+        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1, worker: 1}}
       );
       if (!user) {
         throw createError(404);
