@@ -47,7 +47,11 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
       session.startTransaction();
       try {
         const {_id: groupId} = group;
-        const {result: userResult, insertedId: insertedUserId} = await userModel.insertOne(
+        const {
+          result: userResult,
+          insertedId: insertedUserId,
+          ops
+        } = await userModel.insertOne(
           {
             ...userInput.user,
             role: roleName,
@@ -78,6 +82,15 @@ export const workerSignUpBehavior = (model: Model<User>): void => {
         await session.commitTransaction();
         session.endSession();
         result = userUpdateResult;
+        // send email verification
+        const newUser = ops[0];
+        log.info(`User with username="${newUser.username}" is trying to send email verification`);
+        const token = jwt.sign({userId: newUser._id}, JOONCA_JWT_SECRET, {expiresIn: '1d'});
+        await notificationsQueue.add(
+          'notifyWorkerUserAboutEmailVerificationLink',
+          {email: newUser.email, token, userSid: newUser._sid},
+          {lifo: true} // or {priority: 1}
+        );
       } catch (err) {
         await session.abortTransaction();
         session.endSession();
