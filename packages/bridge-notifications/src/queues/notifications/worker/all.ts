@@ -4,14 +4,7 @@ import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
 import assert from 'assert';
 import {Job} from 'bull';
 import dayjs from 'dayjs';
-import {
-  getApplication,
-  getEnrollment,
-  getMission,
-  getTimesheet,
-  getUser,
-  getUserDevices
-} from 'src/api/joonca';
+import {getApplication, getEnrollment, getMission, getTimesheet, getUser, getUserDevices} from 'src/api/joonca';
 import {APP_URL_PREFIX, JOONCA_AUTH_ENDPOINT} from 'src/config/env';
 import templates from 'src/templates';
 
@@ -1113,9 +1106,37 @@ export const notifyWorkerUserAboutEmailVerificationLink = async (job: Job) => {
   const verificationLink = `${JOONCA_AUTH_ENDPOINT}/workers/verify-email?token=${token}`;
   const templateOutput = templates.worker.emailVerification({...user, verificationLink});
   const html = await mjml(templateOutput).html;
-  const subject = '📧 Vérification de ton adresse email';
-  const text = `Clique sur le lien suivant pour vérifier ton adresse email: ${verificationLink}`;
+  const subject = '📧 Vérification de votre adresse email';
+  const text = `Veuillez cliquer sur le lien suivant pour vérifier votre adresse email: ${verificationLink}`;
   log.info(`Sending an email verification link to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+  return res;
+};
+
+export const notifyWorkerUserAboutAccountDeletionLink = async (job: Job) => {
+  const {data} = job;
+  const {userSid, email, token} = data;
+
+  assert(userSid, 'Missing `userSid` in job data');
+  assert(email, 'Missing `email` in job data');
+  assert(token, 'Missing `token` in job data');
+
+  const user = await getUser(userSid, {
+    projection: {_sid: 1, firstName: 1, lastName: 1}
+  });
+  const {firstName, lastName} = user;
+  const verificationLink = `${JOONCA_AUTH_ENDPOINT}/users/delete-account?token=${token}`;
+  const templateOutput = templates.user.accountDeletion({...user, verificationLink});
+  const html = await mjml(templateOutput).html;
+  const subject = '📧 Suppression de votre compte Joonca';
+  const text = `Veuillez cliquer sur le lien suivant pour confirmer la suppression de votre compte Joonca: ${verificationLink}`;
+  log.info(`Sending an account deletion link to email=${chalkString(email)}`);
   const res = await sendEmail({
     from: {name: 'Joonca', email: 'hey@joonca.com'},
     to: [{name: `${firstName} ${lastName}`, email}],

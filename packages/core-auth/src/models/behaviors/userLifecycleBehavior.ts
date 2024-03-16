@@ -2,10 +2,11 @@ import {CascadeDeleteOperation, User, ObjectId} from '@joonca/typings';
 import {Model, WithId} from '@mongozest/core';
 import log from 'src/utils/logger';
 import createError from 'http-errors';
-import {IS_PROD} from 'src/config/env';
+import {IS_PROD, JOONCA_JWT_SECRET} from 'src/config/env';
 import {isTestMobilePhone} from '../user';
 import {notificationsQueue} from '@joonca/bridge-notifications';
 import getRandomInt from 'src/utils/getRandomInt';
+import jwt from 'jsonwebtoken';
 
 export const userLifecycleBehavior = (model: Model<User>): void => {
   const userModel = model;
@@ -100,6 +101,37 @@ export const userLifecycleBehavior = (model: Model<User>): void => {
       );
       log.debug(`Update result = ${update.result}`);
       const {ok, n, nModified} = update.result;
+      return {ok, n, nModified};
+    },
+    deleteUserByEmail: async (email: string) => {
+      log.info(`User with email="${email}" is asking to delete his account.`);
+      const foundUser = await userModel.findOne({email}, {projection: {email: 1, _sid: 1, phoneNumber: 1}});
+      if (!foundUser || foundUser?.phoneNumber?.startsWith('9999')) {
+        throw createError(404, 'Account already deleted');
+      }
+      // send email with deletion link
+      const token = jwt.sign({userId: foundUser._id}, JOONCA_JWT_SECRET, {expiresIn: '1d'});
+      await notificationsQueue.add(
+        'notifyWorkerUserAboutAccountDeletionLink',
+        {email: foundUser.email, token, userSid: foundUser._sid},
+        {lifo: true} // or {priority: 1}
+      );
+      return token;
+    },
+    confirmDeleteUserByEmail: async (token: string) => {
+      const decoded = jwt.verify(token, JOONCA_JWT_SECRET);
+      const user = await userModel.findById((decoded as jwt.JwtPayload).userId);
+      if (!user) {
+        throw createError(400, 'Account already deleted');
+      }
+      log.info(`User with username="${user.username}" is trying to delete its account with token="${token}"`);
+      const update = await userModel.updateById((decoded as jwt.JwtPayload).userId, {
+        $set: {username: `9999${user.username}`, phoneNumber: `9999${user.phoneNumber}`}
+      });
+      const {ok, n, nModified} = update.result;
+      if (ok && nModified) {
+        log.info(`User with username="${user.username}" successfully deleted its account`);
+      }
       return {ok, n, nModified};
     }
   });
