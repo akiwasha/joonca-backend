@@ -21,7 +21,8 @@ import {
   PUBLIC_MISSIONS_THROTTLE,
   WORKER_MISSIONS_FILTER,
   WORKER_MISSIONS_POPULATION,
-  WORKER_MISSIONS_PROJECTION
+  WORKER_MISSIONS_PROJECTION,
+  WORKER_POSITIONS_PROJECTION
 } from 'src/config/api';
 import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins, missionLocationPlugin} from './plugins';
 import {parseQueryParams} from '@joonca/utils-server';
@@ -80,7 +81,17 @@ router.get(
     const Application = db.model('Application');
     // Filter out mission with applications
     const missionIds = await Application.distinct('mission', {user: req.user!._id});
-    const filters = [...WORKER_MISSIONS_FILTER(req.user.worker), {_id: {$nin: missionIds}}];
+    const {textSearch = ''} = query?.filter || {};
+    if (textSearch) {
+      const Position = db.model('Position');
+      const positions = await Position.find(
+        {isDraft: false, name: {$regex: textSearch, $options: 'i'}},
+        {projection: WORKER_POSITIONS_PROJECTION}
+      );
+      query.filter.position = {$in: map(positions, '_id')};
+      delete query.filter.textSearch;
+    }
+    const filters = [...WORKER_MISSIONS_FILTER({...req?.user?.worker, ...query.filter}), {_id: {$nin: missionIds}}];
 
     const missions = await Mission.find(
       {$and: filters},

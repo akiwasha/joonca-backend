@@ -58,12 +58,24 @@ export const PUBLIC_POSITIONS_THROTTLE = 30 * 1e3;
 // # Worker
 
 // ## Filters
-export const WORKER_MISSIONS_FILTER = ({blacklistedOrganizations = [], whitelistedOrganizations = []}) => {
+export const WORKER_MISSIONS_FILTER = ({
+  blacklistedOrganizations = [],
+  whitelistedOrganizations = [],
+  ...otherFilters
+}) => {
   const deadline = IS_DEV ? new Date('2021-12-01T00:00:00Z') : new Date();
   const defaultFilter = {isPublished: true, enrollmentDeadline: {$gte: deadline}};
+  const {position} = otherFilters;
   const filters = [
-    {isPublished: true, enrollmentDeadline: {$gte: deadline}, organization: {$nin: blacklistedOrganizations}},
-    {$or: [{visibility: 'public'}, {visibility: 'protected', organization: {$in: whitelistedOrganizations}}]}
+    {
+      isPublished: true,
+      enrollmentDeadline: {$gte: deadline},
+      organization: {$nin: blacklistedOrganizations},
+      ...(position && {position})
+    },
+    {
+      $or: [{visibility: 'public'}, {visibility: 'protected', organization: {$in: whitelistedOrganizations}}]
+    }
   ];
   return filters;
 };
@@ -138,7 +150,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   visibility: 1,
   isPerformedForCustomer: 1,
   customer: 1,
-  displayCustomer: 1
+  displayCustomer: 1,
+  weekDays: 1
 };
 
 export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};
