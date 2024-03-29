@@ -1,4 +1,4 @@
-import type {Mission} from '@joonca/typings';
+import type {Application, Enrollment, Mission, Timesheet} from '@joonca/typings';
 import {
   populateUserClient,
   populateUserWorker,
@@ -448,6 +448,104 @@ router.post(
     const {_sid: missionSid} = req.params;
     const result = await Mission.duplicate(missionSid, req.user, {organization: req.user!.client.organization});
     res.json(result);
+  })
+);
+
+router.get(
+  '/client/dashboard',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {_sid: missionSid} = req.params;
+    const missionModel = db.model('Mission');
+    const applicationModel = db.model('Application');
+    const enrollmentModel = db.model('Enrollment');
+    const timesheetModel = db.model('Timesheet');
+    //Missions stats
+    const scheduledMissions: Mission[] = await missionModel.find(
+      {organization: req.user!.client.organization, status: 'scheduled'},
+      {projection: {status: 1, _sid: 1, startsAt: 1}}
+    );
+    const missionsResult = {
+      missions: {
+        count: scheduledMissions.length,
+        scheduled: scheduledMissions.filter((mission) => mission.status === 'scheduled').map((mission) => mission._sid),
+        started: scheduledMissions
+          .filter((mission) => mission.status === 'scheduled' && mission.startsAt < new Date())
+          .map((mission) => mission._sid)
+      }
+    };
+    // Applications stats
+    const pendingApplications: Application[] = await applicationModel.find(
+      {organization: req.user!.client.organization, status: 'applying'},
+      {projection: {_sid: 1}}
+    );
+    const applicationsResult = {
+      applications: {
+        count: pendingApplications.length,
+        pending: pendingApplications.map((application) => application._sid)
+      }
+    };
+
+    //Enrollments stats
+    const confirmedEnrollments: Enrollment[] = await enrollmentModel.aggregate([
+      {
+        $match: {
+          organization: req.user!.client.organization,
+          status: 'confirmed'
+        }
+      },
+      {
+        $lookup: {
+          from: 'missions',
+          localField: 'mission',
+          foreignField: '_id',
+          as: 'mission'
+        }
+      },
+      {
+        $unwind: '$mission'
+      },
+      {
+        $project: {
+          _id: 0,
+          _sid: 1,
+          startsAt: '$mission.startsAt',
+          status: 1
+        }
+      }
+    ]);
+
+    const enrollmentsResult = {
+      enrollments: {
+        count: confirmedEnrollments.length,
+        confirmed: confirmedEnrollments
+          .filter((enrollment) => enrollment.status === 'confirmed')
+          .map((enrollment) => enrollment._sid)
+      }
+    };
+    // Timesheets stats
+    const timesheets: Timesheet[] = await timesheetModel.find(
+      {organization: req.user!.client.organization, status: {$in: ['draft', 'submitted']}},
+      {projection: {status: 1, _sid: 1, startsAt: 1}}
+    );
+
+    const timesheetsWaitingForEntry = confirmedEnrollments
+      .filter((enrollment) => enrollment.status === 'confirmed' && enrollment.startsAt < Date.now())
+      .map((enrollment) => enrollment._sid);
+
+    const timesheetsResult = {
+      timesheets: {
+        count: timesheets.length,
+        waitingForEntry: timesheetsWaitingForEntry,
+        draft: timesheets.filter((timesheet) => timesheet.status === 'draft').map((timesheet) => timesheet._sid),
+        submitted: timesheets.filter((timesheet) => timesheet.status === 'submitted').map((timesheet) => timesheet._sid)
+      }
+    };
+    const results = {...missionsResult, ...applicationsResult, ...enrollmentsResult, ...timesheetsResult};
+
+    res.json(results);
   })
 );
 
