@@ -6,9 +6,11 @@ import {
   ApplicationStatus,
   ApplicationStatusHistoryItem,
   ApplicationStatusPluginProps,
-  ApplicationWorkerStatus
+  ApplicationWorkerStatus,
+  Client,
+  Organization
 } from '@joonca/typings';
-import {JsonSchema, JsonSchemaProperties, Model, WriteableUpdateQuery} from '@mongozest/core';
+import {JsonSchema, JsonSchemaProperties, Model, ObjectId, WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
 import logger, {chalkString} from 'src/utils/logger';
 
@@ -126,7 +128,7 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
     }
   });
 
-  const setUpdateStatus = (update: WriteableUpdateQuery<Application>) => {
+  const setUpdateStatus = (update: WriteableUpdateQuery<Application>, organization?: Organization | null) => {
     // clientStatus
     if (!update.$set?.status && update.$set?.clientStatus) {
       const {clientStatus, updatedBy} = update.$set;
@@ -138,8 +140,9 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
         }
         update.$push.statusHistory = {status: clientStatus, role: 'client', date, user: updatedBy!};
       }
+      const clientApplicationDeadlineWindow = organization?.applicationDeadlineWindow ?? CLIENT_DEFAULT_DEADLINE_WINDOW;
       update.$set.clientStatusDate = date;
-      update.$set.clientStatusDeadline = new Date(date.getTime() + CLIENT_DEFAULT_DEADLINE_WINDOW);
+      update.$set.clientStatusDeadline = new Date(date.getTime() + clientApplicationDeadlineWindow);
       update.$set.status = clientStatus;
       update.$set.statusDate = date;
       update.$set.statusRole = 'client';
@@ -165,12 +168,15 @@ export const applicationStatusPlugin = (model: Model<Application>): void => {
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
     if (update.$set?.clientStatus) {
-      const doc = await model.findOne(_filter, {projection: {clientStatus: 1}});
+      const doc = await model.findOne(_filter, {projection: {clientStatus: 1, organization: 1}});
       if (doc?.status === update.$set.clientStatus) {
         logger.warn(`Ignoring identical application clientStatus update=${chalkString(doc?.clientStatus)}`);
         return;
       }
-      setUpdateStatus(update);
+      const organization = await model
+        .otherModel<Organization>('Organization')
+        .findById(doc?.organization as ObjectId, {projection: {applicationDeadlineWindow: 1}});
+      setUpdateStatus(update, organization);
     }
     if (update.$set?.workerStatus) {
       const doc = await model.findOne(_filter, {projection: {workerStatus: 1}});
