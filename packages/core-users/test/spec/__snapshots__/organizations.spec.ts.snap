@@ -12,6 +12,7 @@ exports[`/organizations POST /organizations should return 200 when both \`user\`
   "updatedBy",
   "createdAt",
   "updatedAt",
+  "applicationDeadlineWindow",
   "_id",
 ]
 `;
