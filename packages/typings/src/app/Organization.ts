@@ -27,4 +27,5 @@ export type Organization = Document & {
   supportPhoneNumber: string;
   legal: OrganizationLegal;
   address: OrganizationAddress;
+  applicationDeadlineWindow: number;
 };

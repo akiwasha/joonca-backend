@@ -9,6 +9,10 @@ const {isEmail, isMobilePhone} = validator;
 
 const isValidMobilePhone = (value: string): boolean => isMobilePhone(value, 'fr-FR');
 
+const DEFAULT_APPLICATION_DEADLINE_WINDOW = 2 * 864e5; // equal 2 days
+const ONE_HOUR_IN_MILLISECONDS = 60 * 60 * 1000;
+const MINIMUM_APPLICATION_DEADLINE_WINDOW = ONE_HOUR_IN_MILLISECONDS;
+
 const schema: Schema<Organization> = {
   name: {bsonType: 'string', required: true},
   description: {bsonType: 'string', required: false},
@@ -32,7 +36,13 @@ const schema: Schema<Organization> = {
     validate: [isValidMobilePhone, 'invalid phone number']
   },
   legal: legalEntitySchema, // @TODO rename
-  address: addressSchema
+  address: addressSchema,
+  applicationDeadlineWindow: {
+    bsonType: 'int',
+    required: false,
+    default: DEFAULT_APPLICATION_DEADLINE_WINDOW,
+    minimum: MINIMUM_APPLICATION_DEADLINE_WINDOW
+  }
 };
 
 const plugins = [...defaultPlugins];

@@ -25,7 +25,8 @@ const ORGANIZATION_SET_FIELDS = [
   'legal.sector',
   'address',
   'contactEmail',
-  'invoiceEmail'
+  'invoiceEmail',
+  'applicationDeadlineWindow'
 ];
 const ORGANIZATION_UNSET_FIELDS = ['avatar'];
 
