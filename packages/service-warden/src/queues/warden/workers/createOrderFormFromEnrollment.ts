@@ -1,10 +1,12 @@
+import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
+import {ForeignRef, OrderForm} from '@joonca/typings';
 import assert from 'assert';
 import Big from 'big.js';
 import {Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
-import {createOrderForm, getEnrollment, fetchOrderForms, updateEnrollment} from 'src/api/joonca';
+import {createOrderForm, getEnrollment, updateEnrollment, getCustomer} from 'src/api/joonca';
 import {generateDocumentNumber, getStartOfDay} from 'src/utils';
 
 export const createOrderFormFromEnrollment = async (job: Job) => {
@@ -121,6 +123,11 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
       ? `le ${startsAtDate} de ${startHour} à ${endHour} (durée: ${mission.hourCount} h)`
       : `du ${startsAtDate} à ${startHour} au ${endsAtDate} à ${endHour} (durée: ${mission.hourCount} h)`;
   const description = `Mission se déroulant ${formattedPeriod} comme ${position.name}`;
+  let customer;
+  if (mission.isPerformedForCustomer && mission.customer && mission.displayCustomer.onInvoice) {
+    const customerData = await getCustomer(mission.customer);
+    customer = {name: customerData?.name};
+  }
 
   const orderFormData = {
     mission: pick(
@@ -143,6 +150,10 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
       formattedDate: dayjs(date).locale('fr').format('D MMMM YYYY') // LL
     }
   };
+  const invoiceExtraLines = mission.invoiceExtraLines ?? [];
+  const extraLinesTotalAmount = calculateExpenseTotals(invoiceExtraLines, 'totalAmount');
+  const extraLinesTaxAmount = calculateExpenseTotals(invoiceExtraLines, 'taxAmount');
+  const extraLinesTotalAmountIncludingTaxes = calculateExpenseTotals(invoiceExtraLines, 'totalAmountIncludingTaxes');
 
   assert(!mission.isClosed, 'Mission should not be closed');
   assert(!enrollment.isClosed, 'Enrollment should not be closed');
@@ -158,8 +169,8 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
     position: position._id,
     user: user._id,
     worker: worker._id,
-    amount: totalAmount,
-    amountExcludingTaxes: totalAmount,
+    amount: totalAmount.plus(extraLinesTotalAmount),
+    amountExcludingTaxes: totalAmount.plus(extraLinesTotalAmount),
     data: orderFormData,
     date,
     description,
@@ -169,15 +180,17 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
     periodEndsAt: endsAt,
     status: 'submitted',
     taxPercent,
-    taxAmount,
-    totalAmountIncludingTaxes,
-    vatCollector: worker?.legalEntity?.vatCollector ?? false
+    taxAmount: taxAmount + extraLinesTaxAmount,
+    totalAmountIncludingTaxes: totalAmountIncludingTaxes + extraLinesTotalAmountIncludingTaxes,
+    vatCollector: worker?.legalEntity?.vatCollector ?? false,
+    ...(invoiceExtraLines.length > 0 && {invoiceExtraLines}),
+    ...(customer && {customer})
   };
 
   const {_sid, _id: orderFormId} = await createOrderForm(orderFormInput);
 
   //update the enrollment with orderForm ref
-  await updateEnrollment(enrollmentSid, {orderForm: orderFormId});
+  await updateEnrollment(enrollmentSid, {orderForm: orderFormId as ForeignRef<OrderForm> | undefined});
 
   return {ok: 1, n: 1, value: {_sid}};
 };

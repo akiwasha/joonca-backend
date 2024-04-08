@@ -1,6 +1,7 @@
 import type {OrderForm, OrderFormItem} from '@joonca/typings';
 import {JsonSchema, Schema, Model} from '@mongozest/core';
 import {defaultPlugins, orderFormLifecycleBehavior, orderFormStatusPlugin} from './plugins';
+import { invoiceExtraLineSchema } from './invoice';
 
 export const orderFormItemSchema: JsonSchema<OrderFormItem> = {
   bsonType: 'object',
@@ -28,6 +29,23 @@ const schema: Schema<OrderForm> = {
   timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: false},
   amount: {bsonType: 'decimal', required: true},
   amountExcludingTaxes: {bsonType: 'decimal', required: true},
+  customer: {
+    bsonType: 'object',
+    additionalProperties: false,
+    required: false,
+    properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
+  },
+  items: {
+    bsonType: 'array',
+    required: true,
+    minItems: 1,
+    items: orderFormItemSchema
+  },
+  invoiceExtraLines: {
+    bsonType: 'array',
+    required: false,
+    items: invoiceExtraLineSchema
+  },
   data: {
     bsonType: 'object',
     additionalProperties: false,
@@ -43,12 +61,6 @@ const schema: Schema<OrderForm> = {
   date: {bsonType: 'date', required: true},
   description: {bsonType: 'string', required: false},
   file: {bsonType: 'string', file: true},
-  items: {
-    bsonType: 'array',
-    required: true,
-    minItems: 1,
-    items: orderFormItemSchema
-  },
   number: {bsonType: 'string', required: true},
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},

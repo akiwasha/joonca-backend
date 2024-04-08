@@ -75,7 +75,7 @@
     <mj-section>
       <mj-column width="100%">
         <mj-text align="left" line-height="100%" font-size="18px" font-weight="bold" color="#2f54eb">Description</mj-text>
-        <mj-text align="left" line-height="100%" font-size="14px" font-weight="400" color="#333">
+        <mj-text align="left" line-height="100%" font-size="14px" font-weight="300" color="#333">
           ${invoice.description}
         </mj-text>
          <mj-raw>
@@ -86,11 +86,39 @@
         </mj-text>
         <mj-raw>
           <% }; %>
+        </mj-raw>
+        <mj-raw>
+          <% if (mission.internalTitle) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="100%" font-size="14px" font-weight="300" color="#333">
+          ${mission.internalTitle}
+        </mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
         <mj-raw>
           <% if (mission.internalReference) { %>
         </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Référence: ${mission.internalReference}
+        </mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
+        <mj-raw>
+          <% if (mission.isRemote) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Mission en télétravail / sans lieu prédéfini
+        </mj-text>
+        <mj-raw>
+          <% } else { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Contact mission: ${mission.supportEmail} ${mission.supportPhoneNumber}
+        </mj-text>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Lieu: ${mission.place.address}
         </mj-text>
         <mj-raw>
           <% }; %>

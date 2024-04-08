@@ -59,6 +59,15 @@
           ${orderForm.description}
         </mj-text>
         <mj-raw>
+          <% if (orderForm.customer) { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Client: ${orderForm.customer.name}
+        </mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
+        <mj-raw>
           <% if (mission.internalTitle) { %>
         </mj-raw>
         <mj-text align="left" line-height="100%" font-size="14px" font-weight="300" color="#333">
@@ -117,6 +126,17 @@
             <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.taxPercent.toFixed(2) %>%</td>
             <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- item.taxAmount.toFixed(2) %></td>
             <td style="padding: 0 0 0 5px; text-align: right; font-weight: 400"><%- item.totalAmountIncludingTaxes.toFixed(2) %></td>
+          </tr>
+          <% }); %>
+          <% _.forEach(orderForm.invoiceExtraLines, function(extraLine) { %>
+          <tr style="line-height: 50px; border-bottom: 2px solid #ecedee; color: #444">
+            <td style="padding: 0 5px 0 0; font-weight: 400"><%- extraLine.label %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- extraLine.quantity.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- extraLine.price.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- extraLine.totalAmount.toFixed(2) %></td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- extraLine.taxPercent.toFixed(2) %>%</td>
+            <td style="padding: 0 5px; text-align: right; font-weight: 400"><%- extraLine.taxAmount.toFixed(2) %></td>
+            <td style="padding: 0 0 0 5px; text-align: right; font-weight: 400"><%- extraLine.totalAmountIncludingTaxes.toFixed(2) %></td>
           </tr>
           <% }); %>
         </mj-table>
