@@ -30,6 +30,7 @@ exports[`/orderForms POST /orderForms should return 200 when payload is valid 1`
   "updatedBy",
   "createdAt",
   "updatedAt",
+  "invoiceExtraLines",
   "status",
   "statusDate",
   "statusRole",
