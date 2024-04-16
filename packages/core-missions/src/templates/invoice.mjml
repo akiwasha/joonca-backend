@@ -20,7 +20,13 @@
       <mj-column width="50%" padding="10px 0">
         <mj-text align="left" font-weight="bold" line-height="0">${user.firstName} ${user.lastName}</mj-text>
         <mj-text align="left" line-height="0">${worker.legalEntity.form}</mj-text>
+        <mj-raw>
+          <% if (worker.legalEntity.number) { %>
+        </mj-raw>
         <mj-text align="left" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
+          <mj-raw>
+          <% }; %>
+        </mj-raw>
         <mj-text align="left" line-height="0">${worker.homePlace.name}</mj-text>
         <mj-raw>
           <% if (worker.legalEntity.vatNumber) { %>
@@ -63,11 +69,22 @@
       <mj-column width="50%">
         <mj-text font-weight="bold" line-height="0">Destinataire</mj-text>
         <mj-divider border-width="1px" align="left" />
+        <mj-raw>
+          <% if (organization.legal.name) { %>
+        </mj-raw>
         <mj-text font-weight="bold" line-height="0">${organization.legal.name.toUpperCase()}</mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
         <mj-text line-height="0">${organization.address.firstLine}</mj-text>
-        <mj-text line-height="0">${organization.address.postalCode}, ${organization.address.locality}</mj-text>
-
+        <mj-text line-height="0">${organization.address.postalCode} ${organization.address.locality}</mj-text>
+        <mj-raw>
+          <% if (organization.legal.number) { %>
+        </mj-raw>
         <mj-text line-height="0" color="#666">SIREN ${organization.legal.number.slice(0, 9)}</mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
       </mj-column>
       <mj-column width="50%"></mj-column>
     </mj-section>
