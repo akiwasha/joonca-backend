@@ -34,7 +34,6 @@ exports[`/enrollments POST /invoices should return 200 when payload is valid 1`]
   "status",
   "statusDate",
   "statusRole",
-  "statusBy",
   "statusHistory",
   "isDraft",
   "isClosed",
