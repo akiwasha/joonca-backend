@@ -1,5 +1,5 @@
 import {wardenQueue} from '@joonca/service-warden';
-import type {Invoice, User} from '@joonca/typings';
+import type {Client, Invoice, Organization, User} from '@joonca/typings';
 import {Model} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
@@ -8,7 +8,10 @@ import log, {chalkString} from 'src/utils/logger';
 export const invoiceLifecycleBehavior = (model: Model<Invoice>): void => {
   const Invoice = model;
   model.post('insert', async (_operation, document) => {
-    const {_sid: invoiceSid} = document;
+    const {_sid: invoiceSid, isManuallyEdited} = document;
+    if (isManuallyEdited) {
+      return;
+    }
     await wardenQueue.add('generateInvoicePdf', {invoiceSid});
   });
 
@@ -30,6 +33,53 @@ export const invoiceLifecycleBehavior = (model: Model<Invoice>): void => {
       // @TODO
       // d({invoice});
       return '<html><body><div>Hello World</div></body></html>';
+    },
+    create: async (user: User) => {
+      assert(user && user._id && user.client, 'Missing required `user._id`');
+      const {_id: userId, client} = user;
+      const {organization: organizationId} = client as Client;
+      const Organization = model.otherModel<Organization>('Organization');
+      log.info(
+        `User with id=${chalkString(userId)} (user.username=${chalkString(
+          user.username
+        )}) is creating invoice with editor`
+      );
+      const organization = await Organization.findOne({_id: organizationId});
+      const defaultInvoiceData = {
+        mission: {
+          internalReference: '',
+          _sid: '',
+          internalTitle: '',
+          hourCount: 0,
+          startsAt: '',
+          endsAt: '',
+          isRemote: false,
+          place: {address: ''},
+          supportPhoneNumber: '',
+          supportEmail: ''
+        },
+        organization,
+        // organization: {
+        //   name: '',
+        //   contactEmail: '',
+        //   legal: {name: '', number: ''},
+        //   address: {firstLine: '', secondLine: '', postalCode: '', locality: '', country: ''}
+        // },
+        user: {firstName: '', lastName: ''},
+        worker: {_sid: '', bankAccount: {iban: ''}, homePlace: '', legalEntity: {isVerified: false}},
+        orderForm: {number: ''},
+        locals: {formattedDate: ''}
+      };
+      const invoice = await Invoice.insertOne({
+        organization: organizationId!,
+        user: userId,
+        isManuallyEdited: true,
+        amountExcludingTaxes: 0,
+        taxAmount: 0,
+        totalAmountIncludingTaxes: 0,
+        data: defaultInvoiceData
+      });
+      return invoice;
     }
   });
 };

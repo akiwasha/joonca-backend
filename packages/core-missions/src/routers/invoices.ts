@@ -79,7 +79,34 @@ router.get(
   })
 );
 
+router.get('/drop-index', async (req, res) => {
+  const {mongo: db} = req.app.locals;
+  const Invoice = db.model('Invoice');
+  try {
+    await Invoice.collection.dropIndex('mission_worker');
+    res.send('Index dropped.');
+  } catch (error) {
+    console.error('Error dropping index:', error);
+    res.status(500).send('Error dropping index.');
+  }
+});
+
 // Client resource
+router.delete(
+  '/client/invoices/:_sid',
+  compose([requireClientUser, populateUserClient({})]),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const {organization: organizationId} = req.user!.client;
+    const result = await Invoice.deleteOne({_sid: invoiceSid, organization: organizationId});
+    if (!result) {
+      throw createError(404);
+    }
+    res.json(result);
+  })
+);
 
 createResource('Invoice', {
   router,
@@ -130,6 +157,19 @@ router.get(
       `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`
     );
     stream.pipe(res);
+  })
+);
+
+router.post(
+  '/client/invoices/editor',
+  compose([requireClientUser, populateUserClient({})]),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {ops} = await Invoice.create(req.user);
+    // const invoice = await Invoice.insertOne({organization: organizationId, user: req.user!._id, isManuallyEdited: true});
+    // res.json({organizationId, user: req.user});
+    res.json(ops[0]);
   })
 );
 

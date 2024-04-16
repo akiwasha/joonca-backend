@@ -41,7 +41,7 @@ const schemaProps: JsonSchemaProperties<InvoiceStatusPluginProps> = {
   status: {bsonType: 'string', required: true, enum: INVOICE_STATUS_ENUM, default: INVOICE_DEFAULT_STATUS},
   statusDate: {bsonType: 'date', required: true, default: () => new Date()},
   statusRole: {bsonType: 'string', required: true, enum: ['worker', 'client', 'admin'], default: 'client'}, // usually created by a client
-  statusBy: {bsonType: 'objectId', ref: 'User', required: true, default: '${user}'},
+  statusBy: {bsonType: 'objectId', ref: 'User', required: false},
   statusHistory: {bsonType: 'array', required: true, items: invoiceStatusHistoryItemSchema, default: []},
   // createdByRole: {bsonType: 'string', required: true, enum: ['worker', 'client'], default: 'client'}, // usually created by a client
   // Pseudo-Virtuals

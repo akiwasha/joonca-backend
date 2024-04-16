@@ -33,24 +33,24 @@ export const invoiceExtraLineSchema: JsonSchema<Expense> = {
 };
 
 const schema: Schema<Invoice> = {
-  enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: true},
-  orderForm: {bsonType: 'objectId', ref: 'OrderForm', required: true},
-  mission: {bsonType: 'objectId', ref: 'Mission', required: true},
+  enrollment: {bsonType: 'objectId', ref: 'Enrollment', required: false},
+  orderForm: {bsonType: 'objectId', ref: 'OrderForm', required: false},
+  mission: {bsonType: 'objectId', ref: 'Mission', required: false},
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
-  position: {bsonType: 'objectId', ref: 'Position', required: true},
-  user: {bsonType: 'objectId', ref: 'User', required: true},
-  worker: {bsonType: 'objectId', ref: 'Worker', required: true},
-  timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: true},
+  position: {bsonType: 'objectId', ref: 'Position', required: false},
+  user: {bsonType: 'objectId', ref: 'User', required: false},
+  worker: {bsonType: 'objectId', ref: 'Worker', required: false},
+  timesheet: {bsonType: 'objectId', ref: 'Timesheet', required: false},
 
-  number: {bsonType: 'string', required: true},
+  number: {bsonType: 'string', required: false},
   customNumber: {bsonType: 'string', required: false},
-  date: {bsonType: 'date', required: true},
-  amount: {bsonType: 'decimal', required: true},
-  amountExcludingTaxes: {bsonType: 'decimal', required: true},
-  taxPercent: {bsonType: 'decimal', required: true},
-  taxAmount: {bsonType: 'decimal', required: true},
-  totalAmountIncludingTaxes: {bsonType: 'decimal', required: true},
-  vatCollector: {bsonType: 'bool', required: true},
+  date: {bsonType: 'date', required: false},
+  amount: {bsonType: 'decimal', required: false},
+  amountExcludingTaxes: {bsonType: 'decimal', required: false},
+  taxPercent: {bsonType: 'decimal', required: false},
+  taxAmount: {bsonType: 'decimal', required: false},
+  totalAmountIncludingTaxes: {bsonType: 'decimal', required: false},
+  vatCollector: {bsonType: 'bool', required: false},
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},
   description: {bsonType: 'string', required: false},
@@ -60,11 +60,10 @@ const schema: Schema<Invoice> = {
     required: false,
     properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
   },
-
+  isManuallyEdited: {bsonType: 'bool', required: false},
   items: {
     bsonType: 'array',
-    required: true,
-    minItems: 1,
+    required: false,
     items: invoiceItemSchema
   },
   invoiceExtraLines: {
@@ -97,7 +96,6 @@ export default class InvoiceModel extends Model {
   static schema = schema;
   static plugins = [...defaultPlugins, invoiceStatusPlugin, invoiceLifecycleBehavior];
   static indexes = [
-    [{mission: 1, worker: 1}, {unique: true}],
     [{provider: 1, providerId: 1}, {unique: true}]
   ];
 }
