@@ -8,6 +8,7 @@ export * from './expenseItemPlugin';
 export * from './expenseReportLifecycleBehavior';
 export * from './expenseReportStatusPlugin';
 export * from './invoiceLifecycleBehavior';
+export * from './invoiceNumberPlugin';
 export * from './invoiceStatusPlugin';
 export * from './missionApplicationBehavior';
 export * from './missionCustomerPlugin';
