@@ -15,6 +15,20 @@ export const invoiceLifecycleBehavior = (model: Model<Invoice>): void => {
     await wardenQueue.add('generateInvoicePdf', {invoiceSid});
   });
 
+  model.post('updateOne', async (_operation, _filter, update) => {
+    if (update.$set && update.$set.status) {
+      if (update.$set.status !== 'submitted') {
+        return;
+      }
+      const doc = await model.findOne(_filter, {projection: {status: 1, isManuallyEdited: 1, _sid: 1}});
+      if (!doc || doc.status !== 'submitted' || !doc.isManuallyEdited) {
+        return;
+      }
+      const invoiceSid = doc._sid;
+      await wardenQueue.add('generateInvoicePdf', {invoiceSid});
+    }
+  });
+
   model.addStatics({
     toHtml: async (invoiceSid: string, user: User) => {
       assert(invoiceSid, 'Missing required `invoiceSid`');
