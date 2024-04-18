@@ -1,4 +1,4 @@
-import type {Application, Enrollment, Mission, Timesheet} from '@joonca/typings';
+import type {Application, Enrollment, ExpenseReport, Mission, Timesheet} from '@joonca/typings';
 import {
   populateUserClient,
   populateUserWorker,
@@ -462,6 +462,7 @@ router.get(
     const applicationModel = db.model('Application');
     const enrollmentModel = db.model('Enrollment');
     const timesheetModel = db.model('Timesheet');
+    const expenseReportModel = db.model('ExpenseReport');
     //Missions stats
     const scheduledMissions: Mission[] = await missionModel.find(
       {organization: req.user!.client.organization, status: 'scheduled'},
@@ -543,7 +544,28 @@ router.get(
         submitted: timesheets.filter((timesheet) => timesheet.status === 'submitted').map((timesheet) => timesheet._sid)
       }
     };
-    const results = {...missionsResult, ...applicationsResult, ...enrollmentsResult, ...timesheetsResult};
+    //Expense reports stats
+    const expenseReports: ExpenseReport[] = await expenseReportModel.find(
+      {organization: req.user!.client.organization, isApproved: false},
+      {projection: {status: 1, _sid: 1}}
+    );
+
+    const expenseReportsResult = {
+      expenseReports: {
+        count: expenseReports.length,
+        pending: expenseReports
+          .filter((expenseReport) => expenseReport.status === 'approvedByWorker')
+          .map((expenseReport) => expenseReport._sid)
+      }
+    };
+
+    const results = {
+      ...missionsResult,
+      ...applicationsResult,
+      ...enrollmentsResult,
+      ...timesheetsResult,
+      ...expenseReportsResult
+    };
 
     res.json(results);
   })
