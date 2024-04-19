@@ -154,7 +154,7 @@ export const WORKER_MISSIONS_PROJECTION = {
   weekDays: 1
 };
 
-export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};
+export const WORKER_ORGANIZATIONS_PROJECTION = {_sid: 1, avatar: 1, name: 1, supportEmail: 1, supportPhoneNumber: 1};
 export const WORKER_POSITIONS_PROJECTION = {_sid: 1, name: 1, picture: 1};
 export const WORKER_TIMESHEETS_PROJECTION = {
   _id: 1,
