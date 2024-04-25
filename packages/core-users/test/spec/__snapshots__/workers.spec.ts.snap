@@ -24,6 +24,7 @@ exports[`/workers POST /workers should return 200 when both \`user\` and payload
   "createdAt",
   "updatedAt",
   "providers",
+  "documents",
   "_id",
 ]
 `;
@@ -40,6 +41,7 @@ exports[`/workers POST /workers/createProfile should return 200 when both \`user
   "experiences",
   "certificates",
   "providers",
+  "documents",
   "_id",
 ]
 `;
@@ -56,6 +58,7 @@ exports[`/workers POST /workers/createProfile should return 200 with a profile p
   "experiences",
   "certificates",
   "providers",
+  "documents",
   "_id",
 ]
 `;
@@ -326,6 +329,7 @@ exports[`registration Personal: POST /workers/createProfile should return 200 1`
   "experiences",
   "certificates",
   "providers",
+  "documents",
   "_id",
 ]
 `;
@@ -334,6 +338,7 @@ exports[`registration Personal: POST /workers/createProfile should return 200 2`
 {
   "birthDate": "1986-02-22T00:00:00.000Z",
   "certificates": [],
+  "documents": [],
   "experiences": [],
   "gender": "male",
   "nationality": "fr",
