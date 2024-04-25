@@ -6,6 +6,7 @@ import {defaultPlugins, workerLifecycleBehavior, workerProfileBehavior} from './
 import {
   bankAccountSchema,
   certificateSchema,
+  documentSchema,
   experienceSchema,
   languagesSchema,
   legalEntitySchema,
@@ -55,7 +56,8 @@ const schema: Schema<Worker> = {
       ivalis: workerProviderSchema
     },
     default: {}
-  }
+  },
+  documents: { bsonType: 'array', default: [], items: documentSchema },
 };
 
 const plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];

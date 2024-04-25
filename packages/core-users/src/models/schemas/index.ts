@@ -309,3 +309,13 @@ export const workerProviderSchema = {
     createdAt: {bsonType: 'date'}
   }
 };
+
+export const documentSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    type: {bsonType: 'string', required: true, enum: ['recommendationLetter', 'kbis', 'insuranceCertificate', 'other']},
+    name: {bsonType: 'string', required: true},
+    path: {bsonType: 'string', required: true}
+  }
+};
