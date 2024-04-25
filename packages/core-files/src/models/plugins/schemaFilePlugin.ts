@@ -1,8 +1,7 @@
-import type {File} from '@joonca/typings';
-import {DefaultSchema, Model, log} from '@mongozest/core';
+import type {File, WorkerDocument} from '@joonca/typings';
+import {DefaultSchema, Model, WriteableUpdateQuery} from '@mongozest/core';
 import createError from 'http-errors';
 import {get, has, isString, isUndefined, set} from 'lodash';
-import {UpdateQuery} from 'mongodb';
 
 export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSchema>): void => {
   const fileModel = model.otherModel<File>('File');
@@ -78,7 +77,7 @@ export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSc
         const newUpdate = isUpdatingExpenseItemDocument
           ? {$set: {['expenseItems.$.attachedFile']: nextDocUri}}
           : {$set: {[path]: nextDocUri}};
-        await model.updateOne(filter, newUpdate as UpdateQuery<TSchema>);
+        await model.updateOne(filter, newUpdate as unknown as WriteableUpdateQuery<TSchema>);
         if (method === 'findOneAndUpdate') {
           // @ts-expect-error requires fixed FindAndModifyWriteOpResultObject
           set(result.value, path, nextDocUri);
@@ -86,5 +85,47 @@ export const schemaFilePlugin = <TSchema extends DefaultSchema>(model: Model<TSc
       }
       return soFar;
     }, Promise.resolve());
+    const isAddingDocument = has(update.$push, 'documents');
+    if (isAddingDocument) {
+      const uri = (get(update.$push?.documents, 'path' as keyof TSchema) as string).split('?')[0];
+      // Activate pending file
+      const foundFile = await model.findOne(filter);
+      if (!foundFile) {
+        throw createError(404);
+      }
+      const {_sid, ...doc} = foundFile;
+      const currentDocUris = (get(doc, 'documents', []) as Array<{path: string}>).map(({path}) => path);
+      // @ts-expect-error requires proper model extension
+      const activatedFile = await fileModel.activate({uri}, {id: _sid});
+      const {uri: nextUri, createdAt} = activatedFile;
+      const nextDocUri = `${nextUri}?t=${createdAt.getTime()}`;
+      // Do not loop endlessly processing updates
+      if (currentDocUris.includes(nextDocUri)) {
+        return;
+      }
+      // Update local uri ref accordingly (@TODO use populated _ids?)
+      const newUpdate = {
+        $push: {
+          documents: {
+            path: nextDocUri,
+            name: get(update.$push?.documents, 'name'),
+            type: get(update.$push?.documents, 'type')
+          }
+        }
+      };
+      await model.updateOne(filter, newUpdate as unknown as WriteableUpdateQuery<TSchema>);
+      if (method === 'findOneAndUpdate') {
+        // @ts-expect-error requires fixed FindAndModifyWriteOpResultObject
+        let documents = get(result.value, 'documents', []);
+        // hacky way to remove duplicates (keep only the activated file and remove the.tmp file)
+        if (documents.length > 0) {
+          const documentsToDelete = documents.filter((doc: WorkerDocument) => doc.path.includes('.tmp'));
+          const deletionUpdate = {
+            $pull: {documents: {path: {$in: documentsToDelete.map(({path}: {path: string}) => path)}}}
+          };
+          await model.updateOne(filter, deletionUpdate as unknown as WriteableUpdateQuery<TSchema>);
+        }
+      }
+    }
   });
 };
