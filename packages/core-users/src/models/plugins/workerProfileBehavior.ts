@@ -18,6 +18,7 @@ const WORKER_UPDATEABLE_FIELDS = [
   'availableSlots',
   'bankAccount',
   'birthDate',
+  'documents',
   'gender',
   'homePlace',
   'legalEntity.form',
@@ -36,8 +37,14 @@ const WORKER_UPDATEABLE_FIELDS = [
   'hasAcceptedPrivacyAt'
 ];
 
-const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates'];
-const WORKER_SET_UNSET_FIELDS = [/^experiences\.(.+)/, /^certificates\.(.+)/, /^languages\.(.+)/, /^licenses\.(.+)/];
+const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates', 'documents'];
+const WORKER_SET_UNSET_FIELDS = [
+  /^experiences\.(.+)/,
+  /^certificates\.(.+)/,
+  /^languages\.(.+)/,
+  /^licenses\.(.+)/,
+  /^documents\.(.+)/
+];
 
 type UserInput = Pick<User, 'avatar' | 'firstName' | 'lastName' | 'email'>;
 
@@ -161,6 +168,7 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
+      log.info(`profileInput: ${JSON.stringify(profileInput)}`)
       const updatedProfile: Partial<Worker> = {};
       // First update the worker
       const workerInput = pick(profileInput, WORKER_UPDATEABLE_FIELDS);

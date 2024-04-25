@@ -38,6 +38,7 @@ export const WORKER_PROJECTION: Projection<Worker> = {
   bankAccount: 1,
   birthDate: 1,
   certificates: 1,
+  documents: 1,
   experiences: 1,
   gender: 1,
   homePlace: 1,
