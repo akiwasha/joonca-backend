@@ -55,6 +55,12 @@ export type WorkerBankAccount = {
   bic: string;
 };
 
+export type WorkerDocument = {
+  type: 'recommendationLetter' | 'kbis' | 'insuranceCertificate' | 'other';
+  name: string;
+  path: string;
+};
+
 export type Worker = Document & {
   user: ForeignRef<User>;
   birthDate?: DateLike;
@@ -79,4 +85,5 @@ export type Worker = Document & {
   blacklistedOrganizations?: ForeignRef<Organization>[];
   whitelistedOrganizations?: ForeignRef<Organization>[];
   // providers;
+  documents?: WorkerDocument[];
 };
