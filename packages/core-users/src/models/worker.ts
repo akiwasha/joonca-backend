@@ -2,7 +2,7 @@
 import type {Worker} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
 import validator from 'validator';
-import {defaultPlugins, workerLifecycleBehavior, workerProfileBehavior} from './plugins';
+import {defaultPlugins, workerDocumentsPlugin, workerLifecycleBehavior, workerProfileBehavior} from './plugins';
 import {
   bankAccountSchema,
   certificateSchema,
@@ -57,10 +57,10 @@ const schema: Schema<Worker> = {
     },
     default: {}
   },
-  documents: { bsonType: 'array', default: [], items: documentSchema },
+  documents: {bsonType: 'array', default: [], items: documentSchema}
 };
 
-const plugins = [workerProfileBehavior, workerLifecycleBehavior, ...defaultPlugins];
+const plugins = [workerProfileBehavior, workerLifecycleBehavior, workerDocumentsPlugin, ...defaultPlugins];
 
 export default class WorkerModel extends Model<Worker> {
   static modelName = 'Worker';

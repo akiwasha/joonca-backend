@@ -168,7 +168,6 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
       const User = model.otherModel('User');
       assert(userId, 'Missing required `userId`');
       log.info(`User with id=${chalkString(userId.toHexString())} is updating its profile`);
-      log.info(`profileInput: ${JSON.stringify(profileInput)}`)
       const updatedProfile: Partial<Worker> = {};
       // First update the worker
       const workerInput = pick(profileInput, WORKER_UPDATEABLE_FIELDS);
