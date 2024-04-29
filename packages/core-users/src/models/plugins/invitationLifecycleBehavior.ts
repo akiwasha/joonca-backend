@@ -71,6 +71,20 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
         )} is inviting user with id=${chalkString(userId)} to join his Favorite Jobers list`
       );
 
+      const userIsAlreadyInvited = await invitationModel.findOne({
+        organization: organizationId,
+        user: userId
+      });
+
+      if (userIsAlreadyInvited) {
+        const invitationCount = Number(userIsAlreadyInvited.invitationCount) ?? 0;
+        if (invitationCount > 9) {
+          throw createError(409, 'You have reached the maximum number of invitations for this user');
+        }
+        await invitationModel.updateOne({organization: organizationId, user: userId}, {$inc: {invitationCount: 1}});
+        return;
+      }
+
       const {ops} = await invitationModel.insertOne({
         organization: organizationId,
         user: userId,
@@ -78,7 +92,6 @@ export const invitationLifecycleBehavior = (model: Model<Invitation>): void => {
         email,
         createdBy: clientId
       });
-      console.log({ops});
 
       //@NOTE Add the invited worker to the client's favorite jobers
       const {_sid: workerSid} = await workerModel.findById(workerId);

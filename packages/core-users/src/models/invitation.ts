@@ -30,7 +30,8 @@ const schema: Schema<Invitation> = {
   organization: {bsonType: 'objectId', ref: 'Organization', required: true},
   user: {bsonType: 'objectId', ref: 'User', required: false},
   worker: {bsonType: 'objectId', ref: 'Worker', required: false},
-  email: {bsonType: 'string', required: false}
+  email: {bsonType: 'string', required: false},
+  invitationCount: {bsonType: 'int', required: false, default: 1}
 };
 
 export default class InvitationModel extends Model<Invitation> {

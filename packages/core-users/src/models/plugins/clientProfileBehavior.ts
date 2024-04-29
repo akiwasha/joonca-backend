@@ -144,11 +144,15 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
       log.info(`User with id=${chalkString(user._sid)} is inviting workers to join Joonca`);
       for (const invite of invites) {
         const existingUser = await userModel.findOne({email: invite.email, role: 'worker'});
-
-        if (existingUser) {
-          invitationModel.clientInvitesExistingUser(user, existingUser);
-        } else {
-          invitationModel.clientInvitesProspectUser(user, invite);
+        try {
+          if (existingUser) {
+            await invitationModel.clientInvitesExistingUser(user, existingUser);
+          } else {
+            await invitationModel.clientInvitesProspectUser(user, invite);
+          }
+        } catch (error) {
+          log.error(`Error while inviting worker with email=${chalkString(invite.email)}`, error);
+          return {error};
         }
       }
       return {ok: 1};

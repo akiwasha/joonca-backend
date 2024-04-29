@@ -8,4 +8,5 @@ export type Invitation = Document & {
   user?: ForeignRef<User>;
   worker?: ForeignRef<Worker>;
   email?: string;
+  invitationCount?: number;
 };
