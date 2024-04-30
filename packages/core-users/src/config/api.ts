@@ -98,7 +98,8 @@ export const CLIENT_WORKER_PROJECTION: Projection<Worker> = {
   user: 1,
   hasAcceptedTerms: 1,
   hasAcceptedPrivacy: 1,
-  createdAt: 1
+  createdAt: 1,
+  documents: 1
 };
 
 export const CLIENT_WORKER_USER_PROJECTION: Projection<Worker> = {
