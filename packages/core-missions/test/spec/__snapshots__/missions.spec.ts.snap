@@ -248,7 +248,7 @@ exports[`/missions /client/missions should support a mission with multiple dates
   "hasFlexibleHours": false,
   "hasMultipleDates": false,
   "headCount": 4,
-  "hourCount": 16,
+  "hourCount": 56,
   "internalDetails": "Mission test.",
   "internalReference": "Référence 1",
   "internalTitle": "Titre 1",
@@ -265,7 +265,7 @@ exports[`/missions /client/missions should support a mission with multiple dates
   },
   "meetingTime": "2020-10-31T07:45:00.000Z",
   "meetingTimeMinutes": 15,
-  "minuteCount": 960,
+  "minuteCount": 3360,
   "ofVariableDuration": false,
   "place": {
     "address": "125 Rue De Turenne, 75003 Paris, France",
@@ -442,7 +442,7 @@ exports[`/missions POST /missions should return 200 when payload is valid 1`] = 
 exports[`/missions POST /missions should return 200 when payload is valid 2`] = `
 {
   "dayCount": 8,
-  "hourCount": 64,
+  "hourCount": 176,
 }
 `;
 

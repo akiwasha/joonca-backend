@@ -3,8 +3,9 @@ import type {Model} from '@mongozest/core';
 import assert from 'assert';
 import dayjs, {Dayjs} from 'dayjs';
 import {isUndefined} from 'lodash';
-import {asDate, combineDateTime, createUTCDate, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
+import {asDate, combineDateTime, getMinutes, getTime, isValidDate, moveDate} from 'src/utils/date';
 import {MISSION_DEFAULTS} from '../defaults';
+import {calculateDateSlotsDetails, getDateSlotsDetails} from 'src/utils/dateSlots';
 
 export const getFlexibleCounts = (flexibleHourCount: number) => {
   return {
@@ -13,6 +14,135 @@ export const getFlexibleCounts = (flexibleHourCount: number) => {
     minuteCount: Math.ceil(flexibleHourCount * 60)
   };
 };
+
+//
+
+const reduceOtherVirtuals = ({
+  startsAt,
+  // dateSlots,
+  enrollmentDeadlineHours,
+  meetingTimeMinutes
+}: Required<
+  Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>
+>): Required<MissionOtherVirtuals> => {
+  const enrollmentDeadline = dayjs(startsAt)
+    .subtract(enrollmentDeadlineHours || 0, 'hour')
+    .toDate();
+  const meetingTime = dayjs(startsAt)
+    .subtract(meetingTimeMinutes || 0, 'minute')
+    .toDate();
+  // @NOTE might be needed by slot in the future
+  // const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
+  return {enrollmentDeadline, meetingTime /*, estimatedDriftHours */};
+};
+
+export const missionDatesPlugin = (model: Model<Mission>): void => {
+  model.addSchemaProperties({
+    startsAt: {bsonType: 'date', required: false},
+    endsAt: {bsonType: 'date', required: false},
+    dayCount: {bsonType: 'int', required: false},
+    hourCount: {bsonType: 'double', required: false},
+    minuteCount: {bsonType: 'double', required: false},
+    hasMultipleDates: {bsonType: 'bool', required: false, default: false},
+    hasFlexibleHours: {bsonType: 'bool', required: false, default: false},
+    estimatedFlexibleHours: {bsonType: 'double', required: false, default: 0},
+    ofVariableDuration: {bsonType: 'bool', required: false, default: false},
+    estimatedDriftHours: {bsonType: 'double', required: false, default: 0},
+    enrollmentDeadline: {bsonType: 'date', required: false},
+    enrollmentDeadlineHours: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
+    meetingTime: {bsonType: 'date', required: false},
+    meetingTimeMinutes: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.meetingTimeMinutes},
+    weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}}
+  });
+
+  model.pre('insert', async (_operation, insert) => {
+    const {
+      dateSlots,
+      enrollmentDeadlineHours = MISSION_DEFAULTS.enrollmentDeadlineHours,
+      meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes,
+      estimatedDriftHours = MISSION_DEFAULTS.estimatedDriftHours,
+      ofVariableDuration,
+      hasFlexibleHours,
+      estimatedFlexibleHours
+    } = insert;
+    if (dateSlots && dateSlots.length > 0) {
+      const {startsAt, endsAt, ...dateSlotCounts} = calculateDateSlotsDetails(dateSlots);
+      const {dayCount, hourCount, minuteCount} = hasFlexibleHours
+        ? getFlexibleCounts(estimatedFlexibleHours)
+        : dateSlotCounts;
+      const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
+        startsAt,
+        dateSlots,
+        enrollmentDeadlineHours,
+        meetingTimeMinutes
+      });
+      Object.assign(insert, {
+        startsAt,
+        endsAt,
+        dayCount,
+        hourCount,
+        minuteCount,
+        enrollmentDeadline,
+        meetingTime,
+        estimatedDriftHours,
+        ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration
+      });
+    }
+  });
+
+  model.pre('update', async (operation, filter, update) => {
+    const method = operation.get('method');
+    if (update.$set && update.$set.dateSlots) {
+      assert(['findOneAndUpdate'].includes(method), 'Multiple dateSlots updates is not supported');
+      const {
+        dateSlots,
+        enrollmentDeadlineHours: nextEnrollmentDeadlineHours,
+        meetingTimeMinutes: nextMeetingTimeMinutes,
+        hasFlexibleHours: nextHasFlexibleHours,
+        estimatedFlexibleHours: nextEstimatedFlexibleHours
+      } = update.$set;
+
+      const existingMission = await model.findOne(filter, {
+        projection: {enrollmentDeadlineHours: 1, meetingTimeMinutes: 1, hasFlexibleHours: 1, estimatedFlexibleHours: 1}
+      });
+      assert(existingMission, 'Did not found existing mission when updating dateSlots');
+      const {
+        enrollmentDeadlineHours: prevEnrollmentDeadlineHours,
+        meetingTimeMinutes: prevMeetingTimeMinutes,
+        hasFlexibleHours: prevHasFlexibleHours,
+        estimatedFlexibleHours: prevEstimatedFlexibleHours
+      } = existingMission;
+      const hasFlexibleHours = nextHasFlexibleHours ?? prevHasFlexibleHours;
+      const estimatedFlexibleHours = nextEstimatedFlexibleHours ?? prevEstimatedFlexibleHours;
+
+      const {startsAt, endsAt, ...dateSlotCounts} = calculateDateSlotsDetails(dateSlots);
+
+      const {dayCount, hourCount, minuteCount} = hasFlexibleHours
+        ? getFlexibleCounts(estimatedFlexibleHours)
+        : dateSlotCounts;
+      const enrollmentDeadlineHours = nextEnrollmentDeadlineHours ?? prevEnrollmentDeadlineHours;
+      const meetingTimeMinutes = nextMeetingTimeMinutes ?? prevMeetingTimeMinutes;
+      const {enrollmentDeadline, meetingTime, estimatedDriftHours} = reduceOtherVirtuals({
+        startsAt,
+        dateSlots,
+        enrollmentDeadlineHours,
+        meetingTimeMinutes
+      });
+      Object.assign(update.$set, {
+        startsAt,
+        endsAt,
+        dayCount,
+        hourCount,
+        minuteCount,
+        enrollmentDeadline,
+        meetingTime,
+        estimatedDriftHours
+      });
+    }
+  });
+};
+
+// -------- UNUSED functions ---------
 
 function areDatesContiguous(date1: Dayjs, date2: Dayjs): boolean {
   const isDate1BeforeDate2 = date1.isBefore(date2, 'day');
@@ -147,127 +277,4 @@ export const reduceDateSlotsDetails = (dateSlots: MissionDateSlot[] = []): Requi
   assert(dateSlotsDetails.startsAt && isValidDate(dateSlotsDetails.startsAt), 'Invalid dateSlotsDetails.startsAt');
   assert(dateSlotsDetails.endsAt && isValidDate(dateSlotsDetails.endsAt), 'Invalid dateSlotsDetails.endsAt');
   return {...dateSlotsDetails};
-};
-
-const reduceOtherVirtuals = ({
-  startsAt,
-  // dateSlots,
-  enrollmentDeadlineHours,
-  meetingTimeMinutes
-}: Required<
-  Pick<Mission, 'startsAt' | 'dateSlots' | 'enrollmentDeadlineHours' | 'meetingTimeMinutes'>
->): Required<MissionOtherVirtuals> => {
-  const enrollmentDeadline = dayjs(startsAt)
-    .subtract(enrollmentDeadlineHours || 0, 'hour')
-    .toDate();
-  const meetingTime = dayjs(startsAt)
-    .subtract(meetingTimeMinutes || 0, 'minute')
-    .toDate();
-  // @NOTE might be needed by slot in the future
-  // const estimatedDriftHours = dateSlots.reduce((soFar, {estimatedDriftHours = 0}) => soFar + estimatedDriftHours, 0);
-  return {enrollmentDeadline, meetingTime /*, estimatedDriftHours */};
-};
-
-export const missionDatesPlugin = (model: Model<Mission>): void => {
-  model.addSchemaProperties({
-    startsAt: {bsonType: 'date', required: false},
-    endsAt: {bsonType: 'date', required: false},
-    dayCount: {bsonType: 'int', required: false},
-    hourCount: {bsonType: 'double', required: false},
-    minuteCount: {bsonType: 'double', required: false},
-    hasMultipleDates: {bsonType: 'bool', required: true, default: false},
-    hasFlexibleHours: {bsonType: 'bool', required: true, default: false},
-    estimatedFlexibleHours: {bsonType: 'double', required: true, default: 0},
-    ofVariableDuration: {bsonType: 'bool', required: true, default: false},
-    estimatedDriftHours: {bsonType: 'double', required: true, default: 0},
-    enrollmentDeadline: {bsonType: 'date', required: false},
-    enrollmentDeadlineHours: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.enrollmentDeadlineHours},
-    meetingTime: {bsonType: 'date', required: false},
-    meetingTimeMinutes: {bsonType: 'int', required: false, default: MISSION_DEFAULTS.meetingTimeMinutes},
-    weekDays: {bsonType: 'array', required: false, items: {bsonType: 'int'}}
-  });
-
-  model.pre('insert', async (_operation, insert) => {
-    const {
-      dateSlots,
-      enrollmentDeadlineHours = MISSION_DEFAULTS.enrollmentDeadlineHours,
-      meetingTimeMinutes = MISSION_DEFAULTS.meetingTimeMinutes,
-      estimatedDriftHours = MISSION_DEFAULTS.estimatedDriftHours,
-      ofVariableDuration,
-      hasFlexibleHours,
-      estimatedFlexibleHours
-    } = insert;
-    if (dateSlots && dateSlots.length > 0) {
-      const {startsAt, endsAt, ...dateSlotCounts} = reduceDateSlotsDetails(dateSlots);
-      const {dayCount, hourCount, minuteCount} = hasFlexibleHours
-        ? getFlexibleCounts(estimatedFlexibleHours)
-        : dateSlotCounts;
-      const {enrollmentDeadline, meetingTime} = reduceOtherVirtuals({
-        startsAt,
-        dateSlots,
-        enrollmentDeadlineHours,
-        meetingTimeMinutes
-      });
-      Object.assign(insert, {
-        startsAt,
-        endsAt,
-        dayCount,
-        hourCount,
-        minuteCount,
-        enrollmentDeadline,
-        meetingTime,
-        estimatedDriftHours,
-        ofVariableDuration: isUndefined(ofVariableDuration) ? estimatedDriftHours > 0 : ofVariableDuration
-      });
-    }
-  });
-
-  model.pre('update', async (operation, filter, update) => {
-    const method = operation.get('method');
-    if (update.$set && update.$set.dateSlots) {
-      assert(['findOneAndUpdate'].includes(method), 'Multiple dateSlots updates is not supported');
-      const {
-        dateSlots,
-        enrollmentDeadlineHours: nextEnrollmentDeadlineHours,
-        meetingTimeMinutes: nextMeetingTimeMinutes,
-        hasFlexibleHours: nextHasFlexibleHours,
-        estimatedFlexibleHours: nextEstimatedFlexibleHours
-      } = update.$set;
-
-      const existingMission = await model.findOne(filter, {
-        projection: {enrollmentDeadlineHours: 1, meetingTimeMinutes: 1, hasFlexibleHours: 1, estimatedFlexibleHours: 1}
-      });
-      assert(existingMission, 'Did not found existing mission when updating dateSlots');
-      const {
-        enrollmentDeadlineHours: prevEnrollmentDeadlineHours,
-        meetingTimeMinutes: prevMeetingTimeMinutes,
-        hasFlexibleHours: prevHasFlexibleHours,
-        estimatedFlexibleHours: prevEstimatedFlexibleHours
-      } = existingMission;
-      const hasFlexibleHours = nextHasFlexibleHours ?? prevHasFlexibleHours;
-      const estimatedFlexibleHours = nextEstimatedFlexibleHours ?? prevEstimatedFlexibleHours;
-      const {startsAt, endsAt, ...dateSlotCounts} = reduceDateSlotsDetails(dateSlots);
-      const {dayCount, hourCount, minuteCount} = hasFlexibleHours
-        ? getFlexibleCounts(estimatedFlexibleHours)
-        : dateSlotCounts;
-      const enrollmentDeadlineHours = nextEnrollmentDeadlineHours ?? prevEnrollmentDeadlineHours;
-      const meetingTimeMinutes = nextMeetingTimeMinutes ?? prevMeetingTimeMinutes;
-      const {enrollmentDeadline, meetingTime, estimatedDriftHours} = reduceOtherVirtuals({
-        startsAt,
-        dateSlots,
-        enrollmentDeadlineHours,
-        meetingTimeMinutes
-      });
-      Object.assign(update.$set, {
-        startsAt,
-        endsAt,
-        dayCount,
-        hourCount,
-        minuteCount,
-        enrollmentDeadline,
-        meetingTime,
-        estimatedDriftHours
-      });
-    }
-  });
 };
