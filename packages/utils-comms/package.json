@@ -1,7 +1,7 @@
 {
   "name": "@joonca/utils-comms",
   "private": true,
-  "version": "1.18.0",
+  "version": "1.19.0",
   "description": "",
   "main": "lib/index.js",
   "module": "src/index.ts",
@@ -15,7 +15,7 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-logger": "1.18.0",
+    "@joonca/utils-logger": "1.19.0",
     "@sentry/node": "^6.2.4",
     "@slack/webhook": "^6.0.0",
     "eta": "^1.12.3",
@@ -27,7 +27,7 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/typings": "1.18.0",
+    "@joonca/typings": "1.19.0",
     "@types/bunyan": "^1.8.6",
     "@types/node": "^14.14.37",
     "@types/through2": "^2.0.36",
