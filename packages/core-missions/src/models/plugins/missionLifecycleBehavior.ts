@@ -15,9 +15,10 @@ import log, {chalkNumber, chalkString} from '@joonca/utils-logger';
 import {FilterQuery, Model, ObjectId, Vacated, WithId} from '@mongozest/core';
 import assert from 'assert';
 import createError from 'http-errors';
-import {CLIENT_DEFAULT_DEADLINE_WINDOW, reduceDateSlotsDetails} from '.';
+import {CLIENT_DEFAULT_DEADLINE_WINDOW} from '.';
 import {MISSION_CREATE_VALID_KEYS} from 'src/routers/plugins/clientMissionPlugin';
 import {omit} from 'lodash';
+import { calculateDateSlotsDetails } from 'src/utils/dateSlots';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -100,7 +101,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       if (!mission) {
         throw createError(404);
       }
-      const details = reduceDateSlotsDetails(mission?.dateSlots);
+      const details = calculateDateSlotsDetails(mission?.dateSlots);
       if (!mission.estimatedDriftHours) {
         d(mission.estimatedDriftHours);
       }
