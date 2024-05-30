@@ -128,6 +128,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   estimatedDriftHours: 1,
   experienceLevel: 1,
   hourCount: 1,
+  channel: 1,
+  meetingUrl: 1,
   isRemote: 1,
   languageLevels: 1,
   meetingTimeMinutes: 1,

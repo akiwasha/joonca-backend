@@ -39,6 +39,8 @@ export type Mission = Document &
     meetingTimeMinutes: number;
     hasMultipleDates: boolean;
     hasFlexibleHours: boolean;
+    channel?: 'onSite' | 'hybrid' | 'remote';
+    meetingUrl?: string;
     isRemote: boolean;
     place?: Place;
     placeDetails?: string;

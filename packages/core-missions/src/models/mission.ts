@@ -63,6 +63,8 @@ const schema: Schema<Mission> = {
   scheduleDetails: {bsonType: 'string'},
 
   // Place
+  channel: {bsonType: 'string', enum: ['onSite', 'hybrid', 'remote'], required: false},
+  meetingUrl: {bsonType: 'string', required: false},
   isRemote: {bsonType: 'bool', required: false, default: false},
   place: {...placeSchema, required: false},
   placeDetails: {bsonType: 'string', required: false},
