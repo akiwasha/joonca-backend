@@ -6,6 +6,7 @@ import {difference} from 'lodash';
 import log, {chalkString, chalkStringArray} from 'src/utils/logger';
 
 export const MISSION_CREATE_VALID_KEYS = [
+  'channel',
   'customerId',
   'customPosition',
   'dateSlots',
@@ -25,6 +26,7 @@ export const MISSION_CREATE_VALID_KEYS = [
   'isPerformedForCustomer',
   'languageLevels',
   'meetingTimeMinutes',
+  'meetingUrl',
   'isRemote',
   'place',
   'placeDetails',
