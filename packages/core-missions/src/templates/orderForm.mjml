@@ -86,14 +86,32 @@
           <% }; %>
         </mj-raw>
         <mj-raw>
-          <% if (mission.isRemote) { %>
+          <% if (mission.channel === 'remote' || mission.isRemote) { %>
         </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
-          Mission en télétravail / sans lieu prédéfini
+          Canal de travail: Visioconférence - <a href="${mission.meetingUrl}" target="_blank" rel="noreferrer">Cliquer ici pour rejoindre la visio</a>
+        </mj-text>
+        <mj-raw>
+          <% } else if (mission.channel === 'hybrid') { %>
+        </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Canal de travail: Hybride
+        </mj-text>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          <a href="${mission.meetingUrl}" target="_blank" rel="noreferrer">Lien vers la visioconférence</a>
+        </mj-text>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Contact mission: ${mission.supportEmail} ${mission.supportPhoneNumber}
+        </mj-text>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Lieu: ${mission.place.address}
         </mj-text>
         <mj-raw>
           <% } else { %>
         </mj-raw>
+        <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
+          Canal de travail: Présentiel
+        </mj-text>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Contact mission: ${mission.supportEmail} ${mission.supportPhoneNumber}
         </mj-text>
