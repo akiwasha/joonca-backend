@@ -1,7 +1,7 @@
 {
   "name": "@joonca/auth-server",
   "private": true,
-  "version": "1.19.0",
+  "version": "1.20.0",
   "description": "",
   "icon": "🚓",
   "main": "lib/index.js",
@@ -15,18 +15,18 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/core-auth": "1.19.0",
-    "@joonca/core-files": "1.19.0",
-    "@joonca/core-missions": "1.19.0",
-    "@joonca/core-users": "1.19.0",
-    "@joonca/utils-logger": "1.19.0",
-    "@joonca/utils-server": "1.19.0"
+    "@joonca/core-auth": "1.20.0",
+    "@joonca/core-files": "1.20.0",
+    "@joonca/core-missions": "1.20.0",
+    "@joonca/core-users": "1.20.0",
+    "@joonca/utils-logger": "1.20.0",
+    "@joonca/utils-server": "1.20.0"
   },
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
     "@babel/node": "^7.13.13",
-    "@joonca/typings": "1.19.0",
+    "@joonca/typings": "1.20.0",
     "@types/node": "^14.14.37",
     "@types/redis": "^2.8.28",
     "jest": "^26.6.3",
