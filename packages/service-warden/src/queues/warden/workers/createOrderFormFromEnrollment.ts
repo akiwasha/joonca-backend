@@ -141,7 +141,9 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
       'isRemote',
       'place',
       'supportPhoneNumber',
-      'supportEmail'
+      'supportEmail',
+      'channel',
+      'meetingUrl'
     ),
     organization: pick(organization, 'name', 'contactEmail', 'legal', 'address'),
     user: pick(user, 'firstName', 'lastName', 'email', 'phoneNumber'),
