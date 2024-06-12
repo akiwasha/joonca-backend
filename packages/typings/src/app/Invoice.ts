@@ -51,7 +51,9 @@ export type Invoice = Document &
     description: string;
     file?: string;
     isClosed: boolean;
+    isCreditNote?: boolean;
     isDraft: boolean;
+    isManuallyEdited?: boolean;
     isPaid: boolean;
     items: InvoiceItem[];
     invoiceExtraLines: Expense[];

@@ -45,7 +45,7 @@
       </mj-column>
 
       <mj-column width="25%" padding="10px 0">
-        <mj-text align="left" font-weight="bold" line-height="0">Données de facturation</mj-text>
+        <mj-text align="left" font-weight="bold" line-height="0">${invoice.isCreditNote ? "Facture d'avoir" : "Facture"}</mj-text>
         <mj-divider border-width="1px" width="150%" align="left" />
         <mj-text align="left" line-height="0">N° de facture</mj-text>
         <mj-text align="left" line-height="0">N° de facture Joonca</mj-text>

@@ -61,6 +61,7 @@ const schema: Schema<Invoice> = {
     properties: {_sid: {bsonType: 'string'}, name: {bsonType: 'string'}}
   },
   isManuallyEdited: {bsonType: 'bool', required: false},
+  isCreditNote: {bsonType: 'bool', required: false},
   items: {
     bsonType: 'array',
     required: false,
