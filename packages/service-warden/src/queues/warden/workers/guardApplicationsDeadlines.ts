@@ -6,7 +6,8 @@ import log, {chalkJson} from 'src/utils/logger';
 
 type AnyObject = {[s: string]: any};
 
-const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5;
+// const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5; // 2days
+const CLIENT_DEFAULT_DEADLINE_WINDOW = 10 * 864e5; // 10 days
 
 export const guardApplicationsDeadlines = async (_job: Job) => {
   const scheduledApplications = await fetchApplications({

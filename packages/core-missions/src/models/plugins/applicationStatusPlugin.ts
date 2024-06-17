@@ -42,7 +42,8 @@ const APPLICATION_STATUS_ENUM: Array<ApplicationStatus> = [
 export const APPLICATION_WORKER_DEFAULT_STATUS: ApplicationWorkerStatus = 'applying';
 export const APPLICATION_CLIENT_DEFAULT_STATUS: ApplicationClientStatus = 'pending';
 export const APPLICATION_DEFAULT_STATUS: ApplicationStatus = APPLICATION_WORKER_DEFAULT_STATUS;
-export const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5;
+// export const CLIENT_DEFAULT_DEADLINE_WINDOW = 2 * 864e5; //2days
+export const CLIENT_DEFAULT_DEADLINE_WINDOW = 10 * 864e5; // 10 days
 
 export const applicationStatusHistoryItemSchema: JsonSchema<ApplicationStatusHistoryItem> = {
   bsonType: 'object',
