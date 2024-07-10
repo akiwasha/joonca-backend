@@ -1,4 +1,3 @@
-import {STORAGE_ROOT_PATH} from '@joonca/core-files/src/config/env';
 import {
   populateUserClient,
   populateUserWorker,
@@ -9,7 +8,6 @@ import {
 import {mjml} from '@joonca/utils-comms';
 import createResource from '@mongozest/resource';
 import {compose} from 'compose-middleware';
-import {assert} from 'console';
 import {Router as createRouter, Router} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
@@ -17,9 +15,7 @@ import {WORKER_INVOICE_POPULATION, WORKER_INVOICE_PROJECTION} from 'src/config/a
 import templates from 'src/templates';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 import {parse} from 'url';
-import {JOONCA_STORAGE_ENDPOINT} from 'src/config/env';
 import {storageClient} from 'src/api/storage';
-import {filter, groupBy, omit, pick} from 'lodash';
 import {wardenQueue} from '@joonca/service-warden';
 
 const router: Router = createRouter();
@@ -157,6 +153,25 @@ router.get(
       `attachment; filename="${encodeURIComponent(filename)}"; filename*=UTF-8''${encodeURIComponent(filename)}`
     );
     stream.pipe(res);
+  })
+);
+
+router.post(
+  '/client/invoices/:_sid/confirm',
+  compose([requireClientUser, populateUserClient({})]),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Invoice = db.model('Invoice');
+    const {_sid: invoiceSid} = req.params;
+    const invoice = await Invoice.updateOne(
+      {_sid: invoiceSid},
+      {$set: {status: 'payable', updatedBy: req.user._id, statusRole: 'client'}}
+    );
+
+    if (!invoice) {
+      throw createError(404, 'Invoice not found');
+    }
+    res.json({ok: 1});
   })
 );
 
