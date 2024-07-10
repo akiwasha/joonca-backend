@@ -1,7 +1,7 @@
 {
   "name": "@joonca/bridge-notifications",
   "private": true,
-  "version": "1.20.0",
+  "version": "1.21.0",
   "description": "",
   "icon": "🚒",
   "main": "lib/index.js",
@@ -16,9 +16,9 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-comms": "1.20.0",
-    "@joonca/utils-logger": "1.20.0",
-    "@joonca/utils-queues": "1.20.0",
+    "@joonca/utils-comms": "1.21.0",
+    "@joonca/utils-logger": "1.21.0",
+    "@joonca/utils-queues": "1.21.0",
     "dayjs": "^1.10.4",
     "got": "^11.8.2",
     "lodash": "^4.17.21"
@@ -26,7 +26,7 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/typings": "1.20.0",
+    "@joonca/typings": "1.21.0",
     "@types/lodash": "^4.14.168",
     "@types/node": "^14.14.37",
     "bluebird": "^3.7.2",
