@@ -1,12 +1,4 @@
-import type {
-  Invoice,
-  InvoiceClosedStatus,
-  InvoiceOpenedStatus,
-  InvoiceStatus,
-  InvoiceStatusHistoryItem,
-  InvoiceStatusPluginProps,
-  User
-} from '@joonca/typings';
+import type {Invoice, InvoiceStatus, InvoiceStatusHistoryItem, InvoiceStatusPluginProps, User} from '@joonca/typings';
 import {JsonSchema, JsonSchemaProperties, Model} from '@mongozest/core';
 import assert from 'assert';
 import createHttpError from 'http-errors';
@@ -14,6 +6,7 @@ import createHttpError from 'http-errors';
 const INVOICE_OPENED_STATUS_ENUM: Array<InvoiceStatus> = [
   'draft', // brouillon
   'submitted', // créée
+  'payable', // bon à payer
   'paid' // payée
 ];
 const INVOICE_CLOSED_STATUS_ENUM: Array<InvoiceStatus> = [
