@@ -1,3 +1,4 @@
+export * from './checkAndNotifySubmittedInvoices';
 export * from './checkWorkerLegalEntity';
 export * from './createInvoiceFromTimesheet';
 export * from './createOrderFormFromEnrollment';

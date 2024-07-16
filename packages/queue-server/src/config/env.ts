@@ -10,3 +10,4 @@ export const SHOULD_START: boolean = process.argv.includes('start') && !process.
 export const IVALIS_BRIDGE_DISABLED = !!process.env.IVALIS_BRIDGE_DISABLED;
 export const IVALIS_BRIDGE_CRON = process.env.IVALIS_BRIDGE_CRON || '*/5 * * * *';
 export const WARDEN_SERVICE_CRON = process.env.WARDEN_SERVICE_CRON || '*/5 * * * *';
+export const WARDEN_SERVICE_ACCOUNTINGJOB_CRON = process.env.WARDEN_SERVICE_ACCOUNTINGJOB_CRON || '0 7 * * 1'; // every monday at 7 AM

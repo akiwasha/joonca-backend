@@ -10,7 +10,7 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 import {wardenQueue} from '@joonca/service-warden';
 import log from 'src/utils/logger';
 
-import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, IVALIS_BRIDGE_DISABLED, WARDEN_SERVICE_CRON} from 'src/config/env';
+import {IS_DEV, IS_PROD, IVALIS_BRIDGE_CRON, IVALIS_BRIDGE_DISABLED, WARDEN_SERVICE_ACCOUNTINGJOB_CRON, WARDEN_SERVICE_CRON} from 'src/config/env';
 
 export const start = async () => {
   if (!IVALIS_BRIDGE_DISABLED) {
@@ -56,6 +56,7 @@ export const start = async () => {
     wardenQueue.add('guardMissionsDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('guardApplicationsDeadlines', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
     wardenQueue.add('dequeueApplications', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CRON}});
+    wardenQueue.add('checkAndNotifySubmittedInvoices', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_ACCOUNTINGJOB_CRON}});
   } else if (IS_DEV) {
     // wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('sanitizeMissions', {missionSid: '3wo7FbWds'});

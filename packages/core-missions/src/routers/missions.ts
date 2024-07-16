@@ -1,4 +1,4 @@
-import type {Application, Enrollment, ExpenseReport, Mission, Timesheet} from '@joonca/typings';
+import type {Application, Enrollment, ExpenseReport, Invoice, Mission, Timesheet} from '@joonca/typings';
 import {
   populateUserClient,
   populateUserWorker,
@@ -463,6 +463,7 @@ router.get(
     const enrollmentModel = db.model('Enrollment');
     const timesheetModel = db.model('Timesheet');
     const expenseReportModel = db.model('ExpenseReport');
+    const invoiceModel = db.model('Invoice');
     //Missions stats
     const scheduledMissions: Mission[] = await missionModel.find(
       {organization: req.user!.client.organization, status: 'scheduled'},
@@ -559,12 +560,25 @@ router.get(
       }
     };
 
+    const invoices: Invoice[] = await invoiceModel.find(
+      {organization: req.user!.client.organization},
+      {projection: {status: 1, _sid: 1}}
+    );
+
+    const invoicesResult = {
+      invoices: {
+        count: invoices.length,
+        sent: invoices.filter((invoice) => invoice.status === 'submitted').map((invoice) => invoice._sid)
+      }
+    };
+
     const results = {
       ...missionsResult,
       ...applicationsResult,
       ...enrollmentsResult,
       ...timesheetsResult,
-      ...expenseReportsResult
+      ...expenseReportsResult,
+      ...invoicesResult
     };
 
     res.json(results);

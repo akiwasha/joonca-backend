@@ -10,11 +10,14 @@ import publishedMission from './publishedMission.mjml';
 import terminatedMission from './terminatedMission.mjml';
 // @ts-expect-error mjml
 import verificationCode from './verificationCode.mjml';
+// @ts-expect-error mjml
+import submittedInvoicesReminder from './submittedInvoicesReminder.mjml';
 
 export default {
   cancelledMission: template(cancelledMission),
   newApplication: template(newApplication),
   publishedMission: template(publishedMission),
   terminatedMission: template(terminatedMission),
-  verificationCode: template(verificationCode)
+  verificationCode: template(verificationCode),
+  submittedInvoicesReminder: template(submittedInvoicesReminder)
 };

@@ -4,7 +4,15 @@ import log, {chalkString, chalkStringArray} from '@joonca/utils-logger';
 import assert from 'assert';
 import {Job} from 'bull';
 import dayjs from 'dayjs';
-import {getApplication, getEnrollment, getMission, getTimesheet, getUser, getUserDevices} from 'src/api/joonca';
+import {
+  getApplication,
+  getEnrollment,
+  getMission,
+  getTimesheet,
+  getUser,
+  getUserDevices,
+  getOrganization
+} from 'src/api/joonca';
 import {APP_URL_PREFIX, JOONCA_AUTH_ENDPOINT} from 'src/config/env';
 import templates from 'src/templates';
 
@@ -1137,6 +1145,39 @@ export const notifyWorkerUserAboutAccountDeletionLink = async (job: Job) => {
   const subject = '📧 Suppression de votre compte Joonca';
   const text = `Veuillez cliquer sur le lien suivant pour confirmer la suppression de votre compte Joonca: ${verificationLink}`;
   log.info(`Sending an account deletion link to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+  return res;
+};
+
+export const notifyClientUserAboutSubmittedInvoices = async (job: Job) => {
+  const {data} = job;
+  const {userSid, organizationSid, email, submittedInvoicesCount} = data;
+
+  assert(userSid, 'Missing `userSid` in job data');
+  assert(organizationSid, 'Missing `organizationSid` in job data');
+  assert(email, 'Missing `email` in job data');
+
+  const user = await getUser(userSid, {
+    projection: {_sid: 1, firstName: 1, lastName: 1}
+  });
+
+  const organization = await getOrganization(organizationSid, {projection: {_sid: 1, name: 1}});
+  const {firstName, lastName} = user;
+  const templateOutput = templates.client.submittedInvoicesReminder({
+    submittedInvoicesCount,
+    organizationName: organization.name
+  });
+
+  const html = await mjml(templateOutput).html;
+  const subject = '📝 Nouvelles factures à récupérer';
+  const text = `Il y a ${submittedInvoicesCount} factures à récupérer / télécharger sur votre espace Joonca.`;
+  log.info(`Sending a submitted invoices reminder to email=${chalkString(email)}`);
   const res = await sendEmail({
     from: {name: 'Joonca', email: 'hey@joonca.com'},
     to: [{name: `${firstName} ${lastName}`, email}],
