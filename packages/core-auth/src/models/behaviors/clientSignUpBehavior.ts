@@ -334,7 +334,7 @@ export const clientSignUpBehavior = (model: Model<User>): void => {
           $inc: {verificationAttempts: 1},
           $set: {verificationAttemptDate: new Date(), verificationCodeDate: new Date()}
         },
-        {projection: {_id: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
+        {projection: {_id: 1, _sid: 1, verificationCode: 1, verificationAttempts: 1, createdAt: 1}}
       );
       if (!user) {
         throw createError(404);
