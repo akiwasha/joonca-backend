@@ -15,7 +15,7 @@ export const JOONCA_STORAGE_ENDPOINT: string =
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
 export const {PUPPETEER_EXECUTABLE_PATH = ''} = process.env;
 
-export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene/V3.11';
+export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene';
 export const INSEE_API_CONSUMER_KEY = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
 export const INSEE_API_CONSUMER_SECRET = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
 export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e353f';
