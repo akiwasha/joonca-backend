@@ -1,6 +1,10 @@
 # @see https://github.com/GoogleChrome/puppeteer/blob/master/docs/troubleshooting.md#running-puppeteer-in-docker
 FROM node:14-slim
 
+# necessary fix for setting up Google Chrome, see https://askubuntu.com/questions/1524103/google-chrome-stable-depends-libgcc-s1-4-2-but-it-is-not-installable
+RUN wget https://mirrors.edge.kernel.org/ubuntu/pool/main/g/gcc-10/gcc-10-base_10-20200411-0ubuntu1_amd64.deb && sudo dpkg -i gcc-10-base_10-20200411-0ubuntu1_amd64.deb
+RUN wget https://mirrors.edge.kernel.org/ubuntu/pool/main/g/gcc-10/libgcc-s1_10-20200411-0ubuntu1_amd64.deb && sudo dpkg -i libgcc-s1_10-20200411-0ubuntu1_amd64.deb
+
 # Install latest chrome dev package and fonts to support major charsets (Chinese, Japanese, Arabic, Hebrew, Thai and a few others)
 # Note: this installs the necessary libs to make the bundled version of Chromium that Puppeteer
 # installs, work.
