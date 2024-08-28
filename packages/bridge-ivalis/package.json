@@ -1,7 +1,7 @@
 {
   "name": "@joonca/bridge-ivalis",
   "private": true,
-  "version": "1.22.0",
+  "version": "1.22.1",
   "description": "",
   "icon": "🚙",
   "main": "lib/index.js",
@@ -16,9 +16,9 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-logger": "1.22.0",
-    "@joonca/utils-maps": "1.22.0",
-    "@joonca/utils-queues": "1.22.0",
+    "@joonca/utils-logger": "1.22.1",
+    "@joonca/utils-maps": "1.22.1",
+    "@joonca/utils-queues": "1.22.1",
     "got": "^11.8.2",
     "httpntlm": "^1.7.7",
     "lodash": "^4.17.21",
@@ -27,7 +27,7 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/typings": "1.22.0",
+    "@joonca/typings": "1.22.1",
     "@types/lodash": "^4.14.168",
     "@types/node": "^14.14.37",
     "bluebird": "^3.7.2",
