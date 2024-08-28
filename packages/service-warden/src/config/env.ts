@@ -15,12 +15,12 @@ export const JOONCA_STORAGE_ENDPOINT: string =
 export const JOONCA_ADMIN_API_KEY: string = process.env.JOONCA_ADMIN_API_KEY || '';
 export const {PUPPETEER_EXECUTABLE_PATH = ''} = process.env;
 
-export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene/V3';
+export const INSEE_API_ENDPOINT = 'https://api.insee.fr/entreprises/sirene/V3.11';
 export const INSEE_API_CONSUMER_KEY = 'Hcb00vg8aP1OobxphWfvJZdjlnYa';
 export const INSEE_API_CONSUMER_SECRET = 'ojTm30F8MBfJXMxfQuUj8rlWcUEa';
 export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e353f';
-// curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siren/538537051'
-// curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3/siret?q=siren:500005624&champs=siret,etatAdministratifUniteLegale,etatAdministratifEtablissement,activitePrincipaleEtablissement,categorieJuridiqueUniteLegale,denominationUniteLegale,etablissementSiege&nombre=50' | jq
+// curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3.11/siren/538537051'
+// curl -X GET --header 'Accept: application/json' --header 'Authorization: Bearer 43072722-3006-38d8-95d5-3f9ec91e353f' 'https://api.insee.fr/entreprises/sirene/V3.11/siret?q=siren:500005624&champs=siret,etatAdministratifUniteLegale,etatAdministratifEtablissement,activitePrincipaleEtablissement,categorieJuridiqueUniteLegale,denominationUniteLegale,etablissementSiege&nombre=50' | jq
 
 export const PAPPERS_API_KEY = 'c6b825c71c9027cbd1b812f64b870c804cab5947923e72e8';
 export const PAPPERS_API_ENDPOINT = `https://api.pappers.fr/v2`;
