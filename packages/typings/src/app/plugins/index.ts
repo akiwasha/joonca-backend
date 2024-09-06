@@ -1,4 +1,5 @@
 export * from './ApplicationStatusPlugin';
+export * from './MissionCustomerDataPlugin';
 export * from './EnrollmentStatusPlugin';
 export * from './ExpenseItemPlugin';
 export * from './ExpenseItemStatusPlugin';

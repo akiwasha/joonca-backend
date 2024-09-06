@@ -1,6 +1,6 @@
 import type {Customer, EducationLevel, ExperienceLevel, LanguageLevels, Organization, Position} from './';
 import type {DateLike, Document, Place, ForeignRef} from '../utils';
-import type {MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
+import type {MissionCustomerDataPluginProps, MissionDatesPluginProps, MissionStatusPluginProps} from './plugins';
 
 export type MissionVisibility = 'public' | 'protected' | 'private';
 export type MissionSalaryType = 'flat' | 'hourly' | 'daily' | 'monthly';
@@ -17,7 +17,8 @@ export type MissionDateSlot = {
 
 export type Mission = Document &
   MissionDatesPluginProps &
-  MissionStatusPluginProps & {
+  MissionStatusPluginProps &
+  MissionCustomerDataPluginProps & {
     position: ForeignRef<Position>;
     organization: ForeignRef<Organization>;
     basicActivities?: string[];
@@ -42,6 +43,8 @@ export type Mission = Document &
     channel?: 'onSite' | 'hybrid' | 'remote';
     meetingUrl?: string;
     isRemote: boolean;
+    isLocationApproximate?: boolean;
+    locationApproximateDetails?: string;
     place?: Place;
     placeDetails?: string;
     placePrivacy?: 'public' | 'private';

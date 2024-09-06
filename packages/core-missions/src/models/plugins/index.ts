@@ -1,6 +1,7 @@
 export * from './applicationAggregationBehavior';
 export * from './applicationLifecycleBehavior';
 export * from './applicationStatusPlugin';
+export * from './missionCustomerDataPlugin';
 export * from './defaultPlugins';
 export * from './enrollmentLifecycleBehavior';
 export * from './enrollmentStatusPlugin';

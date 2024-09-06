@@ -136,6 +136,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   minuteCount: 1,
   ofVariableDuration: 1,
   organization: 1,
+  isLocationApproximate: 1,
+  locationApproximateDetails: 1,
   place: 1,
   placeDetails: 1,
   placePrivacy: 1,

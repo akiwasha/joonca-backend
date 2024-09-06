@@ -8,6 +8,7 @@ import {
   defaultPlugins,
   missionApplicationBehavior,
   missionCustomerPlugin,
+  missionCustomerDataPlugin,
   missionDatesPlugin,
   missionInvoiceExtraLinesPlugin,
   missionLifecycleBehavior,
@@ -66,6 +67,8 @@ const schema: Schema<Mission> = {
   channel: {bsonType: 'string', enum: ['onSite', 'hybrid', 'remote'], required: false},
   meetingUrl: {bsonType: 'string', required: false},
   isRemote: {bsonType: 'bool', required: false, default: false},
+  isLocationApproximate: {bsonType: 'bool', required: false, default: false},
+  locationApproximateDetails: {bsonType: 'string', required: false},
   place: {...placeSchema, required: false},
   placeDetails: {bsonType: 'string', required: false},
   placePublicName: {bsonType: 'string', required: false},
@@ -113,6 +116,7 @@ const plugins = [
   missionLocationPlugin,
   missionInvoiceExtraLinesPlugin,
   missionCustomerPlugin,
+  missionCustomerDataPlugin,
   ...defaultPlugins
 ];
 
