@@ -231,6 +231,8 @@ router.get(
           'workerData.gender': 1,
           'workerData.nationality': 1,
           'workerData.homePlace': 1,
+          'workerData.legalEntity': 1,
+          'workerData.legalIdentity': 1,
           'userData.phoneNumber': 1,
           'userData.isBlocked': 1,
           'userData.firstName': 1,
@@ -257,6 +259,8 @@ router.get(
           gender: item.workerData.gender,
           nationality: item.workerData.nationality,
           homePlace: item.workerData.homePlace,
+          legalEntity: item.workerData.legalEntity,
+          legalIdentity: item.workerData.legalIdentity,
           user: {
             phoneNumber: item.userData.phoneNumber,
             isBlocked: item.userData.isBlocked,
