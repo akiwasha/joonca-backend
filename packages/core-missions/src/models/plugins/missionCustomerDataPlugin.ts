@@ -9,7 +9,8 @@ const schemaProps: JsonSchemaProperties<MissionCustomerDataPluginProps> = {
   missionCustomerData: {
     bsonType: 'object',
     properties: {
-      sessionNumber: {bsonType: 'string', required: false}
+      sessionNumber: {bsonType: 'string', required: false},
+      versionDate: {bsonType: 'date', required: false}
     }
   }
 };

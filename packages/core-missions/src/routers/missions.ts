@@ -27,6 +27,7 @@ import {
 import {clientMissionPlugin, clientOrganizationPlugin, defaultPlugins, missionLocationPlugin} from './plugins';
 import {parseQueryParams} from '@joonca/utils-server';
 import {pickBy} from 'lodash';
+import {integrateCarrefourData} from '@joonca/service-warden/src/queues/warden/workers';
 
 const router = createRouter();
 export default router;
@@ -582,6 +583,15 @@ router.get(
     };
 
     res.json(results);
+  })
+);
+
+router.get(
+  '/dev-carrefour-adapter',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const result = await integrateCarrefourData();
+    res.json(result);
   })
 );
 

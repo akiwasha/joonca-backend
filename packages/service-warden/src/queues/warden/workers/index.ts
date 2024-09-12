@@ -9,5 +9,6 @@ export * from './generateOrderFormPdf';
 export * from './geocodeIvalisMissionPlace';
 export * from './guardApplicationsDeadlines';
 export * from './guardMissionsDeadlines';
+export * from './integrateCarrefourData';
 export * from './sanitizeApplications';
 export * from './sanitizeMissions';

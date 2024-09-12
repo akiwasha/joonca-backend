@@ -5,6 +5,7 @@ import type {
   Invoice,
   Mission,
   OrderForm,
+  Organization,
   Populated,
   Timesheet,
   Worker
@@ -29,6 +30,7 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
     })
   );
 
+type MissionInput = UnknownObject;
 type InvoiceInput = UnknownObject;
 type WorkerInput = UnknownObject;
 type OrderFormInput = UnknownObject;
@@ -43,6 +45,12 @@ export const getMission = async (sid: string, queryParams: QueryParams = {}): Pr
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Mission>(`missions/${sid}`, {searchParams});
+  return body;
+};
+
+export const createMission = async (mission: MissionInput): Promise<UnknownBody> => {
+  assert(mission);
+  const {body} = await client.post<UnknownBody>('missions', {json: mission});
   return body;
 };
 
@@ -226,4 +234,18 @@ export const uploadOrderForm = async (
     body: formData
   });
   return body;
+};
+
+export const fetchOrganizations = async (queryParams: QueryParams = {}): Promise<Organization[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Organization[]>('organizations', {searchParams});
+  return body;
+};
+
+export const getMonMartinOrg = async () => {
+  const organizations = await fetchOrganizations({filter: {name: 'monMartin'}});
+  if (!organizations) {
+    throw new Error('monMartin organization was not found in the database!');
+  }
+  return organizations[0];
 };
