@@ -1,9 +1,8 @@
 import * as fs from 'fs';
 import * as xlsx from 'xlsx';
 import {createMission, fetchMissions, fetchOrganizations, getMonMartinOrg, updateMission} from 'src/api/joonca';
-import {join} from 'path';
 import {DateLike, Mission, MissionDateSlot, Organization} from '@joonca/typings';
-import {asDate, convertToParisTime, createUTCDate, truncateDateTime} from 'src/utils';
+import {asDate, convertToParisTime} from 'src/utils';
 
 const CARREFOUR_FILE_FOLDER = 'packages/service-warden/src/fixtures/';
 const CARREFOUR_FILENAME = 'Suivi_Carrefour.xlsm';
@@ -60,16 +59,15 @@ const extractDataFromExcel = async (): Promise<{missions: ExcelMission[]; latest
       throw new Error(`Could not find file ${CARREFOUR_FILE_PATH}`);
     }
 
-    const workbook = xlsx.readFile(CARREFOUR_FILE_PATH, {cellDates: true});
+    const workbook = xlsx.readFile(CARREFOUR_FILE_PATH, {cellDates: false, cellText: true});
     // const workbook = xlsx.readFile(CARREFOUR_FILE_PATH, {sheetRows: 14, cellDates: true});
     const sheet = workbook.Sheets['Source'];
 
     // Convertir le sheet en JSON
     const jsonData = xlsx.utils.sheet_to_json<string[]>(sheet, {
       header: 1,
-      range: 13 // Commence à la ligne 14 (index 13)
-      // dateNF: 'dd-mm-yyyy',
-      // raw: false
+      range: 13, // Commence à la ligne 14 (index 13)
+      raw: false
     });
     const rawMissionsData: ExcelMission[] = jsonData
       .map((row) => {
@@ -107,8 +105,8 @@ const extractDataFromExcel = async (): Promise<{missions: ExcelMission[]; latest
 
 const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //@TODO comment the following line
-  fs.unlinkSync(join(__dirname, 'jooncaData.json'));
-  fs.writeFileSync(join(__dirname, 'excelData.json'), JSON.stringify(excelMissions, null, 2));
+  // fs.unlinkSync(join(__dirname, 'jooncaData.json'));
+  // fs.writeFileSync(join(__dirname, 'excelData.json'), JSON.stringify(excelMissions, null, 2));
 
   const monMartinOrg = await getMonMartinOrg();
   if (!monMartinOrg) {
@@ -122,11 +120,9 @@ const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
       // ---IF it is not already saved, create a new mission record
       if (!filteredMissions || filteredMissions.length === 0) {
-        console.log('CREATE NEW MISSION RECORD');
         const CREATE_CARREFOUR_MISSION_BODY = prepareMissionData(monMartinOrg, mission);
-        // console.log({CREATE_CARREFOUR_MISSION_BODY});
-        fs.appendFileSync(join(__dirname, 'jooncaData.json'), JSON.stringify(CREATE_CARREFOUR_MISSION_BODY, null, 2));
-        // await createMission();
+        // fs.appendFileSync(join(__dirname, 'jooncaData.json'), JSON.stringify(CREATE_CARREFOUR_MISSION_BODY, null, 2));
+        await createMission(CREATE_CARREFOUR_MISSION_BODY);
       }
 
       if (filteredMissions.length > 1) {
@@ -168,6 +164,7 @@ const prepareMissionData = (organization: Organization, excelMission: ExcelMissi
     internalReference: constructInternalReference(excelMission),
     internalDetails: excelMission.Libellé,
     publicDetails: excelMission.Libellé,
+    salary: getMissionSalary(excelMission),
     supportEmail: organizationContactEmail,
     status: getMissionStatus(excelMission),
     missionCustomerData: {sessionNumber: excelMission.Session, versionDate: new Date(excelMission.VersionDate)}
@@ -252,11 +249,20 @@ const constructInternalTitle = (excelMission: ExcelMission): string => {
 
 const constructInternalReference = (excelMission: ExcelMission) => {
   const {Session: sessionNumber} = excelMission;
-  return `CRFR${sessionNumber}`;
+  return `CRFR - ${sessionNumber}`;
 };
 
-const checkMissionSalary = () => {
+const getMissionSalary = (excelMission: ExcelMission) => {
+  const {Animateur} = excelMission;
   // - Check if the worker is registered in Joonca
-  // ---IF worker is registered, get the worker's salary from the DB and update the mission's salary accordingly
+  // Le fichier Excel doit être mis à jour par Philippe pour comporter une colonne _sid dans le tableau des experts
+  // Il suffira juste de vérifier qu'il y a un _sid à côté du nom de l'animateur
+  const workerIsRegisteredInJoonca = true;
+  if (workerIsRegisteredInJoonca) {
+    // Replace with an actual check on the salary's table
+    return 550;
+  }
   // ---IF worker is not registered, create the mission with a salary equal to 0
+  // envoyer aussi un email à PLV pour qu'il vérifie à nouveau que la personne ne s'est pas enregistrée dans Joonca, peut etre que PLV a oublié d'indiquer le _SID dans le fichier Excel
+  return 0;
 };
