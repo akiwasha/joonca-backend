@@ -25,3 +25,9 @@ export const INSEE_API_CONSUMER_ACCESS_TOKEN = '43072722-3006-38d8-95d5-3f9ec91e
 export const PAPPERS_API_KEY = 'c6b825c71c9027cbd1b812f64b870c804cab5947923e72e8';
 export const PAPPERS_API_ENDPOINT = `https://api.pappers.fr/v2`;
 // curl -X GET --header 'Accept: application/json' 'https://api.pappers.fr/v2/entreprise?api_token=c6b825c71c9027cbd1b812f64b870c804cab5947923e72e8&siret=82107541300038'
+
+export const MSENTRA_TENANT_ID: string = process.env.MSENTRA_TENANT_ID || '';
+export const MSENTRA_CLIENT_ID: string = process.env.MSENTRA_CLIENT_ID || '';
+export const MSENTRA_CLIENT_SECRET: string = process.env.MSENTRA_CLIENT_SECRET || '';
+export const MSAAD_ENDPOINT: string = process.env.MSAAD_ENDPOINT || '';
+export const MSGRAPH_ENDPOINT: string = process.env.MSGRAPH_ENDPOINT || '';
