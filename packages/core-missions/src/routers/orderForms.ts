@@ -171,6 +171,22 @@ router.get(
 );
 
 router.get(
+  '/orderForms/:_sid/debugCreateOrderFormFromEnrollmentSid',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Enrollment = db.model('Enrollment');
+    const {_sid: enrollmentSid} = req.params;
+    const enrollment = await Enrollment.findOne({_sid: enrollmentSid});
+    if (!enrollment) {
+      throw createError(404);
+    }
+    await wardenQueue.add('createOrderFormFromEnrollment', {enrollmentSid});
+    res.send({ok: 1});
+  })
+);
+
+router.get(
   '/orderForms/:_sid/download',
   requireAdminUser,
   asyncHandler(async (req, res) => {
