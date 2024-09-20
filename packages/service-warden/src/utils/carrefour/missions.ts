@@ -1,18 +1,29 @@
 import * as fs from 'fs';
 import {join} from 'path';
 import {createMission, fetchMissions, getMonMartinOrg} from 'src/api/joonca';
-import {ExcelMission} from './excel';
+import {ExcelMission} from './excelMissions';
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
 import {asDate, convertToParisTime} from '../date';
+import {extractWorkersDataFromExcelFile} from './excelWorkers';
+import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
-  fs.writeFileSync(join(__dirname, 'excelData.json'), JSON.stringify(excelMissions, null, 2));
+  fs.writeFileSync(join(__dirname, 'excelMissions.json'), JSON.stringify(excelMissions, null, 2));
 
   const monMartinOrg = await getMonMartinOrg();
   if (!monMartinOrg) {
     throw new Error('Could not get monMartinOrg!');
   }
+  const excelWorkersData = await extractWorkersDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
+
+  if (!excelWorkersData) {
+    throw new Error('Could not get workers data from Excel!');
+  }
+
+  const {workers: excelWorkers} = excelWorkersData;
+  //-------------@TODO comment the following line-------------
+  fs.writeFileSync(join(__dirname, 'excelWorkers.json'), JSON.stringify(excelWorkers, null, 2));
 
   const jooncaDataFixtureArray = [];
 
@@ -26,9 +37,8 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
         const CREATE_CARREFOUR_MISSION_BODY = prepareMissionData(monMartinOrg, mission);
         jooncaDataFixtureArray.push(CREATE_CARREFOUR_MISSION_BODY);
         // fs.appendFileSync(join(__dirname, 'jooncaData.json'), JSON.stringify(CREATE_CARREFOUR_MISSION_BODY, null, 2));
-        await createMission(CREATE_CARREFOUR_MISSION_BODY);
+        // await createMission(CREATE_CARREFOUR_MISSION_BODY);
       }
-      //-------------@TODO comment the following line-------------
 
       if (filteredMissions.length > 1) {
         throw new Error('Found multiple missions with the same sessionNumber!');
@@ -42,7 +52,8 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
     }
   }
 
-  fs.writeFileSync(join(__dirname, 'jooncaData.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
+  //-------------@TODO comment the following line-------------
+  fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
 };
 
 const COMMON_CARREFOUR_MISSION_DATA: Partial<Mission> = {
@@ -173,3 +184,5 @@ const getMissionSalary = (excelMission: ExcelMission) => {
   // envoyer aussi un email à PLV pour qu'il vérifie à nouveau que la personne ne s'est pas enregistrée dans Joonca, peut etre que PLV a oublié d'indiquer le _SID dans le fichier Excel
   return 0;
 };
+
+const checkIfIsJooncaWorker = (fullName: string) => {};

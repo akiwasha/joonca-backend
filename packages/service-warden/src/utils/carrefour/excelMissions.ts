@@ -1,6 +1,7 @@
 import {DateLike} from '@joonca/typings';
-import * as fs from 'fs';
-import * as xlsx from 'xlsx';
+import {parseExcelFile} from '../excel';
+
+const CARREFOUR_EXCEL_MISSIONS_SHEETNAME = 'Source';
 
 export type ExcelMission = {
   VersionDate: DateLike;
@@ -12,32 +13,21 @@ export type ExcelMission = {
   Animateur: string;
 };
 
-export const extractDataFromExcelFile = async (
+export const extractMissionsDataFromExcelFile = async (
   filePath: string
 ): Promise<{missions: ExcelMission[]; latestVersionDate: Date} | undefined> => {
   if (!filePath) {
     throw new Error('filePath must not be empty!');
   }
   try {
-    const jsonData = parseExcelFile(filePath, {header: 1, range: 13});
+    const jsonData = parseExcelFile(filePath, {header: 1, range: 13, sheetName: CARREFOUR_EXCEL_MISSIONS_SHEETNAME});
     const rawMissionsData = mapJsonToMissionObjects(jsonData);
     const mostRecentVersionDate = getLatestVersionDate(rawMissionsData);
 
     return {missions: rawMissionsData, latestVersionDate: mostRecentVersionDate};
   } catch (e) {
-    throw new Error(`extractDataFromExcelFile function failed! ${e}`);
+    throw new Error(`extractMissionsDataFromExcelFile function failed! ${e}`);
   }
-};
-
-const parseExcelFile = (filePath: string, options = {header: 1, range: 1}) => {
-  if (!fs.existsSync(filePath)) {
-    throw new Error(`Could not find file at ${filePath}`);
-  }
-
-  const workbook = xlsx.readFile(filePath, {cellDates: false, cellText: true});
-  const sheet = workbook.Sheets['Source'];
-
-  return xlsx.utils.sheet_to_json<string[]>(sheet, {header: options.header, range: options.range, raw: false});
 };
 
 const mapJsonToMissionObjects = (data: string[][]): ExcelMission[] => {

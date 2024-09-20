@@ -5,3 +5,4 @@ export * from './types';
 export * from './document';
 export * from './carrefour';
 export * from './file';
+export * from './excel';

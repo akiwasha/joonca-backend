@@ -2,12 +2,13 @@ import {Mission} from '@joonca/typings';
 import {fetchMissions} from 'src/api/joonca';
 import {connectToMicrosoftGraphAndDownloadExcelFile} from 'src/api/microsoft/services';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
-import {extractDataFromExcelFile, processExcelMissions} from 'src/utils';
+import {extractMissionsDataFromExcelFile, processExcelMissions} from 'src/utils';
 
 export const integrateCarrefourData = async () => {
-  await connectToMicrosoftGraphAndDownloadExcelFile();
+  // ---------@TODO UNCOMMENT THE LINE BELOW-------------
+  // await connectToMicrosoftGraphAndDownloadExcelFile();
 
-  const excelMissionsData = await extractDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
+  const excelMissionsData = await extractMissionsDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
   if (!excelMissionsData) {
     throw new Error('Could not retrieve data from the Carrefour Excel File');
   }
