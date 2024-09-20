@@ -128,3 +128,18 @@ env:
       secretKeyRef:
         name: joonca-backend-production
         key: joonca-jwt-secret
+  - name: MSENTRA_TENANT_ID
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-production
+        key: msentra-tenant-id
+  - name: MSENTRA_CLIENT_ID
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-production
+        key: msentra-client-id
+  - name: MSENTRA_CLIENT_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: joonca-backend-production
+        key: msentra-client-secret
