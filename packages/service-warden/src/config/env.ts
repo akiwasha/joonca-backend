@@ -29,5 +29,3 @@ export const PAPPERS_API_ENDPOINT = `https://api.pappers.fr/v2`;
 export const MSENTRA_TENANT_ID: string = process.env.MSENTRA_TENANT_ID || '';
 export const MSENTRA_CLIENT_ID: string = process.env.MSENTRA_CLIENT_ID || '';
 export const MSENTRA_CLIENT_SECRET: string = process.env.MSENTRA_CLIENT_SECRET || '';
-export const MSAAD_ENDPOINT: string = process.env.MSAAD_ENDPOINT || '';
-export const MSGRAPH_ENDPOINT: string = process.env.MSGRAPH_ENDPOINT || '';
