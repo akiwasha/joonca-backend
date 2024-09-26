@@ -12,6 +12,7 @@ import {TERMS_OF_USE_LAST_VERSION_DATE} from 'src/config/env';
 import log, {chalkString} from 'src/utils/logger';
 import {getSiretDetails, matchLegalFormWithCode} from 'src/utils/sirene';
 import {wardenQueue} from '@joonca/service-warden';
+import {CARREFOUR_VALID_WORKPLACEROLES} from '@joonca/service-warden/src/config/carrefour';
 
 const WORKER_UPDATEABLE_FIELDS = [
   'availableRegions',
@@ -34,7 +35,8 @@ const WORKER_UPDATEABLE_FIELDS = [
   'hasAcceptedTerms',
   'hasAcceptedTermsAt',
   'hasAcceptedPrivacy',
-  'hasAcceptedPrivacyAt'
+  'hasAcceptedPrivacyAt',
+  'workplaceRoles'
 ];
 
 const WORKER_PUSH_PULL_FIELDS = ['experiences', 'certificates', 'documents'];
@@ -45,6 +47,8 @@ const WORKER_SET_UNSET_FIELDS = [
   /^licenses\.(.+)/,
   /^documents\.(.+)/
 ];
+
+const WORKER_VALID_WORKPLACEROLES = [...CARREFOUR_VALID_WORKPLACEROLES];
 
 type UserInput = Pick<User, 'avatar' | 'firstName' | 'lastName' | 'email'>;
 
@@ -406,6 +410,61 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         return {ok: 0, n: 1};
       }
       return siretDetails;
+    },
+    clientAddsWorkplaceRole: async (workerSid: string, user: Populated<User>, body: {workplaceRoleName: string}) => {
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+
+      if (!body.workplaceRoleName) {
+        throw createError(400);
+      }
+      if (!WORKER_VALID_WORKPLACEROLES.includes(body.workplaceRoleName)) {
+        throw createError(400, `Invalid workplaceRole ${body.workplaceRoleName} specified.`);
+      }
+
+      await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {$push: {workplaceRoles: {organization: organizationId, name: body.workplaceRoleName}}},
+        {
+          returnOriginal: false,
+          projection: {workplaceRoles: 1}
+        }
+      );
+      return {ok: 1, n: 1};
+    },
+    // For now, we only want workers to have only 1 workplaceRole, so each time we update the role, we delete the previous value
+    clientUpdatesWorkplaceRole: async (workerSid: string, user: Populated<User>, body: {workplaceRoleName: string}) => {
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+
+      if (!body.workplaceRoleName) {
+        throw createError(400);
+      }
+      if (!WORKER_VALID_WORKPLACEROLES.includes(body.workplaceRoleName)) {
+        throw createError(400, `Invalid workplaceRole ${body.workplaceRoleName} specified.`);
+      }
+
+      await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {
+          $unset: {workplaceRoles: 1}
+        },
+        {
+          returnOriginal: false,
+          projection: {workplaceRoles: 1}
+        }
+      );
+      await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {
+          $push: {workplaceRoles: {organization: organizationId, name: body.workplaceRoleName}}
+        },
+        {
+          returnOriginal: false,
+          projection: {workplaceRoles: 1}
+        }
+      );
+      return {ok: 1, n: 1};
     }
   });
 };

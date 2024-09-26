@@ -575,6 +575,32 @@ router.post(
   })
 );
 
+router.post(
+  '/client/workers/:_sid/addWorkplaceRole',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: workerSid} = req.params;
+    const result = await Worker.clientAddsWorkplaceRole(workerSid, req.user, req.body);
+    res.json(result);
+  })
+);
+
+router.post(
+  '/client/workers/:_sid/updateWorkplaceRole',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: workerSid} = req.params;
+    const result = await Worker.clientUpdatesWorkplaceRole(workerSid, req.user, req.body);
+    res.json(result);
+  })
+);
+
 // Admin resource
 
 router.get(

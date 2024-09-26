@@ -7,6 +7,7 @@ export const LOCAL_CARREFOUR_WORKERS_JSON_FILENAME = 'excelWorkers.json';
 export const LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH =
   LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER + LOCAL_CARREFOUR_WORKERS_JSON_FILENAME;
 
+export const CARREFOUR_VALID_WORKPLACEROLES = ['Animateur Carrefour', 'Référent Carrefour'];
 export const CARREFOUR_MISSION_SALARY_GRID_BY_ROLE = [
   {role: 'Animateur Carrefour', salary: 500},
   {role: 'Référent Carrefour', salary: 550}
