@@ -16,7 +16,7 @@ export const integrateCarrefourData = async () => {
   const isThereNewDataToProcess = await checkIfThereIsNewDataToProcess(latestVersionDateInExcel);
   if (isThereNewDataToProcess) {
     //-------@TODO REMOVE THE SLICE !!!-------
-    const newEntries = excelMissions.slice(0, 5);
+    const newEntries = excelMissions.slice(0, 3);
     await processExcelMissions(newEntries);
     return {isThereNewDataToProcess, newEntries: newEntries.length};
   }

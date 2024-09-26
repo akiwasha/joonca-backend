@@ -1,10 +1,13 @@
 import {parseExcelFile} from '../excel';
+import {readJSON, writeJSON} from '../file';
+import {LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH} from 'src/config/carrefour';
 
 const CARREFOUR_EXCEL_WORKERS_SHEETNAME = 'Settings';
 
 type ExcelWorker = {
   'Nom Expert': string;
   'Email Expert': string;
+  _sid: string;
 };
 
 export const extractWorkersDataFromExcelFile = async (
@@ -19,10 +22,7 @@ export const extractWorkersDataFromExcelFile = async (
       header: 1,
       sheetName: CARREFOUR_EXCEL_WORKERS_SHEETNAME
     });
-    // console.log({workersJsonData});
     const rawWorkersData = mapJsonToWorkerObjects(workersJsonData);
-    console.log({rawWorkersData});
-
     return {workers: rawWorkersData};
   } catch (e) {
     throw new Error(`extractWorkersDataFromExcelFile function failed! ${e}`);
@@ -41,4 +41,20 @@ const mapJsonToWorkerObjects = (data: string[][]): ExcelWorker[] => {
         : null;
     })
     .filter(Boolean);
+};
+
+//This function's parameter is the worker's ("Animateur") name in the "Source" tab of the Excel file
+//It shall look for further worker's details (email,sid that may be manually typed) from the "Settings" tab
+//That was previously exported as JSON as a local file
+export const getWorkerDetailsFromCarrefourFile = async (workerFullName: string) => {
+  const excelWorkers = (await readJSON(LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH)) as ExcelWorker[];
+  const excelWorker = excelWorkers.find(
+    (worker) => worker['Nom Expert'].toLowerCase() === workerFullName.toLowerCase()
+  );
+  return excelWorker;
+};
+
+export const saveExcelWorkersDataAsLocalJSON = (excelWorkersData: {workers: ExcelWorker[]}) => {
+  const {workers: excelWorkers} = excelWorkersData;
+  writeJSON(excelWorkers, LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH);
 };

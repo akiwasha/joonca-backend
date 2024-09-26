@@ -18,3 +18,12 @@ export const downloadFile = async (downloadUrl: string, options = {targetFolder:
     console.error('Erreur lors du téléchargement du fichier:', error);
   }
 };
+
+export const readJSON = (filePath: string) => {
+  let rawdata = fs.readFileSync(filePath);
+  return JSON.parse(rawdata.toString());
+};
+
+export const writeJSON = (data: any, filePath: string) => {
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2));
+};

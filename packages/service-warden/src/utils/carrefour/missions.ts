@@ -1,11 +1,12 @@
+import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
 import * as fs from 'fs';
 import {join} from 'path';
 import {createMission, fetchMissions, getMonMartinOrg} from 'src/api/joonca';
-import {ExcelMission} from './excelMissions';
-import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
-import {asDate, convertToParisTime} from '../date';
-import {extractWorkersDataFromExcelFile} from './excelWorkers';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
+import {asDate, convertToParisTime} from '../date';
+import {ExcelMission} from './excelMissions';
+import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
+import {getMissionSalaryFromWorker, searchJooncaWorker} from './workers';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
@@ -21,26 +22,30 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
     throw new Error('Could not get workers data from Excel!');
   }
 
-  const {workers: excelWorkers} = excelWorkersData;
-  //-------------@TODO comment the following line-------------
-  fs.writeFileSync(join(__dirname, 'excelWorkers.json'), JSON.stringify(excelWorkers, null, 2));
+  saveExcelWorkersDataAsLocalJSON(excelWorkersData);
 
   const jooncaDataFixtureArray = [];
 
   for (const mission of excelMissions) {
     try {
       // -Check if the mission is already saved in the DB (by checking the sessionNumber)
-      const filteredMissions = await fetchMissions({filter: {'missionCustomerData.sessionNumber': mission.Session}});
+      const savedMissionsWithSessionNumber = await fetchMissions({
+        filter: {'missionCustomerData.sessionNumber': mission.Session}
+      });
 
       // ---IF it is not already saved, create a new mission record
-      if (!filteredMissions || filteredMissions.length === 0) {
-        const CREATE_CARREFOUR_MISSION_BODY = prepareMissionData(monMartinOrg, mission);
-        jooncaDataFixtureArray.push(CREATE_CARREFOUR_MISSION_BODY);
-        // fs.appendFileSync(join(__dirname, 'jooncaData.json'), JSON.stringify(CREATE_CARREFOUR_MISSION_BODY, null, 2));
-        // await createMission(CREATE_CARREFOUR_MISSION_BODY);
+      if (savedMissionsWithSessionNumber.length === 0) {
+        const {salary} = await getMissionSalaryFromWorker(mission);
+        const jooncaMissionData = await createJooncaMission(monMartinOrg, mission, salary);
+        jooncaDataFixtureArray.push(jooncaMissionData);
+
+        // const CREATE_CARREFOUR_MISSION_APPLICATION_BODY = prepareApplicationData(jooncaMissionData);
+        // await createJooncaApplication(CREATE_CARREFOUR_MISSION_APPLICATION_BODY)
+        // const CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY = prepareEnrollmentData(mission);
+        // await createJooncaEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY)
       }
 
-      if (filteredMissions.length > 1) {
+      if (savedMissionsWithSessionNumber.length > 1) {
         throw new Error('Found multiple missions with the same sessionNumber!');
       }
       // ---IF it is already saved, compare the versionDate saved in both the DB and the Excel,
@@ -56,6 +61,16 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
 };
 
+const createJooncaMission = async (
+  monMartinOrg: Organization,
+  mission: ExcelMission,
+  salary: number
+): Promise<Partial<Mission>> => {
+  const CREATE_CARREFOUR_MISSION_BODY = await prepareMissionData(monMartinOrg, mission, salary);
+  const {_id: missionId} = await createMission(CREATE_CARREFOUR_MISSION_BODY);
+  return {missionId, ...CREATE_CARREFOUR_MISSION_BODY};
+};
+
 const COMMON_CARREFOUR_MISSION_DATA: Partial<Mission> = {
   headCount: 1,
   visibility: 'private',
@@ -69,7 +84,11 @@ const COMMON_CARREFOUR_MISSION_DATA: Partial<Mission> = {
   isCarrefourMission: true,
   hasMissionCustomerData: true
 };
-const prepareMissionData = (organization: Organization, excelMission: ExcelMission): Partial<Mission> => {
+const prepareMissionData = async (
+  organization: Organization,
+  excelMission: ExcelMission,
+  salary: number
+): Promise<Partial<Mission>> => {
   const {_id: organizationId, contactEmail: organizationContactEmail} = organization;
   return {
     ...COMMON_CARREFOUR_MISSION_DATA,
@@ -82,7 +101,7 @@ const prepareMissionData = (organization: Organization, excelMission: ExcelMissi
     internalReference: constructInternalReference(excelMission),
     internalDetails: excelMission.Libellé,
     publicDetails: excelMission.Libellé,
-    salary: getMissionSalary(excelMission),
+    salary,
     supportEmail: organizationContactEmail,
     status: getMissionStatus(excelMission),
     missionCustomerData: {sessionNumber: excelMission.Session, versionDate: new Date(excelMission.VersionDate)}
@@ -169,20 +188,3 @@ const constructInternalReference = (excelMission: ExcelMission) => {
   const {Session: sessionNumber} = excelMission;
   return `CRFR - ${sessionNumber}`;
 };
-
-const getMissionSalary = (excelMission: ExcelMission) => {
-  const {Animateur} = excelMission;
-  // - Check if the worker is registered in Joonca
-  // Le fichier Excel doit être mis à jour par Philippe pour comporter une colonne _sid dans le tableau des experts
-  // Il suffira juste de vérifier qu'il y a un _sid à côté du nom de l'animateur
-  const workerIsRegisteredInJoonca = true;
-  if (workerIsRegisteredInJoonca) {
-    // Replace with an actual check on the salary's table
-    return 550;
-  }
-  // ---IF worker is not registered, create the mission with a salary equal to 0
-  // envoyer aussi un email à PLV pour qu'il vérifie à nouveau que la personne ne s'est pas enregistrée dans Joonca, peut etre que PLV a oublié d'indiquer le _SID dans le fichier Excel
-  return 0;
-};
-
-const checkIfIsJooncaWorker = (fullName: string) => {};

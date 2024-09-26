@@ -3,3 +3,6 @@ export const REMOTE_CARREFOUR_FILE_PATH = 'Projet Carrefour/Suivi Carrefour v1.3
 export const LOCAL_CARREFOUR_FILENAME = 'SuiviCarrefour.xlsm'; // Name of the file as saved in local
 export const LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER = 'packages/service-warden/src/fixtures/'; // location of the download folder in local
 export const LOCAL_CARREFOUR_FILE_PATH = LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER + LOCAL_CARREFOUR_FILENAME;
+export const LOCAL_CARREFOUR_WORKERS_JSON_FILENAME = 'excelWorkers.json';
+export const LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH =
+  LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER + LOCAL_CARREFOUR_WORKERS_JSON_FILENAME;

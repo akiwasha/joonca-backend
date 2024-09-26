@@ -8,6 +8,7 @@ import type {
   Organization,
   Populated,
   Timesheet,
+  User,
   Worker
 } from '@joonca/typings';
 import assert from 'assert';
@@ -31,6 +32,8 @@ const parseQueryParams = (queryParams: QueryParams): URLSearchParams =>
   );
 
 type MissionInput = UnknownObject;
+type ApplicationInput = UnknownObject;
+type EnrollmentInput = UnknownObject;
 type InvoiceInput = UnknownObject;
 type WorkerInput = UnknownObject;
 type OrderFormInput = UnknownObject;
@@ -102,9 +105,19 @@ export const getEnrollment = async (sid: string, queryParams: QueryParams = {}):
   return body;
 };
 
+export const createEnrollment = async (enrollment: EnrollmentInput): Promise<UnknownBody> => {
+  const {body} = await client.post<UnknownBody>('enrollments', {json: enrollment});
+  return body;
+};
+
 export const updateEnrollment = async (sid: string, enrollment: Partial<Enrollment>): Promise<UnknownBody> => {
   assert(sid);
   const {body} = await client.patch<UnknownBody>(`enrollments/${sid}`, {json: enrollment});
+  return body;
+};
+
+export const createApplication = async (application: ApplicationInput): Promise<UnknownBody> => {
+  const {body} = await client.post<UnknownBody>('applications', {json: application});
   return body;
 };
 
@@ -248,4 +261,18 @@ export const getMonMartinOrg = async () => {
     throw new Error('monMartin organization was not found in the database!');
   }
   return organizations[0];
+};
+
+export const fetchUsers = async (queryParams: QueryParams = {}): Promise<User[]> => {
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<User[]>('users', {searchParams});
+  return body;
+};
+
+export const fetchMonMartinFavouredWorkers = async (): Promise<Worker[]> => {
+  const monMartinOrg = await getMonMartinOrg();
+  const queryParams = {filter: {whitelistedOrganizations: {$in: [monMartinOrg._id]}}};
+  const searchParams = parseQueryParams(queryParams);
+  const {body} = await client.get<Worker[]>('workers', {searchParams});
+  return body;
 };
