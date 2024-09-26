@@ -61,6 +61,8 @@ export type WorkerDocument = {
   path: string;
 };
 
+export type WorkplaceRole = {organization: ForeignRef<Organization>; name: string};
+
 export type Worker = Document & {
   user: ForeignRef<User>;
   birthDate?: DateLike;
@@ -86,4 +88,5 @@ export type Worker = Document & {
   whitelistedOrganizations?: ForeignRef<Organization>[];
   // providers;
   documents?: WorkerDocument[];
+  workplaceRoles?: WorkplaceRole[];
 };

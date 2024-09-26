@@ -319,3 +319,16 @@ export const documentSchema = {
     path: {bsonType: 'string', required: true}
   }
 };
+
+export const workplaceRoleSchema = {
+  bsonType: 'object',
+  additionalProperties: false,
+  properties: {
+    organization: {
+      bsonType: 'objectId',
+      ref: 'Organization',
+      required: true
+    },
+    name: {bsonType: 'string', required: true}
+  }
+};

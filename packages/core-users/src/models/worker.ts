@@ -14,7 +14,8 @@ import {
   licensesSchema,
   placeSchema,
   weekdaySlotsSchema,
-  workerProviderSchema
+  workerProviderSchema,
+  workplaceRoleSchema
 } from './schemas';
 
 const {isISO31661Alpha2} = validator;
@@ -57,7 +58,8 @@ const schema: Schema<Worker> = {
     },
     default: {}
   },
-  documents: {bsonType: 'array', default: [], items: documentSchema}
+  documents: {bsonType: 'array', default: [], items: documentSchema},
+  workplaceRoles: {bsonType: 'array', default: [], required: false, items: workplaceRoleSchema}
 };
 
 const plugins = [workerProfileBehavior, workerLifecycleBehavior, workerDocumentsPlugin, ...defaultPlugins];
