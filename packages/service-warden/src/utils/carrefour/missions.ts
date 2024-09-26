@@ -6,7 +6,8 @@ import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 import {asDate, convertToParisTime} from '../date';
 import {ExcelMission} from './excelMissions';
 import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
-import {getMissionSalaryFromWorker, searchJooncaWorker} from './workers';
+import {getCarrefourMissionSalaryFromWorker} from './workers';
+import logger from '../logger';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
@@ -26,18 +27,23 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
   const jooncaDataFixtureArray = [];
 
-  for (const mission of excelMissions) {
+  for (const excelMission of excelMissions) {
     try {
-      // -Check if the mission is already saved in the DB (by checking the sessionNumber)
+      // -Check if the excelMission corresponds to a mission record in the DB (by checking the sessionNumber)
       const savedMissionsWithSessionNumber = await fetchMissions({
-        filter: {'missionCustomerData.sessionNumber': mission.Session}
+        filter: {'missionCustomerData.sessionNumber': excelMission.Session}
       });
 
       // ---IF it is not already saved, create a new mission record
       if (savedMissionsWithSessionNumber.length === 0) {
-        const {salary} = await getMissionSalaryFromWorker(mission);
-        const jooncaMissionData = await createJooncaMission(monMartinOrg, mission, salary);
+        const {salary, workerId} = await getCarrefourMissionSalaryFromWorker(excelMission);
+        const jooncaMissionData = await createJooncaMission(monMartinOrg, excelMission, salary);
         jooncaDataFixtureArray.push(jooncaMissionData);
+        if (!workerId) {
+          logger.info(
+            `Created mission with sessionNumber ${excelMission.Session} without related application or enrollment as no worker was set.`
+          );
+        }
 
         // const CREATE_CARREFOUR_MISSION_APPLICATION_BODY = prepareApplicationData(jooncaMissionData);
         // await createJooncaApplication(CREATE_CARREFOUR_MISSION_APPLICATION_BODY)
@@ -53,7 +59,7 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
       // ---- await updateMission(missionId, {$set: {status: 'elapsed'}});
       // ----checkMissionSalary()
     } catch (error) {
-      console.error('Error saving document:', mission, error);
+      console.error('Error saving document:', excelMission, error);
     }
   }
 

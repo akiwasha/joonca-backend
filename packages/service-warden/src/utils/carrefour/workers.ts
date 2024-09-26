@@ -1,8 +1,10 @@
 import {Worker} from '@joonca/typings';
 import {fetchMonMartinFavouredWorkers, fetchUsers, getWorker} from 'src/api/joonca';
 import {getWorkerDetailsFromCarrefourFile} from './excelWorkers';
-import logger from '@joonca/utils-logger';
 import {ExcelMission} from './excelMissions';
+import {CARREFOUR_MISSION_SALARY_GRID_BY_ROLE} from 'src/config/carrefour';
+import assert from 'assert';
+import logger from '../logger';
 
 // Returns the worker's data if already registered in Joonca
 export const searchJooncaWorker = async (workerFullName: string): Promise<Worker | undefined> => {
@@ -59,19 +61,51 @@ const getFavouredJooncaWorkerByFullName = async (fullName: string): Promise<Work
   return favouredUsers[0].worker as Worker;
 };
 
-export const getMissionSalaryFromWorker = async (
+export const getCarrefourMissionSalaryFromWorker = async (
   excelMission: ExcelMission
-): Promise<{workerId: string; salary: number}> => {
+): Promise<{workerId?: string; salary: number}> => {
   const {Animateur: workerFullName} = excelMission;
-  // - Check if the worker is registered in Joonca
-  // Le fichier Excel doit être mis à jour par Philippe pour comporter une colonne _sid dans le tableau des experts
-  // Il suffira juste de vérifier qu'il y a un _sid à côté du nom de l'animateur OU ALORS on vérifie qu'il y a un jobber portant le nom et prénom dans la liste des jobbers monMartin ?
   const jooncaWorker = await searchJooncaWorker(workerFullName);
   if (jooncaWorker) {
-    // Replace with an actual check on the salary's table
-    return {salary: 550, workerId: jooncaWorker._id?.toString() as string};
+    // If no correct workplaceRole was found, we set the salary to 0 and the value should be updated
+    // later once the worker has been set a correct workplaceRole
+    const salary = matchCarrefourMissionSalaryWithWorkplaceRole(jooncaWorker) ?? 0;
+    if (!salary) {
+      logger.error(
+        `Carrefour mission with sessionNumber ${excelMission.Session} set with salary equal to 0 as no salary matched worker ${jooncaWorker._sid} workplaceRoles`
+      );
+    }
+    return {salary, workerId: jooncaWorker._id?.toString() as string};
   }
   // ---IF worker is not registered, create the mission with a salary equal to 0
   // envoyer aussi un email à PLV pour qu'il vérifie à nouveau que la personne ne s'est pas enregistrée dans Joonca, peut etre que PLV a oublié d'indiquer le _SID dans le fichier Excel
-  return {salary: 0, workerId: 'foobar'};
+  logger.error(
+    `Carrefour mission with sessionNumber ${excelMission.Session} set with salary equal to 0 as no worker was found in Joonca`
+  );
+  return {salary: 0};
+};
+
+export const matchCarrefourMissionSalaryWithWorkplaceRole = (worker: Worker) => {
+  assert(worker, 'Worker must not be undefined!');
+  if (!worker.workplaceRoles) {
+    logger.error(`No workplaceRoles found for worker ${worker._sid}!`);
+    return;
+  }
+  const carrefourWorkplaceRole = worker.workplaceRoles.find((item) => item.name.includes('Carrefour'));
+  if (!carrefourWorkplaceRole) {
+    logger.error(
+      `No workplaceRole related to Carrefour found for worker ${worker._sid}! Found workplaceRoles : ${JSON.stringify(
+        worker.workplaceRoles
+      )}`
+    );
+    return;
+  }
+  const salary = CARREFOUR_MISSION_SALARY_GRID_BY_ROLE.find(
+    (item) => item.role === carrefourWorkplaceRole.name
+  )?.salary;
+  if (!salary) {
+    logger.error(`No salary matching role ${carrefourWorkplaceRole} found in the Carrefour mission salary grid!`);
+    return;
+  }
+  return salary;
 };
