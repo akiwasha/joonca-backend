@@ -588,7 +588,7 @@ router.post(
   })
 );
 
-router.post(
+router.patch(
   '/client/workers/:_sid/updateWorkplaceRole',
   requireClientUser,
   populateUserClient({_id: 1, organization: 1}),
@@ -597,6 +597,19 @@ router.post(
     const Worker = db.model('Worker');
     const {_sid: workerSid} = req.params;
     const result = await Worker.clientUpdatesWorkplaceRole(workerSid, req.user, req.body);
+    res.json(result);
+  })
+);
+
+router.delete(
+  '/client/workers/:_sid/deleteWorkplaceRole',
+  requireClientUser,
+  populateUserClient({_id: 1, organization: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Worker = db.model('Worker');
+    const {_sid: workerSid} = req.params;
+    const result = await Worker.clientDeletesWorkplaceRole(workerSid, req.user);
     res.json(result);
   })
 );

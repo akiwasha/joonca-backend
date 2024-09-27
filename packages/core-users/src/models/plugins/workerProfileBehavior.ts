@@ -465,6 +465,22 @@ export const workerProfileBehavior = (model: Model<Worker>): void => {
         }
       );
       return {ok: 1, n: 1};
+    },
+    clientDeletesWorkplaceRole: async (workerSid: string, user: Populated<User>, body: {workplaceRoleName: string}) => {
+      const {organization: organizationId} = user.client;
+      assert(ObjectId.isValid(organizationId), 'Missing required `organizationId`');
+
+      await workerModel.findOneAndUpdate(
+        {_sid: workerSid},
+        {
+          $unset: {workplaceRoles: 1}
+        },
+        {
+          returnOriginal: false,
+          projection: {workplaceRoles: 1}
+        }
+      );
+      return {ok: 1, n: 1};
     }
   });
 };
