@@ -1,6 +1,6 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
-// import * as fs from 'fs';
-// import {join} from 'path';
+import * as fs from 'fs';
+import {join} from 'path';
 import {createMission, fetchMissions, getMonMartinOrg} from 'src/api/joonca';
 import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION, LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 import {addHours, asDate, convertToParisTime} from '../date';
@@ -8,6 +8,7 @@ import {ExcelMission} from './excelMissions';
 import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
 import {getCarrefourMissionSalaryFromWorker} from './workers';
 import logger from '../logger';
+import {createJooncaApplication} from './applications';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
@@ -25,7 +26,8 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
   saveExcelWorkersDataAsLocalJSON(excelWorkersData);
 
-  const jooncaDataFixtureArray = [];
+  const jooncaMissionsDataFixtureArray = [];
+  const jooncaApplicationsDataFixtureArray = [];
 
   for (const excelMission of excelMissions) {
     try {
@@ -36,17 +38,20 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
       // ---IF it is not already saved, create a new mission record
       if (savedMissionsWithSessionNumber.length === 0) {
-        const {salary, workerId} = await getCarrefourMissionSalaryFromWorker(excelMission);
+        const {salary, workerId, userId} = await getCarrefourMissionSalaryFromWorker(excelMission);
         const jooncaMissionData = await createJooncaMission(monMartinOrg, excelMission, salary);
-        jooncaDataFixtureArray.push(jooncaMissionData);
+        jooncaMissionsDataFixtureArray.push(jooncaMissionData);
         if (!workerId) {
           logger.info(
             `Created mission with sessionNumber ${excelMission.Session} without related application or enrollment as no worker was set.`
           );
         }
 
-        // const CREATE_CARREFOUR_MISSION_APPLICATION_BODY = prepareApplicationData(jooncaMissionData);
-        // await createJooncaApplication(CREATE_CARREFOUR_MISSION_APPLICATION_BODY)
+        if (workerId && userId) {
+          const jooncaApplicationData = await createJooncaApplication(jooncaMissionData, workerId, userId);
+          jooncaApplicationsDataFixtureArray.push(jooncaApplicationData);
+        }
+
         // const CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY = prepareEnrollmentData(mission);
         // await createJooncaEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY)
       }
@@ -64,7 +69,12 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   }
 
   //-------------@TODO comment the following line-------------
-  // fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
+  fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaMissionsDataFixtureArray, null, 2));
+  //-------------@TODO comment the following line-------------
+  fs.writeFileSync(
+    join(__dirname, 'jooncaApplications.json'),
+    JSON.stringify(jooncaApplicationsDataFixtureArray, null, 2)
+  );
 };
 
 const createJooncaMission = async (
@@ -73,8 +83,8 @@ const createJooncaMission = async (
   salary: number
 ): Promise<Partial<Mission>> => {
   const CREATE_CARREFOUR_MISSION_BODY = await prepareMissionData(monMartinOrg, mission, salary);
-  const {_id: missionId} = await createMission(CREATE_CARREFOUR_MISSION_BODY);
-  return {missionId, ...CREATE_CARREFOUR_MISSION_BODY};
+  const jooncaMission = await createMission(CREATE_CARREFOUR_MISSION_BODY);
+  return jooncaMission;
 };
 
 const COMMON_CARREFOUR_MISSION_DATA: Partial<Mission> = {

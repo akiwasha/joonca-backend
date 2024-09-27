@@ -1,4 +1,4 @@
-import {Worker} from '@joonca/typings';
+import {ObjectId, Worker} from '@joonca/typings';
 import {fetchMonMartinFavouredWorkers, fetchUsers, getWorker} from 'src/api/joonca';
 import {getWorkerDetailsFromCarrefourFile} from './excelWorkers';
 import {ExcelMission} from './excelMissions';
@@ -63,7 +63,7 @@ const getFavouredJooncaWorkerByFullName = async (fullName: string): Promise<Work
 
 export const getCarrefourMissionSalaryFromWorker = async (
   excelMission: ExcelMission
-): Promise<{workerId?: string; salary: number}> => {
+): Promise<{workerId?: ObjectId; userId?: ObjectId; salary: number}> => {
   const {Animateur: workerFullName} = excelMission;
   const jooncaWorker = await searchJooncaWorker(workerFullName);
   if (jooncaWorker) {
@@ -75,7 +75,7 @@ export const getCarrefourMissionSalaryFromWorker = async (
         `Carrefour mission with sessionNumber ${excelMission.Session} set with salary equal to 0 as no salary matched worker ${jooncaWorker._sid} workplaceRoles`
       );
     }
-    return {salary, workerId: jooncaWorker._id?.toString() as string};
+    return {salary, workerId: jooncaWorker._id, userId: jooncaWorker.user as ObjectId};
   }
   // ---IF worker is not registered, create the mission with a salary equal to 0
   // envoyer aussi un email à PLV pour qu'il vérifie à nouveau que la personne ne s'est pas enregistrée dans Joonca, peut etre que PLV a oublié d'indiquer le _SID dans le fichier Excel
