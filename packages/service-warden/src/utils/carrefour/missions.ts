@@ -1,9 +1,9 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
-import * as fs from 'fs';
-import {join} from 'path';
+// import * as fs from 'fs';
+// import {join} from 'path';
 import {createMission, fetchMissions, getMonMartinOrg} from 'src/api/joonca';
-import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
-import {asDate, convertToParisTime} from '../date';
+import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION, LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
+import {addHours, asDate, convertToParisTime} from '../date';
 import {ExcelMission} from './excelMissions';
 import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
 import {getCarrefourMissionSalaryFromWorker} from './workers';
@@ -11,7 +11,7 @@ import logger from '../logger';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
-  fs.writeFileSync(join(__dirname, 'excelMissions.json'), JSON.stringify(excelMissions, null, 2));
+  // fs.writeFileSync(join(__dirname, 'excelMissions.json'), JSON.stringify(excelMissions, null, 2));
 
   const monMartinOrg = await getMonMartinOrg();
   if (!monMartinOrg) {
@@ -64,7 +64,7 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   }
 
   //-------------@TODO comment the following line-------------
-  fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
+  // fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaDataFixtureArray, null, 2));
 };
 
 const createJooncaMission = async (
@@ -99,7 +99,6 @@ const prepareMissionData = async (
   return {
     ...COMMON_CARREFOUR_MISSION_DATA,
     positionDetails: excelMission.Libellé,
-    // salary: getMissionSalary(),
     dateSlots: constructDateSlots(excelMission),
     locationApproximateDetails: excelMission.Lieu ?? 'Se référer à la convocation',
     organization: organizationId,
@@ -116,8 +115,9 @@ const prepareMissionData = async (
 
 const constructDateSlots = (excelMission: ExcelMission): MissionDateSlot[] => {
   const {Debut} = excelMission;
+  //@TODO replace with the actual startHour that should be in the next version of the Excel file
   const defaultStartTime = asDate('1970-01-01T08:30:00.000Z');
-  const defaultEndTime = asDate('1970-01-01T15:30:00.000Z');
+  const defaultEndTime = addHours(defaultStartTime, CARREFOUR_MISSION_DEFAULT_HOURS_DURATION);
   const result: MissionDateSlot[] = [
     {
       startDate: convertToParisTime(Debut),

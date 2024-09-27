@@ -12,3 +12,9 @@ export const convertToParisTime = (dateString: DateLike) => {
 };
 
 export const asDate = (maybeDate: DateLike): Date => (maybeDate instanceof Date ? maybeDate : new Date(maybeDate));
+
+export const addHours = (date: Date, hours: number) => {
+  var copiedDate = new Date(date.getTime()); // Create a copy of the original date object
+  copiedDate.setHours(copiedDate.getHours() + hours); // Add specified number of hours to the copied date object
+  return copiedDate;
+};

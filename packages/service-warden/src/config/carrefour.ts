@@ -12,3 +12,4 @@ export const CARREFOUR_MISSION_SALARY_GRID_BY_ROLE = [
   {role: 'Animateur Carrefour', salary: 500},
   {role: 'Référent Carrefour', salary: 550}
 ];
+export const CARREFOUR_MISSION_DEFAULT_HOURS_DURATION = 7; // 7 hours
