@@ -9,6 +9,8 @@ import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from '
 import {getCarrefourMissionSalaryFromWorker} from './workers';
 import logger from '../logger';
 import {createJooncaApplication} from './applications';
+import assert from 'assert';
+import {createJooncaEnrollment} from './enrollments';
 
 export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   //-------------@TODO comment the following line-------------
@@ -28,6 +30,7 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
   const jooncaMissionsDataFixtureArray = [];
   const jooncaApplicationsDataFixtureArray = [];
+  const jooncaEnrollmentsDataFixtureArray = [];
 
   for (const excelMission of excelMissions) {
     try {
@@ -50,10 +53,15 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
         if (workerId && userId) {
           const jooncaApplicationData = await createJooncaApplication(jooncaMissionData, workerId, userId);
           jooncaApplicationsDataFixtureArray.push(jooncaApplicationData);
-        }
 
-        // const CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY = prepareEnrollmentData(mission);
-        // await createJooncaEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY)
+          assert(jooncaApplicationData.status);
+          // @NOTE: Joonca won't generate orderForm from enrollment if mission has been cancelled
+          const shouldCreateEnrollment = ['cancelled', 'accepted', 'confirmed'].includes(jooncaApplicationData.status);
+          if (shouldCreateEnrollment) {
+            const jooncaEnrollmentData = await createJooncaEnrollment(jooncaApplicationData, workerId, userId);
+            jooncaEnrollmentsDataFixtureArray.push(jooncaEnrollmentData);
+          }
+        }
       }
 
       if (savedMissionsWithSessionNumber.length > 1) {
@@ -74,6 +82,10 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
   fs.writeFileSync(
     join(__dirname, 'jooncaApplications.json'),
     JSON.stringify(jooncaApplicationsDataFixtureArray, null, 2)
+  );
+  fs.writeFileSync(
+    join(__dirname, 'jooncaEnrollments.json'),
+    JSON.stringify(jooncaEnrollmentsDataFixtureArray, null, 2)
   );
 };
 

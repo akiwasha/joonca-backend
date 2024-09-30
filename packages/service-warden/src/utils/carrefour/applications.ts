@@ -1,4 +1,11 @@
-import {Application, ApplicationStatus, Mission, MissionStatus} from '@joonca/typings';
+import {
+  Application,
+  ApplicationClientStatus,
+  ApplicationStatus,
+  ApplicationWorkerStatus,
+  Mission,
+  MissionStatus
+} from '@joonca/typings';
 import {ObjectId} from '@mongozest/core';
 import {createApplication} from 'src/api/joonca';
 
@@ -8,8 +15,8 @@ export const createJooncaApplication = async (
   userId: ObjectId
 ): Promise<Partial<Application>> => {
   const CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY = prepareApplicationData(mission as Mission, workerId, userId);
-  const {missionId} = await createApplication(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
-  return {missionId, ...CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY};
+  const jooncaApplication = await createApplication(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
+  return jooncaApplication;
 };
 
 const COMMON_CARREFOUR_APPLICATION_DATA: Partial<Application> = {
@@ -35,11 +42,11 @@ export const prepareApplicationData = (mission: Mission, workerId: ObjectId, use
   };
 };
 
-const setApplicationStatuses = (status: MissionStatus) => {
+const setApplicationStatuses = (missionStatus: MissionStatus) => {
   let applicationStatus: ApplicationStatus;
-  let applicationWorkerStatus: ApplicationStatus;
-  let applicationClientStatus: ApplicationStatus;
-  switch (status) {
+  let applicationWorkerStatus: ApplicationWorkerStatus;
+  let applicationClientStatus: ApplicationClientStatus;
+  switch (missionStatus) {
     case 'cancelled':
       applicationStatus = 'cancelled';
       applicationWorkerStatus = 'confirmed';
