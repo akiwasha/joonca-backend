@@ -1,55 +1,55 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`/applications /worker POST /missions/:_sid/cancel should return 200 when payload is valid 1`] = `
-[
+Array [
   "ok",
   "n",
 ]
 `;
 
 exports[`/applications /worker POST /missions/:_sid/cancel should return 200 when payload is valid 2`] = `
-{
+Object {
   "isClosed": true,
 }
 `;
 
 exports[`/applications /worker POST /missions/:_sid/cancel should return 200 when payload is valid 3`] = `
-[
+Array [
   "applying",
   "cancelled",
 ]
 `;
 
 exports[`/applications /worker POST /worker/applications/:_sid/cancel should return 200 when payload is valid 1`] = `
-{
+Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
 exports[`/applications /worker POST /worker/applications/:_sid/confirm should return 200 when payload is valid 1`] = `
-{
+Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
 exports[`/applications POST /missions/:mission/applications/:_sid/accept should return 200 when payload is valid 1`] = `
-{
+Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
 exports[`/applications POST /missions/:mission/applications/:_sid/accept should set status to "queued" when the mission is full 1`] = `
-{
+Object {
   "n": 1,
   "ok": 1,
 }
 `;
 
 exports[`/applications POST /missions/:mission/applications/:_sid/reject should return 200 when payload is valid 1`] = `
-{
+Object {
   "n": 1,
   "ok": 1,
 }

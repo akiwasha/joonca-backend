@@ -1,14 +1,14 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
 exports[`/workers DELETE /workers/:_sid should return 200 1`] = `
-[
+Array [
   "ok",
   "n",
 ]
 `;
 
 exports[`/workers POST /workers should return 200 when both \`user\` and payload are valid 1`] = `
-[
+Array [
   "_sid",
   "user",
   "gender",
@@ -25,12 +25,13 @@ exports[`/workers POST /workers should return 200 when both \`user\` and payload
   "updatedAt",
   "providers",
   "documents",
+  "workplaceRoles",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/createProfile should return 200 when both \`user\` and payload are valid 1`] = `
-[
+Array [
   "_sid",
   "gender",
   "nationality",
@@ -42,12 +43,13 @@ exports[`/workers POST /workers/createProfile should return 200 when both \`user
   "certificates",
   "providers",
   "documents",
+  "workplaceRoles",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/createProfile should return 200 with a profile picture 1`] = `
-[
+Array [
   "_sid",
   "gender",
   "nationality",
@@ -59,12 +61,13 @@ exports[`/workers POST /workers/createProfile should return 200 with a profile p
   "certificates",
   "providers",
   "documents",
+  "workplaceRoles",
   "_id",
 ]
 `;
 
 exports[`/workers POST /workers/updateProfile should return 200 when both \`user\` and payload are valid 1`] = `
-[
+Array [
   "_sid",
   "gender",
   "birthDate",
@@ -74,15 +77,15 @@ exports[`/workers POST /workers/updateProfile should return 200 when both \`user
 `;
 
 exports[`registration Available Regions: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "availableRegions",
 ]
 `;
 
 exports[`registration Available Regions: POST /workers/updateProfile should return 200 2`] = `
-{
-  "availableRegions": [
+Object {
+  "availableRegions": Array [
     "FR-78",
     "FR-75",
   ],
@@ -90,15 +93,15 @@ exports[`registration Available Regions: POST /workers/updateProfile should retu
 `;
 
 exports[`registration Available Slots: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "availableSlots",
 ]
 `;
 
 exports[`registration Available Slots: POST /workers/updateProfile should return 200 2`] = `
-{
-  "availableSlots": {
+Object {
+  "availableSlots": Object {
     "fridayAfternoon": true,
     "fridayEvening": true,
     "fridayMorning": true,
@@ -132,28 +135,28 @@ exports[`registration Available Slots: POST /workers/updateProfile should return
 `;
 
 exports[`registration Avatar: PATCH /workers/me/user should return 200 1`] = `
-[
+Array [
   "error",
 ]
 `;
 
 exports[`registration Avatar: PATCH /workers/me/user should return 200 2`] = `
-{
+Object {
   "error": "Not Found",
 }
 `;
 
 exports[`registration Certificates: PATCH /workers/me should return 200 1`] = `
-[
+Array [
   "_sid",
   "certificates",
 ]
 `;
 
 exports[`registration Certificates: PATCH /workers/me should return 200 2`] = `
-{
-  "certificates": [
-    {
+Object {
+  "certificates": Array [
+    Object {
       "location": "Lille, France",
       "organization": "EDHEC Business School",
       "summary": "Durant cette formation j'ai pu me former au Management.J'ai aussi découvert le processus d'élaboration d'une offre produit.",
@@ -165,19 +168,19 @@ exports[`registration Certificates: PATCH /workers/me should return 200 2`] = `
 `;
 
 exports[`registration Home Place: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "homePlace",
 ]
 `;
 
 exports[`registration Home Place: POST /workers/updateProfile should return 200 2`] = `
-{
-  "homePlace": {
+Object {
+  "homePlace": Object {
     "country": "France",
     "locality": "Le Vésinet",
-    "location": {
-      "coordinates": [
+    "location": Object {
+      "coordinates": Array [
         2.125835,
         48.897349,
       ],
@@ -192,16 +195,16 @@ exports[`registration Home Place: POST /workers/updateProfile should return 200 
 `;
 
 exports[`registration Home Screen: GET /workers/me Experiences: PATCH /workers/me should return 200 1`] = `
-[
+Array [
   "_sid",
   "experiences",
 ]
 `;
 
 exports[`registration Home Screen: GET /workers/me Experiences: PATCH /workers/me should return 200 2`] = `
-{
-  "experiences": [
-    {
+Object {
+  "experiences": Array [
+    Object {
       "endDate": "2006-09-01T00:00:00.000Z",
       "isUnderway": false,
       "location": "Paris, France",
@@ -215,7 +218,7 @@ exports[`registration Home Screen: GET /workers/me Experiences: PATCH /workers/m
 `;
 
 exports[`registration Home Screen: GET /workers/me should return 200 1`] = `
-[
+Array [
   "_sid",
   "user",
   "experiences",
@@ -225,10 +228,10 @@ exports[`registration Home Screen: GET /workers/me should return 200 1`] = `
 `;
 
 exports[`registration Home Screen: GET /workers/me should return 200 2`] = `
-{
-  "certificates": [],
-  "experiences": [],
-  "user": {
+Object {
+  "certificates": Array [],
+  "experiences": Array [],
+  "user": Object {
     "avatar": "protected/5d2515dd0e0a08223857f68b/.tmp/users/7975b2beeacf9f11266055ffb463a8fe/avatar.jpg",
     "email": "olouvignes@gmail.com",
     "firstName": "Olivier",
@@ -240,19 +243,19 @@ exports[`registration Home Screen: GET /workers/me should return 200 2`] = `
 `;
 
 exports[`registration Identity Document: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "error",
 ]
 `;
 
 exports[`registration Identity Document: POST /workers/updateProfile should return 200 2`] = `
-{
+Object {
   "error": "Not Found",
 }
 `;
 
 exports[`registration Identity PATCH /workers/me/user should return 200 1`] = `
-[
+Array [
   "_id",
   "_sid",
   "phoneNumber",
@@ -264,7 +267,7 @@ exports[`registration Identity PATCH /workers/me/user should return 200 1`] = `
 `;
 
 exports[`registration Identity PATCH /workers/me/user should return 200 2`] = `
-{
+Object {
   "email": "olouvignes@gmail.com",
   "firstName": "Olivier",
   "isEmailVerified": false,
@@ -274,22 +277,22 @@ exports[`registration Identity PATCH /workers/me/user should return 200 2`] = `
 `;
 
 exports[`registration Languages: PATCH /workers/me should return 200 1`] = `
-[
+Array [
   "_sid",
   "languages",
 ]
 `;
 
 exports[`registration Languages: PATCH /workers/me should return 200 2`] = `
-{
-  "languages": {
+Object {
+  "languages": Object {
     "en": "C1",
   },
 }
 `;
 
 exports[`registration Legal Entity: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "legalEntity",
   "legalStatus",
@@ -297,8 +300,8 @@ exports[`registration Legal Entity: POST /workers/updateProfile should return 20
 `;
 
 exports[`registration Legal Entity: POST /workers/updateProfile should return 200 2`] = `
-{
-  "legalEntity": {
+Object {
+  "legalEntity": Object {
     "form": "AE",
     "isVerified": true,
     "number": "51255026000016",
@@ -310,15 +313,15 @@ exports[`registration Legal Entity: POST /workers/updateProfile should return 20
 `;
 
 exports[`registration Licenses: POST /workers/updateProfile should return 200 1`] = `
-{
-  "licenses": {
+Object {
+  "licenses": Object {
     "auto": 2009,
   },
 }
 `;
 
 exports[`registration Personal: POST /workers/createProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "gender",
   "nationality",
@@ -330,25 +333,27 @@ exports[`registration Personal: POST /workers/createProfile should return 200 1`
   "certificates",
   "providers",
   "documents",
+  "workplaceRoles",
   "_id",
 ]
 `;
 
 exports[`registration Personal: POST /workers/createProfile should return 200 2`] = `
-{
+Object {
   "birthDate": "1986-02-22T00:00:00.000Z",
-  "certificates": [],
-  "documents": [],
-  "experiences": [],
+  "certificates": Array [],
+  "documents": Array [],
+  "experiences": Array [],
   "gender": "male",
   "nationality": "fr",
-  "providers": {},
+  "providers": Object {},
   "user": "5d2516c30e0a083c7657f68c",
+  "workplaceRoles": Array [],
 }
 `;
 
 exports[`registration Terms of Use: POST /workers/updateProfile should return 200 1`] = `
-[
+Array [
   "_sid",
   "hasAcceptedPrivacy",
   "hasAcceptedTerms",
@@ -356,7 +361,7 @@ exports[`registration Terms of Use: POST /workers/updateProfile should return 20
 `;
 
 exports[`registration Terms of Use: POST /workers/updateProfile should return 200 2`] = `
-{
+Object {
   "hasAcceptedPrivacy": true,
   "hasAcceptedTerms": true,
 }
