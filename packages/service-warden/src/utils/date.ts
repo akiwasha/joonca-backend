@@ -1,6 +1,8 @@
 import {DateLike} from '@joonca/typings';
 import dayjs from 'dayjs';
 
+export const isValidDate = (date: Date): date is Date => date instanceof Date && !isNaN(date.getTime());
+
 export const getStartOfDay = (date = new Date()) => {
   return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
 };
@@ -18,3 +20,7 @@ export const addHours = (date: Date, hours: number) => {
   copiedDate.setHours(copiedDate.getHours() + hours); // Add specified number of hours to the copied date object
   return copiedDate;
 };
+
+export const getTime = (maybeDate: DateLike): number => asDate(maybeDate).getTime();
+
+export const getMinutes = (maybeDate: DateLike): number => getTime(maybeDate) / 6e4;

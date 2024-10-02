@@ -37,6 +37,7 @@ type EnrollmentInput = UnknownObject;
 type InvoiceInput = UnknownObject;
 type WorkerInput = UnknownObject;
 type OrderFormInput = UnknownObject;
+type TimesheetInput = UnknownObject;
 
 export const fetchMissions = async (queryParams: QueryParams = {}): Promise<Mission[]> => {
   const searchParams = parseQueryParams(queryParams);
@@ -156,6 +157,12 @@ export const getTimesheet = async (sid: string, queryParams: QueryParams = {}): 
   assert(sid);
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Populated<Timesheet>>(`timesheets/${sid}`, {searchParams});
+  return body;
+};
+
+export const createTimesheet = async (timesheet: TimesheetInput): Promise<UnknownBody> => {
+  assert(timesheet);
+  const {body} = await client.post<UnknownBody>('timesheets', {json: timesheet});
   return body;
 };
 

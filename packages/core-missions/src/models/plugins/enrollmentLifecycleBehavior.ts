@@ -257,7 +257,12 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
 
   // Create an order form every time an enrollment is created
   model.post('insert', async (_operation, document) => {
-    const {_sid: enrollmentSid} = document;
+    const {_sid: enrollmentSid, mission: missionId} = document as Input<Enrollment>;
+    const currentMission = await missionModel.findById(missionId, {projection: {isCarrefourMission: 1}});
+    if (currentMission?.isCarrefourMission) {
+      // orderForm creation is triggered differently for Carrefour missions
+      return;
+    }
     await wardenQueue.add('createOrderFormFromEnrollment', {enrollmentSid});
   });
 
