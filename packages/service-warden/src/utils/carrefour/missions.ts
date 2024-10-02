@@ -1,95 +1,10 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
-import * as fs from 'fs';
-import {join} from 'path';
-import {createMission, fetchMissions, getMonMartinOrg} from 'src/api/joonca';
-import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION, LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
+import {createMission} from 'src/api/joonca';
+import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
 import {addHours, asDate, convertToParisTime} from '../date';
 import {ExcelMission} from './excelMissions';
-import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
-import {getCarrefourMissionSalaryFromWorker} from './workers';
-import logger from '../logger';
-import {createJooncaApplication} from './applications';
-import assert from 'assert';
-import {createJooncaEnrollment} from './enrollments';
 
-export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
-  //-------------@TODO comment the following line-------------
-  // fs.writeFileSync(join(__dirname, 'excelMissions.json'), JSON.stringify(excelMissions, null, 2));
-
-  const monMartinOrg = await getMonMartinOrg();
-  if (!monMartinOrg) {
-    throw new Error('Could not get monMartinOrg!');
-  }
-  const excelWorkersData = await extractWorkersDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
-
-  if (!excelWorkersData) {
-    throw new Error('Could not get workers data from Excel!');
-  }
-
-  saveExcelWorkersDataAsLocalJSON(excelWorkersData);
-
-  const jooncaMissionsDataFixtureArray = [];
-  const jooncaApplicationsDataFixtureArray = [];
-  const jooncaEnrollmentsDataFixtureArray = [];
-
-  for (const excelMission of excelMissions) {
-    try {
-      // -Check if the excelMission corresponds to a mission record in the DB (by checking the sessionNumber)
-      const savedMissionsWithSessionNumber = await fetchMissions({
-        filter: {'missionCustomerData.sessionNumber': excelMission.Session}
-      });
-
-      // ---IF it is not already saved, create a new mission record
-      if (savedMissionsWithSessionNumber.length === 0) {
-        const {salary, workerId, userId} = await getCarrefourMissionSalaryFromWorker(excelMission);
-        const jooncaMissionData = await createJooncaMission(monMartinOrg, excelMission, salary);
-        jooncaMissionsDataFixtureArray.push(jooncaMissionData);
-        if (!workerId) {
-          logger.info(
-            `Created mission with sessionNumber ${excelMission.Session} without related application or enrollment as no worker was set.`
-          );
-        }
-
-        if (workerId && userId) {
-          const jooncaApplicationData = await createJooncaApplication(jooncaMissionData, workerId, userId);
-          jooncaApplicationsDataFixtureArray.push(jooncaApplicationData);
-
-          assert(jooncaApplicationData.status);
-          // @NOTE: Joonca won't generate orderForm from enrollment if mission has been cancelled
-          const shouldCreateEnrollment = ['cancelled', 'accepted', 'confirmed'].includes(jooncaApplicationData.status);
-          if (shouldCreateEnrollment) {
-            const jooncaEnrollmentData = await createJooncaEnrollment(jooncaApplicationData, workerId, userId);
-            jooncaEnrollmentsDataFixtureArray.push(jooncaEnrollmentData);
-          }
-        }
-      }
-
-      if (savedMissionsWithSessionNumber.length > 1) {
-        throw new Error('Found multiple missions with the same sessionNumber!');
-      }
-      // ---IF it is already saved, compare the versionDate saved in both the DB and the Excel,
-      // ---- then only update the record if the versionDate in the DB is older than the versionDate of the Excel
-      // ---- await updateMission(missionId, {$set: {status: 'elapsed'}});
-      // ----checkMissionSalary()
-    } catch (error) {
-      console.error('Error saving document:', excelMission, error);
-    }
-  }
-
-  //-------------@TODO comment the following line-------------
-  fs.writeFileSync(join(__dirname, 'jooncaMissions.json'), JSON.stringify(jooncaMissionsDataFixtureArray, null, 2));
-  //-------------@TODO comment the following line-------------
-  fs.writeFileSync(
-    join(__dirname, 'jooncaApplications.json'),
-    JSON.stringify(jooncaApplicationsDataFixtureArray, null, 2)
-  );
-  fs.writeFileSync(
-    join(__dirname, 'jooncaEnrollments.json'),
-    JSON.stringify(jooncaEnrollmentsDataFixtureArray, null, 2)
-  );
-};
-
-const createJooncaMission = async (
+export const createJooncaMission = async (
   monMartinOrg: Organization,
   mission: ExcelMission,
   salary: number
