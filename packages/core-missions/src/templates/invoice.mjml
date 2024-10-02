@@ -134,9 +134,15 @@
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Contact mission: ${mission.supportEmail} ${mission.supportPhoneNumber}
         </mj-text>
+        <mj-raw>
+          <% if (!mission.isLocationApproximate) { %>
+        </mj-raw>
         <mj-text align="left" line-height="0" font-size="14px" font-weight="300" color="#333">
           Lieu: ${mission.place.address}
         </mj-text>
+        <mj-raw>
+          <% }; %>
+        </mj-raw>
         <mj-raw>
           <% }; %>
         </mj-raw>
