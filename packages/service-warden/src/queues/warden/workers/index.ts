@@ -2,6 +2,7 @@ export * from './checkAndNotifySubmittedInvoices';
 export * from './checkWorkerLegalEntity';
 export * from './createInvoiceFromTimesheet';
 export * from './createOrderFormFromEnrollment';
+export * from './createOrderFormAndTimesheetFromEnrollment';
 export * from './dequeueApplications';
 export * from './fetchAdditionalCompanyInfo';
 export * from './generateInvoicePdf';
