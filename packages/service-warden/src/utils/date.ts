@@ -24,3 +24,11 @@ export const addHours = (date: Date, hours: number) => {
 export const getTime = (maybeDate: DateLike): number => asDate(maybeDate).getTime();
 
 export const getMinutes = (maybeDate: DateLike): number => getTime(maybeDate) / 6e4;
+
+export const isSecondDateOlder = async (firstDate: Date, secondDate?: Date): Promise<boolean> => {
+  if (!secondDate) {
+    // We assume that if latestVersionDateInDB is undefined, that means that there are nothing saved in the DB, so there is data to process
+    return true;
+  }
+  return secondDate < firstDate;
+};
