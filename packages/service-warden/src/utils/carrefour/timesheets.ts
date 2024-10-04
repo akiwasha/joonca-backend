@@ -12,6 +12,7 @@ import {createTimesheet, updateEnrollment, updateMission} from 'src/api/joonca';
 import dayjs from 'dayjs';
 import {Decimal128 as Decimal} from 'mongodb';
 import {asDate, getMinutes, getTime, isValidDate} from '../date';
+import {wardenQueue} from 'src/index';
 
 export const areTimesheetCreationConditionsMet = (enrollment: Partial<Enrollment>, mission: Partial<Mission>) => {
   assert(enrollment, 'Enrollment must not be undefined.');
@@ -33,9 +34,9 @@ export const createJooncaTimesheet = async (
   const CREATE_CARREFOUR_MISSION_TIMESHEET_BODY = prepareTimesheetData(enrollment as Enrollment, mission as Mission);
   const timesheet = await createTimesheet(CREATE_CARREFOUR_MISSION_TIMESHEET_BODY);
   //update enrollment
-  await updateEnrollment(enrollment._sid!, {timesheet: timesheet._id});
+  await updateEnrollment(enrollment._sid!, {$set: {timesheet: timesheet._id}});
   //update timesheet
-  await updateMission(mission._sid!, {status: 'ended'});
+  await updateMission(mission._sid!, {$set: {status: 'ended'}});
   return timesheet;
 };
 
@@ -125,4 +126,21 @@ const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): Timesheet
     minuteCount,
     hourCount
   };
+};
+
+export const handleOrderFormAndTimesheetCreation = async (
+  jooncaEnrollment: Partial<Enrollment>,
+  jooncaMission: Partial<Mission>
+) => {
+  //@NOTE: either the orderform alone or both the orderform and timesheet will be created
+  const shouldCreateTimesheet = areTimesheetCreationConditionsMet(jooncaEnrollment, jooncaMission);
+  if (shouldCreateTimesheet) {
+    //create OrderForm + Timesheet
+    await wardenQueue.add('createOrderFormAndTimesheetFromEnrollment', {
+      enrollmentSid: jooncaEnrollment._sid
+    });
+  } else {
+    //create Orderform only
+    await wardenQueue.add('createOrderFormFromEnrollment', {enrollmentSid: jooncaEnrollment._sid});
+  }
 };

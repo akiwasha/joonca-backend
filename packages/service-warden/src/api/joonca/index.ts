@@ -17,6 +17,8 @@ import {JOONCA_STORAGE_ENDPOINT /*, JOONCA_API_ENDPOINT */} from 'src/config/env
 import {URLSearchParams} from 'url';
 import client from './client';
 import {UpdateQuery} from 'mongodb';
+import {WriteableUpdateQuery} from '@mongozest/core';
+
 // import log from 'src/utils/logger';
 
 type UnknownObject = Record<string, unknown>;
@@ -58,7 +60,10 @@ export const createMission = async (mission: MissionInput): Promise<UnknownBody>
   return body;
 };
 
-export const updateMission = async (sid: string, mission: UpdateQuery<Mission>): Promise<Mission> => {
+export const updateMission = async (
+  sid: string,
+  mission: UpdateQuery<Mission> | WriteableUpdateQuery<Mission>
+): Promise<Mission> => {
   assert(sid && mission);
   const {body} = await client.patch<Mission>(`missions/${sid}`, {json: mission});
   return body;

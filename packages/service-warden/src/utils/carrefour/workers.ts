@@ -1,9 +1,23 @@
-import {ObjectId, Worker} from '@joonca/typings';
-import {fetchMonMartinFavouredWorkers, fetchUsers, getWorker} from 'src/api/joonca';
+import {Mission, ObjectId, Worker} from '@joonca/typings';
+import {
+  fetchApplications,
+  fetchEnrollments,
+  fetchMonMartinFavouredWorkers,
+  fetchUsers,
+  getWorker,
+  updateApplication,
+  updateEnrollment,
+  updateMission
+} from 'src/api/joonca';
 import {getWorkerDetailsFromCarrefourFile} from './excelWorkers';
 import {CARREFOUR_MISSION_SALARY_GRID_BY_ROLE} from 'src/config/carrefour';
 import assert from 'assert';
 import logger from '../logger';
+import {setMissionUpdateQuery} from './missions';
+import {ExcelMission} from './excelMissions';
+import {createJooncaApplication} from './applications';
+import {createJooncaEnrollment} from './enrollments';
+import {handleOrderFormAndTimesheetCreation} from './timesheets';
 
 // Returns the worker's data if already registered in Joonca
 export const searchJooncaWorker = async (workerFullName: string): Promise<Worker | undefined> => {
@@ -95,4 +109,51 @@ export const matchCarrefourMissionSalaryWithWorkplaceRole = (worker: Worker) => 
     return;
   }
   return salary;
+};
+
+export const getCurrentJooncaWorker = async (jooncaMission: Mission): Promise<Worker> => {
+  const applications = await fetchApplications({mission: jooncaMission._id});
+  const currentJooncaWorker = applications[0].worker;
+  return currentJooncaWorker;
+};
+
+export const handleWorkerUpdate = async (
+  jooncaMission: Mission,
+  excelMission: ExcelMission,
+  newWorkerDetails: {workerId?: ObjectId; userId?: ObjectId; salary: number}
+) => {
+  logger.info(`Processing worker update for Carrefour mission with sessionNumber ${excelMission.Session}`);
+  const {salary, userId, workerId} = newWorkerDetails;
+  if (!userId || !workerId) {
+    throw new Error('No userId ou workerid found !');
+  }
+
+  /** Mission update */
+  //update the salary especially
+  const jooncaMissionUpdate = setMissionUpdateQuery(excelMission, jooncaMission, {
+    isWorkerReplaced: true,
+    newSalary: salary
+  });
+  await updateMission(jooncaMission._sid!, jooncaMissionUpdate);
+
+  /** Application update */
+  //Close the previous worker's application and create a new one for the new worker
+  const currentJooncaApplications = await fetchApplications({mission: jooncaMission._id});
+  const oldApplication = currentJooncaApplications[0];
+  await updateApplication(oldApplication._sid, {$set: {clientStatus: 'cancelled'}});
+  const newApplication = await createJooncaApplication(jooncaMission, workerId, userId);
+
+  /** Enrollment update */
+  //Close the previous worker's enrollment and create a new one for the new worker
+  const currentJooncaEnrollments = await fetchEnrollments({mission: jooncaMission._id});
+  const oldEnrollment = currentJooncaEnrollments[0];
+  if (!oldEnrollment) {
+    logger.error('Previous enrollment not found!');
+    return;
+  }
+  await updateEnrollment(oldEnrollment._sid!, {$set: {clientStatus: 'cancelled'}});
+  const newEnrollment = await createJooncaEnrollment(newApplication, jooncaMission, workerId, userId);
+
+  //** OrderForm and/or Timesheet creation */
+  await handleOrderFormAndTimesheetCreation(newEnrollment, jooncaMission);
 };

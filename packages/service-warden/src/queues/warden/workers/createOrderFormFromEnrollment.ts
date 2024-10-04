@@ -138,6 +138,7 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
       'hourCount',
       'startsAt',
       'endsAt',
+      'isCarrefourMission',
       'isLocationApproximate',
       'isRemote',
       'place',

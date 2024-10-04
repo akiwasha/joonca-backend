@@ -171,6 +171,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
       'hourCount',
       'startsAt',
       'endsAt',
+      'isCarrefourMission',
       'isLocationApproximate',
       'isRemote',
       'place',

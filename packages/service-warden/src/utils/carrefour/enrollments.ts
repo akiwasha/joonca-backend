@@ -1,5 +1,6 @@
 import {Application, ApplicationStatus, Enrollment, EnrollmentStatus, Mission, ObjectId} from '@joonca/typings';
 import {createEnrollment} from 'src/api/joonca';
+import {checkIfMissionIsFinished} from './missions';
 
 export const createJooncaEnrollment = async (
   application: Partial<Application>,
@@ -34,7 +35,7 @@ const prepareEnrollmentData = (
   if (!applicationStatus) {
     throw new Error(`No status set for application ${applicationSid} !`);
   }
-  const isMissionFinished = new Date(mission.endsAt) < new Date();
+  const isMissionFinished = checkIfMissionIsFinished(mission);
 
   return {
     application: applicationId!,

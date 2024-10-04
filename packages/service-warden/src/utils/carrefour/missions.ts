@@ -3,6 +3,9 @@ import {createMission} from 'src/api/joonca';
 import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
 import {addHours, asDate, convertToParisTime} from '../date';
 import {ExcelMission} from './excelMissions';
+import {WriteableUpdateQuery} from '@mongozest/core';
+import {assert} from 'console';
+import logger from '../logger';
 
 export const createJooncaMission = async (
   monMartinOrg: Organization,
@@ -130,4 +133,63 @@ const constructInternalTitle = (excelMission: ExcelMission): string => {
 const constructInternalReference = (excelMission: ExcelMission) => {
   const {Session: sessionNumber} = excelMission;
   return `CRFR - ${sessionNumber}`;
+};
+
+export const setMissionUpdateQuery = (
+  excelMission: ExcelMission,
+  jooncaMission: Mission,
+  options: {isWorkerReplaced: boolean; newSalary?: number}
+): WriteableUpdateQuery<Mission> => {
+  assert(!jooncaMission.isClosed, 'Mission must not be closed!');
+  const update: WriteableUpdateQuery<Mission> = {$set: {}};
+
+  //Process status update
+  if (getMissionStatus(excelMission) !== jooncaMission.status) {
+    update.$set!.status = getMissionStatus(excelMission);
+  }
+  //Process location update
+  if (excelMission.Lieu !== jooncaMission.locationApproximateDetails) {
+    update.$set!.locationApproximateDetails = excelMission.Lieu ?? 'Se référer à la convocation';
+    update.$set!.internalTitle = constructInternalTitle(excelMission);
+  }
+  //Process position update
+  if (excelMission.Libellé !== jooncaMission.positionDetails) {
+    update.$set!.positionDetails = excelMission.Libellé;
+    update.$set!.internalDetails = excelMission.Libellé;
+    update.$set!.publicDetails = excelMission.Libellé;
+  }
+
+  //Process date update
+  const jooncaMissionDateSlot = jooncaMission.dateSlots[0];
+  const excelMissionDateSlot = constructDateSlots(excelMission)[0];
+  if (areJooncaAndExcelMissionDateSlotsDifferent(jooncaMissionDateSlot, excelMissionDateSlot)) {
+    logger.debug(
+      `Updating dateSlots from ${JSON.stringify(jooncaMissionDateSlot)} to ${JSON.stringify(excelMissionDateSlot)}`
+    );
+    update.$set!.dateSlots = [excelMissionDateSlot];
+  }
+
+  //Process salary update
+  if (options.isWorkerReplaced) {
+    update.$set!.salary = options.newSalary;
+  }
+
+  return update;
+};
+
+const areJooncaAndExcelMissionDateSlotsDifferent = (
+  jooncaDateSlot: MissionDateSlot,
+  excelDateSlot: MissionDateSlot
+) => {
+  if (jooncaDateSlot.startDate !== excelDateSlot.startDate) {
+    return true;
+  }
+  if (jooncaDateSlot.startTime !== excelDateSlot.startTime) {
+    return true;
+  }
+  return false;
+};
+
+export const checkIfMissionIsFinished = (mission: Mission) => {
+  return new Date(mission.endsAt) < new Date();
 };
