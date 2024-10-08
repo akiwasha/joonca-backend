@@ -90,6 +90,10 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
 
   // Update virtuals
   model.pre('updateOne', async (_operation, _filter, update) => {
+    if (update.$set && update.$set.isClosed) {
+      return;
+    }
+
     if (update.$set && update.$set.status) {
       const doc = await model.findOne(_filter, {projection: {status: 1}});
       if (!doc || update.$set.status === doc.status) {

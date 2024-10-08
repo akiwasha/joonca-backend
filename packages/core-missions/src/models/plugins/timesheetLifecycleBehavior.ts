@@ -159,7 +159,7 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
             expenseReport._sid
           )} is not closed yet`
         );
-        return {ok: 1, n: 1};
+        return {ok: 1, n: 1, expenseReport: {isNotApproved: true}};
       }
 
       log.info(

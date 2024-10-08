@@ -1,3 +1,4 @@
+import {wardenQueue} from '@joonca/service-warden';
 import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, Timesheet, UserRole} from '@joonca/typings';
 import {Model, ObjectId, log} from '@mongozest/core';
 import createError from 'http-errors';
@@ -222,6 +223,50 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
           $pull: {expenseItems: {_sid: expenseItemSid}}
         }
       );
+
+      return {ok: 1, n: 1};
+    },
+    manuallyCloseExpenseReport: async (expenseReportSid: string) => {
+      const expenseReport = await expenseReportModel.findOne(
+        {_sid: expenseReportSid},
+        {projection: {isClosed: 1, expenseItems: 1, enrollment: 1}}
+      );
+
+      const updateDate = new Date();
+
+      if (expenseReport?.isClosed) {
+        throw new Error('ExpenseReport is already closed');
+      }
+
+      //update existing report
+      await expenseReportModel.updateOne(
+        {
+          _sid: expenseReportSid
+        },
+        {
+          $set: {
+            status: 'rejectedByClient',
+            statusDate: updateDate,
+            isApproved: false,
+            isClosed: true,
+            approvedAt: updateDate
+          }
+        }
+      );
+
+      const foundTimesheet = await model
+        .otherModel<Timesheet>('Timesheet')
+        .findOne({expenseReport: expenseReport?._id}, {projection: {_sid: 1, customNumber: 1, status: 1}});
+
+      if (foundTimesheet && foundTimesheet.status === 'validated') {
+        log(
+          `ExpenseReportStatusplugin: Creating invoice for timesheet _sid=${foundTimesheet._sid} with customNumber=${foundTimesheet.customNumber}`
+        );
+        await wardenQueue.add('createInvoiceFromTimesheet', {
+          timesheetSid: foundTimesheet?._sid,
+          customNumber: foundTimesheet?.customNumber
+        });
+      }
 
       return {ok: 1, n: 1};
     }

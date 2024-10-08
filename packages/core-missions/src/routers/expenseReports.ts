@@ -11,7 +11,8 @@ import {Router, Router as createRouter} from 'express';
 import asyncHandler from 'express-async-handler';
 import createError from 'http-errors';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
-import {log} from '@mongozest/core';
+import {Populated} from '@mongozest/core';
+import {ExpenseReport} from '@joonca/typings';
 
 const router: Router = createRouter();
 export default router;
@@ -279,6 +280,130 @@ router.delete(
     const expenseReport = await ExpenseReport.deleteExpenseItem(expenseReportSid, expenseItemSid, 'client');
 
     res.json(expenseReport);
+  })
+);
+
+// Client forces expenseReport closing
+router.post(
+  '/client/expensereports/:expenseReport/forceClose',
+  requireClientUser,
+  populateUserClient({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid} = req.params;
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.manuallyCloseExpenseReport(expenseReportSid);
+    res.json(expenseReport);
+  })
+);
+
+//Custom request with Api Key (used for Carrefour)
+router.get(
+  '/expensereports/carrefour',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const ExpenseReport = db.model('ExpenseReport');
+    const ApiKey = db.model('ApiKey');
+    const requestApiKey = req.headers.authorization;
+    if (!requestApiKey) {
+      throw new Error('Api key is required!');
+    }
+    const isValidApiKey = await ApiKey.findOne({key: requestApiKey});
+    if (!isValidApiKey) {
+      res.status(403).json([]);
+      return;
+    }
+    const expenseReports = await ExpenseReport.findMany(
+      {organization: '61e88088287f7d14e8aae1e2'},
+      {population: {mission: 1}}
+    );
+
+    const carrefourExpenseReports = expenseReports
+      .filter((report: Populated<ExpenseReport>) => report.mission.isCarrefourMission)
+      .map((report: Populated<ExpenseReport>) => {
+        return {sessionNumber: report.mission.missionCustomerData.sessionNumber, items: report.expenseItems};
+      });
+
+    res.json(carrefourExpenseReports);
+  })
+);
+
+//dev only
+router.get(
+  '/expensereports/carrefour/fixture',
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const ExpenseReport = db.model('ExpenseReport');
+    const ApiKey = db.model('ApiKey');
+    const requestApiKey = req.headers.authorization;
+    if (!requestApiKey) {
+      throw new Error('Api key is required!');
+    }
+    const isValidApiKey = await ApiKey.findOne({key: requestApiKey});
+    if (!isValidApiKey) {
+      res.status(403).json([]);
+      return;
+    }
+    const fixture = [
+      {
+        sessionNumber: '585879',
+        items: [
+          {
+            label: 'Frais Carrefour D\u00e9placement',
+            quantity: 1,
+            price: 120,
+            attachedFile:
+              'protected/63372169f6d14d8211e1974d/.tmp/expensereports/39cbfdf672201ccafb38c87ec18c1c4d/expenseitems/undefined.jpeg',
+            _id: '67040f1bb468cd3f3df1f655',
+            _sid: 'eiKjlNSGiuPCx8No_gtzc',
+            status: 'approvedByWorker',
+            statusDate: '2024-10-07T16:40:59.898Z',
+            statusRole: 'worker',
+            statusHistory: [
+              {
+                status: 'approvedByWorker',
+                role: 'worker',
+                date: '2024-10-07T16:40:59.898Z',
+                user: '63372169f6d14d8211e1974d'
+              }
+            ],
+            isApproved: false,
+            isClosed: false,
+            totalAmount: 120,
+            taxPercent: 0,
+            taxAmount: 0,
+            totalAmountIncludingTaxes: 120
+          },
+          {
+            label: 'Restauration',
+            quantity: 1,
+            price: 31,
+            attachedFile:
+              'protected/63372169f6d14d8211e1974d/.tmp/expensereports/39cbfdf672201ccafb38c87ec18c1c4d/expenseitems/undefined.jpeg',
+            _id: '67040f1bb468cd3f3df1f655',
+            _sid: 'qsdHUjk7678dqsdq_gfs',
+            status: 'approvedByWorker',
+            statusDate: '2024-10-08T15:42:59.898Z',
+            statusRole: 'worker',
+            statusHistory: [
+              {
+                status: 'approvedByWorker',
+                role: 'worker',
+                date: '2024-10-08T15:42:59.898Z',
+                user: '63372169f6d14d8211e1974d'
+              }
+            ],
+            isApproved: false,
+            isClosed: false,
+            totalAmount: 31,
+            taxPercent: 0,
+            taxAmount: 0,
+            totalAmountIncludingTaxes: 31
+          }
+        ]
+      }
+    ];
+    res.json(fixture);
   })
 );
 
