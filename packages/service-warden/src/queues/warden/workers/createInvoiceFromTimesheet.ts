@@ -49,19 +49,21 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     taxPercent = 20.0;
   }
 
-  const expenses = expenseReport?.expenseItems?.map((expense: ExpenseItem) => {
-    return pick(
-      expense,
-      'label',
-      'quantity',
-      'price',
-      'vatApplicable',
-      'taxPercent',
-      'taxAmount',
-      'totalAmount',
-      'totalAmountIncludingTaxes'
-    );
-  });
+  const expenses = expenseReport?.expenseItems
+    ?.filter((expense: ExpenseItem) => expense.isApproved)
+    .map((expense: ExpenseItem) => {
+      return pick(
+        expense,
+        'label',
+        'quantity',
+        'price',
+        'vatApplicable',
+        'taxPercent',
+        'taxAmount',
+        'totalAmount',
+        'totalAmountIncludingTaxes'
+      );
+    });
   const invoiceExtraLines = [...(mission.invoiceExtraLines ?? []), ...(expenses ?? [])];
 
   const extraLinesTotalAmount = calculateExpenseTotals(invoiceExtraLines, 'totalAmount');
