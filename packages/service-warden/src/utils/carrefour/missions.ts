@@ -1,7 +1,7 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
-import {createMission} from 'src/api/joonca';
+import {createMission, updateMission} from 'src/api/joonca';
 import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
-import {addHours, asDate, convertToParisTime} from '../date';
+import {addHours, asDate, convertToParisTime, moveDate} from '../date';
 import {ExcelMission} from './excelMissions';
 import {WriteableUpdateQuery} from '@mongozest/core';
 import {assert} from 'console';
@@ -9,12 +9,23 @@ import logger from '../logger';
 
 export const createJooncaMission = async (
   monMartinOrg: Organization,
-  mission: ExcelMission,
+  excelMission: ExcelMission,
   salary: number
 ): Promise<Partial<Mission>> => {
-  const CREATE_CARREFOUR_MISSION_BODY = await prepareMissionData(monMartinOrg, mission, salary);
-  const jooncaMission = await createMission(CREATE_CARREFOUR_MISSION_BODY);
-  return jooncaMission;
+  const CREATE_CARREFOUR_MISSION_BODY = await prepareMissionData(monMartinOrg, excelMission, salary);
+  return await createMission(CREATE_CARREFOUR_MISSION_BODY);
+};
+
+export const updateJooncaMission = async (
+  excelMission: ExcelMission,
+  jooncaMission: Mission,
+  options: {isWorkerReplaced: boolean; newSalary?: number}
+) => {
+  assert(jooncaMission._sid, 'jooncaMission_sid is undefined!');
+  const jooncaMissionUpdate = setMissionUpdateQuery(excelMission, jooncaMission, {
+    isWorkerReplaced: options.isWorkerReplaced
+  });
+  return await updateMission(jooncaMission._sid!, jooncaMissionUpdate);
 };
 
 const COMMON_CARREFOUR_MISSION_DATA: Partial<Mission> = {
@@ -135,7 +146,7 @@ const constructInternalReference = (excelMission: ExcelMission) => {
   return `CRFR - ${sessionNumber}`;
 };
 
-export const setMissionUpdateQuery = (
+const setMissionUpdateQuery = (
   excelMission: ExcelMission,
   jooncaMission: Mission,
   options: {isWorkerReplaced: boolean; newSalary?: number}
@@ -174,6 +185,9 @@ export const setMissionUpdateQuery = (
     update.$set!.salary = options.newSalary;
   }
 
+  //Update versionDate
+  update.$set!['missionCustomerData.versionDate'] = new Date(excelMission.VersionDate);
+
   return update;
 };
 
@@ -191,5 +205,7 @@ const areJooncaAndExcelMissionDateSlotsDifferent = (
 };
 
 export const checkIfMissionIsFinished = (mission: Mission) => {
+  //Uncomment the line below to simulate a finished mission
+  // return new Date(mission.endsAt) < moveDate(mission.endsAt, 1);
   return new Date(mission.endsAt) < new Date();
 };

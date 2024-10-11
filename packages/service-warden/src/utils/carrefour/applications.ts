@@ -7,7 +7,8 @@ import {
   MissionStatus
 } from '@joonca/typings';
 import {ObjectId} from '@mongozest/core';
-import {createApplication} from 'src/api/joonca';
+import assert from 'assert';
+import {createApplication, fetchApplications, updateApplication} from 'src/api/joonca';
 
 export const createJooncaApplication = async (
   mission: Partial<Mission>,
@@ -15,8 +16,21 @@ export const createJooncaApplication = async (
   userId: ObjectId
 ): Promise<Partial<Application>> => {
   const CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY = prepareApplicationData(mission as Mission, workerId, userId);
-  const jooncaApplication = await createApplication(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
-  return jooncaApplication;
+  return await createApplication(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
+};
+
+export const updateJooncaApplication = async (jooncaMission: Mission, applicationSidProp?: string) => {
+  assert(jooncaMission, 'jooncaMission is undefined!');
+  let applicationSid = applicationSidProp;
+  if (!applicationSidProp) {
+    const currentJooncaApplications = await fetchApplications({filter: {mission: jooncaMission._id}});
+    const application = currentJooncaApplications[0];
+    applicationSid = application._sid;
+  }
+  assert(applicationSid, 'applicationSid is undefined!');
+  assert(jooncaMission.status, 'jooncaMission.status is undefined!');
+  const jooncaApplicationStatusUpdate = setApplicationStatuses(jooncaMission.status);
+  return await updateApplication(applicationSid, {$set: jooncaApplicationStatusUpdate});
 };
 
 const COMMON_CARREFOUR_APPLICATION_DATA: Partial<Application> = {
@@ -55,7 +69,7 @@ const setApplicationStatuses = (missionStatus: MissionStatus) => {
     case 'draft':
     case 'published':
       applicationStatus = 'accepted';
-      applicationWorkerStatus = 'confirmed';
+      applicationWorkerStatus = 'applying';
       applicationClientStatus = 'accepted';
       break;
     case 'scheduled':

@@ -3,17 +3,33 @@ import {fetchEnrollments, fetchMissions, fetchOrderForms} from 'src/api/joonca';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 import {
   checkIfMissionIsFinished,
-  createJooncaTimesheet,
+  createTimesheetAndUpdateRelatedEntities,
   ExcelMission,
   extractMissionsDataFromExcelFile,
   isSecondDateOlder,
-  processExcelMissions
+  processExcelMissions,
+  ProcessResult
 } from 'src/utils';
 import logger from 'src/utils/logger';
 
 export const integrateCarrefourData = async () => {
   // ---------@TODO UNCOMMENT THE LINE BELOW-------------
   // await connectToMicrosoftGraphAndDownloadExcelFile();
+
+  const processResult: ProcessResult = {
+    createdMissionsCount: 0,
+    createdApplicationsCount: 0,
+    createdEnrollmentsCount: 0,
+    createdOrderFormsCount: 0,
+    createdTimesheetsCount: 0,
+    createdInvoicesCount: 0,
+    updatedMissionsCount: 0,
+    updatedApplicationsCount: 0,
+    updatedEnrollmentsCount: 0,
+    updatedOrderFormsCount: 0,
+    updatedTimesheetsCount: 0,
+    updatedInvoicesCount: 0
+  };
 
   const excelMissionsData = await extractMissionsDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
   if (!excelMissionsData) {
@@ -27,8 +43,6 @@ export const integrateCarrefourData = async () => {
   const isThereNewDataToProcessFromExcel = await isSecondDateOlder(latestVersionDateInExcel, latestVersionDateInDB);
 
   let newOrUpdatedExcelMissions: ExcelMission[] = [];
-  let newJooncaEntriesCount = 0;
-  let updatedJooncaEntriesCount = 0;
 
   if (isThereNewDataToProcessFromExcel) {
     newOrUpdatedExcelMissions = excelMissions;
@@ -38,15 +52,9 @@ export const integrateCarrefourData = async () => {
       );
     }
 
-    const {newEntriesCount, updatedEntriesCount} = await processExcelMissions(newOrUpdatedExcelMissions);
-    newJooncaEntriesCount = newEntriesCount;
-    updatedJooncaEntriesCount = updatedEntriesCount;
-    return {
-      isThereNewDataToProcessFromExcel,
-      newOrUpdatedExcelMissionsCount: newOrUpdatedExcelMissions.length,
-      newJooncaEntriesCount,
-      updatedJooncaEntriesCount
-    };
+    await processExcelMissions(newOrUpdatedExcelMissions, processResult);
+
+    return displayAndReturnProcessResult(isThereNewDataToProcessFromExcel, newOrUpdatedExcelMissions, processResult);
   }
 
   /** Processing performed Carrefour missions in Joonca that were not updated in Excel yet and still have no timesheet  */
@@ -71,19 +79,12 @@ export const integrateCarrefourData = async () => {
       const jooncaMission = jooncaEnrollment.mission as Mission;
       const isMissionFinished = checkIfMissionIsFinished(jooncaMission);
       if (isMissionFinished) {
-        logger.info(`Creating timesheet for past mission with _sid: ${jooncaMission._sid}`);
-        await createJooncaTimesheet(jooncaEnrollment, jooncaMission);
-        updatedJooncaEntriesCount++;
+        await createTimesheetAndUpdateRelatedEntities(jooncaEnrollment, jooncaMission, processResult);
       }
     }
   }
 
-  return {
-    isThereNewDataToProcessFromExcel,
-    newOrUpdatedExcelMissionsCount: newOrUpdatedExcelMissions.length,
-    newJooncaEntriesCount,
-    updatedJooncaEntriesCount
-  };
+  return displayAndReturnProcessResult(isThereNewDataToProcessFromExcel, newOrUpdatedExcelMissions, processResult);
 };
 
 const getLatestVersionDateInDB = async (): Promise<Date | undefined> => {
@@ -93,4 +94,26 @@ const getLatestVersionDateInDB = async (): Promise<Date | undefined> => {
     latestMissionVersionData?.[0]?.missionCustomerData?.versionDate &&
     new Date(latestMissionVersionData[0].missionCustomerData.versionDate)
   );
+};
+
+const displayAndReturnProcessResult = (
+  isThereNewDataToProcessFromExcel: boolean,
+  newOrUpdatedExcelMissions: ExcelMission[],
+  processResult: ProcessResult
+) => {
+  if (isThereNewDataToProcessFromExcel) {
+    logger.info(`RESULT: New data has been processed from the Excel file!`);
+  } else {
+    logger.info(`RESULT: No new data was processed from the Excel file.`);
+  }
+  logger.info(
+    `RESULT: newOrUpdatedExcelMissionsCount: ${newOrUpdatedExcelMissions.length}, processResult: ${JSON.stringify(
+      processResult
+    )}`
+  );
+  return {
+    isThereNewDataToProcessFromExcel,
+    newOrUpdatedExcelMissionsCount: newOrUpdatedExcelMissions.length,
+    processResult
+  };
 };

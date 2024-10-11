@@ -8,11 +8,12 @@ import {
   UserRole
 } from '@joonca/typings';
 import assert from 'assert';
-import {createTimesheet, updateEnrollment, updateMission} from 'src/api/joonca';
+import {createTimesheet} from 'src/api/joonca';
 import dayjs from 'dayjs';
 import {Decimal128 as Decimal} from 'mongodb';
 import {asDate, getMinutes, getTime, isValidDate} from '../date';
 import {wardenQueue} from 'src/index';
+import {ProcessResult} from './types';
 
 export const areTimesheetCreationConditionsMet = (enrollment: Partial<Enrollment>, mission: Partial<Mission>) => {
   assert(enrollment, 'Enrollment must not be undefined.');
@@ -32,17 +33,12 @@ export const createJooncaTimesheet = async (
   mission: Partial<Mission>
 ): Promise<Partial<Timesheet>> => {
   const CREATE_CARREFOUR_MISSION_TIMESHEET_BODY = prepareTimesheetData(enrollment as Enrollment, mission as Mission);
-  const timesheet = await createTimesheet(CREATE_CARREFOUR_MISSION_TIMESHEET_BODY);
-  //update enrollment
-  await updateEnrollment(enrollment._sid!, {$set: {timesheet: timesheet._id}});
-  //update timesheet
-  await updateMission(mission._sid!, {$set: {status: 'ended'}});
-  return timesheet;
+  return await createTimesheet(CREATE_CARREFOUR_MISSION_TIMESHEET_BODY);
 };
 
 const prepareTimesheetData = (enrollment: Enrollment, mission: Mission): Partial<Timesheet> => {
   const {
-    mission: missionId,
+    mission: maybePopulatedMission,
     position: positionId,
     organization: organizationId,
     orderForm: orderFormId,
@@ -58,7 +54,8 @@ const prepareTimesheetData = (enrollment: Enrollment, mission: Mission): Partial
   assert(mission.dateSlots, 'Mission.dateSlots must not be undefined!');
   const workPeriods = getWorkPeriods(mission.dateSlots);
   return {
-    mission: missionId,
+    //@ts-ignore
+    mission: maybePopulatedMission._id ? maybePopulatedMission._id : maybePopulatedMission,
     position: positionId,
     organization: organizationId,
     orderForm: orderFormId,
@@ -130,7 +127,8 @@ const reduceWorkPeriodsDetails = (workPeriods: TimesheetWorkPeriod[]): Timesheet
 
 export const handleOrderFormAndTimesheetCreation = async (
   jooncaEnrollment: Partial<Enrollment>,
-  jooncaMission: Partial<Mission>
+  jooncaMission: Partial<Mission>,
+  processResult: ProcessResult
 ) => {
   //@NOTE: either the orderform alone or both the orderform and timesheet will be created
   const shouldCreateTimesheet = areTimesheetCreationConditionsMet(jooncaEnrollment, jooncaMission);
@@ -139,8 +137,10 @@ export const handleOrderFormAndTimesheetCreation = async (
     await wardenQueue.add('createOrderFormAndTimesheetFromEnrollment', {
       enrollmentSid: jooncaEnrollment._sid
     });
+    processResult.createdOrderFormsCount++;
   } else {
     //create Orderform only
     await wardenQueue.add('createOrderFormFromEnrollment', {enrollmentSid: jooncaEnrollment._sid});
+    processResult.createdOrderFormsCount++;
   }
 };

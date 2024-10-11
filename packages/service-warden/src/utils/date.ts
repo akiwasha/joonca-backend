@@ -32,3 +32,5 @@ export const isSecondDateOlder = async (firstDate: Date, secondDate?: Date): Pro
   }
   return secondDate < firstDate;
 };
+
+export const moveDate = (maybeDate: DateLike, days: number): Date => new Date(getTime(maybeDate) + days * 864e5);

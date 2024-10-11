@@ -1,14 +1,13 @@
 import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
-import {ForeignRef, OrderForm, Timesheet} from '@joonca/typings';
+import {ForeignRef, OrderForm} from '@joonca/typings';
 import assert from 'assert';
 import Big from 'big.js';
 import {Job} from 'bull';
 import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
-import {createOrderForm, getEnrollment, updateEnrollment, getCustomer, updateOrderForm} from 'src/api/joonca';
-import {generateDocumentNumber, getStartOfDay} from 'src/utils';
-import {createJooncaTimesheet} from 'src/utils/carrefour/timesheets';
+import {createOrderForm, getCustomer, getEnrollment, updateEnrollment} from 'src/api/joonca';
+import {createTimesheetAndUpdateRelatedEntities, generateDocumentNumber, getStartOfDay} from 'src/utils';
 
 export const createOrderFormAndTimesheetFromEnrollment = async (job: Job) => {
   const {data} = job;
@@ -198,13 +197,8 @@ export const createOrderFormAndTimesheetFromEnrollment = async (job: Job) => {
     orderForm: orderFormId as ForeignRef<OrderForm> | undefined
   });
 
-  //create the timesheet
-  const {_id: timesheetId} = await createJooncaTimesheet(updatedEnrollment, mission);
-
-  //update the orderForm with the timesheet ref
-  await updateOrderForm(_sid as string, {
-    timesheet: timesheetId as ForeignRef<Timesheet> | undefined
-  });
+  //create the timesheet + update the mission/enrollment/orderForm
+  await createTimesheetAndUpdateRelatedEntities(updatedEnrollment, mission);
 
   return {ok: 1, n: 1, value: {_sid}};
 };

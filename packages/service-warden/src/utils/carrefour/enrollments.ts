@@ -1,4 +1,4 @@
-import {Application, ApplicationStatus, Enrollment, EnrollmentStatus, Mission, ObjectId} from '@joonca/typings';
+import {Application, ApplicationStatus, Enrollment, Mission, ObjectId} from '@joonca/typings';
 import {createEnrollment} from 'src/api/joonca';
 import {checkIfMissionIsFinished} from './missions';
 
@@ -14,8 +14,7 @@ export const createJooncaEnrollment = async (
     workerId,
     userId
   );
-  const enrollment = await createEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
-  return enrollment;
+  return await createEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
 };
 
 const prepareEnrollmentData = (

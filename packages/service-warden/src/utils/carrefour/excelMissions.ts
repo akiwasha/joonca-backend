@@ -1,20 +1,12 @@
 import {DateLike} from '@joonca/typings';
-import {parseExcelFile} from '../excel';
-import {fetchMissions, getMonMartinOrg, updateMission} from 'src/api/joonca';
-import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
-import logger from '../logger';
-import {
-  getCarrefourMissionSalaryFromWorker,
-  getCurrentJooncaWorker,
-  handleWorkerUpdate,
-  searchJooncaWorker
-} from './workers';
-import {createJooncaMission, setMissionUpdateQuery} from './missions';
-import {createJooncaApplication} from './applications';
-import assert from 'assert';
-import {createJooncaEnrollment} from './enrollments';
-import {handleOrderFormAndTimesheetCreation} from './timesheets';
+import {fetchMissions, getMonMartinOrg} from 'src/api/joonca';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
+import {parseExcelFile} from '../excel';
+import logger from '../logger';
+import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
+import {ProcessResult} from './types';
+import {searchJooncaWorker} from './workers';
+import {processMissionCreationWorkflow, processMissionUpdateWorkflow} from './workflow';
 
 const CARREFOUR_EXCEL_MISSIONS_SHEETNAME = 'Source';
 
@@ -28,7 +20,7 @@ export type ExcelMission = {
   Animateur: string;
 };
 
-export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
+export const processExcelMissions = async (excelMissions: ExcelMission[], processResult: ProcessResult) => {
   //-------------@TODO comment the following line-------------
   // fs.writeFileSync(join(__dirname, 'excelMissions.json'), JSON.stringify(excelMissions, null, 2));
 
@@ -44,90 +36,44 @@ export const processExcelMissions = async (excelMissions: ExcelMission[]) => {
 
   saveExcelWorkersDataAsLocalJSON(excelWorkersData);
 
-  const jooncaMissionsFixture = [];
-  const jooncaApplicationsFixture = [];
-  const jooncaEnrollmentsFixture = [];
-  let newEntriesCount = 0;
-  let updatedEntriesCount = 0;
-
   for (const excelMission of excelMissions) {
     try {
-      // -Check if the excelMission corresponds to a mission record in the DB (by checking the sessionNumber)
+      // Each mission has a unique sessionNumber provided by Carrefour
       const savedMissionsWithSessionNumber = await fetchMissions({
         filter: {'missionCustomerData.sessionNumber': excelMission.Session}
       });
-
-      //CREATION STAGE - Create a new mission in Joonca
-      //@NOTE: each time a mission is created during the "creation stage", an application and enrollment+orderForm are also created
-      if (savedMissionsWithSessionNumber.length === 0) {
-        const jooncaWorker = await searchJooncaWorker(excelMission.Animateur);
-        if (jooncaWorker) {
-          logger.info(`Creating new Carrefour mission in Joonca  with sessionNumber ${excelMission.Session}.`);
-          const {salary, workerId, userId} = await getCarrefourMissionSalaryFromWorker(jooncaWorker);
-          newEntriesCount++;
-          const jooncaMission = await createJooncaMission(monMartinOrg, excelMission, salary);
-          jooncaMissionsFixture.push(jooncaMission);
-          if (!workerId || !userId) {
-            continue;
-          }
-          const jooncaApplication = await createJooncaApplication(jooncaMission, workerId, userId);
-          jooncaApplicationsFixture.push(jooncaApplication);
-
-          assert(jooncaMission.status);
-          // @NOTE: Joonca won't generate orderForm from enrollment if mission has been cancelled
-          const shouldCreateEnrollment = ['scheduled'].includes(jooncaMission.status);
-          // const shouldCreateEnrollment = ['cancelled', 'accepted', 'confirmed'].includes(jooncaApplication.status);
-          if (shouldCreateEnrollment) {
-            const jooncaEnrollment = await createJooncaEnrollment(jooncaApplication, jooncaMission, workerId, userId);
-            jooncaEnrollmentsFixture.push(jooncaEnrollment);
-            //@NOTE: either the orderform alone or both the orderform and timesheet will be created
-            await handleOrderFormAndTimesheetCreation(jooncaEnrollment, jooncaMission);
-          }
-        }
-      }
-
-      //Error: duplicate missions
       if (savedMissionsWithSessionNumber.length > 1) {
         throw new Error('Found multiple missions with the same sessionNumber!');
+      }
+
+      const jooncaWorker = await searchJooncaWorker(excelMission.Animateur);
+      //If worker is not registered in Joonca, abort
+      if (!jooncaWorker) {
+        continue;
+      }
+
+      if (savedMissionsWithSessionNumber.length === 0) {
+        await processMissionCreationWorkflow(excelMission, jooncaWorker, monMartinOrg, processResult);
       }
 
       //UPDATE STAGE - Update existing mission in Joonca
       //We have to check if worker has changed, if mission status/startDate/location has changed, if timesheet exists
       if (savedMissionsWithSessionNumber.length === 1) {
-        const jooncaMission = savedMissionsWithSessionNumber[0];
-        if (jooncaMission.isClosed) {
+        const currentJooncaMission = savedMissionsWithSessionNumber[0];
+        if (currentJooncaMission.isClosed) {
           logger.error(
             `Carrefour mission with sessionNumber ${excelMission.Session} is already closed. Aborting update...`
           );
           continue;
         }
-        const jooncaWorkerFromExcel = await searchJooncaWorker(excelMission.Animateur);
-
-        if (jooncaWorkerFromExcel) {
-          logger.info(`Updating Carrefour mission in Joonca  with sessionNumber ${excelMission.Session}.`);
-          updatedEntriesCount++;
-          const currentJooncaWorker = await getCurrentJooncaWorker(jooncaMission);
-          const isWorkerReplaced = jooncaWorkerFromExcel._id !== currentJooncaWorker._id;
-          const {salary, workerId, userId} = await getCarrefourMissionSalaryFromWorker(jooncaWorkerFromExcel);
-
-          if (isWorkerReplaced) {
-            // handle worker replacement updates on mission, application, enrollment, orderForm and timesheet
-            await handleWorkerUpdate(jooncaMission, excelMission, {salary, userId, workerId});
-          } else {
-            //Mission update
-            const jooncaMissionUpdate = setMissionUpdateQuery(excelMission, jooncaMission, {
-              isWorkerReplaced: false
-            });
-            await updateMission(jooncaMission._sid!, jooncaMissionUpdate);
-          }
-        }
+        await processMissionUpdateWorkflow(currentJooncaMission, excelMission, jooncaWorker, processResult);
       }
     } catch (error) {
       console.error('processExcelMissions failed:', excelMission, error);
     }
   }
 
-  return {newEntriesCount, updatedEntriesCount};
+  return processResult;
 };
 
 export const extractMissionsDataFromExcelFile = async (
