@@ -1,13 +1,12 @@
 import {Mission} from '@joonca/typings';
-import {fetchEnrollments, fetchMissions, fetchOrderForms} from 'src/api/joonca';
+import {fetchMissions} from 'src/api/joonca';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 import {
-  checkIfMissionIsFinished,
-  createTimesheetAndUpdateRelatedEntities,
   ExcelMission,
   extractMissionsDataFromExcelFile,
   isSecondDateOlder,
   processExcelMissions,
+  processPastMissionsWithoutTimesheets,
   ProcessResult
 } from 'src/utils';
 import logger from 'src/utils/logger';
@@ -28,7 +27,8 @@ export const integrateCarrefourData = async () => {
     updatedEnrollmentsCount: 0,
     updatedOrderFormsCount: 0,
     updatedTimesheetsCount: 0,
-    updatedInvoicesCount: 0
+    updatedInvoicesCount: 0,
+    replacedWorkersCount: 0
   };
 
   const excelMissionsData = await extractMissionsDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
@@ -51,38 +51,13 @@ export const integrateCarrefourData = async () => {
         (mission) => new Date(mission.VersionDate) > latestVersionDateInDB
       );
     }
-
     await processExcelMissions(newOrUpdatedExcelMissions, processResult);
-
     return displayAndReturnProcessResult(isThereNewDataToProcessFromExcel, newOrUpdatedExcelMissions, processResult);
   }
 
-  /** Processing performed Carrefour missions in Joonca that were not updated in Excel yet and still have no timesheet  */
-  const carrefourOrderForms = await fetchOrderForms({
-    filter: {'data.mission.isCarrefourMission': true, isClosed: false}
-  });
-  const carrefourOrderFormsWithoutTimesheet = carrefourOrderForms.filter((mission) => !mission.timesheet);
-  logger.info(
-    `There are ${carrefourOrderFormsWithoutTimesheet.length} carrefour missions that have orderForms but no timesheet. Checking if some are already performed...`
-  );
-
-  if (carrefourOrderFormsWithoutTimesheet.length > 0) {
-    logger.info(
-      `Checking if ${carrefourOrderFormsWithoutTimesheet.length} carrefour missions without timesheets are already performed...`
-    );
-    for (const orderForm of carrefourOrderForms) {
-      const enrollments = await fetchEnrollments({filter: {orderForm: orderForm._id}, population: {mission: 1}});
-      if (enrollments.length > 1) {
-        throw new Error('Found multiple enrollments linked to the same OrderForm!');
-      }
-      const jooncaEnrollment = enrollments[0];
-      const jooncaMission = jooncaEnrollment.mission as Mission;
-      const isMissionFinished = checkIfMissionIsFinished(jooncaMission);
-      if (isMissionFinished) {
-        await createTimesheetAndUpdateRelatedEntities(jooncaEnrollment, jooncaMission, processResult);
-      }
-    }
-  }
+  /** Processing past Carrefour missions in Joonca that were not updated in Excel yet and still have no timesheet
+   -> worker will get the timesheet faster (thus the invoice also) than if we wait for the excel to be updated */
+  await processPastMissionsWithoutTimesheets(processResult);
 
   return displayAndReturnProcessResult(isThereNewDataToProcessFromExcel, newOrUpdatedExcelMissions, processResult);
 };
@@ -106,14 +81,22 @@ const displayAndReturnProcessResult = (
   } else {
     logger.info(`RESULT: No new data was processed from the Excel file.`);
   }
+
+  const finalResult: Partial<ProcessResult> = {};
+  for (const key in processResult) {
+    if (processResult[key as keyof ProcessResult] > 0) {
+      finalResult[key as keyof ProcessResult] = processResult[key as keyof ProcessResult];
+    }
+  }
+
   logger.info(
     `RESULT: newOrUpdatedExcelMissionsCount: ${newOrUpdatedExcelMissions.length}, processResult: ${JSON.stringify(
-      processResult
+      finalResult
     )}`
   );
   return {
     isThereNewDataToProcessFromExcel,
     newOrUpdatedExcelMissionsCount: newOrUpdatedExcelMissions.length,
-    processResult
+    finalResult
   };
 };

@@ -1,11 +1,12 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
 import {createMission, updateMission} from 'src/api/joonca';
 import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
-import {addHours, asDate, convertToParisTime, moveDate} from '../date';
-import {ExcelMission} from './excelMissions';
+import {addHours, asDate, convertToParisTime} from '../date';
+
 import {WriteableUpdateQuery} from '@mongozest/core';
 import {assert} from 'console';
 import logger from '../logger';
+import {ExcelMission, ValidCarrefourMissionStatus} from './types';
 
 export const createJooncaMission = async (
   monMartinOrg: Organization,
@@ -86,7 +87,7 @@ const constructDateSlots = (excelMission: ExcelMission): MissionDateSlot[] => {
   return result;
 };
 
-const getMissionStatus = (excelMission: ExcelMission): Required<Mission['status']> => {
+export const getMissionStatus = (excelMission: ExcelMission): Required<Mission['status']> => {
   const {'Etat Session': sessionStatus} = excelMission;
   switch (sessionStatus) {
     case 'Annulée':
@@ -208,4 +209,19 @@ export const checkIfMissionIsFinished = (mission: Mission) => {
   //Uncomment the line below to simulate a finished mission
   // return new Date(mission.endsAt) < moveDate(mission.endsAt, 1);
   return new Date(mission.endsAt) < new Date();
+};
+
+const validMissionStatusTransitions: {[key in ValidCarrefourMissionStatus]: ValidCarrefourMissionStatus[]} = {
+  draft: ['published', 'scheduled'],
+  published: ['scheduled', 'cancelled'],
+  scheduled: ['cancelled', 'ended'],
+  cancelled: [],
+  ended: []
+};
+
+export const canMissionStatusTransition = (
+  currentStatus: ValidCarrefourMissionStatus,
+  nextStatus: ValidCarrefourMissionStatus
+): boolean => {
+  return validMissionStatusTransitions[currentStatus].includes(nextStatus);
 };

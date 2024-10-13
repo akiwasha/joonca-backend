@@ -1,3 +1,17 @@
+import {DateLike} from '@joonca/typings';
+
+export type ExcelMission = {
+  VersionDate: DateLike;
+  Session: string;
+  'Etat Session': 'Annulée' | 'Clôturée' | 'Confirmée' | 'Convoquée' | 'Facturée' | 'Prescripteur validé';
+  Libellé: string;
+  Debut: Date;
+  Lieu: string;
+  Animateur: string;
+};
+
+export type ValidCarrefourMissionStatus = 'published' | 'scheduled' | 'cancelled' | 'ended' | 'draft';
+
 export type CreationProcessResult = {
   createdMissionsCount: number;
   createdApplicationsCount: number;
@@ -16,4 +30,4 @@ export type UpdateProcessResult = {
   updatedInvoicesCount: number;
 };
 
-export type ProcessResult = CreationProcessResult & UpdateProcessResult;
+export type ProcessResult = CreationProcessResult & UpdateProcessResult & {replacedWorkersCount: number};

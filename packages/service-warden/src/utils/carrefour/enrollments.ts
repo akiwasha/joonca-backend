@@ -1,6 +1,7 @@
 import {Application, ApplicationStatus, Enrollment, Mission, ObjectId} from '@joonca/typings';
-import {createEnrollment} from 'src/api/joonca';
+import {createEnrollment, fetchEnrollments, updateEnrollment} from 'src/api/joonca';
 import {checkIfMissionIsFinished} from './missions';
+import assert from 'assert';
 
 export const createJooncaEnrollment = async (
   application: Partial<Application>,
@@ -15,6 +16,17 @@ export const createJooncaEnrollment = async (
     userId
   );
   return await createEnrollment(CREATE_CARREFOUR_MISSION_ENROLLMENT_BODY);
+};
+
+export const updateJooncaEnrollment = async (application: Application, mission: Mission) => {
+  assert(application, 'application is undefined!');
+  assert(application.status, 'application.status is undefined!');
+  const currentJooncaEnrollments = await fetchEnrollments({filter: {mission: application._id}});
+  const enrollment = currentJooncaEnrollments[0];
+  assert(enrollment._sid, 'enrollment._sid is undefined!');
+  const isMissionFinished = checkIfMissionIsFinished(mission);
+  const jooncaEnrollmentStatusUpdate = setEnrollmentStatus(application.status, isMissionFinished);
+  return await updateEnrollment(enrollment._sid, {$set: jooncaEnrollmentStatusUpdate});
 };
 
 const prepareEnrollmentData = (

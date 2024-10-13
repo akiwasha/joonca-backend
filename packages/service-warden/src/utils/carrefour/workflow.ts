@@ -1,14 +1,20 @@
 import {Mission, ObjectId, Organization, Worker} from '@joonca/typings';
-import {ExcelMission} from './excelMissions';
 import assert from 'assert';
 import logger from '../logger';
-import {createJooncaMission, updateJooncaMission} from './missions';
-import {fetchApplications, fetchEnrollments, updateApplication, updateEnrollment} from 'src/api/joonca';
+import {checkIfMissionIsFinished, createJooncaMission, updateJooncaMission} from './missions';
+import {
+  fetchApplications,
+  fetchEnrollments,
+  fetchOrderForms,
+  updateApplication,
+  updateEnrollment
+} from 'src/api/joonca';
 import {createJooncaApplication, updateJooncaApplication} from './applications';
 import {createJooncaEnrollment} from './enrollments';
 import {handleOrderFormAndTimesheetCreation} from './timesheets';
 import {getCarrefourMissionSalaryFromWorker, getCurrentJooncaWorkerId} from './workers';
-import {ProcessResult} from './types';
+import {ExcelMission, ProcessResult} from './types';
+import {createTimesheetAndUpdateRelatedEntities, updateMissionAndRelatedEntities} from './operations';
 
 export const processMissionCreationWorkflow = async (
   excelMission: ExcelMission,
@@ -47,51 +53,51 @@ export const processMissionUpdateWorkflow = async (
   logger.info(`Updating Carrefour mission in Joonca with sessionNumber ${excelMission.Session}.`);
   const currentJooncaWorkerId = await getCurrentJooncaWorkerId(jooncaMission);
   const isWorkerReplaced = worker._id !== currentJooncaWorkerId;
-  logger.debug(
-    `isWorkerReplaced: ${isWorkerReplaced} -- worker._id: ${worker._id} -- currentJooncaWorkerId: ${currentJooncaWorkerId}`
-  );
+
   const {salary, workerId, userId} = await getCarrefourMissionSalaryFromWorker(worker);
   assert(workerId, 'workerId is undefined!');
   assert(userId, 'userId is undefined!');
 
   if (isWorkerReplaced) {
-    logger.info(`Processing worker replacement from workerId ${currentJooncaWorkerId} to ${workerId} `);
+    logger.info(`Processing worker replacement from workerId ${currentJooncaWorkerId} to ${workerId}`);
     // handle worker replacement updates on mission, application, enrollment, orderForm and timesheet
-    await processWorkerUpdateWorkflow(jooncaMission, excelMission, {salary, userId, workerId}, processResult);
+    await processWorkerUpdateWorkflow(excelMission, jooncaMission, {salary, userId, workerId}, processResult);
   } else {
-    //Mission update
-    const updatedJooncaMission = await updateJooncaMission(excelMission, jooncaMission, {
-      isWorkerReplaced: false
-    });
-    processResult.updatedMissionsCount++;
+    await updateMissionAndRelatedEntities(excelMission, jooncaMission, {salary, userId, workerId}, processResult);
+  }
+};
 
-    const oldMissionStatus = jooncaMission.status;
-    const newMissionStatus = updatedJooncaMission.status;
+export const processPastMissionsWithoutTimesheets = async (processResult: ProcessResult) => {
+  const carrefourOrderForms = await fetchOrderForms({
+    filter: {'data.mission.isCarrefourMission': true, isClosed: false}
+  });
+  const carrefourOrderFormsWithoutTimesheet = carrefourOrderForms.filter((mission) => !mission.timesheet);
+  logger.info(
+    `There are ${carrefourOrderFormsWithoutTimesheet.length} carrefour missions that have orderForms but no timesheet. Checking if some are already performed...`
+  );
+
+  if (carrefourOrderFormsWithoutTimesheet.length > 0) {
     logger.info(
-      `Updating mission ${jooncaMission._sid} with sessionNumber ${jooncaMission.missionCustomerData?.sessionNumber} from status ${oldMissionStatus} to ${newMissionStatus}`
+      `Checking if ${carrefourOrderFormsWithoutTimesheet.length} carrefour missions without timesheets are already performed...`
     );
-    /**  mission passe de publiée (published) à planifiée (scheduled) */
-    if (oldMissionStatus === 'published' && newMissionStatus === 'scheduled') {
-      //update application, create enrollment and create orderForm
-      const updatedJooncaApplication = await updateJooncaApplication(updatedJooncaMission);
-      processResult.updatedApplicationsCount++;
-
-      const jooncaEnrollment = await createJooncaEnrollment(
-        updatedJooncaApplication,
-        updatedJooncaMission,
-        workerId,
-        userId
-      );
-      processResult.createdEnrollmentsCount++;
-
-      await handleOrderFormAndTimesheetCreation(jooncaEnrollment, jooncaMission, processResult);
+    for (const orderForm of carrefourOrderForms) {
+      const enrollments = await fetchEnrollments({filter: {orderForm: orderForm._id}, population: {mission: 1}});
+      if (enrollments.length > 1) {
+        throw new Error('Found multiple enrollments linked to the same OrderForm!');
+      }
+      const jooncaEnrollment = enrollments[0];
+      const jooncaMission = jooncaEnrollment.mission as Mission;
+      const isMissionFinished = checkIfMissionIsFinished(jooncaMission);
+      if (isMissionFinished) {
+        await createTimesheetAndUpdateRelatedEntities(jooncaEnrollment, jooncaMission, processResult);
+      }
     }
   }
 };
 
 const processWorkerUpdateWorkflow = async (
-  jooncaMission: Mission,
   excelMission: ExcelMission,
+  jooncaMission: Mission,
   newWorkerDetails: {workerId?: ObjectId; userId?: ObjectId; salary: number},
   processResult: ProcessResult
 ) => {
@@ -136,4 +142,6 @@ const processWorkerUpdateWorkflow = async (
 
   //** OrderForm and/or Timesheet creation */
   await handleOrderFormAndTimesheetCreation(newEnrollment, jooncaMission, processResult);
+
+  processResult.replacedWorkersCount++;
 };

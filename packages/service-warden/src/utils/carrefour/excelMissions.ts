@@ -4,21 +4,11 @@ import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
 import {parseExcelFile} from '../excel';
 import logger from '../logger';
 import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
-import {ProcessResult} from './types';
+import {ExcelMission, ProcessResult} from './types';
 import {searchJooncaWorker} from './workers';
 import {processMissionCreationWorkflow, processMissionUpdateWorkflow} from './workflow';
 
 const CARREFOUR_EXCEL_MISSIONS_SHEETNAME = 'Source';
-
-export type ExcelMission = {
-  VersionDate: DateLike;
-  Session: string;
-  'Etat Session': 'Annulée' | 'Clôturée' | 'Confirmée' | 'Convoquée' | 'Facturée' | 'Prescripteur validé';
-  Libellé: string;
-  Debut: Date;
-  Lieu: string;
-  Animateur: string;
-};
 
 export const processExcelMissions = async (excelMissions: ExcelMission[], processResult: ProcessResult) => {
   //-------------@TODO comment the following line-------------
