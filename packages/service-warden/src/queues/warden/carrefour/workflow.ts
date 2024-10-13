@@ -1,6 +1,6 @@
 import {Mission, ObjectId, Organization, Worker} from '@joonca/typings';
 import assert from 'assert';
-import logger from '../logger';
+import logger from 'src/utils/logger';
 import {checkIfMissionIsFinished, createJooncaMission, updateJooncaMission} from './missions';
 import {
   fetchApplications,

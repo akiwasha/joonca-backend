@@ -1,9 +1,7 @@
-import {DateLike} from '@joonca/typings';
 import {fetchMissions, getMonMartinOrg} from 'src/api/joonca';
-import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
-import {parseExcelFile} from '../excel';
-import logger from '../logger';
-import {extractWorkersDataFromExcelFile, saveExcelWorkersDataAsLocalJSON} from './excelWorkers';
+import {parseExcelFile} from 'src/utils';
+import logger from 'src/utils/logger';
+import {processExcelMissionsWorkers} from './excelWorkers';
 import {ExcelMission, ProcessResult} from './types';
 import {searchJooncaWorker} from './workers';
 import {processMissionCreationWorkflow, processMissionUpdateWorkflow} from './workflow';
@@ -18,13 +16,8 @@ export const processExcelMissions = async (excelMissions: ExcelMission[], proces
   if (!monMartinOrg) {
     throw new Error('Could not get monMartinOrg!');
   }
-  const excelWorkersData = await extractWorkersDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
 
-  if (!excelWorkersData) {
-    throw new Error('Could not get workers data from Excel!');
-  }
-
-  saveExcelWorkersDataAsLocalJSON(excelWorkersData);
+  await processExcelMissionsWorkers();
 
   for (const excelMission of excelMissions) {
     try {
@@ -34,19 +27,21 @@ export const processExcelMissions = async (excelMissions: ExcelMission[], proces
       });
       if (savedMissionsWithSessionNumber.length > 1) {
         throw new Error('Found multiple missions with the same sessionNumber!');
+        //@TODO - Add a rule to the DB to further prevent this (duplicated keys)
       }
 
       const jooncaWorker = await searchJooncaWorker(excelMission.Animateur);
-      //If worker is not registered in Joonca, abort
+      //If worker is not registered in Joonca or if cell is empty -> abort (because the mission's salary is defined by the worker)
       if (!jooncaWorker) {
         continue;
       }
 
+      //CREATION STAGE - Create new mission (and related entities) in Joonca
       if (savedMissionsWithSessionNumber.length === 0) {
         await processMissionCreationWorkflow(excelMission, jooncaWorker, monMartinOrg, processResult);
       }
 
-      //UPDATE STAGE - Update existing mission in Joonca
+      //UPDATE STAGE - Update existing mission (and related entities) in Joonca
       //We have to check if worker has changed, if mission status/startDate/location has changed, if timesheet exists
       if (savedMissionsWithSessionNumber.length === 1) {
         const currentJooncaMission = savedMissionsWithSessionNumber[0];

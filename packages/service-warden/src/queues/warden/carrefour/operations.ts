@@ -2,7 +2,7 @@ import {Application, Enrollment, Mission, ObjectId, Timesheet} from '@joonca/typ
 import {createJooncaTimesheet, handleOrderFormAndTimesheetCreation} from './timesheets';
 import {fetchEnrollments, updateEnrollment, updateMission, updateOrderForm} from 'src/api/joonca';
 import {ExcelMission, ProcessResult, ValidCarrefourMissionStatus} from './types';
-import logger from '../logger';
+import logger from 'src/utils/logger';
 import {canMissionStatusTransition, getMissionStatus, updateJooncaMission} from './missions';
 import {updateJooncaApplication} from './applications';
 import {createJooncaEnrollment, updateJooncaEnrollment} from './enrollments';

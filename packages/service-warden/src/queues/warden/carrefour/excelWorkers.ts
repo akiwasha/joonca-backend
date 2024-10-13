@@ -1,6 +1,5 @@
-import {parseExcelFile} from '../excel';
-import {readJSON, writeJSON} from '../file';
-import {LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH} from 'src/config/carrefour';
+import {LOCAL_CARREFOUR_FILE_PATH, LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH} from 'src/config/carrefour';
+import {parseExcelFile, readJSON, writeJSON} from 'src/utils';
 
 const CARREFOUR_EXCEL_WORKERS_SHEETNAME = 'Settings';
 
@@ -10,9 +9,18 @@ type ExcelWorker = {
   _sid: string;
 };
 
-export const extractWorkersDataFromExcelFile = async (
-  filePath: string
-): Promise<{workers: ExcelWorker[]} | undefined> => {
+export const processExcelMissionsWorkers = async () => {
+  // The local excel file is supposed to be previously downloaded thanks to the connectToMicrosoftGraphAndDownloadExcelFile() function
+  const excelWorkersData = await extractWorkersDataFromExcelFile(LOCAL_CARREFOUR_FILE_PATH);
+
+  if (!excelWorkersData) {
+    throw new Error('Could not get workers data from Excel!');
+  }
+
+  saveExcelWorkersDataAsLocalJSON(excelWorkersData);
+};
+
+const extractWorkersDataFromExcelFile = async (filePath: string): Promise<{workers: ExcelWorker[]} | undefined> => {
   if (!filePath) {
     throw new Error('filePath must not be empty!');
   }
@@ -54,7 +62,7 @@ export const getWorkerDetailsFromCarrefourFile = async (workerFullName: string) 
   return excelWorker;
 };
 
-export const saveExcelWorkersDataAsLocalJSON = (excelWorkersData: {workers: ExcelWorker[]}) => {
+const saveExcelWorkersDataAsLocalJSON = (excelWorkersData: {workers: ExcelWorker[]}) => {
   const {workers: excelWorkers} = excelWorkersData;
   writeJSON(excelWorkers, LOCAL_CARREFOUR_WORKERS_JSON_FILE_PATH);
 };

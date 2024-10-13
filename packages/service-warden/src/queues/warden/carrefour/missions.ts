@@ -1,12 +1,11 @@
 import {Mission, MissionDateSlot, Organization} from '@joonca/typings';
 import {createMission, updateMission} from 'src/api/joonca';
 import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
-import {addHours, asDate, convertToParisTime} from '../date';
-
 import {WriteableUpdateQuery} from '@mongozest/core';
-import {assert} from 'console';
-import logger from '../logger';
+import assert from 'assert';
 import {ExcelMission, ValidCarrefourMissionStatus} from './types';
+import {addHours, asDate, convertToParisTime} from 'src/utils';
+import logger from 'src/utils/logger';
 
 export const createJooncaMission = async (
   monMartinOrg: Organization,

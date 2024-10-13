@@ -2,7 +2,7 @@ import {Mission, ObjectId, Worker} from '@joonca/typings';
 import assert from 'assert';
 import {fetchApplications, fetchMonMartinFavouredWorkers, fetchUsers, getWorker} from 'src/api/joonca';
 import {CARREFOUR_MISSION_SALARY_GRID_BY_ROLE} from 'src/config/carrefour';
-import logger from '../logger';
+import logger from 'src/utils/logger';
 import {getWorkerDetailsFromCarrefourFile} from './excelWorkers';
 
 // Returns the worker's data if already registered in Joonca

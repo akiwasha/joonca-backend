@@ -1,15 +1,15 @@
 import {Mission} from '@joonca/typings';
 import {fetchMissions} from 'src/api/joonca';
 import {LOCAL_CARREFOUR_FILE_PATH} from 'src/config/carrefour';
+import logger from 'src/utils/logger';
 import {
   ExcelMission,
   extractMissionsDataFromExcelFile,
-  isSecondDateOlder,
   processExcelMissions,
   processPastMissionsWithoutTimesheets,
   ProcessResult
-} from 'src/utils';
-import logger from 'src/utils/logger';
+} from '../carrefour';
+import {isSecondDateOlder} from 'src/utils';
 
 export const integrateCarrefourData = async () => {
   // ---------@TODO UNCOMMENT THE LINE BELOW-------------
