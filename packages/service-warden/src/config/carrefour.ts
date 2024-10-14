@@ -1,5 +1,5 @@
 export const GESTION_MM_DOCUMENTSFOLDER_DRIVEID = 'b!N_sHs989rUqXcBSIM1X9lGwViXIQ4-xDo7Q16Qb7k27O6vdPvuuQSq8yFxReFATK'; //driveId du dossier documents du groupe Gestion_MM: 'https://monmartinfr.sharepoint.com/sites/Gestion_MM/Documents%20partages'
-export const REMOTE_CARREFOUR_FILE_PATH = 'Projet Carrefour/Suivi Carrefour v1.35.xlsm'; //location of the Carrefour Excel file stored on Microsoft Graph (Sharepoint group named Gestion_MM)
+export const REMOTE_CARREFOUR_FILE_PATH = 'Projet Carrefour/Suivi Carrefour v1.37.xlsm'; //location of the Carrefour Excel file stored on Microsoft Graph (Sharepoint group named Gestion_MM)
 export const LOCAL_CARREFOUR_FILENAME = 'SuiviCarrefour.xlsm'; // Name of the file as saved in local
 export const LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER = 'packages/service-warden/src/fixtures/'; // location of the download folder in local
 export const LOCAL_CARREFOUR_FILE_PATH = LOCAL_CARREFOUR_FILE_DOWNLOAD_FOLDER + LOCAL_CARREFOUR_FILENAME;
