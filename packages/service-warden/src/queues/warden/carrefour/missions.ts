@@ -4,7 +4,7 @@ import {CARREFOUR_MISSION_DEFAULT_HOURS_DURATION} from 'src/config/carrefour';
 import {WriteableUpdateQuery} from '@mongozest/core';
 import assert from 'assert';
 import {ExcelMission, ValidCarrefourMissionStatus} from './types';
-import {addHours, asDate, convertToParisTime} from 'src/utils';
+import {addHours, asDate, convertToParisTime, padTimeWithZero} from 'src/utils';
 import logger from 'src/utils/logger';
 
 export const createJooncaMission = async (
@@ -65,15 +65,17 @@ const prepareMissionData = async (
 };
 
 const constructDateSlots = (excelMission: ExcelMission): MissionDateSlot[] => {
-  const {Debut} = excelMission;
+  const {Debut, Fin, 'Heure debut': excelStartTime} = excelMission;
   //@TODO replace with the actual startHour that should be in the next version of the Excel file
-  const defaultStartTime = asDate('1970-01-01T08:30:00.000Z');
-  const defaultEndTime = addHours(defaultStartTime, CARREFOUR_MISSION_DEFAULT_HOURS_DURATION);
+  const paddedExcelStartTime = padTimeWithZero(excelStartTime);
+  const startTime = asDate(`1970-01-01T${paddedExcelStartTime}:00.000Z`);
+
+  const defaultEndTime = addHours(startTime, CARREFOUR_MISSION_DEFAULT_HOURS_DURATION);
   const result: MissionDateSlot[] = [
     {
       startDate: convertToParisTime(Debut),
-      startTime: defaultStartTime,
-      endDate: convertToParisTime(Debut),
+      startTime: startTime,
+      endDate: convertToParisTime(Fin),
       endTime: defaultEndTime
     }
     // {

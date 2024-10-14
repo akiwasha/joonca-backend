@@ -34,3 +34,17 @@ export const isSecondDateOlder = async (firstDate: Date, secondDate?: Date): Pro
 };
 
 export const moveDate = (maybeDate: DateLike, days: number): Date => new Date(getTime(maybeDate) + days * 864e5);
+
+export const padTimeWithZero = (input: string): string => {
+  // Extraire l'heure dans le format possible '12/17/24 8:30' ou '8:30'
+  const time = input.includes(' ') ? input.split(' ')[1] : input;
+
+  // Séparer les heures et les minutes
+  const [hours, minutes] = time.split(':');
+
+  // Si les heures ont un seul chiffre, ajouter un '0' devant
+  const formattedHours = hours.length === 1 ? '0' + hours : hours;
+
+  // Retourner l'heure formatée
+  return `${formattedHours}:${minutes}`;
+};

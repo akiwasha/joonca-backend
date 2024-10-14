@@ -6,6 +6,8 @@ export type ExcelMission = {
   'Etat Session': 'Annulée' | 'Clôturée' | 'Confirmée' | 'Convoquée' | 'Facturée' | 'Prescripteur validé';
   Libellé: string;
   Debut: Date;
+  Fin: Date;
+  'Heure debut': string; //'8:30'
   Lieu: string;
   Animateur: string;
 };

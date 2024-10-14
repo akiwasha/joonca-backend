@@ -81,17 +81,20 @@ export const extractMissionsDataFromExcelFile = async (
 const mapJsonToMissionObjects = (data: string[][]): ExcelMission[] => {
   return data
     .map((row) => {
-      const debutDate = new Date(row[5]);
+      const startDate = new Date(row[5]);
+      const endDate = new Date(row[6]);
 
-      if (debutDate > new Date('2024-12-15')) {
+      if (startDate > new Date('2024-12-15')) {
         return {
           VersionDate: row[0],
           Session: row[2].toString(),
           'Etat Session': row[3],
           Libellé: row[4],
-          Debut: debutDate,
-          Lieu: row[6],
-          Animateur: row[8]
+          Debut: startDate,
+          Fin: endDate,
+          'Heure debut': row[7],
+          Lieu: row[8],
+          Animateur: row[10]
         };
       } else {
         return null;
