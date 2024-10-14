@@ -1,4 +1,4 @@
-import {Application, ApplicationStatus, Enrollment, Mission, ObjectId} from '@joonca/typings';
+import {Application, ApplicationStatus, Enrollment, Mission, MissionStatus, ObjectId} from '@joonca/typings';
 import {createEnrollment, fetchEnrollments, updateEnrollment} from 'src/api/joonca';
 import {checkIfMissionIsFinished} from './missions';
 import assert from 'assert';
@@ -27,6 +27,11 @@ export const updateJooncaEnrollment = async (application: Application, mission: 
   const isMissionFinished = checkIfMissionIsFinished(mission);
   const jooncaEnrollmentStatusUpdate = setEnrollmentStatus(application.status, isMissionFinished);
   return await updateEnrollment(enrollment._sid, {$set: jooncaEnrollmentStatusUpdate});
+};
+
+export const shouldCreateEnrollment = (mission: Mission) => {
+  assert(mission.status, 'mission.status is undefined!');
+  return ['scheduled', 'ended'].includes(mission.status);
 };
 
 const prepareEnrollmentData = (

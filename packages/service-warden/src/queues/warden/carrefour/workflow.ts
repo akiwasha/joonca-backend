@@ -9,8 +9,8 @@ import {
   updateApplication,
   updateEnrollment
 } from 'src/api/joonca';
-import {createJooncaApplication, updateJooncaApplication} from './applications';
-import {createJooncaEnrollment} from './enrollments';
+import {createJooncaApplication} from './applications';
+import {createJooncaEnrollment, shouldCreateEnrollment} from './enrollments';
 import {handleOrderFormAndTimesheetCreation} from './timesheets';
 import {getCarrefourMissionSalaryFromWorker, getCurrentJooncaWorkerId} from './workers';
 import {ExcelMission, ProcessResult} from './types';
@@ -30,11 +30,8 @@ export const processMissionCreationWorkflow = async (
     const application = await createJooncaApplication(jooncaMission, workerId, userId);
     processResult.createdApplicationsCount++;
 
-    assert(jooncaMission.status);
     // @NOTE: Joonca won't generate orderForm from enrollment if mission has been cancelled
-    const shouldCreateEnrollment = ['scheduled'].includes(jooncaMission.status);
-
-    if (shouldCreateEnrollment) {
+    if (shouldCreateEnrollment(jooncaMission as Mission)) {
       const enrollment = await createJooncaEnrollment(application, jooncaMission, workerId, userId);
       processResult.createdEnrollmentsCount++;
 
@@ -110,7 +107,7 @@ const processWorkerUpdateWorkflow = async (
 
   /** Mission update */
   //update the salary especially
-  await updateJooncaMission(excelMission, jooncaMission, {
+  const updatedMission = await updateJooncaMission(excelMission, jooncaMission, {
     isWorkerReplaced: true,
     newSalary: salary
   });
@@ -130,18 +127,16 @@ const processWorkerUpdateWorkflow = async (
   //Close the previous worker's enrollment and create a new one for the new worker
   const currentJooncaEnrollments = await fetchEnrollments({filter: {mission: jooncaMission._id}});
   const oldEnrollment = currentJooncaEnrollments[0];
-  if (!oldEnrollment) {
-    logger.error('Previous enrollment not found!');
-    return;
+  if (oldEnrollment) {
+    await updateEnrollment(oldEnrollment._sid!, {$set: {clientStatus: 'cancelled'}});
+    processResult.updatedEnrollmentsCount++;
   }
-  await updateEnrollment(oldEnrollment._sid!, {$set: {clientStatus: 'cancelled'}});
-  processResult.updatedEnrollmentsCount++;
 
-  const newEnrollment = await createJooncaEnrollment(newApplication, jooncaMission, workerId, userId);
-  processResult.createdEnrollmentsCount++;
-
-  //** OrderForm and/or Timesheet creation */
-  await handleOrderFormAndTimesheetCreation(newEnrollment, jooncaMission, processResult);
-
+  if (shouldCreateEnrollment(updatedMission)) {
+    const newEnrollment = await createJooncaEnrollment(newApplication, updatedMission, workerId, userId);
+    processResult.createdEnrollmentsCount++;
+    //** OrderForm and/or Timesheet creation */
+    await handleOrderFormAndTimesheetCreation(newEnrollment, jooncaMission, processResult);
+  }
   processResult.replacedWorkersCount++;
 };
