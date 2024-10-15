@@ -13,3 +13,4 @@ export const CARREFOUR_MISSION_SALARY_GRID_BY_ROLE = [
   {role: 'Référent Carrefour', salary: 550}
 ];
 export const CARREFOUR_MISSION_DEFAULT_HOURS_DURATION = 7; // 7 hours
+export const CARREFOUR_MISSION_DEFAULT_SALARY = 500; // 7 hours

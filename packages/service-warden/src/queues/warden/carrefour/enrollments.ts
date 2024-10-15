@@ -21,7 +21,7 @@ export const createJooncaEnrollment = async (
 export const updateJooncaEnrollment = async (application: Application, mission: Mission) => {
   assert(application, 'application is undefined!');
   assert(application.status, 'application.status is undefined!');
-  const currentJooncaEnrollments = await fetchEnrollments({filter: {mission: application._id}});
+  const currentJooncaEnrollments = await fetchEnrollments({filter: {mission: application._id}, sort: {updatedAt: -1}});
   const enrollment = currentJooncaEnrollments[0];
   assert(enrollment._sid, 'enrollment._sid is undefined!');
   const isMissionFinished = checkIfMissionIsFinished(mission);

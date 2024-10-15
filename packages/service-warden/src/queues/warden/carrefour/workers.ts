@@ -1,24 +1,24 @@
-import {Mission, ObjectId, Worker} from '@joonca/typings';
+import {Mission, ObjectId, Populated, Worker} from '@joonca/typings';
 import assert from 'assert';
 import {fetchApplications, fetchMonMartinFavouredWorkers, fetchUsers, getWorker} from 'src/api/joonca';
-import {CARREFOUR_MISSION_SALARY_GRID_BY_ROLE} from 'src/config/carrefour';
+import {CARREFOUR_MISSION_DEFAULT_SALARY, CARREFOUR_MISSION_SALARY_GRID_BY_ROLE} from 'src/config/carrefour';
 import logger from 'src/utils/logger';
 import {getWorkerDetailsFromCarrefourFile} from './excelWorkers';
 
 // Returns the worker's data if already registered in Joonca
-export const searchJooncaWorker = async (workerFullName: string): Promise<Worker | undefined> => {
+export const searchJooncaWorker = async (workerFullName: string): Promise<Populated<Worker> | undefined> => {
   const excelWorker = await getWorkerDetailsFromCarrefourFile(workerFullName);
 
   if (!excelWorker) {
     logger.error(
       `Worker ${workerFullName} was not found in the Excel 'Source' Tab. Searching for worker's data in Joonca directly...`
     );
-    return await getFavouredJooncaWorkerByFullName(workerFullName);
+    return (await getFavouredJooncaWorkerByFullName(workerFullName)) as Populated<Worker>;
   }
 
-  if (excelWorker?._sid) {
-    const worker = await getWorker(excelWorker._sid, {population: {user: 1}});
-    return worker;
+  if (excelWorker?.['SID Joonca']) {
+    const worker = await getWorker(excelWorker['SID Joonca'], {population: {user: 1}});
+    return worker as Populated<Worker>;
   }
 
   if (excelWorker?.['Email Expert']) {
@@ -30,11 +30,11 @@ export const searchJooncaWorker = async (workerFullName: string): Promise<Worker
       logger.error(`No worker with email ${excelWorker['Email Expert']} were found in Joonca! Aborting...`);
       return;
     }
-    return searchUserByEmail[0].worker as Worker;
+    return searchUserByEmail[0].worker as Populated<Worker>;
   }
 
   if (excelWorker?.['Nom Expert']) {
-    return await getFavouredJooncaWorkerByFullName(excelWorker['Nom Expert']);
+    return (await getFavouredJooncaWorkerByFullName(excelWorker['Nom Expert'])) as Populated<Worker>;
   }
 };
 
@@ -62,15 +62,18 @@ const getFavouredJooncaWorkerByFullName = async (fullName: string): Promise<Work
 };
 
 export const getCarrefourMissionSalaryFromWorker = async (
-  jooncaWorker: Worker
+  jooncaWorker: Populated<Worker>
 ): Promise<{workerId?: ObjectId; userId?: ObjectId; salary: number}> => {
   // If no correct workplaceRole was found, we set the salary to 0 and the value should be updated
   // later once the worker has been set a correct workplaceRole
-  const salary = matchCarrefourMissionSalaryWithWorkplaceRole(jooncaWorker) ?? 0;
+  let salary = matchCarrefourMissionSalaryWithWorkplaceRole(jooncaWorker as Worker) ?? 0;
   if (!salary) {
     logger.error(`Could not find salary of worker ${jooncaWorker._sid} for Carrefour mission`);
+    // Setting the salary to default
+    salary = CARREFOUR_MISSION_DEFAULT_SALARY;
   }
-  return {salary, workerId: jooncaWorker._id, userId: jooncaWorker.user as ObjectId};
+  const userId = jooncaWorker.user?._id ?? jooncaWorker.user;
+  return {salary, workerId: jooncaWorker._id, userId};
 };
 
 export const matchCarrefourMissionSalaryWithWorkplaceRole = (worker: Worker) => {
@@ -99,7 +102,10 @@ export const matchCarrefourMissionSalaryWithWorkplaceRole = (worker: Worker) => 
 };
 
 export const getCurrentJooncaWorkerId = async (jooncaMission: Mission): Promise<Worker['_id']> => {
-  const applications = await fetchApplications({filter: {mission: jooncaMission._id}});
+  const applications = await fetchApplications({
+    filter: {mission: jooncaMission._id, status: {$in: ['accepted', 'confirmed']}},
+    sort: {updatedAt: -1}
+  });
   const currentJooncaWorker = applications[0].worker;
   return currentJooncaWorker;
 };

@@ -6,7 +6,7 @@ const CARREFOUR_EXCEL_WORKERS_SHEETNAME = 'Settings';
 type ExcelWorker = {
   'Nom Expert': string;
   'Email Expert': string;
-  _sid: string;
+  'SID Joonca': string;
 };
 
 export const processExcelMissionsWorkers = async () => {
@@ -44,7 +44,8 @@ const mapJsonToWorkerObjects = (data: string[][]): ExcelWorker[] => {
       return row[8]
         ? {
             'Nom Expert': row[8],
-            'Email Expert': row[9]
+            'Email Expert': row[9],
+            'SID Joonca': row[10]
           }
         : null;
     })

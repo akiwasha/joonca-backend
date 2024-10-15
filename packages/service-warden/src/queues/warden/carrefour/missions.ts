@@ -23,7 +23,8 @@ export const updateJooncaMission = async (
 ) => {
   assert(jooncaMission._sid, 'jooncaMission_sid is undefined!');
   const jooncaMissionUpdate = setMissionUpdateQuery(excelMission, jooncaMission, {
-    isWorkerReplaced: options.isWorkerReplaced
+    isWorkerReplaced: options.isWorkerReplaced,
+    newSalary: options.newSalary
   });
   return await updateMission(jooncaMission._sid!, jooncaMissionUpdate);
 };
@@ -213,11 +214,11 @@ export const checkIfMissionIsFinished = (mission: Mission) => {
 };
 
 const validMissionStatusTransitions: {[key in ValidCarrefourMissionStatus]: ValidCarrefourMissionStatus[]} = {
-  draft: ['published', 'scheduled'],
-  published: ['scheduled', 'cancelled'],
-  scheduled: ['cancelled', 'ended'],
-  cancelled: [],
-  ended: []
+  draft: ['draft', 'published', 'scheduled'],
+  published: ['published', 'scheduled', 'cancelled'],
+  scheduled: ['scheduled', 'cancelled', 'ended'],
+  cancelled: ['cancelled'],
+  ended: ['ended']
 };
 
 export const canMissionStatusTransition = (

@@ -587,7 +587,7 @@ router.get(
 );
 
 router.get(
-  '/dev-carrefour-adapter',
+  '/debugIntegrateCarrefourData',
   requireAdminUser,
   asyncHandler(async (req, res) => {
     const result = await integrateCarrefourData();
