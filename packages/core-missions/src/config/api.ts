@@ -130,6 +130,8 @@ export const WORKER_MISSIONS_PROJECTION = {
   hourCount: 1,
   channel: 1,
   meetingUrl: 1,
+  isCarrefourMission: 1,
+  isPerformedForCustomer: 1,
   isRemote: 1,
   languageLevels: 1,
   meetingTimeMinutes: 1,
@@ -152,7 +154,6 @@ export const WORKER_MISSIONS_PROJECTION = {
   startsAt: 1,
   supportEmail: 1,
   visibility: 1,
-  isPerformedForCustomer: 1,
   customer: 1,
   displayCustomer: 1,
   weekDays: 1
