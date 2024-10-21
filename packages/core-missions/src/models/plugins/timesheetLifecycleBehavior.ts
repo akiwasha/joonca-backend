@@ -135,6 +135,22 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
         )}) has validated its timesheet=${chalkString(timesheetSid)}`
       );
 
+      const expenseReport = timesheet.expenseReport as unknown as ExpenseReport | undefined;
+      if (expenseReport && !expenseReport.isClosed) {
+        log.info(
+          `Aborting invoice creation because expense report with sid=${chalkString(
+            expenseReport._sid
+          )} is not closed yet`
+        );
+        await enrollmentModel.updateOne(
+          {_id: enrollmentId},
+          {
+            $set: {status: 'completedWithPendingExpenses', updatedBy: userId}
+          }
+        );
+        return {ok: 1, n: 1, expenseReport: {isNotApproved: true}};
+      }
+
       // Close enrollment
       const {result: enrollmentResult} = await enrollmentModel.updateOne(
         {_id: enrollmentId},
@@ -150,16 +166,6 @@ export const timesheetLifecycleBehavior = (model: Model<Timesheet>): void => {
       const {provider} = timesheet;
       if (provider === 'ivalis') {
         await ivalisWorkersQueue.add('validateIvalisTimesheet', {timesheetSid});
-      }
-
-      const expenseReport = timesheet.expenseReport as unknown as ExpenseReport | undefined;
-      if (expenseReport && !expenseReport.isClosed) {
-        log.info(
-          `Aborting invoice creation because expense report with sid=${chalkString(
-            expenseReport._sid
-          )} is not closed yet`
-        );
-        return {ok: 1, n: 1, expenseReport: {isNotApproved: true}};
       }
 
       log.info(

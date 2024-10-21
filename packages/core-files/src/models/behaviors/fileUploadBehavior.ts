@@ -37,7 +37,7 @@ export const fileUploadBehavior = (fileModel: Model<File>): void => {
         projection: {_id: 1, _sid: 1, uri: 1, key: 1, level: 1, owner: 1, status: 1, path: 1, mimeType: 1, createdAt: 1}
       });
       if (!pendingFile) {
-        throw createError(404);
+        throw createError(404, 'No pending file');
       }
       const {uri, mimeType, path, status, key, level, owner, createdAt} = pendingFile;
       if (status === 'active') {

@@ -6,6 +6,7 @@ export * from './defaultPlugins';
 export * from './enrollmentLifecycleBehavior';
 export * from './enrollmentStatusPlugin';
 export * from './expenseItemPlugin';
+export * from './expenseReportCarrefourPlugin';
 export * from './expenseReportLifecycleBehavior';
 export * from './expenseReportStatusPlugin';
 export * from './invoiceLifecycleBehavior';

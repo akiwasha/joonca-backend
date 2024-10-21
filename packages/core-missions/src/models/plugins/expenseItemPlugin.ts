@@ -20,6 +20,9 @@ export const expenseItemSchema: JsonSchema<ExpenseItem> = {
     taxAmount: {bsonType: 'decimal', required: true},
     totalAmountIncludingTaxes: {bsonType: 'decimal', required: true},
     attachedFile: {bsonType: 'string', file: true, required: false},
+    attachedFile2: {bsonType: 'string', file: true, required: false},
+    attachedFile3: {bsonType: 'string', file: true, required: false},
+    // attachedFiles: {bsonType: 'array', items: {bsonType: 'string', file: true}, maxItems: 3, required: false},
     status: {
       bsonType: 'string',
       required: false,
@@ -31,7 +34,8 @@ export const expenseItemSchema: JsonSchema<ExpenseItem> = {
     statusHistory: {bsonType: 'array', required: false, items: expenseStatusHistoryItemSchema, default: []},
     isApproved: {bsonType: 'bool', default: false},
     isClosed: {bsonType: 'bool', default: false}, // no more status changes allowed
-    approvedAt: {bsonType: 'date', required: false}
+    approvedAt: {bsonType: 'date', required: false},
+    isCategoricalExpense: {bsonType: 'bool', required: false}
   }
 };
 

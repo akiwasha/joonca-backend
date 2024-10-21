@@ -6,7 +6,7 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, getCustomer} from 'src/api/joonca';
-import {generateDocumentNumber, getStartOfDay} from 'src/utils';
+import {generateDocumentNumber, getStartOfDay, translateInvoiceExtraLinesLabels} from 'src/utils';
 import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
 import {ExpenseItem} from '@joonca/typings';
 
@@ -65,6 +65,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
       );
     });
   const invoiceExtraLines = [...(mission.invoiceExtraLines ?? []), ...(expenses ?? [])];
+  const translatedInvoiceExtraLines = translateInvoiceExtraLinesLabels(invoiceExtraLines);
 
   const extraLinesTotalAmount = calculateExpenseTotals(invoiceExtraLines, 'totalAmount');
   const extraLinesTaxAmount = calculateExpenseTotals(invoiceExtraLines, 'taxAmount');
@@ -220,7 +221,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     items,
     data: invoiceData,
     vatCollector: worker?.legalEntity?.vatCollector ?? false,
-    ...(invoiceExtraLines.length > 0 && {invoiceExtraLines}),
+    ...(invoiceExtraLines.length > 0 && {invoiceExtraLines: translatedInvoiceExtraLines}),
     ...(customer && {customer})
   };
 

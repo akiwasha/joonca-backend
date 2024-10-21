@@ -1,7 +1,7 @@
 import type {User, UserRole} from '../';
 import type {ForeignRef} from '../../utils';
 
-export type EnrollmentOpenedStatus = 'confirmed' | 'performed';
+export type EnrollmentOpenedStatus = 'confirmed' | 'performed' | 'completedWithPendingExpenses';
 export type EnrollmentClosedStatus = 'cancelled' | 'aborted' | 'deserted' | 'terminated' | 'completed';
 export type EnrollmentStatus = EnrollmentOpenedStatus | EnrollmentClosedStatus;
 

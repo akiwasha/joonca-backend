@@ -1,4 +1,5 @@
 import type {
+  Enrollment,
   ExpenseReport,
   ExpenseReportStatusPluginProps,
   ExpenseStatus,
@@ -162,9 +163,15 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
         );
         const foundTimesheet = await model
           .otherModel<Timesheet>('Timesheet')
-          .findOne({expenseReport: expenseReport._id}, {projection: {_sid: 1, customNumber: 1, status: 1}});
+          .findOne(
+            {expenseReport: expenseReport._id},
+            {projection: {_sid: 1, customNumber: 1, status: 1, enrollment: 1, user: 1}}
+          );
 
         if (foundTimesheet && foundTimesheet.status === 'validated') {
+          await model
+            .otherModel<Enrollment>('Enrollment')
+            .updateOne({_id: foundTimesheet.enrollment}, {$set: {status: 'completed', updatedBy: foundTimesheet.user}});
           log(
             `ExpenseReportStatusplugin: Creating invoice for timesheet _sid=${foundTimesheet._sid} with customNumber=${foundTimesheet.customNumber}`
           );

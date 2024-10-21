@@ -1,6 +1,12 @@
 import {ExpenseReport} from '@joonca/typings';
 import {Model, Schema} from '@mongozest/core';
-import {defaultPlugins, expenseItemPlugin, expenseReportLifecycleBehavior, expenseReportStatusPlugin} from './plugins';
+import {
+  defaultPlugins,
+  expenseItemPlugin,
+  expenseReportCarrefourPlugin,
+  expenseReportLifecycleBehavior,
+  expenseReportStatusPlugin
+} from './plugins';
 
 const schema: Schema<ExpenseReport> = {
   mission: {bsonType: 'objectId', ref: 'Mission', required: true},
@@ -23,6 +29,12 @@ export default class ExpenseReportModel extends Model {
   static modelName = 'ExpenseReport';
   static schema = schema;
   // @TODO add expenseItemStatusPlugin, expenseItemTotalsPlugin, expenseReportTotalsPlugin ?
-  static plugins = [...defaultPlugins, expenseReportStatusPlugin, expenseItemPlugin, expenseReportLifecycleBehavior];
+  static plugins = [
+    ...defaultPlugins,
+    expenseReportStatusPlugin,
+    expenseItemPlugin,
+    expenseReportLifecycleBehavior,
+    expenseReportCarrefourPlugin
+  ];
   static indexes = [[{enrollment: 1, worker: 1}, {unique: true}]];
 }

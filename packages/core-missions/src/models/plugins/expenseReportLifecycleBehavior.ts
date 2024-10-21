@@ -1,6 +1,7 @@
 import {wardenQueue} from '@joonca/service-warden';
 import {Enrollment, Expense, ExpenseItem, ExpenseReport, ExpenseStatus, Timesheet, UserRole} from '@joonca/typings';
 import {Model, ObjectId, log} from '@mongozest/core';
+import assert from 'assert';
 import createError from 'http-errors';
 import {calculateExpense, getDefaultReportStatus} from 'src/utils/mission';
 
@@ -8,6 +9,33 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
   const expenseReportModel = model;
 
   model.addStatics({
+    editExpenseReport: async (
+      expenseReportSid: string,
+      expenseReportUpdate: {itinerary: string; kilometres: string}
+    ) => {
+      const expenseReport = await expenseReportModel.findOne(
+        {_sid: expenseReportSid},
+        {projection: {isClosed: 1, expenseItems: 1}}
+      );
+
+      assertExpenseReportExists(expenseReport);
+      assertExpenseReportIsEditable(expenseReport);
+
+      //update existing report
+      const update = await expenseReportModel.updateOne(
+        {
+          _sid: expenseReportSid
+        },
+        {
+          $set: {
+            'carrefourData.itinerary': expenseReportUpdate.itinerary,
+            'carrefourData.kilometres': expenseReportUpdate.kilometres
+          }
+        }
+      );
+      const {ok, n, nModified} = update.result;
+      return {ok, n, nModified};
+    },
     addExpenseItem: async (
       enrollment: Enrollment,
       userId: ObjectId,

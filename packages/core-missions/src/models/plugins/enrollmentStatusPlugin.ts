@@ -13,7 +13,8 @@ import logger from 'src/utils/logger';
 
 const ENROLLMENT_OPEN_STATUS_ENUM: Array<EnrollmentOpenedStatus> = [
   'confirmed', // confirmée
-  'performed' // mission effectuée et timesheet disponible
+  'performed', // mission effectuée et timesheet disponible
+  'completedWithPendingExpenses' // finalisée avec acceptation de la timesheet mais avec frais en attente de validation
 ];
 const ENROLLMENT_CLOSED_STATUS_ENUM: Array<EnrollmentClosedStatus> = [
   'cancelled', //  annulation manuelle par le client
@@ -56,7 +57,8 @@ export const enrollmentStatusPlugin = (model: Model<Enrollment>): void => {
   const getVirtualsForStatus = (status: EnrollmentStatus): {isClosed: boolean} => {
     switch (status) {
       case 'confirmed':
-      case 'performed': {
+      case 'performed':
+      case 'completedWithPendingExpenses': {
         return {isClosed: false};
       }
       case 'cancelled':

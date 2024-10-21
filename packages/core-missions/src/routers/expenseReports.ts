@@ -84,6 +84,22 @@ router.post(
   })
 );
 
+// worker edits an expense report
+router.patch(
+  '/worker/expensereports/:expenseReport',
+  requireWorkerUser,
+  populateUserWorker({_id: 1}),
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {expenseReport: expenseReportSid} = req.params;
+
+    const ExpenseReport = db.model('ExpenseReport');
+    const expenseReport = await ExpenseReport.editExpenseReport(expenseReportSid, req.body);
+
+    res.json(expenseReport);
+  })
+);
+
 // worker edits an expense item
 router.patch(
   '/worker/expensereports/:expenseReport/:expenseItem',
