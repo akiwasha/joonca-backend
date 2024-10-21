@@ -7,7 +7,8 @@ import dayjs from 'dayjs';
 import 'dayjs/locale/fr';
 import {get, pick} from 'lodash';
 import {createOrderForm, getCustomer, getEnrollment, updateEnrollment} from 'src/api/joonca';
-import {createTimesheetAndUpdateRelatedEntities, generateDocumentNumber, getStartOfDay} from 'src/utils';
+import {generateDocumentNumber, getStartOfDay} from 'src/utils';
+import {createTimesheetAndUpdateRelatedEntities} from '../carrefour';
 
 export const createOrderFormAndTimesheetFromEnrollment = async (job: Job) => {
   const {data} = job;

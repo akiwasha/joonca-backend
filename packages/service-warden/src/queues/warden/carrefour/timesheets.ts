@@ -14,6 +14,7 @@ import {Decimal128 as Decimal} from 'mongodb';
 import {asDate, getMinutes, getTime, isValidDate} from 'src/utils';
 import {wardenQueue} from 'src/index';
 import {ProcessResult} from './types';
+import {notificationsQueue} from '@joonca/bridge-notifications';
 
 export const areTimesheetCreationConditionsMet = (enrollment: Partial<Enrollment>, mission: Partial<Mission>) => {
   assert(enrollment, 'Enrollment must not be undefined.');
@@ -28,12 +29,23 @@ export const areTimesheetCreationConditionsMet = (enrollment: Partial<Enrollment
   return false;
 };
 
-export const createJooncaTimesheet = async (
+const createJooncaTimesheet = async (
   enrollment: Partial<Enrollment>,
   mission: Partial<Mission>
 ): Promise<Partial<Timesheet>> => {
   const CREATE_CARREFOUR_MISSION_TIMESHEET_BODY = prepareTimesheetData(enrollment as Enrollment, mission as Mission);
   return await createTimesheet(CREATE_CARREFOUR_MISSION_TIMESHEET_BODY);
+};
+
+export const createJooncaTimesheetAndNotifyWorker = async (
+  enrollment: Partial<Enrollment>,
+  mission: Partial<Mission>
+): Promise<Partial<Timesheet>> => {
+  const timesheet = await createJooncaTimesheet(enrollment, mission);
+  if (timesheet.status === 'submitted') {
+    await notificationsQueue.add('notifyWorkerAboutSubmittedTimesheet', {timesheetSid: timesheet._sid});
+  }
+  return timesheet;
 };
 
 const prepareTimesheetData = (enrollment: Enrollment, mission: Mission): Partial<Timesheet> => {
@@ -62,6 +74,7 @@ const prepareTimesheetData = (enrollment: Enrollment, mission: Mission): Partial
     enrollment: enrollmentId!,
     worker: workerId,
     user: userId,
+    ...(enrollment.expenseReport && {expenseReport: enrollment.expenseReport}),
     ...(enrollment.orderForm && {orderForm: enrollment.orderForm}),
     ...getTimesheetStatuses(),
     ...getTimesheetVirtuals(),

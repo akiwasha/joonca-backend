@@ -1,5 +1,5 @@
 import {Application, Enrollment, Mission, ObjectId, Timesheet} from '@joonca/typings';
-import {createJooncaTimesheet, handleOrderFormAndTimesheetCreation} from './timesheets';
+import {createJooncaTimesheetAndNotifyWorker, handleOrderFormAndTimesheetCreation} from './timesheets';
 import {fetchEnrollments, updateEnrollment, updateMission, updateOrderForm} from 'src/api/joonca';
 import {ExcelMission, ProcessResult, ValidCarrefourMissionStatus} from './types';
 import logger from 'src/utils/logger';
@@ -14,7 +14,7 @@ export const createTimesheetAndUpdateRelatedEntities = async (
 ): Promise<Partial<Timesheet>> => {
   logger.info(`Creating timesheet and update related entities for mission with _sid: ${mission._sid}`);
 
-  const timesheet = await createJooncaTimesheet(enrollment, mission);
+  const timesheet = await createJooncaTimesheetAndNotifyWorker(enrollment, mission);
   //update mission
   await updateMission(mission._sid!, {$set: {status: 'ended'}});
   //update enrollment
