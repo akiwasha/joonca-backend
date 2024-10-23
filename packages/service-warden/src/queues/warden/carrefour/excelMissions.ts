@@ -84,7 +84,7 @@ const mapJsonToMissionObjects = (data: string[][]): ExcelMission[] => {
       const startDate = new Date(row[5]);
       const endDate = new Date(row[6]);
 
-      if (startDate > new Date('2024-12-15')) {
+      if (startDate > new Date('2024-11-01')) {
         return {
           VersionDate: row[0],
           Session: row[2].toString(),
