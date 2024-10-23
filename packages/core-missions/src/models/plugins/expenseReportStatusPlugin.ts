@@ -33,7 +33,7 @@ export const expenseStatusHistoryItemSchema: JsonSchema<ExpenseStatusHistoryItem
     status: {bsonType: 'string', enum: EXPENSE_STATUS_ENUM, required: true},
     date: {bsonType: 'date', default: Date.now, required: true},
     role: {bsonType: 'string', enum: ['worker', 'client', 'admin'], required: true},
-    user: {bsonType: 'objectId', ref: 'User', required: true}
+    user: {bsonType: 'objectId', ref: 'User', required: false}
   }
 };
 
@@ -136,8 +136,9 @@ export const expenseReportStatusPlugin = (model: Model<ExpenseReport>): void => 
           }
         });
       }
-      Object.assign(update.$set, {statusDate: updateDate, user});
+      Object.assign(update.$set, {statusDate: updateDate});
       Object.assign(update.$set, getVirtualsForStatus(status, updateDate));
+      delete update.$set.user;
     }
   });
   model.post('updateOne', async (_operation, _filter, update) => {

@@ -76,7 +76,7 @@ export const processPastMissionsWithoutTimesheets = async (processResult: Proces
     logger.info(
       `Checking if ${carrefourOrderFormsWithoutTimesheet.length} carrefour missions without timesheets are already performed...`
     );
-    for (const orderForm of carrefourOrderForms) {
+    for (const orderForm of carrefourOrderFormsWithoutTimesheet) {
       const enrollments = await fetchEnrollments({filter: {orderForm: orderForm._id}, population: {mission: 1}});
       if (enrollments.length > 1) {
         throw new Error('Found multiple enrollments linked to the same OrderForm!');

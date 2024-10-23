@@ -284,16 +284,34 @@ export const expenseReportLifecycleBehavior = (model: Model<ExpenseReport>): voi
 
       const foundTimesheet = await model
         .otherModel<Timesheet>('Timesheet')
-        .findOne({expenseReport: expenseReport?._id}, {projection: {_sid: 1, customNumber: 1, status: 1}});
+        .findOne(
+          {expenseReport: expenseReport?._id},
+          {projection: {_id: 1, _sid: 1, user: 1, customNumber: 1, status: 1}}
+        );
 
       if (foundTimesheet && foundTimesheet.status === 'validated') {
-        log(
-          `ExpenseReportStatusplugin: Creating invoice for timesheet _sid=${foundTimesheet._sid} with customNumber=${foundTimesheet.customNumber}`
-        );
-        await wardenQueue.add('createInvoiceFromTimesheet', {
-          timesheetSid: foundTimesheet?._sid,
-          customNumber: foundTimesheet?.customNumber
-        });
+        const foundEnrollment = await model
+          .otherModel<Enrollment>('Enrollment')
+          .findOne({timesheet: foundTimesheet?._id}, {projection: {isClosed: 1}});
+        if (!foundEnrollment?.isClosed) {
+          // Close enrollment
+          const {result: enrollmentResult} = await model.otherModel<Enrollment>('Enrollment').updateOne(
+            {timesheet: foundTimesheet?._id},
+            {
+              $set: {status: 'completed', updatedBy: foundTimesheet.user}
+            }
+          );
+          if (!enrollmentResult.n) {
+            throw createError(412);
+          }
+          log(
+            `ExpenseReportStatusplugin: Creating invoice for timesheet _sid=${foundTimesheet._sid} with customNumber=${foundTimesheet.customNumber}`
+          );
+          await wardenQueue.add('createInvoiceFromTimesheet', {
+            timesheetSid: foundTimesheet?._sid,
+            customNumber: foundTimesheet?.customNumber
+          });
+        }
       }
 
       return {ok: 1, n: 1};
