@@ -10,10 +10,10 @@ import {
   ProcessResult
 } from '../carrefour';
 import {isSecondDateOlder} from 'src/utils';
+import {connectToMicrosoftGraphAndDownloadExcelFile} from 'src/api/microsoft';
 
 export const integrateCarrefourData = async () => {
-  // ---------@TODO UNCOMMENT THE LINE BELOW-------------
-  // await connectToMicrosoftGraphAndDownloadExcelFile();
+  await connectToMicrosoftGraphAndDownloadExcelFile();
 
   const processResult: ProcessResult = {
     createdMissionsCount: 0,
