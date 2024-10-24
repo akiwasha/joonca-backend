@@ -13,6 +13,7 @@ import createError from 'http-errors';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
 import {Populated} from '@mongozest/core';
 import {ExpenseReport} from '@joonca/typings';
+import {formatCategoricalExpenseItemsListResponse} from 'src/utils/expenseReport';
 
 const router: Router = createRouter();
 export default router;
@@ -331,16 +332,15 @@ router.get(
     }
     const expenseReports = await ExpenseReport.findMany(
       {organization: '61e88088287f7d14e8aae1e2'},
-      {population: {mission: 1}}
+      {population: {mission: 1, user: 1}}
     );
 
-    const carrefourExpenseReports = expenseReports
-      .filter((report: Populated<ExpenseReport>) => report.mission.isCarrefourMission)
-      .map((report: Populated<ExpenseReport>) => {
-        return {sessionNumber: report.mission.missionCustomerData.sessionNumber, items: report.expenseItems};
-      });
+    const carrefourExpenseReports = expenseReports.filter(
+      (report: Populated<ExpenseReport>) => report.mission.isCarrefourMission
+    );
+    const formattedReports = formatCategoricalExpenseItemsListResponse(carrefourExpenseReports);
 
-    res.json(carrefourExpenseReports);
+    res.json(formattedReports);
   })
 );
 
@@ -362,61 +362,83 @@ router.get(
     }
     const fixture = [
       {
-        sessionNumber: '585879',
-        items: [
-          {
-            label: 'Frais Carrefour D\u00e9placement',
-            quantity: 1,
-            price: 120,
-            attachedFile:
-              'protected/63372169f6d14d8211e1974d/.tmp/expensereports/39cbfdf672201ccafb38c87ec18c1c4d/expenseitems/undefined.jpeg',
-            _id: '67040f1bb468cd3f3df1f655',
-            _sid: 'eiKjlNSGiuPCx8No_gtzc',
-            status: 'approvedByWorker',
-            statusDate: '2024-10-07T16:40:59.898Z',
-            statusRole: 'worker',
-            statusHistory: [
-              {
-                status: 'approvedByWorker',
-                role: 'worker',
-                date: '2024-10-07T16:40:59.898Z',
-                user: '63372169f6d14d8211e1974d'
-              }
-            ],
-            isApproved: false,
-            isClosed: false,
-            totalAmount: 120,
-            taxPercent: 0,
-            taxAmount: 0,
-            totalAmountIncludingTaxes: 120
-          },
-          {
-            label: 'Restauration',
-            quantity: 1,
-            price: 31,
-            attachedFile:
-              'protected/63372169f6d14d8211e1974d/.tmp/expensereports/39cbfdf672201ccafb38c87ec18c1c4d/expenseitems/undefined.jpeg',
-            _id: '67040f1bb468cd3f3df1f655',
-            _sid: 'qsdHUjk7678dqsdq_gfs',
-            status: 'approvedByWorker',
-            statusDate: '2024-10-08T15:42:59.898Z',
-            statusRole: 'worker',
-            statusHistory: [
-              {
-                status: 'approvedByWorker',
-                role: 'worker',
-                date: '2024-10-08T15:42:59.898Z',
-                user: '63372169f6d14d8211e1974d'
-              }
-            ],
-            isApproved: false,
-            isClosed: false,
-            totalAmount: 31,
-            taxPercent: 0,
-            taxAmount: 0,
-            totalAmountIncludingTaxes: 31
-          }
-        ]
+        Session: '585879',
+        'Votre nom ?': 'VINCENT Pierre',
+        Date: '2024-10-22T16:06:05.188Z',
+        Magasin: 'CARREFOUR CLAIRA',
+        Statut: 'Valid\u00e9',
+        'Total Frais': 89,
+        Itineraire: 'Paris - Caen',
+        Kilometres: 256,
+        'ETAPE DE FORMATION CONCERNEE': 'SUPPLY CHAIN',
+        'MONTANT Location de voiture': 0,
+        'MONTANT Carburant': 65,
+        'MONTANT IK': 24,
+        'MONTANT Peage': 0,
+        'MONTANT Avion': 0,
+        'MONTANT Train': 0,
+        'MONTANT Taxi Uber': 0,
+        'MONTANT Hotel': 0,
+        'MONTANT Petit-Dejeuner': 0,
+        'MONTANT Repas midi': 0,
+        'MONTANT Repas soir': 0,
+        'MONTANT Parking': 0,
+        'MONTANT Autres Transports en commun': 0,
+        'MONTANT Tunnel': 0,
+        'DOC Mappy':
+          'http://localhost:3000/storage/files/contents/protected/63372169f6d14d8211e1974d/.tmp/expensereports/302b4a7afc81a4e91642c5cb9ebac201/expenseitems/undefined-page1.jpeg, http://localhost:3000/storage/files/contents/protected/63372169f6d14d8211e1974d/.tmp/expensereports/0add026dc4171e4279bc3d8a243147db/expenseitems/undefined-page2.jpeg',
+        'DOC Location de voiture': '',
+        'DOC Carburant':
+          'http://localhost:3000/storage/files/contents/protected/63372169f6d14d8211e1974d/.tmp/expensereports/00132aa62c39ac70bb8fc5709d92f23d/expenseitems/undefined-page1.jpeg',
+        'DOC Peage': '',
+        'DOC Avion Train': '',
+        'DOC Taxi Uber': '',
+        'DOC Hotel': '',
+        'DOC Petit Dejeuner': '',
+        'DOC Repas midi': '',
+        'DOC Repas soir': '',
+        'DOC Parking': '',
+        'DOC Autres Transports en commun': '',
+        'DOC Tunnel': ''
+      },
+      {
+        Session: '585885',
+        'Votre nom ?': 'VINCENT Pierre',
+        Date: '2024-10-22T16:04:06.023Z',
+        Magasin: 'CARREFOUR SUPPLY CHAIN - ST GERMAIN LES ARPAJON',
+        Statut: 'Refus\u00e9',
+        'Total Frais': 143,
+        Itineraire: 'Paris - Rouen',
+        Kilometres: 239,
+        'ETAPE DE FORMATION CONCERNEE': 'SUPPLY CHAIN',
+        'MONTANT Location de voiture': 0,
+        'MONTANT Carburant': 0,
+        'MONTANT IK': 0,
+        'MONTANT Peage': 0,
+        'MONTANT Avion': 0,
+        'MONTANT Train': 0,
+        'MONTANT Taxi Uber': 0,
+        'MONTANT Hotel': 98,
+        'MONTANT Petit-Dejeuner': 0,
+        'MONTANT Repas midi': 45,
+        'MONTANT Repas soir': 0,
+        'MONTANT Parking': 0,
+        'MONTANT Autres Transports en commun': 0,
+        'MONTANT Tunnel': 0,
+        'DOC Mappy': '',
+        'DOC Location de voiture': '',
+        'DOC Carburant': '',
+        'DOC Peage': '',
+        'DOC Avion Train': '',
+        'DOC Taxi Uber': '',
+        'DOC Hotel': '',
+        'DOC Petit Dejeuner': '',
+        'DOC Repas midi':
+          'http://localhost:3000/storage/files/contents/protected/63372169f6d14d8211e1974d/.tmp/expensereports/97c250e1b999c779592c59062494dc67/expenseitems/undefined-page1.jpeg',
+        'DOC Repas soir': '',
+        'DOC Parking': '',
+        'DOC Autres Transports en commun': '',
+        'DOC Tunnel': ''
       }
     ];
     res.json(fixture);

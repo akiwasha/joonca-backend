@@ -54,6 +54,11 @@ export type Expense = (
   totalAmountIncludingTaxes?: number;
 };
 
+export type CategoricalExpense = {
+  label: CategoricalExpenseLabel;
+  isCategoricalExpense: true;
+};
+
 export type CarrefourExpenseReportAdditionalDetails = {
   sessionNumber?: string;
   itinerary?: string;
@@ -76,38 +81,47 @@ type TransportExpenseLabel =
 type LodgingAndMealsExpenseLabel = 'hotel' | 'breakfast' | 'lunch' | 'eveningMeal';
 
 // the GET /expensereports/carrefour response's type
-export type CategoricalExpenseItemsListResponse = {
-  date?: Date;
-  workerFullname?: string;
-  carRentalAmount: number; // => MONTANT Location de voiture
-  fuelAmount: number; // => MONTANT Carburant
-  mileageAllowanceAmount: number; // => MONTANT IK
-  itinerary: string; // => Itineraire (description de l'itineraire)
-  kilometres: number; // => Kilometres (nombre de km)
-  tollAmount: number; // => MONTANT Peage
-  planeAmount: number; // => MONTANT Avion
-  trainAmount: number; // => MONTANT Train
-  taxiAmount: number; // => MONTANT Taxi
-  hotelAmount: number; // => MONTANT Hotel
-  breakfastAmount: number; //  => MONTANT Petit dejeuner
-  lunchAmount: number; //  => MONTANT Repas midi
-  eveningMealAmount: number; //  => MONTANT Repas soir
-  parkingAmount: number; // => MONTANT Parking
-  otherPublicTransportAmount: number; // => MONTANT Autres Transports en commun
-  tunnelAmount: number; // => MONTANT Tunnel
-  mappyDocuments: string[]; // => Doc Mappy
-  simulationDocuments: string[]; // => Doc Simulation
-  carRentalDocuments: string[]; // => Doc Location de voiture
-  fuelDocuments: string[]; // => Doc Carburant
-  tollDocuments: string[]; // => Doc Peage
-  trainDocuments: string[]; // => Doc Avion Train
-  planeDocuments: string[]; // => Doc Avion Train
-  taxiDocuments: string[]; // => Doc Taxi Uber
-  hotelDocuments: string[]; // => Doc Hotel
-  breakfastDocuments: string[]; // => Doc Petit Dejeuner
-  lunchDocuments: string[]; // => Doc Repas midi
-  eveningMealDocuments: string[]; // => Doc Repas Soir
-  parkingDocuments: string[]; // => Doc Parking
-  otherPublicTransportDocuments: string[]; // => Doc Autres Transports en commun
-  tunnelDocuments: string[]; // => Doc Tunnel
+// This data is aimed to be retrieved and easily processed by a hosted Excel file
+export type CarrefourExpenseReportItemsList = {
+  Session: CarrefourExpenseReportAdditionalDetails['sessionNumber']; // -> sessionNumber
+  'Votre nom ?': string; // ->LASTNAME + Firstname
+  Date: Date;
+  Magasin: string;
+  Statut: 'Validé' | 'En cours de validation' | 'Refusé' | 'Statut inconnu';
+  // Commentaire: string -> input comes from excel
+  // Check Km: number -> calculated by Excel
+  'Total Frais': ExpenseReport['totalAmountIncludingTaxes'];
+  // 'Statut Session' string -> input comes from Excel
+  'MONTANT Location de voiture': number;
+  'MONTANT Carburant': number;
+  'MONTANT IK': number;
+  'MONTANT Peage': number;
+  'MONTANT Avion': number;
+  'MONTANT Train': number;
+  'MONTANT Taxi Uber': number;
+  'MONTANT Hotel': number;
+  'MONTANT Petit-Dejeuner': number;
+  'MONTANT Repas midi': number;
+  'MONTANT Repas soir': number;
+  'MONTANT Parking': number;
+  'MONTANT Autres Transports en commun': number;
+  'MONTANT Tunnel': number;
+  Itineraire: CarrefourExpenseReportAdditionalDetails['itinerary'];
+  Kilometres: CarrefourExpenseReportAdditionalDetails['kilometres'];
+  'DOC Mappy': string; // attachedFile1 + attachedFile2 + attachedFile3
+  // 'DOC Simulation': string; // attachedFile1 + attachedFile2 + attachedFile3 -> Does not exist in Joonca
+  // Exemption: string -> does not exist in Joonca
+  'DOC Location de voiture': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Carburant': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Peage': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Avion Train': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Taxi Uber': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Hotel': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Petit Dejeuner': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Repas midi': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Repas soir': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Parking': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Autres Transports en commun': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'DOC Tunnel': string; // attachedFile1 + attachedFile2 + attachedFile3
+  'ETAPE DE FORMATION CONCERNEE': string;
 };
