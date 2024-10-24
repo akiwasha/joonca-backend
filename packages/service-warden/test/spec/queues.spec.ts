@@ -5,6 +5,7 @@ import sinon from 'sinon';
 
 jest.mock('src/api/joonca');
 jest.mock('src/api/sirene');
+jest.mock('src/api/microsoft');
 // jest.mock('puppeteer');
 
 // Bypass global mock
