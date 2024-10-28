@@ -86,6 +86,7 @@ const schema: Schema<Invoice> = {
     }
   },
   file: {bsonType: 'string', file: true},
+  nomenclature: {bsonType: 'string', required: false},
 
   // Source
   provider: {bsonType: 'string', required: true, enum: ['joonca', 'ivalis'], default: 'joonca'},

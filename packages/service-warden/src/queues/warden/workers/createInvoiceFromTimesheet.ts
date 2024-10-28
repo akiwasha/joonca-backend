@@ -8,6 +8,7 @@ import {get, pick} from 'lodash';
 import {createInvoice, getTimesheet, getCustomer} from 'src/api/joonca';
 import {generateDocumentNumber, getStartOfDay, translateInvoiceExtraLinesLabels} from 'src/utils';
 import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
+import {getNomenclatureLabel} from '@joonca/core-missions/src/utils/nomenclature';
 import {ExpenseItem} from '@joonca/typings';
 
 export const createInvoiceFromTimesheet = async (job: Job) => {
@@ -177,6 +178,7 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
       'isCarrefourMission',
       'isLocationApproximate',
       'isRemote',
+      'nomenclature',
       'place',
       'supportPhoneNumber',
       'supportEmail'
@@ -222,7 +224,8 @@ export const createInvoiceFromTimesheet = async (job: Job) => {
     data: invoiceData,
     vatCollector: worker?.legalEntity?.vatCollector ?? false,
     ...(invoiceExtraLines.length > 0 && {invoiceExtraLines: translatedInvoiceExtraLines}),
-    ...(customer && {customer})
+    ...(customer && {customer}),
+    ...(mission.nomenclature && {nomenclature: getNomenclatureLabel(mission.nomenclature)})
   };
 
   const {_sid} = await createInvoice(invoiceInput);

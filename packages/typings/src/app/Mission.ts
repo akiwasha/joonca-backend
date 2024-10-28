@@ -45,6 +45,7 @@ export type Mission = Document &
     isRemote: boolean;
     isLocationApproximate?: boolean;
     locationApproximateDetails?: string;
+    nomenclature?: string;
     place?: Place;
     placeDetails?: string;
     placePrivacy?: 'public' | 'private';

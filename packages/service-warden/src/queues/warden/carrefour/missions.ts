@@ -61,7 +61,8 @@ const prepareMissionData = async (
     salary,
     supportEmail: organizationContactEmail,
     status: getMissionStatus(excelMission),
-    missionCustomerData: {sessionNumber: excelMission.Session, versionDate: new Date(excelMission.VersionDate)}
+    missionCustomerData: {sessionNumber: excelMission.Session, versionDate: new Date(excelMission.VersionDate)},
+    nomenclature: 'C3'
   };
 };
 

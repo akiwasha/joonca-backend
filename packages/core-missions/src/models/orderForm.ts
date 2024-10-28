@@ -1,7 +1,7 @@
 import type {OrderForm, OrderFormItem} from '@joonca/typings';
 import {JsonSchema, Schema, Model} from '@mongozest/core';
 import {defaultPlugins, orderFormLifecycleBehavior, orderFormStatusPlugin} from './plugins';
-import { invoiceExtraLineSchema } from './invoice';
+import {invoiceExtraLineSchema} from './invoice';
 
 export const orderFormItemSchema: JsonSchema<OrderFormItem> = {
   bsonType: 'object',
@@ -61,6 +61,7 @@ const schema: Schema<OrderForm> = {
   date: {bsonType: 'date', required: true},
   description: {bsonType: 'string', required: false},
   file: {bsonType: 'string', file: true},
+  nomenclature: {bsonType: 'string', required: false},
   number: {bsonType: 'string', required: true},
   periodStartsAt: {bsonType: 'date', required: false},
   periodEndsAt: {bsonType: 'date', required: false},

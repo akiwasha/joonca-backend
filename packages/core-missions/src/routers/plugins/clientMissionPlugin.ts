@@ -27,6 +27,7 @@ export const MISSION_CREATE_VALID_KEYS = [
   'languageLevels',
   'meetingTimeMinutes',
   'meetingUrl',
+  'nomenclature',
   'isRemote',
   'place',
   'placeDetails',

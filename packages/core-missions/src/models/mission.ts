@@ -104,7 +104,10 @@ const schema: Schema<Mission> = {
   specificSkills: {bsonType: 'array', items: {bsonType: 'string'}, required: false, default: []},
 
   // Planning
-  planningColor: {bsonType: 'string', required: false}
+  planningColor: {bsonType: 'string', required: false},
+
+  // Nomenclature monMartin
+  nomenclature: {bsonType: 'string', required: false}
 };
 
 const plugins = [

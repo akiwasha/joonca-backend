@@ -1,4 +1,5 @@
 import {calculateExpenseTotals} from '@joonca/core-missions/src/utils/mission';
+import {getNomenclatureLabel} from '@joonca/core-missions/src/utils/nomenclature';
 import {ForeignRef, OrderForm} from '@joonca/typings';
 import assert from 'assert';
 import Big from 'big.js';
@@ -141,6 +142,7 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
       'isCarrefourMission',
       'isLocationApproximate',
       'isRemote',
+      'nomenclature',
       'place',
       'supportPhoneNumber',
       'supportEmail',
@@ -188,7 +190,8 @@ export const createOrderFormFromEnrollment = async (job: Job) => {
     totalAmountIncludingTaxes: totalAmountIncludingTaxes + extraLinesTotalAmountIncludingTaxes,
     vatCollector: worker?.legalEntity?.vatCollector ?? false,
     ...(invoiceExtraLines.length > 0 && {invoiceExtraLines}),
-    ...(customer && {customer})
+    ...(customer && {customer}),
+    ...(mission.nomenclature && {nomenclature: getNomenclatureLabel(mission.nomenclature)})
   };
 
   const {_sid, _id: orderFormId} = await createOrderForm(orderFormInput);
