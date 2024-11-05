@@ -29,7 +29,8 @@ const prepareListData = (expenseReport: PopulatedExpenseReport): CarrefourExpens
     Itineraire: expenseReport.carrefourData.itinerary,
     Kilometres: expenseReport.carrefourData.kilometres,
     'ETAPE DE FORMATION CONCERNEE': getTrainingStage(expenseReport.mission),
-    ...getAmountsAndDocs(expenseReport)
+    ...getAmountsAndDocs(expenseReport),
+    url: `https://app.joonca.com/expenseReports/${expenseReport._sid}/view`
   };
 };
 

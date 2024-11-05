@@ -124,4 +124,5 @@ export type CarrefourExpenseReportItemsList = {
   'DOC Autres Transports en commun': string; // attachedFile1 + attachedFile2 + attachedFile3
   'DOC Tunnel': string; // attachedFile1 + attachedFile2 + attachedFile3
   'ETAPE DE FORMATION CONCERNEE': string;
+  url: string;
 };
