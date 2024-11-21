@@ -234,26 +234,27 @@ export const enrollmentLifecycleBehavior = (model: Model<Enrollment>): void => {
   });
 
   // Forbid conflicting enrollments
-  model.pre('insert', async (_op, doc) => {
-    const {worker: workerId, mission: missionId} = doc as Input<Enrollment>;
-    const currentMission = await missionModel.findById(missionId, {projection: {startsAt: 1, endsAt: 1}});
-    if (!currentMission) {
-      throw createError(400);
-    }
-    const existingWorkerEnrollments = await enrollmentModel.find<Populated<Enrollment>>(
-      {worker: workerId, isClosed: false},
-      {projection: {_sid: 1}, population: {mission: {startsAt: 1, endsAt: 1}}}
-    );
-    const hasConflictingEnrollment = existingWorkerEnrollments.some(({mission}) => {
-      // const isOutOfBonds = mission.startsAt > currentMission.endsAt || mission.endsAt < currentMission.startsAt;
-      const hasOverlapingBounds =
-        mission.startsAt! <= currentMission.endsAt! && mission.endsAt! >= currentMission.startsAt!;
-      return hasOverlapingBounds;
-    });
-    if (hasConflictingEnrollment) {
-      throw createError(412, 'Existing enrollment overlaps this mission dates');
-    }
-  });
+  // @NOTE Disabled for now as it's causing more issues than it solves
+  // model.pre('insert', async (_op, doc) => {
+  //   const {worker: workerId, mission: missionId} = doc as Input<Enrollment>;
+  //   const currentMission = await missionModel.findById(missionId, {projection: {startsAt: 1, endsAt: 1}});
+  //   if (!currentMission) {
+  //     throw createError(400);
+  //   }
+  //   const existingWorkerEnrollments = await enrollmentModel.find<Populated<Enrollment>>(
+  //     {worker: workerId, isClosed: false},
+  //     {projection: {_sid: 1}, population: {mission: {startsAt: 1, endsAt: 1}}}
+  //   );
+  //   const hasConflictingEnrollment = existingWorkerEnrollments.some(({mission}) => {
+  //     // const isOutOfBonds = mission.startsAt > currentMission.endsAt || mission.endsAt < currentMission.startsAt;
+  //     const hasOverlapingBounds =
+  //       mission.startsAt! <= currentMission.endsAt! && mission.endsAt! >= currentMission.startsAt!;
+  //     return hasOverlapingBounds;
+  //   });
+  //   if (hasConflictingEnrollment) {
+  //     throw createError(412, 'Existing enrollment overlaps this mission dates');
+  //   }
+  // });
 
   // Create an order form every time an enrollment is created
   model.post('insert', async (_operation, document) => {
