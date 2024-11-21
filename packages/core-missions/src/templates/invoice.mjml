@@ -17,7 +17,7 @@
         <mj-raw> <% if (worker.legalEntity.number) { %> </mj-raw>
         <mj-text align="left" line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
         <mj-raw> <% }; %> </mj-raw>
-        <mj-text align="left" line-height="0">${worker.homePlace.name}</mj-text>
+        <mj-text align="left" line-height="100%">${worker.homePlace.name}</mj-text>
         <mj-raw> <% if (worker.legalEntity.vatNumber) { %> </mj-raw>
         <mj-text align="left" line-height="0">Numéro TVA: ${worker.legalEntity.vatNumber}</mj-text>
         <mj-raw> <% }; %> </mj-raw>
