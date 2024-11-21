@@ -40,7 +40,7 @@
         <mj-divider border-width="1px" align="left" />
         <mj-text font-weight="bold" line-height="0">${user.firstName} ${user.lastName}</mj-text>
         <mj-text line-height="0">SIREN ${worker.legalEntity.number.slice(0, 9)}</mj-text>
-        <mj-text line-height="0">${worker.homePlace.name}</mj-text>
+        <mj-text line-height="100%">${worker.homePlace.name}</mj-text>
         <mj-text line-height="0">${user.email}</mj-text>
         <mj-text line-height="0">${user.phoneNumber}</mj-text>
       </mj-column>
