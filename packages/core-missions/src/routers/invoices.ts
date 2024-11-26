@@ -265,7 +265,7 @@ router.get(
 );
 
 router.post(
-  '/invoices/:_timesheetSid/manualCreateInvoiceFromTimesheet',
+  '/invoices/:timesheetSid/manualCreateInvoiceFromTimesheet',
   requireAdminUser,
   asyncHandler(async (req, res) => {
     const {mongo: db} = req.app.locals;
