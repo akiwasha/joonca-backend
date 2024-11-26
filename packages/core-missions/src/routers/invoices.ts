@@ -264,6 +264,23 @@ router.get(
   })
 );
 
+router.post(
+  '/invoices/:_timesheetSid/manualCreateInvoiceFromTimesheet',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const {customNumber} = req.body;
+    const Timesheet = db.model('Timesheet');
+    const {timesheetSid} = req.params;
+    const timesheet = await Timesheet.findOne({_sid: timesheetSid});
+    if (!timesheet) {
+      throw createError(404);
+    }
+    await wardenQueue.add('createInvoiceFromTimesheet', {timesheetSid, customNumber});
+    res.send({ok: 1});
+  })
+);
+
 router.get(
   '/invoices/:_sid/download',
   requireAdminUser,
