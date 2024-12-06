@@ -11,5 +11,6 @@ export * from './geocodeIvalisMissionPlace';
 export * from './guardApplicationsDeadlines';
 export * from './guardMissionsDeadlines';
 export * from './integrateCarrefourData';
+export * from './remindWorkersToConfirmApplications';
 export * from './sanitizeApplications';
 export * from './sanitizeMissions';

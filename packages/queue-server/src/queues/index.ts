@@ -16,7 +16,8 @@ import {
   IVALIS_BRIDGE_CRON,
   IVALIS_BRIDGE_DISABLED,
   WARDEN_SERVICE_ACCOUNTINGJOB_CRON,
-  WARDEN_SERVICE_CRON
+  WARDEN_SERVICE_CRON,
+  WARDEN_SERVICE_REMINDERJOB_CRON
 } from 'src/config/env';
 
 export const start = async () => {
@@ -68,8 +69,18 @@ export const start = async () => {
       {},
       {jobId: '1', repeat: {cron: WARDEN_SERVICE_ACCOUNTINGJOB_CRON}}
     );
+    wardenQueue.add(
+      'remindWorkersToConfirmApplications',
+      {},
+      {jobId: '1', repeat: {cron: WARDEN_SERVICE_REMINDERJOB_CRON}}
+    );
     // wardenQueue.add('integrateCarrefourData', {}, {jobId: '1', repeat: {cron: WARDEN_SERVICE_CARREFOURJOB_CRON}});
   } else if (IS_DEV) {
+    // wardenQueue.add(
+    //   'remindWorkersToConfirmApplications',
+    //   {},
+    //   {jobId: '1', repeat: {cron: WARDEN_SERVICE_REMINDERJOB_CRON}}
+    // );
     // wardenQueue.add('geocodeIvalisMissionPlace', {missionSid: 'kUAUP68L2'});
     // wardenQueue.add('sanitizeMissions', {missionSid: '3wo7FbWds'});
     // wardenQueue.add('sanitizeMissions', {});

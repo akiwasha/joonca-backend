@@ -19,6 +19,7 @@ import {
   WORKER_POSITIONS_PROJECTION
 } from 'src/config/api';
 import {clientOrganizationPlugin, defaultPlugins} from './plugins';
+import {wardenQueue} from '@joonca/service-warden';
 
 const router = createRouter();
 export default router;
@@ -211,6 +212,15 @@ router.post(
     const {_sid: applicationSid} = req.params;
     const result = await Application.revert(applicationSid, req.user);
     res.json(result);
+  })
+);
+
+router.get(
+  '/applications/remindWorkersToConfirmApplications',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    await wardenQueue.add('remindWorkersToConfirmApplications');
+    res.send({ok: 1});
   })
 );
 

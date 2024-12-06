@@ -1,15 +1,16 @@
-import type {
-  Application,
-  Customer,
-  Enrollment,
-  Invoice,
-  Mission,
-  OrderForm,
-  Organization,
-  Populated,
-  Timesheet,
-  User,
-  Worker
+import {
+  Reminder,
+  type Application,
+  type Customer,
+  type Enrollment,
+  type Invoice,
+  type Mission,
+  type OrderForm,
+  type Organization,
+  type Populated,
+  type Timesheet,
+  type User,
+  type Worker
 } from '@joonca/typings';
 import assert from 'assert';
 import FormData from 'form-data';
@@ -286,5 +287,64 @@ export const fetchMonMartinFavouredWorkers = async (): Promise<Worker[]> => {
   const queryParams = {filter: {whitelistedOrganizations: {$in: [monMartinOrg._id]}}};
   const searchParams = parseQueryParams(queryParams);
   const {body} = await client.get<Worker[]>('workers', {searchParams});
+  return body;
+};
+
+export const fetchUnconfirmedApplications = async (): Promise<Application[]> => {
+  const queryParams = {
+    filter: {workerStatus: 'applying', clientStatus: 'scheduled', isClosed: false},
+    population: {mission: 1}
+  };
+  const searchParams = parseQueryParams(queryParams);
+
+  const {body} = await client.get<Application[]>('applications', {searchParams});
+  return body;
+};
+
+export const fetchUnconfirmedApplicationsToRemind = async (): Promise<Application[]> => {
+  const unconfirmedApplications = await fetchUnconfirmedApplications();
+
+  // Filter out unconfirmed applications linked to past missions
+  const validApplications = unconfirmedApplications.filter(
+    (app) => app._id && new Date((app.mission as Mission).startsAt) > new Date()
+  );
+
+  const queryParams = {
+    filter: {
+      type: 'confirmApplication',
+      application: {$in: validApplications.map(({_id}) => _id)}
+    },
+    sort: {lastSentAt: 1}
+  };
+  const searchParams = parseQueryParams(queryParams);
+  const {body: reminders} = await client.get<Reminder[]>('reminders', {
+    searchParams
+  });
+
+  // Filter out applications that have already been reminded twice
+  const filteredApplications = validApplications.filter((app) => {
+    const reminder = reminders.find((rem) => rem.application && rem.application.toString() === app._id!.toString());
+    return !reminder || reminder.sentCount < 2;
+  });
+
+  return filteredApplications;
+};
+
+export const fetchReminders = async (queryParams: QueryParams = {}): Promise<Reminder[]> => {
+  const searchParams = parseQueryParams(queryParams);
+
+  const {body} = await client.get<Reminder[]>('reminders', {searchParams});
+  return body;
+};
+
+export const createReminder = async (reminder: UnknownObject): Promise<UnknownBody> => {
+  assert(reminder);
+  const {body} = await client.post<UnknownBody>('reminders', {json: reminder});
+  return body;
+};
+
+export const updateReminder = async (sid: string, reminder: UnknownObject): Promise<UnknownBody> => {
+  assert(sid && reminder);
+  const {body} = await client.patch<UnknownBody>(`reminders/${sid}`, {json: reminder});
   return body;
 };

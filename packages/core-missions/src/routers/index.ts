@@ -7,6 +7,7 @@ import timesheets from './timesheets';
 import migrations from './migrations';
 import orderForms from './orderForms';
 import expenseReports from './expenseReports';
+import reminders from './reminders';
 
 export default {
   applications,
@@ -17,5 +18,6 @@ export default {
   invoices,
   migrations,
   orderForms,
-  expenseReports
+  expenseReports,
+  reminders
 };
