@@ -13,6 +13,7 @@ export * from './Mission';
 export * from './OrderForm';
 export * from './Organization';
 export * from './Position';
+export * from './Reminder';
 export * from './Timesheet';
 export * from './User';
 export * from './Worker';
