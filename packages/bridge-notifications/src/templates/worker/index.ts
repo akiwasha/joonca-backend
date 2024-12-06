@@ -22,6 +22,8 @@ import revertedApplication from './revertedApplication.mjml';
 import submittedTimesheet from './submittedTimesheet.mjml';
 // @ts-ignore
 import emailVerification from './emailVerification.mjml';
+// @ts-ignore
+import unconfirmedApplication from './unconfirmedApplication.mjml';
 
 export default {
   acceptedApplication: template(acceptedApplication),
@@ -34,5 +36,6 @@ export default {
   scheduledApplication: template(scheduledApplication),
   scheduledMission: template(scheduledMission),
   submittedTimesheet: template(submittedTimesheet),
-  emailVerification: template(emailVerification)
+  emailVerification: template(emailVerification),
+  unconfirmedApplication: template(unconfirmedApplication)
 };

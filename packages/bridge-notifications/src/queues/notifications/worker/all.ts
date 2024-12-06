@@ -131,8 +131,12 @@ export const notifyClientAboutNewApplication = async (job: Job) => {
   }
 
   const {mission, organization} = application;
-  const {_sid: missionSid, startsAt, isRemote, place,locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const {_sid: missionSid, startsAt, isRemote, place, locationApproximateDetails} = mission;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
   // const {firstName, lastName} = user; applicant
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
@@ -225,7 +229,11 @@ export const notifyClientAboutTerminatedMission = async (job: Job) => {
 
   const {organization} = mission;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
@@ -270,7 +278,11 @@ export const notifyClientAboutCancelledMission = async (job: Job) => {
 
   const {organization} = mission;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
@@ -315,7 +327,11 @@ export const notifyClientAboutPublishedMission = async (job: Job) => {
 
   const {organization} = mission;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {name: organizationName, contactEmail: email} = organization;
@@ -370,7 +386,11 @@ export const notifyWorkerAboutAcceptedApplication = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -440,7 +460,11 @@ export const notifyWorkerAboutQueuedApplication = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -510,7 +534,11 @@ export const notifyWorkerAboutRejectedApplication = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -572,7 +600,11 @@ export const notifyWorkerAboutRevertedApplication = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -634,7 +666,11 @@ export const notifyWorkerAboutTerminatedApplication = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -696,7 +732,11 @@ export const notifyWorkerAboutScheduledMission = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -767,7 +807,11 @@ export const notifyEnrolledWorkerAboutCancelledMission = async (job: Job) => {
   const {mission, user} = enrollment;
 
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -837,7 +881,11 @@ export const notifyWorkerAboutCancelledMission = async (job: Job) => {
   const {mission, user} = application;
 
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -907,7 +955,11 @@ export const notifyWorkerAboutCancelledEnrollment = async (job: Job) => {
   const {mission, user} = enrollment;
 
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -978,7 +1030,11 @@ export const notifyWorkerAboutRescheduledMission = async (job: Job) => {
 
   const {mission, user} = application;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -1048,7 +1104,11 @@ export const notifyWorkerAboutSubmittedTimesheet = async (job: Job) => {
 
   const {mission, user} = timesheet;
   const {startsAt, place, isRemote, locationApproximateDetails} = mission;
-  const location = isRemote ? '': locationApproximateDetails ? ` à ${locationApproximateDetails}` : ` à ${place?.locality} (${place?.postalCode})`;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
 
   const startDate = dayjs(startsAt).format('DD/MM/YYYY');
   const {_sid: userSid, firstName, lastName, email} = user; // applicant
@@ -1186,4 +1246,63 @@ export const notifyClientUserAboutSubmittedInvoices = async (job: Job) => {
     html
   });
   return res;
+};
+
+export const notifyWorkerAboutUnconfirmedApplication = async (job: Job) => {
+  const {data} = job;
+  const {applicationSid} = data;
+  assert(applicationSid, 'Missing `applicationSid` in job data');
+
+  const application = await getApplication(applicationSid, {
+    population: {user: 1, mission: 1}
+  });
+
+  const {firstName, lastName, email, _sid: userSid} = application.user as Required<User>;
+  const {startsAt, place, isRemote, locationApproximateDetails} = application.mission as Required<Mission>;
+  const location = isRemote
+    ? ''
+    : locationApproximateDetails
+    ? ` à ${locationApproximateDetails}`
+    : ` à ${place?.locality} (${place?.postalCode})`;
+
+  const startDate = dayjs(startsAt).format('DD/MM/YYYY');
+  const templateOutput = templates.worker.unconfirmedApplication({
+    applicationSid,
+    firstName,
+    lastName,
+    location,
+    startDate
+  });
+  const html = await mjml(templateOutput).html;
+  const subject = '📝 Candidature en attente de confirmation';
+  const text = `Ta candidature est en attente de confirmation. Confirme la pour valider ta participation à la mission!`;
+  log.info(`Sending an unconfirmed application reminder to email=${chalkString(email)}`);
+  const res = await sendEmail({
+    from: {name: 'Joonca', email: 'hey@joonca.com'},
+    to: [{name: `${firstName} ${lastName}`, email}],
+    subject,
+    text,
+    html
+  });
+
+  const devices = await getUserDevices(userSid, {
+    filter: {'notifications.isEnabled': true},
+    projection: {brand: 1, model: 1, 'notifications.userId': 1}
+  });
+  if (!devices.length) {
+    log.warn(`User with sid=${chalkString(userSid)} has no devices`);
+    return {ok: 1};
+  }
+  const to = devices.map((device) => device.notifications.userId);
+  const route = `applications/${applicationSid}`;
+  log.info(`Sending an unconfirmedApplication notification to userIds=${chalkStringArray(to)}`);
+  const notifRes = await sendNotification({
+    to,
+    headings: {en: subject},
+    contents: {en: text},
+    collapse_id: route, // eslint-disable-line @typescript-eslint/camelcase
+    data: {route},
+    app_url: `${APP_URL_PREFIX}${route}`
+  });
+  return {ok: 1};
 };
