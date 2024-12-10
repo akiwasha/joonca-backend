@@ -455,6 +455,47 @@ export const applicationLifecycleBehavior = (model: Model<Application>): void =>
       // await notificationsQueue.add('notifyWorkerAboutTerminatedApplicaiton', {applicationSid});
 
       return {ok: 1, n: 1};
+    },
+    forceConfirm: async (applicationSid: string) => {
+      log.info(`Forcing confirmation of application=${chalkString(applicationSid)} by administrator`);
+      assert(applicationSid, 'Missing required `applicationSid`');
+
+      const application = await applicationModel.findOne({_sid: applicationSid});
+      if (!application) {
+        throw createError(404);
+      }
+
+      const {
+        _id: applicationId,
+        mission: missionId,
+        position,
+        organization,
+        worker: workerId,
+        user: userId
+      } = application;
+
+      const {ops} = await enrollmentModel.insertOne({
+        application: applicationId,
+        mission: missionId!,
+        position,
+        organization,
+        worker: workerId!,
+        user: userId
+      });
+      const enrollment = ops[0];
+
+      // Perform operation
+      const {result} = await setWorkerStatus({_id: applicationId} as FilterQuery<Application>, 'confirmed', {
+        updatedBy: userId,
+        enrollment: enrollment._id,
+        clientStatus: 'scheduled'
+      });
+      if (!result.n) {
+        throw createError(412);
+      }
+
+      log.info(`application=${chalkString(applicationSid)} has been forcefully confirmed by administrator`);
+      return {ok: 1, n: 1};
     }
   });
 };

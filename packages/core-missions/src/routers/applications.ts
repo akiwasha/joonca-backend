@@ -224,6 +224,19 @@ router.get(
   })
 );
 
+// Use this to force the application's confirm process, even if the mission is already past the start date
+router.get(
+  '/applications/:_sid/forceConfirm',
+  requireAdminUser,
+  asyncHandler(async (req, res) => {
+    const {mongo: db} = req.app.locals;
+    const Application = db.model('Application');
+    const {_sid} = req.params;
+    const result = await Application.forceConfirm(_sid);
+    res.json(result);
+  })
+);
+
 // Client resource
 
 createResource('Application', {
