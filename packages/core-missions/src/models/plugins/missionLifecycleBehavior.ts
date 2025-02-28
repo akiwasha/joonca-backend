@@ -3,6 +3,7 @@ import {notificationsQueue} from '@joonca/bridge-notifications';
 import {JOONCA_USER_ID} from '@joonca/core-auth';
 import type {
   Application,
+  Client,
   DateLike,
   Enrollment,
   Mission,
@@ -18,7 +19,7 @@ import createError from 'http-errors';
 import {CLIENT_DEFAULT_DEADLINE_WINDOW} from '.';
 import {MISSION_CREATE_VALID_KEYS} from 'src/routers/plugins/clientMissionPlugin';
 import {omit} from 'lodash';
-import { calculateDateSlotsDetails } from 'src/utils/dateSlots';
+import {calculateDateSlotsDetails} from 'src/utils/dateSlots';
 
 type MissionCreateInput = Vacated<Mission> & {
   designation: string;
@@ -85,6 +86,7 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
   const applicationModel = missionModel.otherModel<Application>('Application');
   const enrollmentModel = missionModel.otherModel<Enrollment>('Enrollment');
   const timesheetModel = missionModel.otherModel<Timesheet>('Timesheet');
+  const clientModel = missionModel.otherModel<Client>('Client');
 
   model.addStatics({
     sanitize: async (missionSid: string, user: User) => {
@@ -677,6 +679,10 @@ export const missionLifecycleBehavior = (model: Model<Mission>): void => {
       assert(missionSid, 'Missing required `missionSid`');
       assert(user && user._id, 'Missing required `user._id`');
       const {_id: userId, username} = user;
+      const canClientCreateMissions = await clientModel.canClientCreateMissions(userId);
+      if (!canClientCreateMissions) {
+        throw createError(403, "Ce compte n'est pas autorisé à créer des missions");
+      }
       log.info(
         `User with id=${chalkString(userId)} (user.username=${chalkString(
           username

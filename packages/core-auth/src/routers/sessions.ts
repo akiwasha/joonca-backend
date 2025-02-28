@@ -69,9 +69,17 @@ router.post(
       // @NOTE does call req.logIn (we get a populated req)
       await authenticateLocalAsync(req, res);
       const {sessionID, user} = req;
+      const {mongo: db} = req.app.locals;
+      const Client = db.model('Client');
       const session = {id: sessionID};
       if (user?.passwordExpiresAt && user?.passwordExpiresAt < Date.now()) {
         throw createError(403, 'Password expired');
+      }
+      if (user?.role === 'client') {
+        const canClientLogin = await Client.canClientLogin(user._id);
+        if (!canClientLogin) {
+          throw createError(403, 'Ce compte est bloqué.');
+        }
       }
       res.json({user, session});
     } catch (err) {

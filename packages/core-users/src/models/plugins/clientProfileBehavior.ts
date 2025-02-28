@@ -29,6 +29,7 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
   const clientModel = model.otherModel<Client>('Client');
   const userModel = model.otherModel<User>('User');
   const invitationModel = model.otherModel<Invitation>('Invitation');
+  const blockModel = model.otherModel('Block');
 
   // Hook to unbind client from user on deletion
   model.pre('deleteOne', async (_operation, filter) => {
@@ -156,6 +157,33 @@ export const clientProfileBehavior = (model: Model<Client>): void => {
         }
       }
       return {ok: 1};
+    },
+    canClientLogin: async (userId: ObjectId) => {
+      const client = await Client.findOne<Optional<Populated<Client>, '_id'>>(
+        {user: userId},
+        {projection: {organization: 1}}
+      );
+      try {
+        return !(await blockModel.isUserOrOrganizationTotallyBlocked(userId, client.organization));
+      } catch (error) {
+        log.error(`Error while checking if user with id=${chalkString(userId.toHexString())} can login`, error);
+        return false;
+      }
+    },
+    canClientCreateMissions: async (userId: ObjectId) => {
+      const client = await Client.findOne<Optional<Populated<Client>, '_id'>>(
+        {user: userId},
+        {projection: {organization: 1}}
+      );
+      try {
+        return !(await blockModel.isUserOrOrganizationBlockedFromCreatingMissions(userId, client.organization));
+      } catch (error) {
+        log.error(
+          `Error while checking if user with id=${chalkString(userId.toHexString())} can create missions`,
+          error
+        );
+        return false;
+      }
     }
   });
 };

@@ -46,11 +46,17 @@ export const MISSION_CREATE_VALID_KEYS = [
 ];
 
 export const clientMissionPlugin = (resource: Resource<Mission>): void => {
-  resource.pre('postCollection', (operation) => {
+  resource.pre('postCollection', async (operation) => {
     const req: Request = operation.get('request');
+    const {mongo: db} = req.app.locals;
     const {_id: userId, client} = req.user!;
+    const Client = db.model('Client');
     if (!client || !client.organization) {
       throw createError(400);
+    }
+    const canClientCreateMissions = await Client.canClientCreateMissions(userId);
+    if (!canClientCreateMissions) {
+      throw createError(403, "Ce compte n'est pas autorisé à créer des missions");
     }
     const bodyKeys = Object.keys(req.body);
     // d(req.body);
