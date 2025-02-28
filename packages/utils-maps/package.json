@@ -1,7 +1,7 @@
 {
   "name": "@joonca/utils-maps",
   "private": true,
-  "version": "1.28.0",
+  "version": "1.29.0",
   "description": "",
   "main": "lib/index.js",
   "module": "src/index.ts",
@@ -14,7 +14,7 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-logger": "1.28.0",
+    "@joonca/utils-logger": "1.29.0",
     "@mapbox/mapbox-sdk": "^0.12.1",
     "http-errors": "^1.8.0",
     "lodash": "^4.17.21"
@@ -22,7 +22,7 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/typings": "1.28.0",
+    "@joonca/typings": "1.29.0",
     "@types/bunyan": "^1.8.6",
     "@types/googlemaps": "^3.43.3",
     "@types/mapbox__mapbox-sdk": "^0.11.1",

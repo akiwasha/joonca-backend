@@ -1,7 +1,7 @@
 {
   "name": "@joonca/core-files",
   "private": true,
-  "version": "1.28.0",
+  "version": "1.29.0",
   "description": "",
   "icon": "🚛",
   "main": "lib/index.js",
@@ -15,8 +15,8 @@
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
   "license": "UNLICENSED",
   "dependencies": {
-    "@joonca/utils-auth": "1.28.0",
-    "@joonca/utils-logger": "1.28.0",
+    "@joonca/utils-auth": "1.29.0",
+    "@joonca/utils-logger": "1.29.0",
     "@mongozest/core": "^0.9.7",
     "@mongozest/plugins": "^0.9.7",
     "@mongozest/resource": "^0.9.7",
@@ -30,8 +30,8 @@
   "devDependencies": {
     "@babel/cli": "^7.13.14",
     "@babel/core": "^7.13.14",
-    "@joonca/core-auth": "1.28.0",
-    "@joonca/core-users": "1.28.0",
+    "@joonca/core-auth": "1.29.0",
+    "@joonca/core-users": "1.29.0",
     "@types/bcrypt": "^3.0.0",
     "@types/form-data": "^2.5.0",
     "@types/http-errors": "^1.8.0",

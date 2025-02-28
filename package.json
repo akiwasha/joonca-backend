@@ -1,6 +1,6 @@
 {
   "name": "joonca-backend",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "description": "Node.js, express-based backend for the Joonca project.",
   "homepage": "https://gitlab.mgcrea.io/joonca/joonca-backend",
   "author": "Olivier Louvignes <olivier@mgcrea.io>",
