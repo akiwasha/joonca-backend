@@ -1,5 +1,6 @@
 export * from './ApiKey';
 export * from './Application';
+export * from './Block';
 export * from './Client';
 export * from './Customer';
 export * from './Device';
